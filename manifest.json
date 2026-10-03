@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "ntw.cheatsheet",
+  "name": "Cheat sheet",
+  "version": "1.0.0",
+  "author": "ntw",
+  "license": "MIT",
+  "description": "Shortcuts for whatever window has focus, rendered as a narrow docked rail. Reuses the funcoder.app-shortcuts library.",
+  "keywords": ["shortcuts", "keybindings", "cheatsheet"],
+  "kinds": [
+    "panel"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "panel": "Panel.qml",
+    "sidePanelPage": "SidePanelPage.qml"
+  }
+}
