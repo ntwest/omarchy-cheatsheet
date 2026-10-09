@@ -255,7 +255,10 @@ Item {
     return "Application"
   }
 
+  Component.onCompleted: if (active) herdrEvents.connected = true
+
   onActiveChanged: {
+    herdrEvents.connected = active
     if (active) {
       refresh()
     } else {
@@ -297,27 +300,64 @@ Item {
     }
   }
 
-  // Switching herdr workspaces keeps the same terminal window but changes its
-  // title (herdr's window_title is "{hostname}: {workspace}"), so a title
-  // change re-checks too. Throttled rather than debounced: a title that
-  // animates, like Claude Code's outside herdr, must not postpone it forever.
-  Connections {
-    target: ToplevelManager.activeToplevel
-    function onTitleChanged() {
-      if (root.active && !titleThrottle.running) titleThrottle.start()
-    }
-  }
-
   Timer {
     id: focusDebounce
     interval: 250
     onTriggered: root.refresh()
   }
 
+  // herdr switches workspaces, tabs and panes inside one terminal window, so
+  // focus never changes on Hyprland's side. Its socket API streams those
+  // switches, plus a program starting or exiting in a pane; each one re-checks
+  // through the same debounce as a focus change. Connected only while the
+  // rail is on screen, and retried while herdr's server is not running.
+  readonly property string herdrSocketPath: {
+    var configured = String(Quickshell.env("HERDR_SOCKET_PATH") || "")
+    if (configured !== "") return configured
+    return String(Quickshell.env("HOME") || "") + "/.config/herdr/herdr.sock"
+  }
+
+  Socket {
+    id: herdrEvents
+    path: root.herdrSocketPath
+    parser: SplitParser {
+      onRead: function(line) {
+        var message = null
+        try { message = JSON.parse(line) } catch (e) { return }
+        if (message && message.event && root.active) focusDebounce.restart()
+      }
+    }
+    onConnectionStateChanged: {
+      if (connected) {
+        write(JSON.stringify({
+          id: "ntw.cheatsheet",
+          method: "events.subscribe",
+          params: { subscriptions: [
+            { type: "workspace.focused" },
+            { type: "tab.focused" },
+            { type: "pane.focused" },
+            { type: "pane.agent_detected" },
+            { type: "pane.exited" }
+          ] }
+        }) + "\n")
+        flush()
+      } else if (root.active) {
+        herdrReconnect.start()
+      }
+    }
+    onError: function(error) {
+      if (root.active) herdrReconnect.start()
+    }
+  }
+
   Timer {
-    id: titleThrottle
-    interval: 500
-    onTriggered: root.refresh()
+    id: herdrReconnect
+    interval: 5000
+    onTriggered: {
+      if (!root.active || herdrEvents.connected) return
+      herdrEvents.connected = false
+      herdrEvents.connected = true
+    }
   }
 
   Timer {
