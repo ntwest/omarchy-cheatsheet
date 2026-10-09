@@ -297,9 +297,26 @@ Item {
     }
   }
 
+  // Switching herdr workspaces keeps the same terminal window but changes its
+  // title (herdr's window_title is "{hostname}: {workspace}"), so a title
+  // change re-checks too. Throttled rather than debounced: a title that
+  // animates, like Claude Code's outside herdr, must not postpone it forever.
+  Connections {
+    target: ToplevelManager.activeToplevel
+    function onTitleChanged() {
+      if (root.active && !titleThrottle.running) titleThrottle.start()
+    }
+  }
+
   Timer {
     id: focusDebounce
     interval: 250
+    onTriggered: root.refresh()
+  }
+
+  Timer {
+    id: titleThrottle
+    interval: 500
     onTriggered: root.refresh()
   }
 

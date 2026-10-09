@@ -162,8 +162,12 @@ nothing caches your Hyprland config.
 | Shortcuts inside a **GUI** app (Brave, VS Code, Signal) | **No** — right-click the header to force a re-lookup |
 | A hand-written `"source": "user"` file | Never overwritten |
 
-Refresh happens on focus change (250ms debounce), on open, and every 2s while a
-background lookup is pending.
+Refresh happens on focus change (250ms debounce), on a title change of the focused
+window (at most every 500ms), on open, and every 2s while a background lookup is
+pending. The title change is what catches switching herdr workspaces: the terminal
+window stays the same, but herdr's `window_title = "{hostname}: {workspace}"`
+changes. Switching tabs or panes inside one workspace does not change the title,
+so the rail only catches up on the next focus or title change.
 
 ## Configuration
 
