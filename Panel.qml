@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import qs.Commons
@@ -24,6 +25,9 @@ Item {
   property real widthFraction: 0.10
   readonly property int minWidth: Style.space(210)
   readonly property int maxWidth: Style.space(420)
+  // Hyprland's general:gaps_out, so the card lines up with the windows.
+  // Style.gapsOut is only half of it.
+  property var windowGaps: ({ top: 10, right: 10, bottom: 10, left: 10 })
 
   function open(payloadJson) {
     var payload = ({})
@@ -78,7 +82,11 @@ Item {
     BorderSurface {
       id: card
       anchors.fill: parent
-      anchors.margins: Style.gapsOut
+      // The window gap on every side but the left: the windows keep their own
+      // gap from the strip's edge.
+      anchors.topMargin: root.windowGaps.top
+      anchors.rightMargin: root.windowGaps.right
+      anchors.bottomMargin: root.windowGaps.bottom
       radius: Style.cornerRadius
       color: Util.alpha(Color.background, 0.97)
       borderSpec: Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(2)))
@@ -97,5 +105,36 @@ Item {
         active: root.opened
       }
     }
+  }
+
+  // general:gaps_out as CSS-style "top right bottom left". Re-read when the
+  // shell's Style picks up a new value (startup and theme changes).
+  Process {
+    id: windowGapsProc
+    command: ["hyprctl", "-j", "getoption", "general:gaps_out"]
+    running: true
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        try {
+          var json = JSON.parse(text || "{}")
+          var parts = (String(json.css || "").match(/-?\d+(?:\.\d+)?/g) || []).map(Number)
+          if (parts.length === 0 && isFinite(Number(json.int))) parts = [Number(json.int)]
+          if (parts.length === 0) return
+          var top = parts[0]
+          var right = parts.length > 1 ? parts[1] : top
+          var bottom = parts.length > 2 ? parts[2] : top
+          var left = parts.length > 3 ? parts[3] : right
+          root.windowGaps = { top: top, right: right, bottom: bottom, left: left }
+        } catch (e) {
+          // hyprctl missing or not Hyprland: keep the previous gaps.
+        }
+      }
+    }
+  }
+
+  Connections {
+    target: Style
+    function onGapsOutChanged() { windowGapsProc.running = true }
   }
 }
