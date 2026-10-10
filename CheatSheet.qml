@@ -324,6 +324,8 @@ Item {
       onRead: function(line) {
         var message = null
         try { message = JSON.parse(line) } catch (e) { return }
+        if (message && message.error)
+          console.warn("ntw.cheatsheet: herdr refused the event subscription: " + JSON.stringify(message.error))
         if (message && message.event && root.active) focusDebounce.restart()
       }
     }
