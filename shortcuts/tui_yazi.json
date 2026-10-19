@@ -1,0 +1,321 @@
+{
+  "key": "tui:yazi",
+  "name": "Yazi",
+  "source": "user",
+  "sections": [
+    {
+      "title": "Start here: folders",
+      "shortcuts": [
+        {
+          "keys": "Up / Down",
+          "action": "Previous / next file; image row when wall is on"
+        },
+        {
+          "keys": "Left / Backspace",
+          "action": "Parent folder; Left navigates images when wall is on"
+        },
+        {
+          "keys": "Right",
+          "action": "Enter folder; next image when wall is on"
+        },
+        {
+          "keys": "Shift + H / Shift + L",
+          "action": "Back / forward through folder history"
+        },
+        {
+          "keys": "Ctrl + L",
+          "action": "Type a folder path"
+        },
+        {
+          "keys": "g h",
+          "action": "Home folder"
+        },
+        {
+          "keys": "g d",
+          "action": "Downloads"
+        },
+        {
+          "keys": "Alt + Arrows",
+          "action": "Herdr tabs/workspaces when inside Herdr, not Yazi folders"
+        }
+      ]
+    },
+    {
+      "title": "Select and manage files",
+      "shortcuts": [
+        {
+          "keys": "Space",
+          "action": "Toggle selection and move to next item"
+        },
+        {
+          "keys": "Ctrl + A",
+          "action": "Select all"
+        },
+        {
+          "keys": "Ctrl + C / Ctrl + X / Ctrl + V",
+          "action": "Desktop copy / cut / paste in file list"
+        },
+        {
+          "keys": "F2 / r",
+          "action": "Rename file or selection"
+        },
+        {
+          "keys": "g n",
+          "action": "New folder; avoids Foot Ctrl+Shift+N conflict"
+        },
+        {
+          "keys": "a",
+          "action": "New file; end name with / for a folder"
+        },
+        {
+          "keys": "Delete / d",
+          "action": "Move selection to Trash"
+        },
+        {
+          "keys": "g t",
+          "action": "Browse Trash"
+        },
+        {
+          "keys": "Alt + R",
+          "action": "Restore selected items while in Trash"
+        },
+        {
+          "keys": "Alt + Z",
+          "action": "Create ZIP archive; prompts for name"
+        },
+        {
+          "keys": "g s",
+          "action": "Size of selection, or current folder if nothing is selected"
+        }
+      ]
+    },
+    {
+      "title": "Bookmarks, devices and permissions",
+      "shortcuts": [
+        {
+          "keys": "g b",
+          "action": "Open GTK bookmarks shared with Thunar"
+        },
+        {
+          "keys": "Ctrl + D",
+          "action": "Bookmark current folder; not half-page scrolling"
+        },
+        {
+          "keys": "M",
+          "action": "Devices and mounts"
+        },
+        {
+          "keys": "c m",
+          "action": "Change permissions"
+        },
+        {
+          "keys": "T",
+          "action": "Maximize / restore preview"
+        }
+      ]
+    },
+    {
+      "title": "Search and display",
+      "shortcuts": [
+        {
+          "keys": "f",
+          "action": "Filter current file list"
+        },
+        {
+          "keys": "/ / ?",
+          "action": "Find next / previous name match"
+        },
+        {
+          "keys": "n / Shift + N",
+          "action": "Next / previous find match"
+        },
+        {
+          "keys": "Ctrl + H / .",
+          "action": "Show / hide hidden files"
+        },
+        {
+          "keys": "Home / End",
+          "action": "First / last item"
+        },
+        {
+          "keys": "Page Up / Page Down",
+          "action": "Previous / next page"
+        },
+        {
+          "keys": "Tab",
+          "action": "Spotlight details for hovered item"
+        }
+      ]
+    },
+    {
+      "title": "Yazi tabs and help",
+      "shortcuts": [
+        {
+          "keys": "t t",
+          "action": "New Yazi tab in current folder"
+        },
+        {
+          "keys": "t c",
+          "action": "Close current Yazi tab"
+        },
+        {
+          "keys": "t u",
+          "action": "Restore closed tab folder and position; newest 32 retained"
+        },
+        {
+          "keys": "t r",
+          "action": "Rename Yazi tab"
+        },
+        {
+          "keys": "[ / ]",
+          "action": "Previous / next Yazi tab"
+        },
+        {
+          "keys": "1–9",
+          "action": "Select Yazi tab; Alt+1–9 selects Herdr tab"
+        },
+        {
+          "keys": "q",
+          "action": "Quit; confirms multiple tabs and preserves native task warnings"
+        },
+        {
+          "keys": "w",
+          "action": "Task manager"
+        },
+        {
+          "keys": "~",
+          "action": "Yazi help; F1 is taken by Herdr"
+        }
+      ]
+    },
+    {
+      "title": "Images: wall and full view",
+      "shortcuts": [
+        {
+          "keys": "F6",
+          "action": "Toggle image wall"
+        },
+        {
+          "keys": "Enter",
+          "action": "Open full image or open file"
+        },
+        {
+          "keys": "Esc",
+          "action": "Full image to wall, then wall to ordinary view"
+        },
+        {
+          "keys": "Ctrl + T",
+          "action": "Switch Fit / Pixel thumbnail sizing"
+        },
+        {
+          "keys": "F7 / F8",
+          "action": "Smaller / larger preview"
+        },
+        {
+          "keys": "F9 / F10",
+          "action": "Less / more folder recursion"
+        },
+        {
+          "keys": "Alt + W / Alt + L",
+          "action": "Full image fit to width / fill"
+        },
+        {
+          "keys": "g i z",
+          "action": "Full image at 100%"
+        },
+        {
+          "keys": "F3",
+          "action": "Image information"
+        }
+      ]
+    },
+    {
+      "title": "Images: compare and inspect",
+      "shortcuts": [
+        {
+          "keys": "Alt + A",
+          "action": "Set / clear comparison anchor"
+        },
+        {
+          "keys": "Alt + X",
+          "action": "Compare images / cycle comparison mode"
+        },
+        {
+          "keys": "Alt + B",
+          "action": "Blink comparison"
+        },
+        {
+          "keys": "Alt + J",
+          "action": "Full image histogram"
+        },
+        {
+          "keys": "Alt + U",
+          "action": "Full image loupe"
+        },
+        {
+          "keys": "Alt + Shift + P",
+          "action": "Full image pixel probe"
+        },
+        {
+          "keys": "Alt + E",
+          "action": "Full image channel view"
+        }
+      ]
+    },
+    {
+      "title": "Images: tools and host conflicts",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + R",
+          "action": "Rotate clockwise; not selection inversion"
+        },
+        {
+          "keys": "Ctrl + E",
+          "action": "Open image editor"
+        },
+        {
+          "keys": "g i r",
+          "action": "Reveal image folder in Thunar"
+        },
+        {
+          "keys": "g i m",
+          "action": "Move files to saved destination"
+        },
+        {
+          "keys": "g i p",
+          "action": "Show image color palette"
+        },
+        {
+          "keys": "g i v",
+          "action": "Convert images"
+        },
+        {
+          "keys": "Ctrl + Shift + K",
+          "action": "Clear thumbnail cache and regenerate visible images"
+        },
+        {
+          "keys": "Ctrl + plus / minus / 0",
+          "action": "Foot changes font size before Yazi sees these keys"
+        },
+        {
+          "keys": "Ctrl + Shift + N",
+          "action": "Foot opens a terminal; use g n for a Yazi folder"
+        },
+        {
+          "keys": "Ctrl + Shift + R",
+          "action": "Foot scrollback search overrides Yazi reverse rotation"
+        },
+        {
+          "keys": "g then F1",
+          "action": "Image help is bound, but Herdr intercepts F1"
+        }
+      ]
+    }
+  ],
+  "verifiedAgainst": [
+    "selected Yazi profile 2026.10.18-file-manager.1 and pinned native 26.9.1 keymap",
+    "/home/ntw/.config/herdr/config.toml",
+    "/home/ntw/.config/foot/foot.ini"
+  ],
+  "updatedAt": "2026-10-18"
+}

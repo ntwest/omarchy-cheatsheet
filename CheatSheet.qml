@@ -20,10 +20,15 @@ Item {
 
   // Host-driven. The rail only polls while it is actually on screen.
   property bool active: false
+  property bool horizontal: false
+  property string dockEdge: ""
+  // Tower display policy only. Laptop Fn/media keys need their own review.
+  property bool hideXf86Keys: false
+  signal dockRequested(string edge)
 
   readonly property string helper: {
-    var home = String(Quickshell.env("HOME") || "")
-    return home + "/.config/omarchy/plugins/funcoder.app-shortcuts/shortcuts.py"
+    var home = String(Quickshell.env("HOME") || "");
+    return home + "/.config/omarchy/plugins/funcoder.app-shortcuts/shortcuts.py";
   }
 
   property bool loading: false
@@ -33,6 +38,7 @@ Item {
   // the focused pane, the multiplexer, and Hyprland.
   property var layers: []
   property var hyprSections: []
+  property var horizontalSections: []
   // Falls back to the first tab with something on it, so the rail is never a
   // blank column.
   property int tab: 0
@@ -58,21 +64,40 @@ Item {
   // object does not reliably see it change, which left half of them stale and
   // the tab switch showing one list for every tab.
   function layerAt(index) {
-    return index >= 0 && index < layers.length ? layers[index] : null
+    return index >= 0 && index < layers.length ? layers[index] : null;
   }
 
   readonly property bool showingApp: layerAt(tab) !== null
-  readonly property var app: { var l = layerAt(tab); return l ? l.app : null }
-  readonly property string status: { var l = layerAt(tab); return l ? String(l.status || "") : "" }
-  readonly property string errorText: { var l = layerAt(tab); return l ? String(l.error || "") : "" }
-  readonly property string source: { var l = layerAt(tab); return l ? String(l.source || "") : "" }
-  readonly property var appSections: { var l = layerAt(tab); return l && Array.isArray(l.sections) ? l.sections : [] }
-  readonly property string appName: { var l = layerAt(tab); return l ? layerName(l) : "No window" }
+  readonly property var app: {
+    var l = layerAt(tab);
+    return l ? l.app : null;
+  }
+  readonly property string status: {
+    var l = layerAt(tab);
+    return l ? String(l.status || "") : "";
+  }
+  readonly property string errorText: {
+    var l = layerAt(tab);
+    return l ? String(l.error || "") : "";
+  }
+  readonly property string source: {
+    var l = layerAt(tab);
+    return l ? String(l.source || "") : "";
+  }
+  readonly property var appSections: {
+    var l = layerAt(tab);
+    return l && Array.isArray(l.sections) ? l.sections : [];
+  }
+  readonly property string appName: {
+    var l = layerAt(tab);
+    return l ? layerName(l) : "No window";
+  }
   readonly property var tabs: {
-    var names = []
-    for (var i = 0; i < layers.length; i++) names.push(layerName(layers[i]))
-    names.push("Hyprland")
-    return names
+    var names = [];
+    for (var i = 0; i < layers.length; i++)
+      names.push(layerName(layers[i]));
+    names.push("Desktop");
+    return names;
   }
 
   // Read tab through the same guard the others use. Indexing tabs directly
@@ -81,17 +106,20 @@ Item {
   // while tab is still 2 -- which QML reports as
   // "Unable to assign [undefined] to QString".
   readonly property string currentTabName: {
-    var names = tabs
-    return tab >= 0 && tab < names.length ? String(names[tab] || "") : ""
+    var names = tabs;
+    return tab >= 0 && tab < names.length ? String(names[tab] || "") : "";
   }
 
   // ---- state -----------------------------------------------------------------
 
   function parse(raw) {
     try {
-      return JSON.parse(String(raw || "").trim() || "{}")
+      return JSON.parse(String(raw || "").trim() || "{}");
     } catch (e) {
-      return { status: "failed", error: "Could not read helper output" }
+      return {
+        status: "failed",
+        error: "Could not read helper output"
+      };
     }
   }
 
@@ -99,62 +127,98 @@ Item {
   // on the description, not the key, is what makes the hints survive a rebind.
   function keysFor(label, fallback) {
     for (var i = 0; i < hyprSections.length; i++) {
-      var list = hyprSections[i].shortcuts || []
+      var list = hyprSections[i].shortcuts || [];
       for (var j = 0; j < list.length; j++) {
-        if (String(list[j].action || "") === label) return String(list[j].keys || fallback)
+        if (String(list[j].action || "") === label)
+          return String(list[j].keys || fallback);
       }
     }
-    return fallback
+    return fallback;
   }
 
   function refresh() {
-    if (!active) return
+    if (!active)
+      return;
     // The helper can take a few seconds. Dropping a request that lands mid-call
     // leaves whatever was on screen before, which is how a reopen could show
     // stale content; queue it and run once the current call returns instead.
     if (currentProc.running) {
-      refreshQueued = true
-      return
+      refreshQueued = true;
+      return;
     }
-    loading = true
-    currentProc.command = [helper, "current"]
-    currentProc.running = true
+    loading = true;
+    currentProc.command = [helper, "current"];
+    currentProc.running = true;
+  }
+
+  // Curated section order; keys and action text still come from live Hyprland.
+  // Keep unmatched actions visible instead of guessing a binding or hiding it.
+  function groupDesktopBindings(sections) {
+    var groups = [
+      { title: "Windows: focus", match: /^(Focus on .*window|Reveal active window on top)$/ },
+      { title: "Window groups", match: /group/i },
+      { title: "Desktop workspaces", match: /workspace/i },
+      { title: "Window layout and size", match: /^(Swap window|Move window|Resize window|Expand window|Shrink window|Full screen|Full width|Tiled full screen|Close window|Close all windows|Toggle window|Pop window|Pseudo window|Save window width|Restore window width)/ },
+      { title: "Apps and shortcut help", match: /^(Terminal|Browser|File manager|Herdr|Tmux|Keybindings|Cheat sheet|Omarchy menu|Apps menu|Editor|Obsidian|ChatGPT|Grok|Agent|Email|New email|Calendar|Signal|WhatsApp|Google|Music|YouTube|Docker|Passwords|Omawrite|X$|X Post)/ },
+      { title: "Clipboard and capture", match: /copy|paste|cut|clipboard|screenshot|screenrecord|capture|color picker|OCR/i },
+      { title: "Monitors and system", match: /monitor|display|brightness|audio|volume|mute|track|play|pause|media|keyboard|touchpad|power|lock|idle|battery|nightlight|zoom/i },
+      { title: "Other desktop actions", match: /.*/ }
+    ];
+    for (var g = 0; g < groups.length; g++)
+      groups[g].shortcuts = [];
+    for (var i = 0; i < sections.length; i++) {
+      var shortcuts = sections[i].shortcuts || [];
+      for (var j = 0; j < shortcuts.length; j++) {
+        var shortcut = shortcuts[j];
+        for (var k = 0; k < groups.length; k++) {
+          if (groups[k].match.test(String(shortcut.action || ""))) {
+            groups[k].shortcuts.push(shortcut);
+            break;
+          }
+        }
+      }
+    }
+    return groups.filter(function(group) { return group.shortcuts.length > 0; });
   }
 
   function applyCurrent(raw) {
-    var data = parse(raw)
-    loading = false
-    hyprSections = Array.isArray(data.hyprland) ? data.hyprland : []
-    toggleKeys = keysFor("Cheat sheet", "SUPER SHIFT + K")
-    switchKeys = keysFor("Cheat sheet: next tab", "SUPER SHIFT + BACKSLASH")
-    pageUpKeys = keysFor("Cheat sheet: page up", "SUPER SHIFT + PAGE_UP")
-    pageDownKeys = keysFor("Cheat sheet: page down", "SUPER SHIFT + PAGE_DOWN")
-    var next = []
+    var data = parse(raw);
+    loading = false;
+    hyprSections = groupDesktopBindings(Array.isArray(data.hyprland) ? data.hyprland : []);
+    toggleKeys = keysFor("Cheat sheet", "SUPER SHIFT + K");
+    switchKeys = keysFor("Cheat sheet: next tab", "SUPER SHIFT + BACKSLASH");
+    pageUpKeys = keysFor("Cheat sheet: page up", "SUPER SHIFT + PAGE_UP");
+    pageDownKeys = keysFor("Cheat sheet: page down", "SUPER SHIFT + PAGE_DOWN");
+    var next = [];
     if (Array.isArray(data.layers) && data.layers.length > 0) {
-      for (var i = 0; i < data.layers.length; i++) next.push(toLayer(data.layers[i]))
+      for (var i = 0; i < data.layers.length; i++)
+        next.push(toLayer(data.layers[i]));
     } else if (data.app) {
       // An older helper answers with one app and no layers.
-      next.push(toLayer(data))
+      next.push(toLayer(data));
     }
-    layers = next
+    layers = next;
     // An app met for the first time is looked up in the background; poll until
     // the answer lands so the rail fills in without another keypress.
-    if (pendingIndex() >= 0) pollTimer.start()
-    else pollTimer.stop()
+    if (pendingIndex() >= 0)
+      pollTimer.start();
+    else
+      pollTimer.stop();
 
-    var chain = chainKey()
+    var chain = chainKey();
     if (chain !== lastChainKey) {
-      lastChainKey = chain
-      tabPinned = false
+      lastChainKey = chain;
+      tabPinned = false;
     }
-    if (!tabPinned) tab = defaultTab()
+    if (!tabPinned)
+      tab = defaultTab();
 
-    rebuild()
+    rebuild();
   }
 
   function layerName(entry) {
-    var a = entry && entry.app
-    return a ? String(a.name || a.key) : "No window"
+    var a = entry && entry.app;
+    return a ? String(a.name || a.key) : "No window";
   }
 
   function toLayer(data) {
@@ -164,110 +228,242 @@ Item {
       error: String(data.error || ""),
       source: String(data.source || ""),
       sections: Array.isArray(data.sections) ? data.sections : []
-    }
+    };
   }
 
   function chainKey() {
-    var keys = []
+    var keys = [];
     for (var i = 0; i < layers.length; i++)
-      keys.push(layers[i].app ? String(layers[i].app.key || "") : "")
-    return keys.join(">")
+      keys.push(layers[i].app ? String(layers[i].app.key || "") : "");
+    return keys.join(">");
   }
 
   function pendingIndex() {
     for (var i = 0; i < layers.length; i++)
-      if (layers[i].status === "pending" && layers[i].app) return i
-    return -1
+      if (layers[i].status === "pending" && layers[i].app)
+        return i;
+    return -1;
   }
 
   // An app with no stored shortcuts — or one still being looked up — would
   // leave an empty column, so fall through to the next tab that has something.
   function defaultTab() {
     for (var i = 0; i < layers.length; i++)
-      if (layers[i].sections.length > 0 || layers[i].status === "pending") return i
-    return layers.length
+      if (layers[i].sections.length > 0 || layers[i].status === "pending")
+        return i;
+    return layers.length;
   }
 
   function setTab(index) {
-    tab = (index + tabs.length) % tabs.length
-    tabPinned = true
-    list.contentY = 0
-    rebuild()
+    tab = (index + tabs.length) % tabs.length;
+    tabPinned = true;
+    list.contentY = 0;
+    horizontalList.contentY = 0;
+    rebuild();
   }
 
   // Driven from a Hyprland bind through the shell IPC. The rail never takes
   // keyboard focus, so a global bind is the only way it can hear a keypress.
   // The mouse wheel still works directly — the surface masks no pointer input.
   function switchTab() {
-    setTab(tab + 1)
+    setTab(tab + 1);
   }
 
   // Leave a little overlap between pages so a shortcut never falls in the seam.
   function pageBy(direction) {
-    var step = Math.max(Style.space(40), list.height * 0.9)
-    var maxY = Math.max(0, list.contentHeight - list.height)
-    list.contentY = Math.max(0, Math.min(maxY, list.contentY + direction * step))
+    var view = horizontal ? horizontalList : list;
+    var step = Math.max(Style.space(40), view.height * 0.9);
+    var maxY = Math.max(0, view.contentHeight - view.height);
+    view.contentY = Math.max(0, Math.min(maxY, view.contentY + direction * step));
   }
 
-  function pageUp() { pageBy(-1) }
-  function pageDown() { pageBy(1) }
+  function pageUp() {
+    pageBy(-1);
+  }
+  function pageDown() {
+    pageBy(1);
+  }
 
   function relookup() {
-    if (!showingApp || status === "pending") return
-    Quickshell.execDetached([helper, "lookup", String(app.key), "--force", "--background"])
-    var next = layers.slice()
-    next[tab] = { app: app, status: "pending", error: "", source: source, sections: [] }
-    layers = next
-    rebuild()
-    pollTimer.start()
+    if (!showingApp || status === "pending")
+      return;
+    Quickshell.execDetached([helper, "lookup", String(app.key), "--force", "--background"]);
+    var next = layers.slice();
+    next[tab] = {
+      app: app,
+      status: "pending",
+      error: "",
+      source: source,
+      sections: []
+    };
+    layers = next;
+    rebuild();
+    pollTimer.start();
+  }
+
+  function compactKeys(value) {
+    return String(value || "")
+      .replace(/\b(?:Ctrl|Control)\b/gi, "⌃")
+      .replace(/\b(?:Alt|Mod1)\b/gi, "⌥")
+      .replace(/\bShift\b/gi, "⇧")
+      .replace(/\b(?:Super|Meta|Mod4)\b/gi, "❖")
+      .replace(/\bInsert\b/gi, "Ins")
+      .replace(/\bDelete\b/gi, "Del")
+      .replace(/\b(?:Page[ _-]?Up|PgUp|Prior)\b/gi, "Pg↑")
+      .replace(/\b(?:Page[ _-]?Down|PgDown|Next)\b/gi, "Pg↓")
+      .replace(/\bComma\b/gi, ",")
+      .replace(/\bPeriod\b/gi, ".")
+      .replace(/\bBracketLeft\b/gi, "[")
+      .replace(/\bBracketRight\b/gi, "]")
+      .replace(/\bParenLeft\b/gi, "(")
+      .replace(/\bParenRight\b/gi, ")")
+      .replace(/\bBraceLeft\b/gi, "{")
+      .replace(/\bBraceRight\b/gi, "}")
+      .replace(/\bSemicolon\b/gi, ";")
+      .replace(/\bColon\b/gi, ":")
+      .replace(/\bBackslash\b/gi, "\\")
+      .replace(/\bSlash\b/gi, "/")
+      .replace(/\bMinus\b/gi, "-")
+      .replace(/\bEqual\b/gi, "=")
+      .replace(/\bPlus\b/gi, "+")
+      .replace(/\bTab\b/gi, "⇥")
+      .replace(/\b(?:Enter|Return)\b/gi, "⏎")
+      .replace(/\bBackspace\b/gi, "⌫")
+      .replace(/\b(?:Esc|Escape)\b/gi, "⎋")
+      .replace(/\bLeft\b(?!\s*[⌃⌥⇧❖])/gi, "←")
+      .replace(/\bRight\b(?!\s*[⌃⌥⇧❖])/gi, "→")
+      .replace(/\bUp\b/gi, "↑")
+      .replace(/\bDown\b/gi, "↓")
+      .replace(/([⌃⌥⇧❖])\s*\+\s*/g, "$1")
+      .replace(/([⌃⌥⇧❖])\s+(?=[⌃⌥⇧❖])/g, "$1")
+      .replace(/([⌃⌥⇧❖])(?=\S)/g, "$1\u202f")
+  }
+
+  function compactShortcuts(shortcuts) {
+    var rows = shortcuts.map(function (s) {
+      return {
+        keys: String(s.keys || ""),
+        action: String(s.action || "")
+      };
+    });
+    // Only pair known actions; arbitrary opposite words can change meaning.
+    var pairs = [["Move cursor down", "Move cursor up", "Down / up"], ["Enter directory / open file", "Leave directory (go to parent)", "Enter dir or open file / parent"], ["Jump to top", "Jump to bottom", "Top / bottom"], ["Scroll down half page", "Scroll up half page", "Half page down / up"], ["Scroll down full page", "Scroll up full page", "Page down / up"], ["Back to previous directory", "Forward to next directory", "Previous / next directory"], ["Seek preview down", "Seek preview up", "Preview down / up"]];
+    if (showingApp && app && app.key === "tui:yazi") {
+      for (var p = 0; p < pairs.length; p++) {
+        var pair = pairs[p];
+        var a = rows.findIndex(function (r) {
+          return r.action === pair[0];
+        });
+        var b = rows.findIndex(function (r) {
+          return r.action === pair[1];
+        });
+        if (a < 0 || b < 0)
+          continue;
+        var first = Math.min(a, b);
+        var second = Math.max(a, b);
+        rows[first] = {
+          keys: rows[a].keys + " / " + rows[b].keys,
+          action: pair[2]
+        };
+        rows.splice(second, 1);
+      }
+    }
+    var grouped = [];
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var same = grouped.findIndex(function (r) {
+        return r.action === row.action && row.action !== "";
+      });
+      if (same >= 0)
+        grouped[same].keys += " / " + row.keys;
+      else
+        grouped.push(row);
+    }
+    return grouped;
+  }
+
+  function visibleShortcuts(shortcuts) {
+    if (!hideXf86Keys)
+      return shortcuts;
+    var visible = [];
+    for (var i = 0; i < shortcuts.length; i++) {
+      var shortcut = shortcuts[i];
+      var keys = String(shortcut.keys || "").split(/\s+\/\s+/).filter(function(alternative) {
+        return !/\bXF86[A-Za-z0-9_]+\b/i.test(alternative);
+      }).join(" / ");
+      if (keys !== "")
+        visible.push({ keys: keys, action: String(shortcut.action || "") });
+    }
+    return visible;
   }
 
   function rebuild() {
-    rowsModel.clear()
-    var sections = showingApp ? appSections : hyprSections
+    rowsModel.clear();
+    var sections = showingApp ? appSections : hyprSections;
+    var blocks = [];
     for (var i = 0; i < sections.length; i++) {
-      var section = sections[i] || {}
-      var shortcuts = Array.isArray(section.shortcuts) ? section.shortcuts : []
-      if (shortcuts.length === 0) continue
-      rowsModel.append({ header: true, title: String(section.title || ""), keys: "", action: "" })
+      var section = sections[i] || {};
+      var shortcuts = Array.isArray(section.shortcuts) ? section.shortcuts : [];
+      shortcuts = compactShortcuts(visibleShortcuts(shortcuts));
+      if (shortcuts.length === 0)
+        continue;
+      blocks.push({ title: String(section.title || ""), shortcuts: shortcuts });
+      rowsModel.append({
+        header: true,
+        title: String(section.title || ""),
+        keys: "",
+        action: ""
+      });
       for (var j = 0; j < shortcuts.length; j++) {
-        var s = shortcuts[j] || {}
+        var s = shortcuts[j] || {};
         rowsModel.append({
           header: false,
           title: "",
           keys: String(s.keys || ""),
           action: String(s.action || "")
-        })
+        });
       }
     }
+    horizontalSections = blocks;
   }
 
   function statusText() {
-    if (loading) return "Reading…"
-    if (status === "pending") return "Looking up with Claude…"
-    if (status === "failed") return errorText !== "" ? errorText : "Lookup failed"
-    if (!showingApp) return hyprSections.length === 0 ? "No bindings found" : "Your Hyprland bindings"
-    if (!app) return "Nothing focused"
-    if (status === "missing") return "No shortcuts stored yet"
-    var key = String(app.key || "")
-    if (app.kind === "web") return "Web app · " + key.replace(/^web:/, "")
-    if (app.kind === "tui") return "In terminal · " + key.replace(/^tui:/, "")
-    return "Application"
+    if (loading)
+      return "Reading…";
+    if (status === "pending")
+      return "Looking up with Claude…";
+    if (status === "failed")
+      return errorText !== "" ? errorText : "Lookup failed";
+    if (!showingApp)
+      return hyprSections.length === 0 ? "No bindings found" : "Your desktop shortcuts";
+    if (!app)
+      return "Nothing focused";
+    if (status === "missing")
+      return "No shortcuts stored yet";
+    var key = String(app.key || "");
+    if (app.kind === "web")
+      return "Web app · " + key.replace(/^web:/, "");
+    if (app.kind === "tui")
+      return "In terminal · " + key.replace(/^tui:/, "");
+    return "Application";
   }
 
-  Component.onCompleted: if (active) herdrEvents.connected = true
+  Component.onCompleted: if (active)
+    herdrEvents.connected = true
 
   onActiveChanged: {
-    herdrEvents.connected = active
+    herdrEvents.connected = active;
     if (active) {
-      refresh()
+      refresh();
     } else {
-      pollTimer.stop()
-      refreshQueued = false
+      pollTimer.stop();
+      refreshQueued = false;
     }
   }
 
-  ListModel { id: rowsModel }
+  ListModel {
+    id: rowsModel
+  }
 
   Process {
     id: currentProc
@@ -278,15 +474,16 @@ Item {
     stderr: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
-        var line = String(text).trim()
-        if (line !== "") console.warn("ntw.cheatsheet: " + line)
+        var line = String(text).trim();
+        if (line !== "")
+          console.warn("ntw.cheatsheet: " + line);
       }
     }
     onExited: {
-      root.loading = false
+      root.loading = false;
       if (root.refreshQueued) {
-        root.refreshQueued = false
-        root.refresh()
+        root.refreshQueued = false;
+        root.refresh();
       }
     }
   }
@@ -296,7 +493,8 @@ Item {
   Connections {
     target: ToplevelManager
     function onActiveToplevelChanged() {
-      if (root.active) focusDebounce.restart()
+      if (root.active)
+        focusDebounce.restart();
     }
   }
 
@@ -312,21 +510,27 @@ Item {
   // through the same debounce as a focus change. Connected only while the
   // rail is on screen, and retried while herdr's server is not running.
   readonly property string herdrSocketPath: {
-    var configured = String(Quickshell.env("HERDR_SOCKET_PATH") || "")
-    if (configured !== "") return configured
-    return String(Quickshell.env("HOME") || "") + "/.config/herdr/herdr.sock"
+    var configured = String(Quickshell.env("HERDR_SOCKET_PATH") || "");
+    if (configured !== "")
+      return configured;
+    return String(Quickshell.env("HOME") || "") + "/.config/herdr/herdr.sock";
   }
 
   Socket {
     id: herdrEvents
     path: root.herdrSocketPath
     parser: SplitParser {
-      onRead: function(line) {
-        var message = null
-        try { message = JSON.parse(line) } catch (e) { return }
+      onRead: function (line) {
+        var message = null;
+        try {
+          message = JSON.parse(line);
+        } catch (e) {
+          return;
+        }
         if (message && message.error)
-          console.warn("ntw.cheatsheet: herdr refused the event subscription: " + JSON.stringify(message.error))
-        if (message && message.event && root.active) focusDebounce.restart()
+          console.warn("ntw.cheatsheet: herdr refused the event subscription: " + JSON.stringify(message.error));
+        if (message && message.event && root.active)
+          focusDebounce.restart();
       }
     }
     onConnectionStateChanged: {
@@ -334,21 +538,34 @@ Item {
         write(JSON.stringify({
           id: "ntw.cheatsheet",
           method: "events.subscribe",
-          params: { subscriptions: [
-            { type: "workspace.focused" },
-            { type: "tab.focused" },
-            { type: "pane.focused" },
-            { type: "pane.agent_detected" },
-            { type: "pane.exited" }
-          ] }
-        }) + "\n")
-        flush()
+          params: {
+            subscriptions: [
+              {
+                type: "workspace.focused"
+              },
+              {
+                type: "tab.focused"
+              },
+              {
+                type: "pane.focused"
+              },
+              {
+                type: "pane.agent_detected"
+              },
+              {
+                type: "pane.exited"
+              }
+            ]
+          }
+        }) + "\n");
+        flush();
       } else if (root.active) {
-        herdrReconnect.start()
+        herdrReconnect.start();
       }
     }
-    onError: function(error) {
-      if (root.active) herdrReconnect.start()
+    onError: function (error) {
+      if (root.active)
+        herdrReconnect.start();
     }
   }
 
@@ -356,9 +573,10 @@ Item {
     id: herdrReconnect
     interval: 5000
     onTriggered: {
-      if (!root.active || herdrEvents.connected) return
-      herdrEvents.connected = false
-      herdrEvents.connected = true
+      if (!root.active || herdrEvents.connected)
+        return;
+      herdrEvents.connected = false;
+      herdrEvents.connected = true;
     }
   }
 
@@ -367,8 +585,23 @@ Item {
     interval: 2000
     repeat: true
     onTriggered: {
-      if (!root.active) { stop(); return }
-      root.refresh()
+      if (!root.active) {
+        stop();
+        return;
+      }
+      root.refresh();
+    }
+  }
+
+  Process {
+    command: ["/usr/bin/cat", "/etc/hostname"]
+    running: true
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        root.hideXf86Keys = String(text).trim() === "omarchy-main";
+        root.rebuild();
+      }
     }
   }
 
@@ -376,95 +609,134 @@ Item {
 
   Column {
     anchors.fill: parent
-    spacing: Style.spacing.sm
+    spacing: root.horizontal ? Style.space(2) : Style.spacing.sm
 
-    // Header: which app this is for, and what state the lookup is in.
+    // In top/bottom mode the title and tabs share one compact header row.
     Item {
       width: parent.width
-      height: headerColumn.implicitHeight
+      height: root.horizontal ? Math.max(headerTitle.height, tabStrip.height) : headerTitle.height + Style.spacing.sm + tabStrip.height
+      Item {
+        id: headerTitle
+        width: root.horizontal ? Math.min(Style.space(220), parent.width * 0.25) : parent.width
+        height: headerColumn.implicitHeight
 
-      Column {
-        id: headerColumn
-        width: parent.width
-        spacing: Style.space(2)
-
-        Text {
+        Column {
+          id: headerColumn
           width: parent.width
-          textFormat: Text.PlainText
-          text: root.currentTabName
-          color: root.foreground
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.body
-          font.bold: true
-          elide: Text.ElideRight
+          spacing: Style.space(2)
+
+          Text {
+            width: parent.width
+            textFormat: Text.PlainText
+            text: root.currentTabName
+            color: root.foreground
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.body
+            font.bold: true
+            elide: Text.ElideRight
+          }
+
+          Text {
+            width: parent.width
+            textFormat: Text.PlainText
+            text: root.statusText()
+            color: root.status === "failed" ? Color.urgent : root.foreground
+            opacity: root.status === "failed" ? 0.9 : 0.55
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
+            elide: Text.ElideRight
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+          }
         }
 
-        Text {
-          width: parent.width
-          textFormat: Text.PlainText
-          text: root.statusText()
-          color: root.status === "failed" ? Color.urgent : root.foreground
-          opacity: root.status === "failed" ? 0.9 : 0.55
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.caption
-          elide: Text.ElideRight
-          wrapMode: Text.WordWrap
-          maximumLineCount: 2
+        MouseArea {
+          anchors.fill: parent
+          cursorShape: Qt.PointingHandCursor
+          acceptedButtons: Qt.LeftButton | Qt.RightButton
+          // Left cycles through the tabs, right forces a fresh lookup.
+          onClicked: function (mouse) {
+            if (mouse.button === Qt.RightButton)
+              root.relookup();
+            else
+              root.setTab(root.tab + 1);
+          }
+        }
+      }
+      Row {
+        id: tabStrip
+        x: root.horizontal ? headerTitle.width + Style.space(12) : 0
+        y: root.horizontal ? Math.max(0, (headerTitle.height - height) / 2) : headerTitle.height + Style.spacing.sm
+        width: root.horizontal ? parent.width - x : parent.width
+        spacing: Style.space(4)
+
+        Repeater {
+          model: root.tabs
+          delegate: Rectangle {
+            required property var modelData
+            required property int index
+            width: Math.min(root.horizontal ? Style.space(180) : tabStrip.width, (tabStrip.width - tabStrip.spacing * (root.tabs.length - 1)) / root.tabs.length)
+            height: Math.max(Style.space(22), Style.font.caption + Style.space(10))
+            radius: Style.cornerRadius > 0 ? height / 2 : 0
+            color: root.tab === index ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.22) : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
+            border.width: root.tab === index ? 1 : 0
+            border.color: root.accent
+
+            Text {
+              anchors.centerIn: parent
+              width: parent.width - Style.space(8)
+              textFormat: Text.PlainText
+              text: String(parent.modelData)
+              color: root.foreground
+              opacity: root.tab === parent.index ? 1.0 : 0.6
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.caption
+              horizontalAlignment: Text.AlignHCenter
+              elide: Text.ElideRight
+            }
+
+            MouseArea {
+              anchors.fill: parent
+              cursorShape: Qt.PointingHandCursor
+              onClicked: root.setTab(parent.index)
+            }
+          }
         }
       }
 
-      MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        // Left cycles through the tabs, right forces a fresh lookup.
-        onClicked: function(mouse) {
-          if (mouse.button === Qt.RightButton) root.relookup()
-          else root.setTab(root.tab + 1)
+    }
+
+    Row {
+      visible: root.dockEdge !== ""
+      height: visible ? implicitHeight : 0
+      spacing: Style.space(8)
+      Repeater {
+        model: ["right", "top", "bottom"]
+        delegate: Text {
+          required property string modelData
+          text: modelData
+          color: root.dockEdge === modelData ? root.accent : root.foreground
+          opacity: root.dockEdge === modelData ? 1 : 0.6
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.caption
+          MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.dockRequested(parent.modelData)
+          }
         }
       }
     }
 
-    // Tab strip. Few enough entries that a row of pills reads better than a
-    // selector, and they share the rail's width evenly.
-    Row {
+    Text {
       width: parent.width
-      spacing: Style.space(4)
-
-      Repeater {
-        model: root.tabs
-        delegate: Rectangle {
-          required property var modelData
-          required property int index
-          width: (root.width - Style.space(4) * (root.tabs.length - 1)) / root.tabs.length
-          height: Math.max(Style.space(22), Style.font.caption + Style.space(10))
-          radius: Style.cornerRadius > 0 ? height / 2 : 0
-          color: root.tab === index
-            ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.22)
-            : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
-          border.width: root.tab === index ? 1 : 0
-          border.color: root.accent
-
-          Text {
-            anchors.centerIn: parent
-            width: parent.width - Style.space(8)
-            textFormat: Text.PlainText
-            text: String(parent.modelData)
-            color: root.foreground
-            opacity: root.tab === parent.index ? 1.0 : 0.6
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-            horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
-          }
-
-          MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.setTab(parent.index)
-          }
-        }
-      }
+      text: "⌃ Ctrl · ⌥ Alt · ⇧ Shift · ❖ Super · ⇥ Tab · ⏎ Return · ⌫ Backspace · ⎋ Esc"
+      textFormat: Text.PlainText
+      color: root.foreground
+      opacity: 0.55
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.caption
+      wrapMode: Text.WordWrap
     }
 
     // The rail's own keys, spelled out under the tabs. Nothing else on screen
@@ -474,13 +746,27 @@ Item {
     Column {
       width: parent.width
       spacing: Style.space(1)
+      visible: !root.horizontal
+      height: visible ? implicitHeight : 0
 
       Repeater {
         model: [
-          { keys: root.switchKeys, label: "switch" },
-          { keys: root.pageDownKeys, label: "page down" },
-          { keys: root.pageUpKeys, label: "page up" },
-          { keys: root.toggleKeys, label: "close" }
+          {
+            keys: root.switchKeys,
+            label: "switch"
+          },
+          {
+            keys: root.pageDownKeys,
+            label: "page down"
+          },
+          {
+            keys: root.pageUpKeys,
+            label: "page up"
+          },
+          {
+            keys: root.toggleKeys,
+            label: "close"
+          }
         ]
         delegate: Item {
           required property var modelData
@@ -492,7 +778,7 @@ Item {
             id: hintKeys
             anchors.left: parent.left
             textFormat: Text.PlainText
-            text: String(parent.modelData.keys)
+            text: root.compactKeys(parent.modelData.keys)
             color: root.foreground
             opacity: 0.55
             font.family: Style.font.monoFamily || root.fontFamily
@@ -516,90 +802,211 @@ Item {
       }
     }
 
-    // The list. A 10%-wide rail has no room for a keys column beside an action
-    // column, so each shortcut stacks: key chip, then what it does under it.
-    ListView {
-      id: list
+    // Compact keys and actions share a row; both wrap in a narrow rail.
+    Item {
       width: parent.width
       height: parent.height - y
-      clip: true
-      spacing: Style.space(2)
-      model: rowsModel
-      boundsBehavior: Flickable.StopAtBounds
 
-      delegate: Item {
-        required property var model
-        width: ListView.view ? ListView.view.width : 0
-        height: model.header ? headerLabel.implicitHeight + Style.space(10) : rowColumn.implicitHeight + Style.space(6)
+      ListView {
+        id: list
+        visible: !root.horizontal
+        width: parent.width
+        height: parent.height
+        clip: true
+        spacing: Style.space(1)
+        model: rowsModel
+        boundsBehavior: Flickable.StopAtBounds
 
-        Text {
-          id: headerLabel
-          visible: parent.model.header
-          anchors.left: parent.left
-          anchors.right: parent.right
-          anchors.bottom: parent.bottom
-          anchors.bottomMargin: Style.space(2)
-          textFormat: Text.PlainText
-          text: String(parent.model.title).toUpperCase()
-          color: root.accent
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.caption
-          font.bold: true
-          elide: Text.ElideRight
-        }
-
-        Column {
-          id: rowColumn
-          visible: !parent.model.header
-          anchors.left: parent.left
-          anchors.right: parent.right
-          anchors.verticalCenter: parent.verticalCenter
-          spacing: Style.space(1)
-
-          Rectangle {
-            width: Math.min(parent.width, keysLabel.implicitWidth + Style.space(10))
-            height: keysLabel.implicitHeight + Style.space(4)
-            radius: Math.round(Style.cornerRadius / 2)
-            color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.10)
-
-            Text {
-              id: keysLabel
-              anchors.centerIn: parent
-              width: parent.width - Style.space(10)
-              textFormat: Text.PlainText
-              text: String(rowColumn.parent.model.keys)
-              color: root.foreground
-              font.family: Style.font.monoFamily || root.fontFamily
-              font.pixelSize: Style.font.caption
-              elide: Text.ElideRight
-            }
-          }
+        delegate: Item {
+          required property var model
+          width: ListView.view ? ListView.view.width : 0
+          height: model.header ? headerLabel.implicitHeight + Style.space(8) : rowColumn.implicitHeight + Style.space(3)
 
           Text {
-            width: parent.width
+            id: headerLabel
+            visible: parent.model.header
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Style.space(2)
             textFormat: Text.PlainText
-            text: String(rowColumn.parent.model.action)
-            color: root.foreground
-            opacity: 0.72
+            text: String(parent.model.title).toUpperCase()
+            color: root.accent
             font.family: root.fontFamily
             font.pixelSize: Style.font.caption
-            wrapMode: Text.WordWrap
-            maximumLineCount: 3
+            font.bold: true
             elide: Text.ElideRight
+          }
+
+          Item {
+            id: rowColumn
+            visible: !parent.model.header
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            implicitHeight: Math.max(keyChip.height, actionLabel.implicitHeight + Style.space(2))
+
+            Rectangle {
+              id: keyChip
+              width: Math.min(parent.width * 0.45, keysLabel.implicitWidth + Style.space(8))
+              height: keysLabel.contentHeight + Style.space(4)
+              radius: Math.round(Style.cornerRadius / 2)
+              color: "transparent"
+              border.width: 0
+              border.color: "transparent"
+
+              KeyCombo {
+                id: keysLabel
+                anchors.centerIn: parent
+                width: parent.width - Style.space(8)
+                text: root.compactKeys(rowColumn.parent.model.keys)
+                color: root.foreground
+                fontFamily: Style.font.monoFamily || root.fontFamily
+                fontSize: Style.font.caption
+                symbolSize: Style.font.caption + Style.space(2)
+                returnSize: Style.font.caption + Style.space(4)
+                returnOffset: Style.space(2)
+              }
+            }
+
+            Text {
+              id: actionLabel
+              anchors.left: keyChip.right
+              anchors.leftMargin: Style.space(5)
+              anchors.right: parent.right
+              anchors.top: parent.top
+              anchors.topMargin: Style.space(2)
+              textFormat: Text.PlainText
+              text: String(rowColumn.parent.model.action)
+              color: root.foreground
+              opacity: 0.72
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.caption
+              wrapMode: Text.WordWrap
+            }
+          }
+        }
+
+        // Empty state doubles as the pending state: a first-time app shows this
+        // until the background lookup writes its file.
+        Text {
+          anchors.centerIn: parent
+          width: parent.width - Style.space(12)
+          visible: rowsModel.count === 0
+          textFormat: Text.PlainText
+          text: root.loading || root.status === "pending" ? "…" : (root.tab === 0 && !root.app ? "Focus a window" : "Nothing to show")
+          color: root.foreground
+          opacity: 0.45
+          horizontalAlignment: Text.AlignHCenter
+          wrapMode: Text.WordWrap
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.caption
+        }
+      }
+
+      Flickable {
+        id: horizontalList
+        visible: root.horizontal
+        width: parent.width
+        height: parent.height
+        clip: true
+        contentWidth: width
+        contentHeight: sectionBlocks.implicitHeight
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
+
+        Flow {
+          id: sectionBlocks
+          width: horizontalList.width
+          flow: Flow.LeftToRight
+          spacing: Style.space(18)
+
+          Repeater {
+            model: root.horizontalSections
+            delegate: Item {
+              id: sectionBlock
+              required property var modelData
+              width: Math.min(Style.space(280), sectionBlocks.width)
+              height: sectionHeading.height + Style.space(3) + sectionColumn.implicitHeight
+
+              Text {
+                id: sectionHeading
+                width: parent.width
+                text: String(sectionBlock.modelData.title).toUpperCase()
+                textFormat: Text.PlainText
+                color: root.accent
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+                font.bold: true
+                elide: Text.ElideRight
+              }
+
+              // Wrap complete section blocks across the panel. Their content
+              // stays vertical, so paging and the wheel both move up/down.
+              Column {
+                id: sectionColumn
+                anchors.top: sectionHeading.bottom
+                anchors.topMargin: Style.space(3)
+                anchors.left: parent.left
+                width: sectionBlock.width
+                spacing: Style.space(2)
+
+                Repeater {
+                  model: sectionBlock.modelData.shortcuts
+                  delegate: Item {
+                    id: shortcutRow
+                    required property var modelData
+                    width: sectionColumn.width
+                    height: Math.max(horizontalKeys.height, horizontalAction.implicitHeight)
+
+                    Rectangle {
+                      id: horizontalKeys
+                      width: Math.min(parent.width * 0.45, horizontalKeyLabel.implicitWidth + Style.space(8))
+                      height: horizontalKeyLabel.contentHeight + Style.space(2)
+                      radius: Math.round(Style.cornerRadius / 2)
+                      color: "transparent"
+                      border.width: 0
+                      border.color: "transparent"
+                      KeyCombo {
+                        id: horizontalKeyLabel
+                        anchors.centerIn: parent
+                        width: parent.width - Style.space(8)
+                        text: root.compactKeys(shortcutRow.modelData.keys)
+                        color: root.foreground
+                        fontFamily: Style.font.monoFamily || root.fontFamily
+                        fontSize: Style.font.caption
+                        symbolSize: Style.font.caption + Style.space(2)
+                        returnSize: Style.font.caption + Style.space(4)
+                        returnOffset: Style.space(2)
+                      }
+                    }
+                    Text {
+                      id: horizontalAction
+                      anchors.left: horizontalKeys.right
+                      anchors.leftMargin: Style.space(5)
+                      anchors.right: parent.right
+                      text: String(shortcutRow.modelData.action)
+                      textFormat: Text.PlainText
+                      color: root.foreground
+                      opacity: 0.72
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.caption
+                      wrapMode: Text.WordWrap
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
 
-      // Empty state doubles as the pending state: a first-time app shows this
-      // until the background lookup writes its file.
       Text {
-        anchors.centerIn: parent
+        anchors.centerIn: horizontalList
         width: parent.width - Style.space(12)
-        visible: rowsModel.count === 0
+        visible: root.horizontal && root.horizontalSections.length === 0
+        text: root.loading || root.status === "pending" ? "…" : (root.tab === 0 && !root.app ? "Focus a window" : "Nothing to show")
         textFormat: Text.PlainText
-        text: root.loading || root.status === "pending"
-          ? "…"
-          : (root.tab === 0 && !root.app ? "Focus a window" : "Nothing to show")
         color: root.foreground
         opacity: 0.45
         horizontalAlignment: Text.AlignHCenter

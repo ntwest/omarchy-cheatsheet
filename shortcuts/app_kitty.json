@@ -1,0 +1,37 @@
+{
+  "key": "app:kitty",
+  "name": "Kitty",
+  "source": "user",
+  "sections": [
+    {"title": "Clipboard", "shortcuts": [
+      {"keys": "Ctrl + Shift + C", "action": "Copy selection to clipboard"},
+      {"keys": "Ctrl + Shift + V", "action": "Paste from clipboard"},
+      {"keys": "Ctrl + Shift + S", "action": "Paste primary selection"}
+    ]},
+    {"title": "Scrollback", "shortcuts": [
+      {"keys": "Ctrl + Shift + Up / Down", "action": "Scroll one line"},
+      {"keys": "Ctrl + Shift + Page Up / Page Down", "action": "Scroll one page"},
+      {"keys": "Ctrl + Shift + Home / End", "action": "Scroll to top / bottom"},
+      {"keys": "Ctrl + Shift + H", "action": "Show scrollback in pager"},
+      {"keys": "Ctrl + Shift + G", "action": "Show last command output"},
+      {"keys": "Ctrl + Shift + /", "action": "Search scrollback"},
+      {"keys": "Ctrl + Shift + Z / X", "action": "Previous / next shell prompt"}
+    ]},
+    {"title": "Windows and tabs", "shortcuts": [
+      {"keys": "Ctrl + Shift + Enter", "action": "New Kitty window"},
+      {"keys": "Ctrl + Shift + N", "action": "New OS window"},
+      {"keys": "Ctrl + Shift + W", "action": "Close Kitty window"},
+      {"keys": "Ctrl + Shift + T", "action": "New Kitty tab"},
+      {"keys": "Ctrl + Shift + Q", "action": "Close Kitty tab"},
+      {"keys": "Ctrl + Shift + Right / Left", "action": "Next / previous Kitty tab"},
+      {"keys": "Ctrl + Shift + L", "action": "Next Kitty layout"}
+    ]},
+    {"title": "Font and tools", "shortcuts": [
+      {"keys": "Ctrl + Shift + = / -", "action": "Increase / decrease font size"},
+      {"keys": "Ctrl + Shift + Backspace", "action": "Reset font size"},
+      {"keys": "Ctrl + Shift + E", "action": "Open URL hints"},
+      {"keys": "Ctrl + Shift + U", "action": "Unicode input"},
+      {"keys": "Ctrl + Shift + F5", "action": "Reload Kitty config"}
+    ]}
+  ]
+}

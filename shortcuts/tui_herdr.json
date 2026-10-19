@@ -1,0 +1,105 @@
+{
+  "key": "tui:herdr",
+  "name": "Herdr",
+  "source": "user",
+  "sections": [
+    {
+      "title": "Tabs: direct keys",
+      "shortcuts": [
+        {
+          "keys": "Alt + Left / Alt + Right",
+          "action": "Previous / next Herdr tab"
+        },
+        {
+          "keys": "Alt + 1–9",
+          "action": "Select Herdr tab 1–9"
+        },
+        {
+          "keys": "Alt + Shift + Left / Right",
+          "action": "Move Herdr tab left / right"
+        }
+      ]
+    },
+    {
+      "title": "Workspaces: direct keys",
+      "shortcuts": [
+        {
+          "keys": "Alt + Up / Alt + Down",
+          "action": "Previous / next Herdr workspace"
+        },
+        {
+          "keys": "Alt + Shift + Up / Down",
+          "action": "Reorder Herdr workspace with local helper"
+        }
+      ]
+    },
+    {
+      "title": "Panes: direct keys",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Alt + Arrows",
+          "action": "Focus pane in that direction"
+        },
+        {
+          "keys": "Ctrl + Alt + Shift + Arrows",
+          "action": "Resize pane in that direction"
+        },
+        {
+          "keys": "Alt + Enter",
+          "action": "Split horizontally"
+        },
+        {
+          "keys": "Alt + Shift + Enter",
+          "action": "Split vertically"
+        },
+        {
+          "keys": "Alt + Esc",
+          "action": "Close pane; current config has no close confirmation"
+        }
+      ]
+    },
+    {
+      "title": "Help and optional prefix commands",
+      "shortcuts": [
+        {
+          "keys": "F1",
+          "action": "Herdr help; takes priority over application F1"
+        },
+        {
+          "keys": "Ctrl + Space then ?",
+          "action": "Herdr help"
+        },
+        {
+          "keys": "Ctrl + Space then c / k / r",
+          "action": "New / close / rename Herdr tab"
+        },
+        {
+          "keys": "Ctrl + Space then Shift+C / Shift+K / Shift+R",
+          "action": "New / close / rename Herdr workspace"
+        },
+        {
+          "keys": "Ctrl + Space then z",
+          "action": "Zoom / restore pane"
+        },
+        {
+          "keys": "Ctrl + Space then [",
+          "action": "Copy mode"
+        },
+        {
+          "keys": "Ctrl + Space then d",
+          "action": "Detach client; preserve session"
+        },
+        {
+          "keys": "Ctrl + Space then q",
+          "action": "Reload configuration"
+        }
+      ]
+    }
+  ],
+  "verifiedAgainst": [
+    "selected Yazi profile 2026.10.18-file-manager.1 and pinned native 26.9.1 keymap",
+    "/home/ntw/.config/herdr/config.toml",
+    "/home/ntw/.config/foot/foot.ini"
+  ],
+  "updatedAt": "2026-10-18"
+}
