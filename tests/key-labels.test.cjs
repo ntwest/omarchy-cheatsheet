@@ -33,9 +33,9 @@ test('alternative separator stays outside caps without losing literal slash keys
   assert.equal(tokenize(compact('Ctrl + /')).at(-1).separator, false);
 });
 
-test('sequential keys remain separate and then is a separator', () => {
+test('sequential keys remain separate and prefix release uses an unboxed comma', () => {
   assert.deepEqual(tokenize('g b').filter(p => !p.gap).map(p => p.label), ['g', 'b']);
-  assert.equal(tokenize('Space then c').find(p => p.label === 'then').separator, true);
+  assert.ok(tokenize('Space then c').some(p => p.label === ',' && p.separator));
 });
 
 test('punctuation key names become their literal symbols', () => {
@@ -81,4 +81,19 @@ test('legacy alternatives also use tight vertical lines and a modifier gap', () 
   assert.equal(parts[line - 1].gap, false);
   assert.equal(parts[line + 1].gap, false);
   assert.equal(tokenize(compact('Ctrl + /')).at(-1).separator, false);
+});
+
+test('prefix release comma remains distinct from a literal comma key', () => {
+  const parts = tokenize(compact('Ctrl + Space then ,')).filter(p => !p.gap);
+  assert.deepEqual(parts.map(p => [p.label, p.separator]), [
+    ['⌃', false], ['Space', false], [',', true], [',', false],
+  ]);
+  assert.equal(tokenize(compact('Alt + ,')).at(-1).separator, false);
+});
+
+test('prefix release comma attaches to its chord and keeps a gap before the next key', () => {
+  const parts = tokenize('Space then Q');
+  const comma = parts.findIndex(p => p.label === ',' && p.separator);
+  assert.equal(parts[comma - 1].gap, false);
+  assert.equal(parts[comma + 1].gap, true);
 });

@@ -40,14 +40,22 @@ Item {
           !/^[⌃⌥⇧❖]$/.test(labels[index + 1] || ""))
         label = " ";
       return {
-        label: alternative ? "|" : label,
+        label: label === "then" ? "," : alternative ? "|" : label,
         gap: /^\s+$/.test(label),
         separator: label === "then" || alternative
       };
     }).filter(function(token, index, tokens) {
       return !token.gap || !((tokens[index - 1] && tokens[index - 1].label === "|" && tokens[index - 1].separator) ||
-        (tokens[index + 1] && tokens[index + 1].label === "|" && tokens[index + 1].separator));
+        (tokens[index + 1] && tokens[index + 1].separator &&
+          (tokens[index + 1].label === "|" || tokens[index + 1].label === ",")));
     });
+  }
+  function tokenWidth(token) {
+    if (token.gap)
+      return token.label === "\u202f" ? 0 : 3;
+    var fontMetrics = token.label === "⏎" ? returnMetrics :
+      /^[⌃⌥⇧❖⇥⌫⎋←↑↓→]$/.test(token.label) ? symbolMetrics : textMetrics;
+    return Math.ceil(fontMetrics.advanceWidth(token.label)) + (token.separator ? 0 : 4);
   }
   readonly property var tokens: keyTokens(text)
   readonly property real contentHeight: flow.implicitHeight
@@ -59,11 +67,9 @@ Item {
     // Measure the tokens directly so their initial width cannot stay at zero.
     for (var i = 0; i < tokens.length; i++) {
       var token = tokens[i]
-      var tokenWidth = token.gap ? (token.label === "\u202f" ? 0 : 3) :
-        Math.ceil((token.label === "⏎" ? returnMetrics :
-          /^[⌃⌥⇧❖⇥⌫⎋←↑↓→]$/.test(token.label) ? symbolMetrics : textMetrics).advanceWidth(token.label)) + (token.separator ? 0 : 4)
-      if (tokenWidth > 0) {
-        total += tokenWidth
+      var measuredWidth = root.tokenWidth(token)
+      if (measuredWidth > 0) {
+        total += measuredWidth
         count++
       }
     }
@@ -109,7 +115,7 @@ Item {
         readonly property bool grouping: separator && (modelData.label === "(" || modelData.label === ")")
         readonly property bool isReturn: modelData.label === "⏎"
         readonly property bool symbol: /^[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]$/.test(modelData.label)
-        implicitWidth: gap ? (modelData.label === "\u202f" ? 0 : 3) : label.implicitWidth + (separator ? 0 : 4)
+        implicitWidth: root.tokenWidth(modelData)
         width: Math.min(implicitWidth, flow.width)
         height: Math.max(metrics.height, label.implicitHeight) + (gap || separator ? 0 : 2)
         Rectangle {
