@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../.."
+import "../../ShortcutTransforms.js" as Shortcuts
 
 TestCase {
   name: "KeyCombo"
@@ -43,5 +44,45 @@ TestCase {
       }
     }
     verify(count >= 3);
+  }
+
+  function test_key_tokens_data() {
+    return [
+      { tag: "modifier and page", text: "Ctrl + Page Up", labels: ["⌃", "Pg↑"], separators: [] },
+      { tag: "slash alternatives", text: "/ / ?", labels: ["/", "|", "?"], separators: ["|"] },
+      { tag: "literal slash chord", text: "Ctrl + /", labels: ["⌃", "/"], separators: [] },
+      { tag: "sequence", text: "g b", labels: ["g", "b"], separators: [] },
+      { tag: "prefix", text: "Space then c", labels: ["Space", ",", "c"], separators: [","] },
+      { tag: "plus", text: "Ctrl + plus / minus", labels: ["⌃", "+", "|", "-"], separators: ["|"] },
+      { tag: "choices", text: "Ctrl + Alt + (T/R/W)", labels: ["⌃", "⌥", "T", "|", "R", "|", "W"], separators: ["|", "|"] },
+      { tag: "page choices", text: "Ctrl + Alt + (PageUp/PageDown)", labels: ["⌃", "⌥", "Pg↑", "|", "Pg↓"], separators: ["|"] },
+      { tag: "parenthesis left", text: "(", labels: ["("], separators: [] },
+      { tag: "parenthesis right", text: ")", labels: [")"], separators: [] },
+      { tag: "brace left", text: "{", labels: ["{"], separators: [] },
+      { tag: "brace right", text: "}", labels: ["}"], separators: [] },
+      { tag: "legacy alternatives", text: "Ctrl + Alt + [ / ]", labels: ["⌃", "⌥", "[", "|", "]"], separators: ["|"] },
+      { tag: "prefix and literal comma", text: "Ctrl + Space then ,", labels: ["⌃", "Space", ",", ","], separators: [","] },
+      { tag: "comma chord", text: "Alt + ,", labels: ["⌥", ","], separators: [] }
+    ];
+  }
+
+  function test_key_tokens(data) {
+    var combo = createTemporaryObject(comboComponent, this, { text: Shortcuts.compactKeys(data.text) });
+    verify(combo !== null);
+    var tokens = combo.tokens.filter(function(token) { return !token.gap; });
+    compare(tokens.map(function(token) { return token.label; }), data.labels);
+    compare(tokens.filter(function(token) { return token.separator; }).map(function(token) { return token.label; }), data.separators);
+  }
+
+  function test_prefix_and_alternative_spacing() {
+    var combo = createTemporaryObject(comboComponent, this, { text: "Space then Q" });
+    var comma = combo.tokens.findIndex(function(token) { return token.label === "," && token.separator; });
+    verify(!combo.tokens[comma - 1].gap);
+    verify(combo.tokens[comma + 1].gap);
+    combo.text = Shortcuts.compactKeys("Ctrl + Alt + [ / ]");
+    verify(combo.tokens.some(function(token) { return token.gap && token.label === " "; }));
+    var line = combo.tokens.findIndex(function(token) { return token.label === "|"; });
+    verify(!combo.tokens[line - 1].gap);
+    verify(!combo.tokens[line + 1].gap);
   }
 }

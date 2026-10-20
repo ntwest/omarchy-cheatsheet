@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
-import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Standalone shortcut panel, docked right, top or bottom.
@@ -26,10 +26,10 @@ Item {
   property real heightFraction: 0.25
   // Fraction of the screen the rail takes, clamped to something readable.
   property real widthFraction: 0.10
-  readonly property int minWidth: Style.space(210)
-  readonly property int maxWidth: Style.space(420)
+  readonly property int minWidth: Commons.Style.space(210)
+  readonly property int maxWidth: Commons.Style.space(420)
   // Hyprland's general:gaps_out, so the card lines up with the windows.
-  // Style.gapsOut is only half of it.
+  // Commons.Style.gapsOut is only half of it.
   property var windowGaps: ({
       top: 10,
       right: 10,
@@ -87,6 +87,23 @@ Item {
     sheet.toggleExtraOptions();
   }
 
+  // Read-only diagnostics for shell IPC and live verification.
+  function status() {
+    return JSON.stringify({
+      version: root.manifest ? String(root.manifest.version || "") : "",
+      opened: root.opened,
+      edge: root.edge,
+      tab: sheet.tab,
+      tabName: sheet.currentTabName,
+      rowCount: sheet.rows.length,
+      scrollY: sheet.scrollY,
+      loading: sheet.loading,
+      status: sheet.status,
+      error: sheet.errorText,
+      clients: sheet.shortcutService.clients.length
+    });
+  }
+
   function dismiss() {
     root.close();
     if (root.shell && typeof root.shell.hide === "function")
@@ -104,7 +121,7 @@ Item {
       left: root.horizontal
       right: true
     }
-    implicitHeight: root.horizontal ? Math.round(Math.max(Style.space(220), (screen ? screen.height : 1080) * root.heightFraction)) : 0
+    implicitHeight: root.horizontal ? Math.round(Math.max(Commons.Style.space(220), (screen ? screen.height : 1080) * root.heightFraction)) : 0
     implicitWidth: Math.round(Math.max(root.minWidth, Math.min(root.maxWidth, (screen ? screen.width : 1920) * root.widthFraction)))
     color: "transparent"
     WlrLayershell.namespace: "ntw-cheatsheet"
@@ -124,10 +141,10 @@ Item {
       anchors.rightMargin: root.windowGaps.right
       anchors.bottomMargin: root.windowGaps.bottom
       anchors.leftMargin: root.horizontal ? root.windowGaps.left : 0
-      radius: Style.cornerRadius
-      color: Util.alpha(Color.background, 1.0)
-      borderSpec: Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(2)))
-      padding: Style.spacing.panelPadding
+      radius: Commons.Style.cornerRadius
+      color: Commons.Util.alpha(Commons.Color.background, 1.0)
+      borderSpec: Commons.Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Commons.Style.space(2)))
+      padding: Commons.Style.spacing.panelPadding
 
       // BorderSurface's padding only computes the insets — it does not inset
       // children — so the content has to take them as margins itself, or it
@@ -181,7 +198,7 @@ Item {
   }
 
   Connections {
-    target: Style
+    target: Commons.Style
     function onGapsOutChanged() {
       windowGapsProc.running = true;
     }

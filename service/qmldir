@@ -1,0 +1,2 @@
+singleton ShortcutService 1.0 ShortcutService.qml
+HelperRequest 1.0 HelperRequest.qml

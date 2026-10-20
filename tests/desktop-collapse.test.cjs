@@ -2,22 +2,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const qml = fs.readFileSync(path.join(__dirname, '..', 'CheatSheet.qml'), 'utf8');
-const names = ['groupDesktopBindings', 'visibleShortcuts', 'compactShortcuts', 'preferredShortcuts', 'combineRelatedShortcuts', 'rebuild'];
-const definitions = names.map(name => {
-  const match = qml.match(new RegExp(`  function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n  \\}`));
-  assert.ok(match, name);
-  return match[0];
-}).join('\n');
-const render = new Function('input', 'extraOptionsExpanded', `
-  const showingApp = false, app = null, hideXf86Keys = true;
-  const rowsModel = { rows: [], clear() { this.rows = []; }, append(row) { this.rows.push(row); } };
-  let horizontalSections = [];
-  ${definitions}
-  const hyprSections = groupDesktopBindings(input);
-  rebuild();
-  return { vertical: rowsModel.rows.filter(row => !row.header), horizontal: horizontalSections.flatMap(section => section.shortcuts) };
-`);
+const { groupDesktopBindings, buildSections, flattenSections } = require('../ShortcutTransforms.js');
+const render = (input, expanded) => {
+  const sections = buildSections(groupDesktopBindings(input), { expanded, hideXf86Keys: true });
+  return { vertical: flattenSections(sections).filter(row => !row.header).map(({keys, action}) => ({keys, action})),
+    horizontal: sections.flatMap(section => section.shortcuts) };
+};
 const input = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'desktop-bindings.json'), 'utf8'));
 const row = (action, keys) => ({ action, keys });
 

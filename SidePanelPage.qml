@@ -1,5 +1,5 @@
 import QtQuick
-import qs.Commons
+import qs.Commons as Commons
 
 // Embedded page for gshulga.side-panel.
 //
@@ -35,7 +35,6 @@ Item {
   function sidePanelActivate(context) {
     if (context) initializeSidePanel(context)
     sheet.active = true
-    sheet.refresh()
   }
 
   function sidePanelDeactivate(reason) {
@@ -52,6 +51,6 @@ Item {
     anchors.fill: parent
     // The host already paints the card, so inherit its text color rather than
     // the menu palette the standalone panel uses.
-    foreground: Color.popups.text
+    foreground: Commons.Color.popups.text
   }
 }

@@ -3,10 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const qml = fs.readFileSync(path.join(__dirname, '..', 'CheatSheet.qml'), 'utf8');
-const definition = qml.match(/  function visibleShortcuts\(shortcuts\) \{[\s\S]*?\n  \}/);
-assert.ok(definition);
-const filter = hidden => new Function('hideXf86Keys', `${definition[0]}; return visibleShortcuts;`)(hidden);
+const { visibleShortcuts } = require('../ShortcutTransforms.js');
+const filter = hidden => rows => visibleShortcuts(rows, hidden);
 
 test('tower hides dedicated XF86 rows, including modified media keys', () => {
   const rows = [

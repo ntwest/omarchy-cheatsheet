@@ -1,11 +1,6 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
-const qml = fs.readFileSync(path.join(__dirname, '..', 'CheatSheet.qml'), 'utf8');
-const definition = qml.match(/  function preferredShortcuts\(shortcuts, expanded\) \{[\s\S]*?\n  \}/);
-assert.ok(definition);
-const select = new Function(`${definition[0]}; return preferredShortcuts;`)();
+const { preferredShortcuts: select } = require('../ShortcutTransforms.js');
 test('direct bindings replace prefix alternatives without losing prefix-only actions', () => {
   const rows = [
     { keys: 'Ctrl + Space then C / Ctrl + Alt + T', action: 'New tab' },

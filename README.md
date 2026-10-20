@@ -239,8 +239,11 @@ leaving a terminal running herdr drops three tabs to two while `tab` is still 2 
 and QML logs `Unable to assign [undefined] to QString`. Read it through
 `currentTabName`, which applies the same bounds guard as `layerAt()`.
 
-**The helper can take seconds.** A refresh arriving mid-call is queued via
-`refreshQueued` rather than dropped, or a reopen could leave stale content up.
+**The helper can take seconds.** A refresh that arrives mid-call is queued through
+`refreshQueued` rather than dropped; otherwise, reopening could leave stale content
+displayed. Current-helper requests stop after 15 seconds, and herdr pane queries stop
+after 2 seconds. Launch failures, nonzero exits, empty output, and malformed shortcut
+data produce a visible error. A later focus change or reopening retries the request.
 
 ## Logs
 
@@ -251,12 +254,27 @@ qs log "$(ls -t /run/user/1000/quickshell/by-id/*/log.qslog | head -1)" -t 2000 
 Same lines reach journald as `omarchy-shell[pid]: DEBUG qml:`. Helper stderr
 surfaces as `ntw.cheatsheet: …`.
 
+Read the loaded version, edge, tab, scroll position, row count, and error state
+without changing the panel:
+
+```bash
+omarchy-shell shell call ntw.cheatsheet status '{}'
+```
+
 ## Files
 
 ```
 ~/.config/omarchy/plugins/ntw.cheatsheet/
 ├── manifest.json        kinds:["panel"], keepLoaded, both entry points
-├── CheatSheet.qml       shared renderer — helper call, layers, tabs, hints
+├── CheatSheet.qml       shared renderer — tabs, hints, and section layouts
+├── service/
+│   ├── qmldir           registers the shared service singleton
+│   ├── ShortcutService.qml  helper requests, focus events, polling, snapshots
+│   └── HelperRequest.qml    bounded subprocess requests and completion errors
+├── ShortcutTransforms.js   pure grouping, filtering, and key formatting
+├── HelperResponse.js    helper JSON parsing and layer normalization
+├── RuntimePaths.js      shared configuration-root and socket path rules
+├── ShortcutRow.qml      shared shortcut-row rendering for both layouts
 ├── KeyCombo.qml         individual keycaps and grouped alternatives
 ├── KeyLegend.qml        wrapping reference icons with keycaps
 ├── TabMemory.js         session choices by window, herdr pane, and tab identity
@@ -264,6 +282,10 @@ surfaces as `ntw.cheatsheet: …`.
 ├── SidePanelPage.qml    embeddable page for gshulga.side-panel
 └── README.md
 ```
+
+Both entry points share one helper pipeline and one herdr event subscription.
+Each renderer keeps its own tab, scroll position, and expanded-options state.
+Both layouts derive their rows from one section model per renderer.
 
 Outside this directory:
 

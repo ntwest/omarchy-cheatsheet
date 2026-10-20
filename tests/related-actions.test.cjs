@@ -1,11 +1,6 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
-const qml = fs.readFileSync(path.join(__dirname, '..', 'CheatSheet.qml'), 'utf8');
-const definition = qml.match(/  function combineRelatedShortcuts\(shortcuts, expanded\) \{[\s\S]*?\n  \}/);
-assert.ok(definition);
-const combine = new Function(`${definition[0]}; return combineRelatedShortcuts;`)();
+const { combineRelatedShortcuts: combine } = require('../ShortcutTransforms.js');
 const row = (action, keys) => ({ action, keys });
 test('creation actions share modifiers and preserve action order despite source order', () => {
   const input = [row('Close tab', 'Ctrl + Alt + W'), row('Other', 'Q'), row('New tab', 'Ctrl + Alt + T'), row('Rename tab', 'Ctrl + Alt + R')];

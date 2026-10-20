@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ntw.cheatsheet",
   "name": "Cheat sheet",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "author": "ntw",
   "license": "MIT",
   "description": "Shortcuts for whatever window has focus, rendered as a narrow docked rail. Reuses the funcoder.app-shortcuts library.",

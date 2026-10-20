@@ -1,12 +1,7 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 
-const qml = fs.readFileSync(path.join(__dirname, '..', 'CheatSheet.qml'), 'utf8');
-const definition = qml.match(/  function groupDesktopBindings\(sections\) \{[\s\S]*?\n  \}/);
-assert.ok(definition, 'desktop grouping function is present');
-const group = new Function(`${definition[0]}; return groupDesktopBindings;`)();
+const { groupDesktopBindings: group } = require('../ShortcutTransforms.js');
 const row = (action, keys = 'SUPER + TEST') => ({ keys, action });
 
 test('navigation comes first, followed by groups and desktop workspaces', () => {

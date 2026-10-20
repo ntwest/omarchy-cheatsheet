@@ -13,13 +13,33 @@ panel changes. Those changes are committed in this repository. The helper remain
 
 ## Work in this checkout
 
-Run the renderer tests and installer checks without changing the desktop:
+Run the Node, Qt component, and installer checks without changing the desktop:
 
 ```bash
-node --test tests/*.test.cjs
-bash tests/install.test.bash
-QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/qml
+./verify.sh
 ```
+
+Desktop checks run real QML objects and controlled child processes in separate
+Quickshell instances. They cover helper failures and recovery, tab memory,
+stale responses, paging, docking, and the installed side-panel host's page
+loader and lifecycle. Temporary helpers, configuration directories, and event
+sockets keep the tests separate from the running desktop shell. The host test
+replaces external catalog calls with a fixture registry.
+
+These checks require Quickshell, QtTest, the installed Omarchy shell at
+`/usr/share/omarchy/shell`, `gshulga.side-panel`, and a desktop session. They
+briefly show test windows and panels. Run them with:
+
+```bash
+./verify.sh --desktop
+```
+
+Set `QMLTESTRUNNER` to override the Qt test runner path. Desktop checks also accept
+`OMARCHY_SHELL_ROOT` and `SIDE_PANEL_ROOT` for nondefault installation paths.
+
+The installed side-panel host currently emits palette diagnostics under Qt 6.12. The
+runtime test reports those separately; any error from this plugin still fails
+verification.
 
 This is a normal Git repository. Use `git status` and `git log` here. The
 `git-local` wrapper remains as a compatibility command from the initial extraction,
@@ -67,11 +87,19 @@ Restart the shell when ready to clear Qt's QML cache:
 omarchy restart shell
 ```
 
-Then toggle the panel with Super+Shift+K and check the tabs and paging. Automated
-Node tests exercise extracted JavaScript functions and source contracts; they
-do not instantiate QML or verify the visible surface. During integration, all
-32 tests passed. The restarted shell opened the panel, accepted tab and paging
-commands, and rendered the shortcuts in a captured desktop image.
+Then toggle the panel with Super+Shift+K and check the tabs and paging.
+
+Automated Node tests import the JavaScript modules directly. Qt tests
+instantiate the key, legend, and row components. Runtime tests execute the
+service, renderer, panel, and embedded page as real QML objects. No test
+extracts function bodies from QML source.
+
+The separate shell smoke test loads both layouts but does not verify a visible docked
+surface.
+
+During integration, all 32 tests passed. The restarted shell opened the panel,
+accepted tab and paging commands, and rendered the shortcuts in a captured desktop
+image.
 
 To undo installation, remove only the ntw.cheatsheet symlink and move the
 printed backup's plugin directory back into its place. Restart the shell again.
