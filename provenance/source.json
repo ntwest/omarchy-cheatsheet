@@ -1,0 +1,11 @@
+{
+  "source_repository": "/mnt/work/projects/machine-configuration-omarchy-main",
+  "source_head_at_extraction": "521d0145cc1fee17e055cdce3e1759be1cb93ffd",
+  "source_subdirectory": "cheatsheet",
+  "original_panel_commits": ["e22ca8d", "0b7d567", "fc97b16", "2054a23", "95a57e0", "e9ace86"],
+  "history_method": "git filter-branch --subdirectory-filter cheatsheet in a temporary clone; clean single-branch clone of the filtered history",
+  "working_changes_included": ["CheatSheet.qml", "KeyCombo.qml", "tests/key-labels.test.cjs", "tests/paging.test.cjs", "tests/prefix-options.test.cjs", "tests/profile-label.test.cjs", "tests/related-actions.test.cjs"],
+  "installed_difference_preserved": "Panel.qml background opacity 1.0 instead of source 0.97",
+  "helper_head_at_inspection": "f0ffa05",
+  "helper_has_uncommitted_changes": true
+}

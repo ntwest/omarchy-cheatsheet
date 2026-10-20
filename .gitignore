@@ -1,0 +1,6 @@
+.git-local/
+.docgraph/
+.agents/
+.aws/
+.codex/
+extraction.bundle
