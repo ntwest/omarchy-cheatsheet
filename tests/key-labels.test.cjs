@@ -29,7 +29,7 @@ test('a modifier and its key get separate caps; Pg arrow stays one key', () => {
 test('alternative separator stays outside caps without losing literal slash keys', () => {
   const parts = tokenize('/ / ?');
   assert.equal(parts[0].separator, false);
-  assert.equal(parts[2].separator, true);
+  assert.equal(parts.find(p => p.label === "|").separator, true);
   assert.equal(tokenize(compact('Ctrl + /')).at(-1).separator, false);
 });
 
@@ -53,4 +53,32 @@ test('literal plus remains a keycap in a chord and alternative list', () => {
   const plus = parts.find(p => p.label === '+');
   assert.ok(plus);
   assert.equal(plus.separator, false);
+});
+
+test('choice keys use unboxed vertical lines and a gap after modifiers', () => {
+  const parts = tokenize(compact('Ctrl + Alt + (T/R/W)')).filter(p => !p.gap);
+  assert.deepEqual(parts.map(p => p.label), ['⌃', '⌥', 'T', '|', 'R', '|', 'W']);
+  assert.deepEqual(parts.filter(p => p.separator).map(p => p.label), ['|', '|']);
+  assert.equal(tokenize('{')[0].separator, false);
+  assert.equal(tokenize('}')[0].separator, false);
+});
+
+test('grouped page keys each stay in a single keycap', () => {
+  const parts = tokenize(compact('Ctrl + Alt + (PageUp/PageDown)')).filter(p => !p.gap);
+  assert.deepEqual(parts.filter(p => !p.separator).map(p => p.label), ['⌃', '⌥', 'Pg↑', 'Pg↓']);
+});
+
+test('literal parentheses remain keycaps', () => {
+  assert.equal(tokenize('(')[0].separator, false);
+  assert.equal(tokenize(')')[0].separator, false);
+});
+
+test('legacy alternatives also use tight vertical lines and a modifier gap', () => {
+  const parts = tokenize(compact('Ctrl + Alt + [ / ]'));
+  assert.deepEqual(parts.filter(p => !p.gap).map(p => p.label), ['⌃', '⌥', '[', '|', ']']);
+  assert.ok(parts.some(p => p.gap && p.label === ' '));
+  const line = parts.findIndex(p => p.label === '|');
+  assert.equal(parts[line - 1].gap, false);
+  assert.equal(parts[line + 1].gap, false);
+  assert.equal(tokenize(compact('Ctrl + /')).at(-1).separator, false);
 });

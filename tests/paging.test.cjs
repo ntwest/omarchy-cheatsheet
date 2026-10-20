@@ -10,12 +10,12 @@ const makePager = new Function('horizontal', 'list', 'horizontalList', 'Style',
   `${definition[0]}; return pageBy;`);
 const viewport = () => ({ height: 100, contentHeight: 500, contentY: 0, contentX: 17 });
 
-test('bottom/top paging moves vertically and keeps horizontal position', () => {
+test('bottom/top paging advances a full set of blocks', () => {
   const side = viewport();
   const bottom = viewport();
   const page = makePager(true, side, bottom, { space: n => n });
   page(1);
-  assert.equal(bottom.contentY, 90);
+  assert.equal(bottom.contentY, 100);
   assert.equal(bottom.contentX, 17);
   assert.equal(side.contentY, 0);
   page(-1);

@@ -31,6 +31,9 @@ Item {
     return home + "/.config/omarchy/plugins/funcoder.app-shortcuts/shortcuts.py";
   }
 
+  property bool extraOptionsExpanded: false
+  onExtraOptionsExpandedChanged: rebuild()
+
   property bool loading: false
   property bool refreshQueued: false
   // One tab per app the focused window is showing, innermost first, then
@@ -46,6 +49,7 @@ Item {
   // what it is showing, so the fallback never overrides a deliberate choice.
   property bool tabPinned: false
   property string lastChainKey: ""
+  property string terminalWindowClass: ""
 
   property color foreground: Color.menu.text
   property color accent: Color.accent
@@ -184,6 +188,7 @@ Item {
   function applyCurrent(raw) {
     var data = parse(raw);
     loading = false;
+    terminalWindowClass = String((data.window || {}).class || "");
     hyprSections = groupDesktopBindings(Array.isArray(data.hyprland) ? data.hyprland : []);
     toggleKeys = keysFor("Cheat sheet", "SUPER SHIFT + K");
     switchKeys = keysFor("Cheat sheet: next tab", "SUPER SHIFT + BACKSLASH");
@@ -218,6 +223,10 @@ Item {
 
   function layerName(entry) {
     var a = entry && entry.app;
+    if (a && a.key === "app:foot" && terminalWindowClass === "herdr-foot")
+      return "Foot-herdr";
+    if (a && a.key === "app:kitty" && terminalWindowClass === "herdr-kitty")
+      return "Kitty-herdr";
     return a ? String(a.name || a.key) : "No window";
   }
 
@@ -272,7 +281,7 @@ Item {
   // Leave a little overlap between pages so a shortcut never falls in the seam.
   function pageBy(direction) {
     var view = horizontal ? horizontalList : list;
-    var step = Math.max(Style.space(40), view.height * 0.9);
+    var step = horizontal ? view.height : Math.max(Style.space(40), view.height * 0.9);
     var maxY = Math.max(0, view.contentHeight - view.height);
     view.contentY = Math.max(0, Math.min(maxY, view.contentY + direction * step));
   }
@@ -397,6 +406,116 @@ Item {
     return visible;
   }
 
+  // Prefer direct alternatives, but retain actions only reachable by prefix.
+  function preferredShortcuts(shortcuts, expanded) {
+    if (expanded)
+      return shortcuts;
+    return shortcuts.map(function(shortcut) {
+      var alternatives = String(shortcut.keys || "").split(/\s+\/\s+/);
+      var direct = alternatives.filter(function(keys) {
+        return !/\bthen\b|\bprefix\b/i.test(keys);
+      });
+      return {
+        keys: (direct.length ? direct : alternatives).join(" / "),
+        action: String(shortcut.action || "")
+      };
+    });
+  }
+
+  function combineRelatedShortcuts(shortcuts, expanded) {
+    if (expanded)
+      return shortcuts;
+    var rows = shortcuts.map(function(row) {
+      if (row.action.indexOf("Enter resize mode;") === 0 &&
+          row.keys === "Ctrl + Space then Ctrl + Left / Ctrl + Space then Ctrl + Down / Ctrl + Space then Ctrl + Up / Ctrl + Space then Ctrl + Right")
+        return { keys: "Ctrl + Space then Ctrl + Arrows", action: row.action };
+      return row;
+    });
+    rows = rows.map(function(row) {
+      var keys = row.keys.replace(/^((?:(?:CTRL|ALT|SHIFT|SUPER|META) )+)[+] /i, function(_, mods) {
+        return mods.trim().split(/\s+/).join(" + ") + " + ";
+      });
+      if (/\b1(?:\.\.|[–-])9\b/.test(keys))
+        return { keys: keys.replace(/\b1(?:\.\.|[–-])9\b/g, "ℕ"), action: row.action + " (1–9)" };
+      return { keys: keys, action: row.action };
+    });
+    [["Switch to workspace ", 9], ["Move window to workspace ", 9], ["Move window silently to workspace ", 9], ["Switch to group window ", 5]].forEach(function(spec) {
+      var action = spec[0];
+      var count = spec[1];
+      var indices = [];
+      for (var n = 1; n <= count; n++)
+        indices.push(rows.findIndex(function(row) { return row.action === action + n; }));
+      if (indices.some(function(index) { return index < 0; }))
+        return;
+      var firstKeys = rows[indices[0]].keys;
+      var prefix = firstKeys.slice(0, -1);
+      if (!indices.every(function(index, i) { return rows[index].keys === prefix + (i + 1); }))
+        return;
+      var first = Math.min.apply(null, indices);
+      rows[first] = { keys: prefix + "ℕ", action: action + "1–" + count };
+      indices.sort(function(a, b) { return b - a; }).forEach(function(index) {
+        if (index !== first)
+          rows.splice(index, 1);
+      });
+    });
+    var groups = [
+      [["Focus on left window", "Focus on below window", "Focus on above window", "Focus on right window"], "Focus window"],
+      [["Swap window to the left", "Swap window down", "Swap window up", "Swap window to the right"], "Swap window"],
+      [["Move window to group on left", "Move window to group on bottom", "Move window to group on top", "Move window to group on right"], "Move window into neighboring group"],
+      [["Move workspace to left monitor", "Move workspace to down monitor", "Move workspace to up monitor", "Move workspace to right monitor"], "Move workspace to monitor"],
+      [["Resize window left by 20 pixels", "Resize window down by 20 pixels", "Resize window up by 20 pixels", "Resize window right by 20 pixels"], "Resize window by 20 pixels"],
+      [["Move grouped window focus left", "Move grouped window focus right"], "Previous / next window in group"],
+      [["Move window earlier within group", "Move window later within group"], "Reorder window earlier / later"],
+      [["Previous monitor", "Next monitor"], "Previous / next monitor"],
+      [["Increase reasoning effort", "Decrease reasoning effort"], "Increase / decrease reasoning effort"],
+      [["Increase reasoning effort (alternate)", "Decrease reasoning effort (alternate)"], "Increase / decrease reasoning effort (alternate)"],
+      [["Move to line start", "Move to line end"], "Line start / end"],
+      [["Move one word left", "Move one word right"], "Previous / next word"],
+      [["Delete to line start", "Delete to line end"], "Delete to line start / end"],
+      [["Delete word backward", "Delete word forward"], "Delete word backward / forward"],
+      [["Search prompt history (previous)", "Search prompt history (next)"], "Previous / next prompt history"],
+      [["Move selection up", "Move selection down"], "Selection up / down"],
+      [["Move selection up (alternate)", "Move selection down (alternate)"], "Selection up / down (alternate)"],
+      [["Scroll down", "Scroll up"], "Scroll down / up"],
+      [["Page down", "Page up"], "Page down / up"],
+      [["Half page down", "Half page up"], "Half page down / up"],
+      [["Previous tab", "Next tab"], "Previous / next tab"],
+      [["Reorder tab earlier", "Reorder tab later"], "Reorder tab earlier / later"],
+      [["New tab", "Rename tab", "Close tab"], "New / rename / close tab"],
+      [["New workspace", "Rename workspace", "Close workspace"], "New / rename / close space"],
+      [["Previous workspace", "Next workspace"], "Previous / next space"],
+      [["Reorder space earlier", "Reorder space later"], "Reorder space earlier / later"],
+      [["Previous agent", "Next agent"], "Previous / next agent"],
+      [["Split right", "Split down"], "Split right / down"],
+      [["Focus pane left", "Focus pane down", "Focus pane up", "Focus pane right"], "Focus pane"]
+    ];
+    for (var g = 0; g < groups.length; g++) {
+      var actions = groups[g][0];
+      var indices = actions.map(function(action) {
+        return rows.findIndex(function(row) { return row.action === action; });
+      });
+      if (indices.some(function(index) { return index < 0; }))
+        continue;
+      var keys = indices.map(function(index) { return rows[index].keys; });
+      // Share only an identical modifier prefix. Every remaining key keeps its order.
+      var prefix = keys[0].match(/^(?:(?:Ctrl|Control|Alt|Shift|Super|Meta) [+] )+/i);
+      var common = prefix ? prefix[0] : "";
+      while (common && !keys.every(function(key) { return key.indexOf(common) === 0; }))
+        common = common.replace(/(?:Ctrl|Control|Alt|Shift|Super|Meta) [+] $/i, "");
+      var choices = keys.map(function(key) { return key.slice(common.length); }).join(common ? "/" : " / ");
+      if (common && /^left\/down\/up\/right$/i.test(choices))
+        choices = "Arrows";
+      var combined = common ? common + (choices === "Arrows" ? choices : "(" + choices + ")") : choices;
+      var first = Math.min.apply(null, indices);
+      rows[first] = { keys: combined, action: groups[g][1] };
+      indices.sort(function(a, b) { return b - a; }).forEach(function(index) {
+        if (index !== first)
+          rows.splice(index, 1);
+      });
+    }
+    return rows;
+  }
+
   function rebuild() {
     rowsModel.clear();
     var sections = showingApp ? appSections : hyprSections;
@@ -404,7 +523,7 @@ Item {
     for (var i = 0; i < sections.length; i++) {
       var section = sections[i] || {};
       var shortcuts = Array.isArray(section.shortcuts) ? section.shortcuts : [];
-      shortcuts = compactShortcuts(visibleShortcuts(shortcuts));
+      shortcuts = combineRelatedShortcuts(preferredShortcuts(compactShortcuts(visibleShortcuts(shortcuts)), extraOptionsExpanded), extraOptionsExpanded);
       if (shortcuts.length === 0)
         continue;
       blocks.push({ title: String(section.title || ""), shortcuts: shortcuts });
@@ -739,6 +858,21 @@ Item {
       wrapMode: Text.WordWrap
     }
 
+    Text {
+      width: parent.width
+      text: root.extraOptionsExpanded ? "Collapse extra options" : "Expand extra options"
+      textFormat: Text.PlainText
+      color: root.accent
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.caption
+      wrapMode: Text.WordWrap
+      MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.extraOptionsExpanded = !root.extraOptionsExpanded
+      }
+    }
+
     // The rail's own keys, spelled out under the tabs. Nothing else on screen
     // says how to switch, because the surface takes no keyboard focus. One
     // hint per line: the key names are long enough that a single centred line
@@ -919,15 +1053,15 @@ Item {
           id: sectionBlocks
           width: horizontalList.width
           flow: Flow.LeftToRight
-          spacing: Style.space(18)
+          spacing: 0
 
           Repeater {
             model: root.horizontalSections
             delegate: Item {
               id: sectionBlock
               required property var modelData
-              width: Math.min(Style.space(280), sectionBlocks.width)
-              height: sectionHeading.height + Style.space(3) + sectionColumn.implicitHeight
+              width: Math.min(sectionBlocks.width, sectionColumn.childrenRect.width + Style.space(18))
+              height: horizontalList.height
 
               Text {
                 id: sectionHeading
@@ -943,12 +1077,13 @@ Item {
 
               // Wrap complete section blocks across the panel. Their content
               // stays vertical, so paging and the wheel both move up/down.
-              Column {
+              Flow {
                 id: sectionColumn
                 anchors.top: sectionHeading.bottom
                 anchors.topMargin: Style.space(3)
                 anchors.left: parent.left
-                width: sectionBlock.width
+                height: Math.max(1, sectionBlock.height - sectionHeading.height - Style.space(3))
+                flow: Flow.TopToBottom
                 spacing: Style.space(2)
 
                 Repeater {
@@ -956,7 +1091,7 @@ Item {
                   delegate: Item {
                     id: shortcutRow
                     required property var modelData
-                    width: sectionColumn.width
+                    width: Math.min(Style.space(280), horizontalList.width - Style.space(18))
                     height: Math.max(horizontalKeys.height, horizontalAction.implicitHeight)
 
                     Rectangle {

@@ -12,13 +12,41 @@ Item {
   property int returnSize: 16
   property real returnOffset: 2
   function keyTokens(value) {
+    var groups = String(value || "").split(/(\([^()]*\/[^()]*\))/);
+    if (groups.length > 1) {
+      var tokens = [];
+      groups.forEach(function(part) {
+        if (part.charAt(0) === "(" && part.charAt(part.length - 1) === ")") {
+          tokens.push({ label: " ", gap: true, separator: false });
+          part.slice(1, -1).split("/").forEach(function(choice, index) {
+            if (index > 0)
+              tokens.push({ label: "|", gap: false, separator: true });
+            tokens = tokens.concat(keyTokens(choice.trim()));
+          });
+
+        } else {
+          tokens = tokens.concat(keyTokens(part));
+        }
+      });
+      return tokens;
+    }
     var labels = String(value || "").match(/Pg[↑↓]|[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]|\u202f|\s+|[^\s⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]+/g) || [];
+    var multiple = labels.some(function(label, index) {
+      return label === "/" && index > 0 && index < labels.length - 1;
+    });
     return labels.map(function(label, index) {
+      var alternative = label === "/" && index > 0 && index < labels.length - 1;
+      if (multiple && label === "\u202f" && /^[⌃⌥⇧❖]$/.test(labels[index - 1] || "") &&
+          !/^[⌃⌥⇧❖]$/.test(labels[index + 1] || ""))
+        label = " ";
       return {
-        label: label,
+        label: alternative ? "|" : label,
         gap: /^\s+$/.test(label),
-        separator: label === "then" || (label === "/" && index > 0 && index < labels.length - 1)
+        separator: label === "then" || alternative
       };
+    }).filter(function(token, index, tokens) {
+      return !token.gap || !((tokens[index - 1] && tokens[index - 1].label === "|" && tokens[index - 1].separator) ||
+        (tokens[index + 1] && tokens[index + 1].label === "|" && tokens[index + 1].separator));
     });
   }
   readonly property var tokens: keyTokens(text)
@@ -55,6 +83,7 @@ Item {
         required property var modelData
         readonly property bool gap: modelData.gap
         readonly property bool separator: modelData.separator
+        readonly property bool grouping: separator && (modelData.label === "(" || modelData.label === ")")
         readonly property bool isReturn: modelData.label === "⏎"
         readonly property bool symbol: /^[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]$/.test(modelData.label)
         implicitWidth: gap ? (modelData.label === "\u202f" ? 0 : 3) : label.implicitWidth + (separator ? 0 : 4)
@@ -79,7 +108,7 @@ Item {
           textFormat: Text.PlainText
           color: root.color
           font.family: root.fontFamily
-          font.pixelSize: fragment.isReturn ? root.returnSize : fragment.symbol ? root.symbolSize : root.fontSize
+          font.pixelSize: fragment.grouping ? Math.max(root.fontSize, root.symbolSize, root.returnSize) + 4 : fragment.isReturn ? root.returnSize : fragment.symbol ? root.symbolSize : root.fontSize
           wrapMode: Text.Wrap
         }
       }

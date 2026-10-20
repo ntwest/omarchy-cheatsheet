@@ -121,7 +121,7 @@ Item {
       anchors.bottomMargin: root.windowGaps.bottom
       anchors.leftMargin: root.horizontal ? root.windowGaps.left : 0
       radius: Style.cornerRadius
-      color: Util.alpha(Color.background, 0.97)
+      color: Util.alpha(Color.background, 1.0)
       borderSpec: Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(2)))
       padding: Style.spacing.panelPadding
 
