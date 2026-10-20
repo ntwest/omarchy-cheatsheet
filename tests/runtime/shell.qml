@@ -302,7 +302,8 @@ ShellRoot {
       sheet.height = row.horizontal ? 360 : 900;
       var sections = [];
       for (var i = 0; i < 30; i++) sections.push({ title: "Section " + i, shortcuts: [
-        { keys: "Ctrl + PageDown", action: "A long shortcut description that must wrap across several lines in the rail" }
+        { keys: "Ctrl + PageDown", action: i % 3 === 0 ? "Short action" :
+          "A long shortcut description that must wrap across several lines in the rail. ".repeat(i % 3 + 1) }
       ] });
       root.service.publishCurrent(JSON.stringify({ layers: [{ app: { key: "app:test" }, sections: sections }] }), windowA, "");
       var viewport = findChild(sheet, row.horizontal ? "shortcutBlocks" : "shortcutList");
@@ -313,9 +314,9 @@ ShellRoot {
       wait(30);
       sheet.pageDown(); expect(viewport.contentY > 0, "page down moves content: " + row.tag + " height=" + viewport.height + " content=" + viewport.contentHeight);
       for (i = 0; i < 100; i++) sheet.pageDown();
-      expect(viewport.contentY <= viewport.contentHeight - viewport.height + 1, "paging clamps at end");
+      expect(viewport.contentY <= viewport.originY + viewport.contentHeight - viewport.height + 1, "paging clamps at end");
       for (i = 0; i < 100; i++) sheet.pageUp();
-      eq(viewport.contentY, 0, "paging clamps at start");
+      eq(viewport.contentY, viewport.originY, "paging clamps at start");
     }
     function test_panel_docking_controls() {
       panel = createTemporaryObject(Qt.createComponent("file:" + Quickshell.env("CHEATSHEET_TEST_PLUGIN_ROOT") + "/Panel.qml"), scene);

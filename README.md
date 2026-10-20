@@ -274,6 +274,7 @@ omarchy-shell shell call ntw.cheatsheet status '{}'
 ├── ShortcutTransforms.js   pure grouping, filtering, and key formatting
 ├── HelperResponse.js    helper JSON parsing and layer normalization
 ├── RuntimePaths.js      shared configuration-root and socket path rules
+├── ViewportPaging.js    paging bounds relative to the current scroll origin
 ├── ShortcutRow.qml      shared shortcut-row rendering for both layouts
 ├── KeyCombo.qml         individual keycaps and grouped alternatives
 ├── KeyLegend.qml        wrapping reference icons with keycaps

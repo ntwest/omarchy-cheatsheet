@@ -3,6 +3,7 @@ import qs.Commons as Commons
 import "TabMemory.js" as TabMemory
 import "ShortcutTransforms.js" as Shortcuts
 import "HelperResponse.js" as Response
+import "ViewportPaging.js" as Paging
 import "service" as Service
 
 // Shared renderer for the cheat sheet rail.
@@ -33,7 +34,7 @@ Item {
   onExtraOptionsExpandedChanged: rebuild()
 
   readonly property bool loading: shortcutService.loading
-  readonly property real scrollY: horizontal ? horizontalList.contentY : list.contentY
+  readonly property real scrollY: horizontal ? horizontalList.contentY - horizontalList.originY : list.contentY - list.originY
   // One tab per app the focused window is showing, innermost first, then
   // Hyprland last: a terminal running herdr or tmux gives you the program in
   // the focused pane, the multiplexer, and Hyprland.
@@ -212,9 +213,7 @@ Item {
   // Leave a little overlap between pages so a shortcut never falls in the seam.
   function pageBy(direction) {
     var view = horizontal ? horizontalList : list;
-    var step = horizontal ? view.height : Math.max(Commons.Style.space(40), view.height * 0.9);
-    var maxY = Math.max(0, view.contentHeight - view.height);
-    view.contentY = Math.max(0, Math.min(maxY, view.contentY + direction * step));
+    view.contentY = Paging.pagePosition(view, direction, horizontal, Commons.Style.space(40));
   }
 
   function pageUp() {
