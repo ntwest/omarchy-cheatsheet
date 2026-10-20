@@ -42,7 +42,9 @@ helper, and the separate funcoder.app-shortcuts plugin with layer support.
 The QML imports qs.Commons and qs.Ui from the Omarchy shell host. Node.js is
 needed for tests and the installer's shell registration check. Herdr events are
 optional; focus changes still refresh the panel without herdr.
-The QML legend test uses QtTest and qmltestrunner from qt6-declarative on Arch.
+The QML tests use QtTest and qmltestrunner from qt6-declarative on Arch.
+Herdr pane memory also uses `herdr api snapshot` with `timeout` from coreutils.
+If the pane query fails, shortcuts still display without saving a pane choice.
 
 The installer requires an existing ntw.cheatsheet entry in shell.json's plugins
 array. It preserves shell configuration and keybindings. For a fresh machine,

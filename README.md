@@ -126,6 +126,20 @@ complete number, direction, navigation, size, and related action families too.
 Expand options to show their individual actions and alternate bindings.
 Incomplete families and custom bindings stay explicit.
 
+### Remembered tabs
+
+The rail remembers your chosen tab for each window and, within herdr, for each
+pane. Returning to that window or pane restores its choice. Window title changes
+and reordered app layers preserve the selection. Desktop stays Desktop.
+
+If the chosen app tab disappears, the rail uses its normal fallback until that
+tab returns. Choices survive closing and reopening the rail, and are shared
+with the embedded side-panel page. They reset when the shell restarts.
+
+Herdr pane identity comes from the server's focused-pane snapshot. If that
+query is unavailable, shortcuts still display, but the rail does not save an
+ambiguous pane choice. Choices for closed windows are discarded.
+
 ### Why the keys are global binds
 
 The rail sets `WlrKeyboardFocus.None` deliberately: it describes the window you
@@ -245,6 +259,7 @@ surfaces as `ntw.cheatsheet: …`.
 ├── CheatSheet.qml       shared renderer — helper call, layers, tabs, hints
 ├── KeyCombo.qml         individual keycaps and grouped alternatives
 ├── KeyLegend.qml        wrapping reference icons with keycaps
+├── TabMemory.js         session choices by window, herdr pane, and tab identity
 ├── Panel.qml            standalone right-docked layer surface
 ├── SidePanelPage.qml    embeddable page for gshulga.side-panel
 └── README.md

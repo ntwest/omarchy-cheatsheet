@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import QtQuick
 import qs.Commons
 import qs.Ui
+import "TabMemory.js" as TabMemory
 
 // Shared renderer for the cheat sheet rail.
 //
@@ -36,6 +37,10 @@ Item {
 
   property bool loading: false
   property bool refreshQueued: false
+  property int contextGeneration: 0
+  property int requestGeneration: 0
+  property var requestWindow: null
+  property string pendingCurrent: ""
   // One tab per app the focused window is showing, innermost first, then
   // Hyprland last: a terminal running herdr or tmux gives you the program in
   // the focused pane, the multiplexer, and Hyprland.
@@ -45,10 +50,9 @@ Item {
   // Falls back to the first tab with something on it, so the rail is never a
   // blank column.
   property int tab: 0
-  // Set once you pick a tab yourself, cleared when the focused window changes
-  // what it is showing, so the fallback never overrides a deliberate choice.
-  property bool tabPinned: false
-  property string lastChainKey: ""
+  property var displayedWindow: null
+  property string displayedPaneId: ""
+  property int displayedGeneration: -1
   property string terminalWindowClass: ""
 
   property color foreground: Color.menu.text
@@ -152,13 +156,66 @@ Item {
     // The helper can take a few seconds. Dropping a request that lands mid-call
     // leaves whatever was on screen before, which is how a reopen could show
     // stale content; queue it and run once the current call returns instead.
-    if (currentProc.running) {
+    if (currentProc.running || paneProc.running) {
       refreshQueued = true;
       return;
     }
     loading = true;
+    requestWindow = ToplevelManager.activeToplevel;
+    requestGeneration = contextGeneration;
+    pendingCurrent = "";
     currentProc.command = [helper, "current"];
     currentProc.running = true;
+  }
+
+  function contextChanged() {
+    contextGeneration++;
+    if (active)
+      focusDebounce.restart();
+  }
+
+  function requestIsCurrent() {
+    return active && requestGeneration === contextGeneration &&
+      requestWindow === ToplevelManager.activeToplevel;
+  }
+
+  function receiveCurrent(raw) {
+    if (!requestIsCurrent()) {
+      refreshQueued = active;
+      return;
+    }
+    var data = parse(raw);
+    var entries = Array.isArray(data.layers) && data.layers.length ? data.layers : [data];
+    var hasHerdr = entries.some(function(entry) {
+      return entry.app && entry.app.key === "tui:herdr";
+    });
+    if (hasHerdr) {
+      pendingCurrent = raw;
+      paneProc.running = true;
+    } else {
+      applyCurrent(raw, requestWindow, "");
+    }
+  }
+
+  function receivePane(raw) {
+    if (!requestIsCurrent()) {
+      refreshQueued = active;
+      return;
+    }
+    var result = parse(raw).result || {};
+    var paneId = String((result.snapshot || {}).focused_pane_id || "");
+    // An unavailable pane ID must not turn all herdr panes into one context.
+    applyCurrent(pendingCurrent, paneId !== "" ? requestWindow : null, paneId);
+  }
+
+  function finishRefresh() {
+    if (currentProc.running || paneProc.running)
+      return;
+    loading = false;
+    if (refreshQueued) {
+      refreshQueued = false;
+      refresh();
+    }
   }
 
   // Curated section order; keys and action text still come from live Hyprland.
@@ -191,8 +248,10 @@ Item {
     return groups.filter(function(group) { return group.shortcuts.length > 0; });
   }
 
-  function applyCurrent(raw) {
+  function applyCurrent(raw, window, paneId) {
     var data = parse(raw);
+    var previousKey = tabKeyAt(tab);
+    var changedContext = displayedWindow !== window || displayedPaneId !== paneId;
     loading = false;
     terminalWindowClass = String((data.window || {}).class || "");
     hyprSections = groupDesktopBindings(Array.isArray(data.hyprland) ? data.hyprland : []);
@@ -218,13 +277,27 @@ Item {
     else
       pollTimer.stop();
 
-    var chain = chainKey();
-    if (chain !== lastChainKey) {
-      lastChainKey = chain;
-      tabPinned = false;
+    TabMemory.prune(ToplevelManager.toplevels.values);
+    displayedWindow = window;
+    displayedPaneId = paneId;
+    displayedGeneration = contextGeneration;
+    var remembered = TabMemory.recall(window, paneId);
+    tab = defaultTab();
+    if (remembered === "desktop") {
+      tab = layers.length;
+    } else if (remembered !== "") {
+      for (var j = 0; j < layers.length; j++) {
+        if (tabKeyAt(j) === remembered) {
+          tab = j;
+          break;
+        }
+      }
     }
-    if (!tabPinned)
-      tab = defaultTab();
+
+    if (changedContext || previousKey !== tabKeyAt(tab)) {
+      list.contentY = 0;
+      horizontalList.contentY = 0;
+    }
 
     rebuild();
   }
@@ -248,11 +321,11 @@ Item {
     };
   }
 
-  function chainKey() {
-    var keys = [];
-    for (var i = 0; i < layers.length; i++)
-      keys.push(layers[i].app ? String(layers[i].app.key || "") : "");
-    return keys.join(">");
+  function tabKeyAt(index) {
+    if (index === layers.length)
+      return "desktop";
+    var layer = layerAt(index);
+    return layer && layer.app ? String(layer.app.key || "") : "";
   }
 
   function pendingIndex() {
@@ -273,7 +346,8 @@ Item {
 
   function setTab(index) {
     tab = (index + tabs.length) % tabs.length;
-    tabPinned = true;
+    if (displayedWindow === ToplevelManager.activeToplevel && displayedGeneration === contextGeneration)
+      TabMemory.remember(displayedWindow, displayedPaneId, tabKeyAt(tab));
     list.contentY = 0;
     horizontalList.contentY = 0;
     rebuild();
@@ -599,6 +673,7 @@ Item {
     herdrEvents.connected = true
 
   onActiveChanged: {
+    contextGeneration++;
     herdrEvents.connected = active;
     if (active) {
       refresh();
@@ -616,7 +691,7 @@ Item {
     id: currentProc
     stdout: StdioCollector {
       waitForEnd: true
-      onStreamFinished: root.applyCurrent(text)
+      onStreamFinished: root.receiveCurrent(text)
     }
     stderr: StdioCollector {
       waitForEnd: true
@@ -626,13 +701,19 @@ Item {
           console.warn("ntw.cheatsheet: " + line);
       }
     }
-    onExited: {
-      root.loading = false;
-      if (root.refreshQueued) {
-        root.refreshQueued = false;
-        root.refresh();
-      }
+    onExited: root.finishRefresh()
+  }
+
+  Process {
+    id: paneProc
+    // Snapshot reports the server's focus, independent of caller HERDR_* IDs.
+    command: ["timeout", "2s", "herdr", "api", "snapshot"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.receivePane(text)
     }
+    stderr: StdioCollector { }
+    onExited: root.finishRefresh()
   }
 
   // Follow focus: the whole point of the rail is that it tracks whatever you
@@ -640,8 +721,7 @@ Item {
   Connections {
     target: ToplevelManager
     function onActiveToplevelChanged() {
-      if (root.active)
-        focusDebounce.restart();
+      root.contextChanged();
     }
   }
 
@@ -676,8 +756,12 @@ Item {
         }
         if (message && message.error)
           console.warn("ntw.cheatsheet: herdr refused the event subscription: " + JSON.stringify(message.error));
-        if (message && message.event && root.active)
-          focusDebounce.restart();
+        if (message && message.event && root.active) {
+          if (/^(workspace|tab|pane)\.focused$/.test(String(message.event)))
+            root.contextChanged();
+          else
+            focusDebounce.restart();
+        }
       }
     }
     onConnectionStateChanged: {
