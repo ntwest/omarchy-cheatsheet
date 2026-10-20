@@ -18,6 +18,7 @@ Run the renderer tests and installer checks without changing the desktop:
 ```bash
 node --test tests/*.test.cjs
 bash tests/install.test.bash
+QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/qml
 ```
 
 This is a normal Git repository. Use `git status` and `git log` here. The
@@ -41,6 +42,7 @@ helper, and the separate funcoder.app-shortcuts plugin with layer support.
 The QML imports qs.Commons and qs.Ui from the Omarchy shell host. Node.js is
 needed for tests and the installer's shell registration check. Herdr events are
 optional; focus changes still refresh the panel without herdr.
+The QML legend test uses QtTest and qmltestrunner from qt6-declarative on Arch.
 
 The installer requires an existing ntw.cheatsheet entry in shell.json's plugins
 array. It preserves shell configuration and keybindings. For a fresh machine,

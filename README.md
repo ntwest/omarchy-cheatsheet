@@ -105,7 +105,7 @@ been offered upstream yet** — still to do. Copies are in
 
 ## Keys
 
-All four are global Hyprland binds in `~/.config/hypr/bindings.lua`.
+All six are global Hyprland binds in `~/.config/hypr/bindings.lua`.
 
 | Key | Does |
 |---|---|
@@ -113,10 +113,18 @@ All four are global Hyprland binds in `~/.config/hypr/bindings.lua`.
 | `SUPER + SHIFT + BACKSLASH` | next tab |
 | `SUPER + SHIFT + PAGE_DOWN` | page down |
 | `SUPER + SHIFT + PAGE_UP` | page up |
+| `SUPER + CTRL + SHIFT + K` | cycle right → top → bottom |
+| `SUPER + CTRL + SHIFT + BACKSLASH` | expand/collapse options |
 
 Mouse works directly — the surface masks no pointer input. Left-click the header
 cycles tabs, **right-click forces a fresh lookup**, clicking a pill selects it,
 wheel scrolls.
+
+The reference icons and control hints use the same keycaps as shortcut rows.
+Collapsed rows use digit ranges such as `1–9` and `1–5`. Desktop collapses
+complete number, direction, navigation, size, and related action families too.
+Expand options to show their individual actions and alternate bindings.
+Incomplete families and custom bindings stay explicit.
 
 ### Why the keys are global binds
 
@@ -140,14 +148,16 @@ side-panel page. The Hyprland binds reach only the docked one.
 **The hint line under the tabs reads your live bindings**, so rebinding
 relabels the rail automatically. It looks each key up by *binding description* —
 `"Cheat sheet"`, `"Cheat sheet: next tab"`, `"Cheat sheet: page up"`,
-`"Cheat sheet: page down"` — in the Hyprland bindings it already fetched
+`"Cheat sheet: page down"`, `"Cheat sheet: cycle edge"`, and
+`"Cheat sheet: extra options"` — in the Hyprland bindings it already fetched
 (`keysFor()` in `CheatSheet.qml`).
 
 Change the keys freely; **keep those description strings in sync** or the hints
 silently fall back to hardcoded defaults.
 
-Verified by temporarily rebinding next-tab to `SUPER+SHIFT+CTRL+BACKSLASH` — the
-hint followed on its own — then reverting.
+Previously verified by temporarily rebinding next-tab to
+`SUPER+SHIFT+CTRL+BACKSLASH`; the hint followed, then the binding was reverted.
+That chord is now assigned to expand/collapse options.
 
 ## What updates when you rebind something else
 
@@ -233,6 +243,8 @@ surfaces as `ntw.cheatsheet: …`.
 ~/.config/omarchy/plugins/ntw.cheatsheet/
 ├── manifest.json        kinds:["panel"], keepLoaded, both entry points
 ├── CheatSheet.qml       shared renderer — helper call, layers, tabs, hints
+├── KeyCombo.qml         individual keycaps and grouped alternatives
+├── KeyLegend.qml        wrapping reference icons with keycaps
 ├── Panel.qml            standalone right-docked layer surface
 ├── SidePanelPage.qml    embeddable page for gshulga.side-panel
 └── README.md
@@ -240,7 +252,7 @@ surfaces as `ntw.cheatsheet: …`.
 
 Outside this directory:
 
-- `~/.config/hypr/bindings.lua` — the four binds
+- `~/.config/hypr/bindings.lua` — the six binds
 - `~/.config/omarchy/shell.json` — `plugins[]` entry; the side-panel bar widget
   carries `edge: right`, `layoutMode: reserve`
 - `~/patches/funcoder-app-shortcuts/` — the three fork patches
@@ -279,7 +291,7 @@ look if learn-while-pressing appeals more than a persistent rail.
 
 ```bash
 omarchy plugin remove ntw.cheatsheet
-# then drop the four "Cheat sheet" binds from ~/.config/hypr/bindings.lua
+# then drop the six "Cheat sheet" binds from ~/.config/hypr/bindings.lua
 hyprctl reload
 ```
 

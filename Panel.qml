@@ -80,7 +80,11 @@ Item {
     sheet.pageDown();
   }
   function cycleEdge() {
-    root.edge = root.edge === "right" ? "bottom" : root.edge === "bottom" ? "top" : "right";
+    root.edge = root.edge === "right" ? "top" : root.edge === "top" ? "bottom" : "right";
+  }
+
+  function toggleExtraOptions() {
+    sheet.toggleExtraOptions();
   }
 
   function dismiss() {

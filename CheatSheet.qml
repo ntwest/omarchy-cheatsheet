@@ -62,6 +62,12 @@ Item {
   property string switchKeys: ""
   property string pageUpKeys: ""
   property string pageDownKeys: ""
+  property string cycleEdgeKeys: ""
+  property string extraOptionsKeys: ""
+
+  function toggleExtraOptions() {
+    root.extraOptionsExpanded = !root.extraOptionsExpanded;
+  }
 
   // Each of these reads tab and layers directly rather than chaining off one
   // another: a binding whose dependency is another var property holding a JS
@@ -159,7 +165,7 @@ Item {
   // Keep unmatched actions visible instead of guessing a binding or hiding it.
   function groupDesktopBindings(sections) {
     var groups = [
-      { title: "Windows: focus", match: /^(Focus on .*window|Reveal active window on top)$/ },
+      { title: "Windows: focus", match: /^(Focus on .*window|Reveal active window on top|(?:Previous|Next) window in current workspace)$/ },
       { title: "Window groups", match: /group/i },
       { title: "Desktop workspaces", match: /workspace/i },
       { title: "Window layout and size", match: /^(Swap window|Move window|Resize window|Expand window|Shrink window|Full screen|Full width|Tiled full screen|Close window|Close all windows|Toggle window|Pop window|Pseudo window|Save window width|Restore window width)/ },
@@ -194,6 +200,8 @@ Item {
     switchKeys = keysFor("Cheat sheet: next tab", "SUPER SHIFT + BACKSLASH");
     pageUpKeys = keysFor("Cheat sheet: page up", "SUPER SHIFT + PAGE_UP");
     pageDownKeys = keysFor("Cheat sheet: page down", "SUPER SHIFT + PAGE_DOWN");
+    cycleEdgeKeys = keysFor("Cheat sheet: cycle edge", "SUPER CTRL SHIFT + K");
+    extraOptionsKeys = keysFor("Cheat sheet: extra options", "SUPER CTRL SHIFT + BACKSLASH");
     var next = [];
     if (Array.isArray(data.layers) && data.layers.length > 0) {
       for (var i = 0; i < data.layers.length; i++)
@@ -432,14 +440,16 @@ Item {
       return row;
     });
     rows = rows.map(function(row) {
-      var keys = row.keys.replace(/^((?:(?:CTRL|ALT|SHIFT|SUPER|META) )+)[+] /i, function(_, mods) {
-        return mods.trim().split(/\s+/).join(" + ") + " + ";
-      });
+      var keys = row.keys.split(/\s+\/\s+/).map(function(alternative) {
+        return alternative.replace(/^((?:(?:CTRL|ALT|SHIFT|SUPER|META) )+)[+] /i, function(_, mods) {
+          return mods.trim().split(/\s+/).join(" + ") + " + ";
+        });
+      }).join(" / ");
       if (/\b1(?:\.\.|[–-])9\b/.test(keys))
-        return { keys: keys.replace(/\b1(?:\.\.|[–-])9\b/g, "ℕ"), action: row.action + " (1–9)" };
+        return { keys: keys.replace(/\b1(?:\.\.|[–-])9\b/g, "1–9"), action: row.action + " (1–9)" };
       return { keys: keys, action: row.action };
     });
-    [["Switch to workspace ", 9], ["Move window to workspace ", 9], ["Move window silently to workspace ", 9], ["Switch to group window ", 5]].forEach(function(spec) {
+    [["Switch to workspace ", 9], ["Move window to workspace ", 9], ["Move window silently to workspace ", 9], ["Switch to group window ", 5], ["Bar panel ", 9]].forEach(function(spec) {
       var action = spec[0];
       var count = spec[1];
       var indices = [];
@@ -452,7 +462,7 @@ Item {
       if (!indices.every(function(index, i) { return rows[index].keys === prefix + (i + 1); }))
         return;
       var first = Math.min.apply(null, indices);
-      rows[first] = { keys: prefix + "ℕ", action: action + "1–" + count };
+      rows[first] = { keys: prefix + "1–" + count, action: action + "1–" + count };
       indices.sort(function(a, b) { return b - a; }).forEach(function(index) {
         if (index !== first)
           rows.splice(index, 1);
@@ -467,6 +477,21 @@ Item {
       [["Move grouped window focus left", "Move grouped window focus right"], "Previous / next window in group"],
       [["Move window earlier within group", "Move window later within group"], "Reorder window earlier / later"],
       [["Previous monitor", "Next monitor"], "Previous / next monitor"],
+      [["Previous window in current workspace", "Next window in current workspace"], "Previous / next window in workspace"],
+      [["Previous window in group", "Next window in group"], "Previous / next window in group"],
+      [["Scroll active workspace backward", "Scroll active workspace forward"], "Scroll active workspace"],
+      [["Expand window left", "Shrink window left"], "Expand / shrink window horizontally"],
+      [["Expand window left a little", "Shrink window left a little"], "Expand / shrink window horizontally a little"],
+      [["Expand window left a lot", "Shrink window left a lot"], "Expand / shrink window horizontally a lot"],
+      [["Expand window down", "Shrink window up"], "Expand / shrink window vertically"],
+      [["Expand window down a little", "Shrink window up a little"], "Expand / shrink window vertically a little"],
+      [["Expand window down a lot", "Shrink window up a lot"], "Expand / shrink window vertically a lot"],
+      [["Universal copy", "Universal cut", "Universal paste"], "Universal copy / cut / paste"],
+      [["Monitor scaling down", "Monitor scaling up"], "Monitor scaling down / up"],
+      [["Make webcam overlay smaller", "Make webcam overlay larger"], "Smaller / larger webcam overlay"],
+      [["Zoom out", "Zoom in"], "Zoom out / in"],
+      [["Save window width", "Restore window width"], "Save / restore window width"],
+      [["Dismiss last notification", "Dismiss all notifications"], "Dismiss last / all notifications"],
       [["Increase reasoning effort", "Decrease reasoning effort"], "Increase / decrease reasoning effort"],
       [["Increase reasoning effort (alternate)", "Decrease reasoning effort (alternate)"], "Increase / decrease reasoning effort (alternate)"],
       [["Move to line start", "Move to line end"], "Line start / end"],
@@ -496,7 +521,10 @@ Item {
       });
       if (indices.some(function(index) { return index < 0; }))
         continue;
-      var keys = indices.map(function(index) { return rows[index].keys; });
+      var keys = [];
+      indices.forEach(function(index) {
+        keys = keys.concat(rows[index].keys.split(/\s+\/\s+/));
+      });
       // Share only an identical modifier prefix. Every remaining key keeps its order.
       var prefix = keys[0].match(/^(?:(?:Ctrl|Control|Alt|Shift|Super|Meta) [+] )+/i);
       var common = prefix ? prefix[0] : "";
@@ -825,8 +853,9 @@ Item {
 
     }
 
-    Row {
+    Flow {
       visible: root.dockEdge !== ""
+      width: parent.width
       height: visible ? implicitHeight : 0
       spacing: Style.space(8)
       Repeater {
@@ -845,31 +874,59 @@ Item {
           }
         }
       }
+
+      KeyCombo {
+        text: root.compactKeys(root.cycleEdgeKeys)
+        color: root.foreground
+        opacity: 0.65
+        fontFamily: Style.font.monoFamily || root.fontFamily
+        fontSize: Style.font.caption
+        symbolSize: Style.font.caption + Style.space(2)
+        returnSize: Style.font.caption + Style.space(4)
+      }
     }
 
-    Text {
+    KeyLegend {
       width: parent.width
-      text: "⌃ Ctrl · ⌥ Alt · ⇧ Shift · ❖ Super · ⇥ Tab · ⏎ Return · ⌫ Backspace · ⎋ Esc"
-      textFormat: Text.PlainText
       color: root.foreground
-      opacity: 0.55
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.caption
-      wrapMode: Text.WordWrap
+      opacity: 0.7
+      fontFamily: root.fontFamily
+      fontSize: Style.font.caption
     }
 
-    Text {
+    Item {
       width: parent.width
-      text: root.extraOptionsExpanded ? "Collapse extra options" : "Expand extra options"
-      textFormat: Text.PlainText
-      color: root.accent
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.caption
-      wrapMode: Text.WordWrap
+      height: Math.max(optionsLabel.implicitHeight, optionsKeys.implicitHeight)
+
+      Text {
+        id: optionsLabel
+        width: Math.min(implicitWidth, Math.max(0, parent.width - optionsKeys.width - Style.space(6)))
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.extraOptionsExpanded ? "Collapse options" : "Expand options"
+        textFormat: Text.PlainText
+        color: root.accent
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.caption
+        wrapMode: Text.WordWrap
+      }
+
+      KeyCombo {
+        id: optionsKeys
+        anchors.left: optionsLabel.right
+        anchors.leftMargin: Style.space(6)
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.compactKeys(root.extraOptionsKeys)
+        color: root.accent
+        fontFamily: Style.font.monoFamily || root.fontFamily
+        fontSize: Style.font.caption
+        symbolSize: Style.font.caption + Style.space(2)
+        returnSize: Style.font.caption + Style.space(4)
+      }
+
       MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.extraOptionsExpanded = !root.extraOptionsExpanded
+        onClicked: root.toggleExtraOptions()
       }
     }
 
@@ -908,15 +965,16 @@ Item {
           height: hintKeys.implicitHeight
           visible: String(modelData.keys) !== ""
 
-          Text {
+          KeyCombo {
             id: hintKeys
             anchors.left: parent.left
-            textFormat: Text.PlainText
             text: root.compactKeys(parent.modelData.keys)
             color: root.foreground
-            opacity: 0.55
-            font.family: Style.font.monoFamily || root.fontFamily
-            font.pixelSize: Style.font.caption
+            opacity: 0.7
+            fontFamily: Style.font.monoFamily || root.fontFamily
+            fontSize: Style.font.caption
+            symbolSize: Style.font.caption + Style.space(2)
+            returnSize: Style.font.caption + Style.space(4)
           }
 
           Text {

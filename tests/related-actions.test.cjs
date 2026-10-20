@@ -35,12 +35,20 @@ test('desktop modifier notation supports four-arrow shorthand', () => {
   const input = ['LEFT', 'DOWN', 'UP', 'RIGHT'].map((key, i) => row(actions[i], 'SUPER + ' + key));
   assert.deepEqual(combine(input, false), [row('Focus window', 'SUPER + Arrows')]);
 });
-test('complete desktop number sets use natural number symbol and preserve workspace ten', () => {
+test('complete desktop number sets use digit ranges and preserve workspace ten', () => {
   const input = Array.from({length: 9}, (_, i) => row('Move window to workspace ' + (i + 1), 'SUPER SHIFT + ' + (i + 1)));
   input.push(row('Move window to workspace 10', 'SUPER SHIFT + 0'));
-  assert.deepEqual(combine(input, false), [row('Move window to workspace 1–9', 'SUPER + SHIFT + ℕ'), row('Move window to workspace 10', 'SUPER + SHIFT + 0')]);
+  assert.deepEqual(combine(input, false), [row('Move window to workspace 1–9', 'SUPER + SHIFT + 1–9'), row('Move window to workspace 10', 'SUPER + SHIFT + 0')]);
   assert.equal(combine(input.slice(1), false).length, 9);
 });
-test('tab ranges use natural number symbol with explicit bounds', () => {
-  assert.deepEqual(combine([row('Select tab by position', 'Ctrl + Alt + 1..9')], false), [row('Select tab by position (1–9)', 'Ctrl + Alt + ℕ')]);
+test('tab ranges use digit ranges with explicit bounds', () => {
+  assert.deepEqual(combine([row('Select tab by position', 'Ctrl + Alt + 1..9')], false), [row('Select tab by position (1–9)', 'Ctrl + Alt + 1–9')]);
+});
+
+test('collapsing actions with alternate bindings shares only modifiers common to every alternative', () => {
+  const input = [
+    row('Previous tab', 'Ctrl + Alt + Left / Ctrl + Shift + Tab'),
+    row('Next tab', 'Ctrl + Alt + Right / Ctrl + Tab'),
+  ];
+  assert.deepEqual(combine(input, false), [row('Previous / next tab', 'Ctrl + (Alt + Left/Shift + Tab/Alt + Right/Tab)')]);
 });

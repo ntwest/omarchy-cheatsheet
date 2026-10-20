@@ -55,14 +55,37 @@ Item {
   implicitWidth: {
     var total = 0
     var count = 0
-    for (var i = 0; i < fragments.count; i++) {
-      var item = fragments.itemAt(i)
-      if (item && item.implicitWidth > 0) {
-        total += item.implicitWidth
+    // Fixed legend keys can be sized before the Repeater creates its items.
+    // Measure the tokens directly so their initial width cannot stay at zero.
+    for (var i = 0; i < tokens.length; i++) {
+      var token = tokens[i]
+      var tokenWidth = token.gap ? (token.label === "\u202f" ? 0 : 3) :
+        Math.ceil((token.label === "⏎" ? returnMetrics :
+          /^[⌃⌥⇧❖⇥⌫⎋←↑↓→]$/.test(token.label) ? symbolMetrics : textMetrics).advanceWidth(token.label)) + (token.separator ? 0 : 4)
+      if (tokenWidth > 0) {
+        total += tokenWidth
         count++
       }
     }
     return total + Math.max(0, count - 1) * flow.spacing
+  }
+
+  FontMetrics {
+    id: textMetrics
+    font.family: root.fontFamily
+    font.pixelSize: root.fontSize
+  }
+
+  FontMetrics {
+    id: symbolMetrics
+    font.family: root.fontFamily
+    font.pixelSize: root.symbolSize
+  }
+
+  FontMetrics {
+    id: returnMetrics
+    font.family: root.fontFamily
+    font.pixelSize: root.returnSize
   }
 
   FontMetrics {
