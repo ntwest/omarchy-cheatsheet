@@ -288,4 +288,4 @@ The content engine and side panel are independent and can stay.
 ## Standalone repository
 
 See [installation and extraction](EXTRACTION.md) for this checkout's tests,
-installer, preserved history, and pending machine integration.
+installer, preserved history, and completed machine integration.

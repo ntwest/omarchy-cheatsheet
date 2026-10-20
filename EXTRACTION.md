@@ -8,8 +8,8 @@ last_verified: 2026-10-20
 # Standalone panel installation and extraction
 
 This checkout contains the ntw.cheatsheet panel and its tests. Six panel commits
-were extracted from machine-configuration-omarchy-main, followed by its current
-uncommitted panel changes. The helper remains a separate dependency.
+were extracted from machine-configuration-omarchy-main, followed by its then-uncommitted
+panel changes. Those changes are committed in this repository. The helper remains a separate dependency.
 
 ## Work in this checkout
 
@@ -20,10 +20,10 @@ node --test tests/*.test.cjs
 bash tests/install.test.bash
 ```
 
-The workspace mounts `.git` read-only. Git metadata therefore lives in
-`.git-local`; use `./git-local status`, `./git-local log`, and other Git commands
-through that wrapper here. There is no remote. `extraction.bundle` carries the
-standalone history and can create a normal checkout elsewhere:
+This is a normal Git repository. Use `git status` and `git log` here. The
+`git-local` wrapper remains as a compatibility command from the initial extraction,
+when the sandbox blocked `.git` writes. There is no remote. `extraction.bundle`
+carries the standalone history and can create another checkout elsewhere:
 
 ```bash
 git clone extraction.bundle /path/to/new/omarchy-cheatsheet
@@ -65,41 +65,36 @@ omarchy restart shell
 
 Then toggle the panel with Super+Shift+K and check the tabs and paging. Automated
 Node tests exercise extracted JavaScript functions and source contracts; they
-do not instantiate QML or verify the visible surface.
+do not instantiate QML or verify the visible surface. During integration, all
+32 tests passed. The restarted shell opened the panel, accepted tab and paging
+commands, and rendered the shortcuts in a captured desktop image.
 
 To undo installation, remove only the ntw.cheatsheet symlink and move the
 printed backup's plugin directory back into its place. Restart the shell again.
 
-## Complete machine configuration integration
+## Machine configuration integration
 
-This session cannot write the source repository or live plugin directory.
-The installed panel remains an independent copy. Live linkage and the following
-source migration are pending, not verified as applied.
+Integration was applied on 2026-10-20. The machine repository's cheatsheet path
+is a compatibility symlink to this repository. Its README points at this source.
+The live ntw.cheatsheet plugin directory also links here. Both repositories must
+remain siblings for the relative compatibility symlink to resolve.
 
-Before changing the source, compare its cheatsheet directory with this checkout
-again. Another session may have edited it since extraction. Preserve new changes
-before replacing that directory with a compatibility symlink to
-`../omarchy-cheatsheet`. That relative target assumes both repositories remain
-siblings. Keep the machine's Hyprland bindings and shell registration unchanged.
+The machine's Hyprland bindings and shell registration remain unchanged. Helper
+patches stay in the machine repository because the helper is a separate
+dependency. Its local changes were preserved.
 
-Update the machine README's cheat sheet entry to point at this standalone
-repository. Keep helper patches in the machine repository; they belong to the
-separate dependency. The compatibility symlink keeps older local cheatsheet
-paths working, but fresh machine checkouts must also acquire this repository.
+The installer backed up the previous plugin at
+`/home/ntw/.config/omarchy/plugins/ntw.cheatsheet.backup.XhkbZVDB/plugin`.
+The shell was restarted, and the live panel passed opening, tab, paging, and
+rendering checks. The panel was closed after verification, matching its initial state.
 
-Run this repository's installer and its linkage check after applying that
-migration. A full shell restart and visible panel check remain required.
-
-The prepared patch replaces the source's cheatsheet directory with that
-compatibility symlink and updates its README. It includes deletion records for
-all copied source files, including untracked tests, so plain `git apply` can
-check their exact contents. Do not use `git apply --index`: those tests are not
-tracked in the source index. Review and check the patch immediately before use:
+The patch in `integration/machine-configuration.patch` records the completed
+migration. Do not reapply it. Its preparation script is for the pre-migration
+source layout. Fresh machine checkouts must also acquire this standalone
+repository and run its installer. Check current linkage with:
 
 ```bash
-git -C /mnt/work/projects/machine-configuration-omarchy-main apply --check /mnt/work/projects/omarchy-cheatsheet/integration/machine-configuration.patch
-git -C /mnt/work/projects/machine-configuration-omarchy-main apply /mnt/work/projects/omarchy-cheatsheet/integration/machine-configuration.patch
-./install.sh
+readlink -f /mnt/work/projects/machine-configuration-omarchy-main/cheatsheet
 ./install.sh --check
 ```
 
