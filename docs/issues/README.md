@@ -23,7 +23,7 @@ Level: I1
 
 `docs/issues/` holds **governed, evidence-bearing issue reports** — bugs, silent
 failures, regressions, and investigations that need a durable, citable record
-(not a throwaway chat summary). Each report is a Agentic Docs node so it is
+(not a throwaway chat summary). Each report is an Agentic Docs node so it is
 retrievable, linkable from specs/plans/context, and carried in the repo rather
 than in per-machine harness memory.
 

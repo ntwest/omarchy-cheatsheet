@@ -27,4 +27,5 @@ The Omarchy shell loads the Qt Quick panel from `Panel.qml`. `SidePanelPage.qml`
 <!-- >>> repo-setup:writing-and-review sha256:25f997b0a2b0d8200f7d73d6dd5dd2ca93f1300e73723d34c2d4a469f3e231d4 -->
 ## Writing and review
 
-Use the writing-docs skills for documentation and the applicable adversarial-review policy for reviews. Follow [Agentic Docs](AGENTIC-DOCS.md) for documentation metadata and checks.<!-- <<< repo-setup:writing-and-review -->
+Use the writing-docs skills for documentation and the applicable adversarial-review policy for reviews. Follow [Agentic Docs](AGENTIC-DOCS.md) for documentation metadata and checks.
+<!-- <<< repo-setup:writing-and-review -->
