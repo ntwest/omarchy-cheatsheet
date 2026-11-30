@@ -91,7 +91,7 @@ The writing session did not run inside a Herdr pane. The fresh gx-yolo session i
 
 ## Resume steps
 
-1. Use the `agentic-docs:pickup-handoff` skill for scope `bottom-cheat-sheet` in worktree `/mnt/work/projects/omarchy-cheatsheet`. Read this file. Do not read or resume the Grok session that wrote it.
+1. Use the `agent-practice-docs:pickup-handoff` skill for scope `bottom-cheat-sheet` in worktree `/mnt/work/projects/omarchy-cheatsheet`. Read this file. Do not read or resume the Grok session that wrote it.
 2. Check `git status` and `git rev-parse HEAD`. Expect the dirty layout files listed above. Expect commit drift to be handoff-landing only if the only new commit is this handoff.
 3. Write the plan for checking the live bottom sheet and for any fix that check requires. Name the files you would touch.
 4. Stop and wait for the owner. Do not edit files, commit, restart the shell, toggle the live sheet, or cycle its edge.
