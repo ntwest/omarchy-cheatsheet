@@ -132,12 +132,13 @@ Item {
 
   function searchSections() {
     var out = [];
-    var everyChord = allChords || Search.hasKeyWords(searchQuery);
+    var keyQuery = Search.hasKeyWords(searchQuery, Shortcuts.compactKeys);
     Search.search(searchQuery, searchRows(), searchWords, Shortcuts.compactKeys).forEach(function(found) {
+      // A row found through one of its keys shows every chord, so the key is on screen.
       Labels.displaySections(Shortcuts.buildSections([found], {
         appKey: found.appKey,
         hideXf86Keys: hideXf86Keys,
-        allChords: everyChord,
+        allChords: allChords || keyQuery || found.keyMatch,
         ungrouped: ungroupedOptions
       })).forEach(function(section) {
         out.push({ title: (found.related ? "Related: " : "") + found.tab + " › " + section.title, shortcuts: section.shortcuts });

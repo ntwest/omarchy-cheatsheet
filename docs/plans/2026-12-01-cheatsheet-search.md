@@ -232,7 +232,8 @@ The owner confirmed Super+Ctrl+Alt+/ and search across every tab on 2026-12-01. 
 - Raw rows do not carry merged-row subgroup names such as Adjust Width. "width" reaches the expand and shrink rows through their search words instead.
 - `Search.js` takes `compactKeys` as an argument instead of keeping its own glyph map, and each row also carries its display label.
 - Search-word entries ending in `*` cover numbered families, because the stock files build workspace and group-window bindings in loops. `scripts/stock-bindings` writes the stock fixture.
-- A query with a key word shows every chord, instead of tracking which hidden chord matched.
+- A section shows every chord when the query has a key word or a row was found through a key name, instead of tracking which hidden chord matched.
+- After the final review, query words also split on "+", key names such as space or pagedown become key words when the query names a modifier, a bare key after " / " shares the first chord's prefix, sections sort by their best row, subgroups stay together, and a number matches whole words only.
 - The tabs are hidden while search is open. `toggleSearch` also opens a closed sheet.
 - Search is tested in the runtime suite with the real panel. The wide-guide test grew to 2400 px, because at 1920 px the commands box now wraps to a second line.
 - This repository is now the shareable plugin, installed with `omarchy plugin add`, so the section on porting to `omarchy-shortcuts-sheet` no longer applies.
