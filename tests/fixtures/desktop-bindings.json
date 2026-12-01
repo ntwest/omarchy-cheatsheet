@@ -480,7 +480,7 @@
       },
       {
         "keys": "SUPER CTRL ALT + M",
-        "action": "Monitor back from Moonlight"
+        "action": "Turn monitor back on"
       },
       {
         "keys": "SUPER CTRL ALT + R",

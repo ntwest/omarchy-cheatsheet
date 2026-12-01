@@ -16,7 +16,7 @@ The panel is its own layer. It starts on the right edge. The position shortcut c
 
 The card follows Hyprland's outer gaps and border width. A border of zero hides the line. Until those values are read, the card uses 10 px gaps and a 2 px border.
 
-Nested app tabs follow the shortcut helper’s order and wrap three per row. Desktop, Apps, and System always share a separate row below them. Tab positions stay put when you select a tab. Left-click the title to move to the next tab. Click a tab to select it. The choice is remembered for that window, and for each pane id the helper reports, until the shell exits.
+Nested app tabs follow the shortcut helper’s order and wrap three per row. Desktop, Window, Apps, and System share a row below them, or two rows when the names do not fit. Tab positions stay put when you select a tab. Left-click the title to move to the next tab. Click a tab to select it. The choice is remembered for that window, and for each pane id the helper reports, until the shell exits.
 
 On Desktop, the line under the title is the hotkey that switches those nested layers, labeled "nested apps". An app tab says whether the helper called it a web app or a program in a terminal. A lookup still in progress says "Looking up with Claude…". A layer with nothing stored says "No shortcuts stored yet".
 
@@ -32,7 +32,7 @@ The standalone panel highlights held keys by default while the app keeps keyboar
 
 Install [funcoder.app-shortcuts](https://github.com/funcoder/omarchy-app-shortcuts) first. While the sheet is on screen it runs that plugin's `shortcuts.py current`. The helper identifies the focused window, including a web app by site or the program in the foreground of a terminal, and prints the stored shortcuts plus the Hyprland bindings.
 
-One app plus those bindings is enough. The sheet then shows that app above the three global tabs. If the helper returns several layers, each layer becomes a tab, in the order given. This plugin does not reorder them, and it does not invent a terminal or multiplexer tab.
+One app plus those bindings is enough. The sheet then shows that app above the four global tabs. If the helper returns several layers, each layer becomes a tab, in the order given. This plugin does not reorder them, and it does not invent a terminal or multiplexer tab.
 
 Right-click the title on an app tab that is not already pending. That asks the helper for a fresh lookup. Desktop ignores the click, and so does a lookup that is still pending. The sheet polls `shortcuts.py current` until the helper stops marking that app as pending. The helper has 15 seconds to answer.
 
@@ -42,16 +42,36 @@ The JSON files in `shortcuts/` ship with this repo and are not what the panel re
 
 ## Install
 
-The helper's `shortcuts.py` must already be installed under the Omarchy plugins directory. From a checkout of this repo:
+Install the helper first, then this plugin, then add key bindings.
 
 ```bash
-./install.sh
-omarchy restart shell
+omarchy plugin add https://github.com/funcoder/omarchy-app-shortcuts.git --enable
+omarchy plugin add https://github.com/ntwest/omarchy-cheatsheet.git --enable
 ```
 
-`install.sh` links this checkout to `ntw.cheatsheet` in that plugins directory. It refuses to link when `shortcuts.py` is missing, and when the shell config does not already list the plugin id `ntw.cheatsheet`. Run it again with `--check` to confirm the link. Restarting the shell reloads the QML. The script does not restart the shell itself.
+Without the helper, the sheet says it could not start the shortcut helper and asks whether funcoder.app-shortcuts is installed. Upstream's helper reports one app for the focused window, so the sheet shows one app tab beside Desktop, Window, Apps, and System.
 
-A restart closes the open panel. This plugin does not create the binding that opens it. Open it again with an existing binding whose action is "Cheat sheet", or run `omarchy-shell shell toggle ntw.cheatsheet '{}'`.
+A plugin cannot add Hyprland bindings, so add them to `~/.config/hypr/bindings.lua`. Only the first line is needed. The rest match the key hints in the sheet:
+
+```lua
+o.bind("SUPER + CTRL + ALT + K", "Cheat sheet", "omarchy-shell shell toggle ntw.cheatsheet '{}'")
+o.bind("SUPER + CTRL + ALT + TAB", "Cheat sheet: next tab", "omarchy-shell shell call ntw.cheatsheet switchTab '{}'")
+o.bind("SUPER + CTRL + ALT + SHIFT + TAB", "Cheat sheet: previous tab", "omarchy-shell shell call ntw.cheatsheet previousTab '{}'")
+o.bind("SUPER + CTRL + ALT + PAGE_UP", "Cheat sheet: page up", "omarchy-shell shell call ntw.cheatsheet pageUp '{}'")
+o.bind("SUPER + CTRL + ALT + PAGE_DOWN", "Cheat sheet: page down", "omarchy-shell shell call ntw.cheatsheet pageDown '{}'")
+o.bind("SUPER + CTRL + ALT + L", "Cheat sheet: cycle edge", "omarchy-shell shell call ntw.cheatsheet cycleEdge '{}'")
+o.bind("SUPER + CTRL + ALT + O", "Cheat sheet: all chords", "omarchy-shell shell call ntw.cheatsheet toggleAllChords '{}'")
+o.bind("SUPER + CTRL + ALT + G", "Cheat sheet: group options", "omarchy-shell shell call ntw.cheatsheet toggleGrouping '{}'")
+o.bind("SUPER + CTRL + ALT + H", "Cheat sheet: highlight keys", "omarchy-shell shell call ntw.cheatsheet toggleKeyHighlights '{}'")
+o.bind("SUPER + CTRL + ALT + I", "Cheat sheet: show or hide guide", "omarchy-shell shell call ntw.cheatsheet toggleHelp '{}'")
+o.bind("SUPER + CTRL + ALT + P", "Cheat sheet: toggle paging hints", "omarchy-shell shell call ntw.cheatsheet togglePagingHints '{}'")
+```
+
+Update with `omarchy plugin update ntw.cheatsheet`. The plugin folder must pass `omarchy plugin validate`, so the repository holds no symlinks.
+
+### Install from a checkout for development
+
+`./install.sh` links a checkout to `ntw.cheatsheet` in the plugins directory instead of cloning it. It refuses to link when the helper's `shortcuts.py` is missing, and when the shell config does not already list the plugin id `ntw.cheatsheet`. Run it again with `--check` to confirm the link. Then run `omarchy restart shell` to reload the QML. The script does not restart the shell itself, and a restart closes the open panel.
 
 ## Keys
 

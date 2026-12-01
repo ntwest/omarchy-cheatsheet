@@ -88,8 +88,11 @@ ShellRoot {
         root.check(service.snapshot === old, "late helper response rejected");
         root.phase = 1;
       } else if (root.phase === 1 && service.snapshotIsCurrent() && !service.loading) {
-        root.check(second.sections.length === 1, "remaining view refreshed");
+        // Tab memory is per window and shared, so a refresh restores the tab
+        // the first view chose for this window.
+        root.check(second.tab === 1, "remembered tab is shared between views");
         second.setTab(0);
+        root.check(second.sections.length === 1, "remaining view refreshed");
         service.receiveCurrent("null");
         root.check(second.status === "failed" && second.errorText.length > 0, "null helper output shows an error");
         second.setTab(1);

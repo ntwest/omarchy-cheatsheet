@@ -30,7 +30,7 @@ function groupDesktopBindings(sections) {
     { title: "Apps and shortcut help", tab: "Apps", match: /^(Apps$|Calculator$|Activity$|World clock$|Launch |Open app |Terminal|Browser|File manager|Herdr|Tmux|Omarchy menu|Apps menu|Editor|Obsidian|ChatGPT|Grok|Agent|Email|New email|Calendar|Signal|WhatsApp|Google|Music|YouTube|Docker|Passwords|Omawrite|X$|X Post)/ },
     { title: "Notifications and reminders", tab: "System", match: /notification|^Dismiss$|reminder|^Show time$|^Toggle weather$/i },
     { title: "Bar, menus and look", tab: "System", match: /^(Toggle top bar|Bar panel|Toggle menu$|Theme menu|Background switcher|Toggle full screen desktop)/ },
-    { title: "Monitors and zoom", tab: "System", match: /^(?!Keyboard ).*(?:monitor|display|brightness|zoom|scaling|Moonlight)/i },
+    { title: "Monitors and zoom", tab: "System", match: /^(?!Keyboard ).*(?:monitor|display|brightness|zoom|scaling)/i },
     { title: "Monitors and system", tab: "System", match: /bluetooth|hardware|network|wi-fi|system menu|input language|webcam|audio|volume|mute|track|play|pause|media|keyboard|touchpad|power|lock|idle|battery|nightlight/i },
     { title: "Keys sent to the app", tab: "System", match: /^(Universal (?:copy|cut|paste)|Select all$|Direct input for the terminal prefix)/ },
     { title: "Other desktop actions", match: /.*/ }
@@ -359,7 +359,7 @@ function combineRelatedShortcuts(shortcuts, ungrouped, appKey) {
     [["Move workspace to left monitor", "Move workspace to down monitor", "Move workspace to up monitor", "Move workspace to right monitor"], "Move workspace to monitor"],
     [["Move window to left monitor", "Move window to down monitor", "Move window to up monitor", "Move window to right monitor"], "Move window to monitor"],
     [["Resize window left by 20 pixels", "Resize window down by 20 pixels", "Resize window up by 20 pixels", "Resize window right by 20 pixels"], "Resize window by 20 pixels"],
-    [["Move grouped window focus left", "Move grouped window focus right"], "Previous / next window in group"],
+    [["Move grouped window focus left", "Move grouped window focus right"], "Focus grouped window left / right"],
     [["Move window earlier within group", "Move window later within group"], "Reorder window earlier / later"],
     [["Previous monitor", "Next monitor"], "Previous / next monitor"],
     [["Previous window in current workspace", "Next window in current workspace"], "Previous / next window in workspace"],

@@ -32,7 +32,7 @@ Item {
     var request = serial;
     Qt.callLater(function() {
       if (request === serial && inFlight && !started && !process.running)
-        complete("Could not start shortcut helper");
+        complete("Could not start the shortcut helper. Is funcoder.app-shortcuts installed?");
     });
   }
 

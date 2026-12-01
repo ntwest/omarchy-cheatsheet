@@ -27,7 +27,7 @@ test('Desktop collapses complete directional and previous/next families in both 
   const { vertical, horizontal } = render(input, false);
   for (const action of ['Focus window', 'Swap window', 'Resize window by 20 pixels',
     'Move window into neighboring group', 'Move workspace to monitor',
-    'Previous / next window in workspace', 'Previous / next window in group',
+    'Previous / next window in workspace', 'Previous / next window in group', 'Focus grouped window left / right',
     'Scroll active workspace', 'Previous / next space', 'Previous / next monitor']) {
     assert.ok(horizontal.some(row => row.action === action), action);
     assert.ok(vertical.some(row => row.action === action), `${action} in right rail`);
