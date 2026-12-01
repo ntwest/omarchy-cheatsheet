@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import "ShortcutTransforms.js" as Shortcuts
 
@@ -7,6 +8,8 @@ Item {
   property string keys: ""
   property string action: ""
   property color foreground: "white"
+  property color pressedColor: root.foreground
+  property var pressedKeys: ({})
   property string fontFamily: "sans-serif"
   property string keyFontFamily: "monospace"
   property int fontSize: 12
@@ -16,43 +19,146 @@ Item {
   property real keyHorizontalPadding: 8
   property real keyVerticalPadding: 4
   property real actionGap: 5
-  property real actionTopMargin: 2
+  // One line, clipped, so a resize (window-gap toggle) cannot rewrap text
+  // over the next row. sizeToText keeps the full line so a column can match it.
+  property bool singleLine: false
+  property bool sizeToText: false
+  readonly property var sharedChoices: keys.match(/^([^()]+?)\s*\(([^()]*\/[^()]*)\)$/)
+  readonly property var alternatives: sharedChoices
+    ? [sharedChoices[1].replace(/\s*\+\s*$/, "").trim(), "(" + sharedChoices[2] + ")"]
+    : keys.split(/\s+\/\s+/)
+  readonly property bool grouped: alternatives.length > 1
+  readonly property real chordPadding: 4
+  readonly property real dividerSpace: 9
+  readonly property real keysWidth: {
+    if (!grouped)
+      return keysLabel.implicitWidth;
+    var total = 0;
+    for (var i = 0; i < choices.count; i++) {
+      var item = choices.itemAt(i);
+      if (item) total += item.implicitWidth;
+    }
+    return total;
+  }
+  readonly property real textWidth: keysWidth + keyHorizontalPadding + actionGap + actionMeasure.implicitWidth
+  readonly property bool stacked: !singleLine && !sizeToText && keysWidth + keyHorizontalPadding > width * 0.45
 
-  implicitHeight: Math.max(keyChip.height, actionLabel.implicitHeight + actionTopMargin)
+  implicitWidth: sizeToText ? textWidth : 0
+  implicitHeight: stacked ? keyChip.height + actionLabel.implicitHeight : Math.max(keyChip.height, actionLabel.implicitHeight)
+
+  Text {
+    id: actionMeasure
+    visible: false
+    text: root.action
+    textFormat: Text.PlainText
+    font.family: root.fontFamily
+    font.pixelSize: root.fontSize
+    wrapMode: Text.NoWrap
+  }
 
   Item {
     id: keyChip
-    width: Math.min(root.width * 0.45, keysLabel.implicitWidth + root.keyHorizontalPadding)
-    height: keysLabel.contentHeight + root.keyVerticalPadding
+    y: root.stacked ? 0 : (parent.height - height) / 2
+    width: root.stacked ? root.width : root.sizeToText
+      ? root.keysWidth + root.keyHorizontalPadding
+      : root.singleLine
+        ? Math.min(root.keysWidth + root.keyHorizontalPadding, Math.max(0, root.width * 0.62))
+        : Math.min(root.width * 0.45, root.keysWidth + root.keyHorizontalPadding)
+    height: (root.grouped ? choiceFlow.implicitHeight : root.singleLine || root.sizeToText ? keysLabel.implicitHeight : keysLabel.contentHeight) + root.keyVerticalPadding
+    clip: root.singleLine && !root.sizeToText
 
     KeyCombo {
       id: keysLabel
+      visible: !root.grouped
       objectName: "keysLabel"
       anchors.centerIn: parent
-      width: Math.max(0, parent.width - root.keyHorizontalPadding)
+      width: root.singleLine || root.sizeToText ? implicitWidth : Math.max(0, parent.width - root.keyHorizontalPadding)
       text: Shortcuts.compactKeys(root.keys)
       color: root.foreground
+      pressedColor: root.pressedColor
+      pressedKeys: root.pressedKeys
       fontFamily: root.keyFontFamily
       fontSize: root.fontSize
       symbolSize: root.symbolSize
       returnSize: root.returnSize
       returnOffset: root.returnOffset
     }
+    Flow {
+      id: choiceFlow
+      objectName: "choiceFlow"
+      visible: root.grouped
+      anchors.centerIn: parent
+      width: Math.max(0, parent.width - root.keyHorizontalPadding)
+      Repeater {
+        id: choices
+        model: root.grouped ? root.alternatives : []
+        delegate: Item {
+          id: choice
+          required property int index
+          required property string modelData
+          readonly property real inset: index > 0 ? (root.sharedChoices ? 3 : root.dividerSpace) : 0
+          readonly property bool outlined: root.sharedChoices ? index > 0
+            : chord.tokens.filter(token => !token.gap && !token.separator).length > 1
+          readonly property real padding: outlined ? root.chordPadding + 2 : 0
+          implicitWidth: inset + chord.implicitWidth + 2 * padding
+          width: Math.min(choiceFlow.width, implicitWidth)
+          height: chord.contentHeight + 2 * root.chordPadding
+          Rectangle {
+            visible: choice.index > 0 && !root.sharedChoices
+            x: Math.floor(choice.inset / 2)
+            width: 1
+            height: parent.height
+            color: root.foreground
+            opacity: 0.65
+          }
+          Rectangle {
+            objectName: "chordOutline"
+            visible: choice.outlined
+            x: choice.inset
+            width: Math.max(0, parent.width - x)
+            height: parent.height
+            radius: 3
+            color: "transparent"
+            border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.3)
+          }
+          KeyCombo {
+            id: chord
+            x: choice.inset + choice.padding
+            y: root.chordPadding
+            width: Math.max(0, parent.width - x - choice.padding)
+            text: Shortcuts.compactKeys(choice.modelData)
+            color: root.foreground
+            pressedColor: root.pressedColor
+            pressedKeys: root.pressedKeys
+            fontFamily: root.keyFontFamily
+            fontSize: root.fontSize
+            symbolSize: root.symbolSize
+            returnSize: root.returnSize
+            returnOffset: root.returnOffset
+          }
+        }
+      }
+    }
   }
 
   Text {
     id: actionLabel
     objectName: "actionLabel"
-    anchors.left: keyChip.right
-    anchors.leftMargin: root.actionGap
-    anchors.right: parent.right
-    y: root.actionTopMargin
+    x: root.stacked ? root.keyHorizontalPadding + root.actionGap : keyChip.width + root.actionGap
+    y: root.stacked ? keyChip.height : (parent.height - height) / 2
+    width: root.sizeToText
+      ? Math.max(1, Math.min(actionMeasure.implicitWidth, Math.max(1, root.width - x)))
+      : Math.max(0, root.width - x)
     textFormat: Text.PlainText
     text: root.action
     color: root.foreground
     opacity: 0.72
     font.family: root.fontFamily
     font.pixelSize: root.fontSize
-    wrapMode: Text.WordWrap
+    wrapMode: root.sizeToText
+      ? (width + 1 < actionMeasure.implicitWidth ? Text.WordWrap : Text.NoWrap)
+      : root.singleLine ? Text.NoWrap : Text.WordWrap
+    elide: !root.sizeToText && root.singleLine ? Text.ElideRight : Text.ElideNone
+    maximumLineCount: !root.sizeToText && root.singleLine ? 1 : 100
   }
 }

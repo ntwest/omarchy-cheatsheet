@@ -7,6 +7,8 @@ Item {
   property string text: ""
   property string fontFamily: "monospace"
   property color color: "white"
+  property color pressedColor: root.color
+  property var pressedKeys: ({})
   property int fontSize: 12
   property int symbolSize: 14
   property int returnSize: 16
@@ -17,13 +19,13 @@ Item {
       var tokens = [];
       groups.forEach(function(part) {
         if (part.charAt(0) === "(" && part.charAt(part.length - 1) === ")") {
-          tokens.push({ label: " ", gap: true, separator: false });
+          if (tokens.length)
+            tokens.push({ label: " ", gap: true, separator: false });
           part.slice(1, -1).split("/").forEach(function(choice, index) {
             if (index > 0)
               tokens.push({ label: "|", gap: false, separator: true });
             tokens = tokens.concat(keyTokens(choice.trim()));
           });
-
         } else {
           tokens = tokens.concat(keyTokens(part));
         }
@@ -51,11 +53,14 @@ Item {
     });
   }
   function tokenWidth(token) {
+    if (token.separator && token.label === "|")
+      return 9;
     if (token.gap)
       return token.label === "\u202f" ? 0 : 3;
     var fontMetrics = token.label === "⏎" ? returnMetrics :
       /^[⌃⌥⇧❖⇥⌫⎋←↑↓→]$/.test(token.label) ? symbolMetrics : textMetrics;
-    return Math.ceil(fontMetrics.advanceWidth(token.label)) + (token.separator ? 0 : 4);
+    var measured = fontMetrics.font.pixelSize > 0 ? fontMetrics.advanceWidth(token.label) : 0;
+    return Math.ceil(measured) + (token.separator ? 0 : 4);
   }
   readonly property var tokens: keyTokens(text)
   readonly property real contentHeight: flow.implicitHeight
@@ -112,23 +117,26 @@ Item {
         required property var modelData
         readonly property bool gap: modelData.gap
         readonly property bool separator: modelData.separator
+        readonly property bool divider: separator && modelData.label === "|"
         readonly property bool grouping: separator && (modelData.label === "(" || modelData.label === ")")
         readonly property bool isReturn: modelData.label === "⏎"
         readonly property bool symbol: /^[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]$/.test(modelData.label)
+        readonly property bool pressed: !gap && !separator && root.pressedKeys[modelData.label.toUpperCase()] === true
         implicitWidth: root.tokenWidth(modelData)
         width: Math.min(implicitWidth, flow.width)
-        height: Math.max(metrics.height, label.implicitHeight) + (gap || separator ? 0 : 2)
+        height: Math.max(metrics.height, label.implicitHeight) + (gap || (separator && !divider) ? 0 : 2)
         Rectangle {
           anchors.fill: parent
           visible: !fragment.gap && !fragment.separator
           radius: 3
-          color: Qt.rgba(root.color.r, root.color.g, root.color.b, 0.10)
+          color: fragment.pressed ? Qt.rgba(root.pressedColor.r, root.pressedColor.g, root.pressedColor.b, 0.35)
+            : Qt.rgba(root.color.r, root.color.g, root.color.b, 0.10)
           border.width: 1
-          border.color: Qt.rgba(root.color.r, root.color.g, root.color.b, 0.35)
+          border.color: fragment.pressed ? root.pressedColor : Qt.rgba(root.color.r, root.color.g, root.color.b, 0.35)
         }
         Text {
           id: label
-          visible: !fragment.gap
+          visible: !fragment.gap && !fragment.divider
           width: Math.max(0, parent.width - (fragment.separator ? 0 : 4))
           anchors.horizontalCenter: parent.horizontalCenter
           anchors.verticalCenter: parent.verticalCenter
@@ -139,6 +147,15 @@ Item {
           font.family: root.fontFamily
           font.pixelSize: fragment.grouping ? Math.max(root.fontSize, root.symbolSize, root.returnSize) + 4 : fragment.isReturn ? root.returnSize : fragment.symbol ? root.symbolSize : root.fontSize
           wrapMode: Text.Wrap
+        }
+        Rectangle {
+          objectName: "choiceDivider"
+          visible: fragment.divider
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: 1
+          height: parent.height
+          color: root.color
+          opacity: 0.65
         }
       }
     }

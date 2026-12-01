@@ -8,10 +8,12 @@
       "shortcuts": [
         {
           "keys": "Ctrl + Insert / Ctrl + Shift + C / XF86Copy",
+          "equivalentKeys": true,
           "action": "Copy selection to clipboard"
         },
         {
           "keys": "Shift + Insert / Ctrl + Shift + V / XF86Paste",
+          "equivalentKeys": true,
           "action": "Paste from clipboard"
         }
       ]

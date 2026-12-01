@@ -4,6 +4,8 @@ import "TabMemory.js" as TabMemory
 import "ShortcutTransforms.js" as Shortcuts
 import "HelperResponse.js" as Response
 import "ViewportPaging.js" as Paging
+import "ColumnPages.js" as Columns
+import "DisplayLabels.js" as Labels
 import "service" as Service
 
 // Shared renderer for the cheat sheet rail.
@@ -14,8 +16,7 @@ import "service" as Service
 // shortcuts, and hands back the Hyprland bindings alongside. Nothing here
 // duplicates that logic — this is a narrow-column view over the same helper.
 //
-// Both entry points mount this: SidePanelPage.qml embeds it in gshulga's side
-// panel, Panel.qml gives it a right-docked layer surface of its own.
+// Panel.qml mounts this on a docked layer surface of its own.
 Item {
   id: root
   objectName: "cheatSheet"
@@ -28,17 +29,75 @@ Item {
   // Tower display policy only. Laptop Fn/media keys need their own review.
   property bool hideXf86Keys: shortcutService.hideXf86Keys
   onHideXf86KeysChanged: rebuild()
-  signal dockRequested(string edge)
 
-  property bool extraOptionsExpanded: false
-  onExtraOptionsExpandedChanged: rebuild()
+  // Compact by default: one chord per action, related actions on one row.
+  property bool allChords: false
+  onAllChordsChanged: rebuild()
+  property bool ungroupedOptions: false
+  onUngroupedOptionsChanged: rebuild()
+  property bool highlightPressedKeys: false
+  property bool helpVisible: true
+  property bool pagingHintsVisible: true
+
+  HeldKeys {
+    id: heldKeys
+    listening: root.active && root.highlightPressedKeys
+  }
+
+  function toggleKeyHighlights() {
+    highlightPressedKeys = !highlightPressedKeys;
+  }
+
+  function togglePagingHints() {
+    pagingHintsVisible = !pagingHintsVisible;
+  }
+
+  function toggleHelp() {
+    helpVisible = !helpVisible;
+    if (helpVisible)
+      scrollReset.restart();
+  }
+
+  // Apply the reset after the host and inline guide have updated their geometry.
+  Timer {
+    id: scrollReset
+    interval: 0
+    onTriggered: root.scrollToStart()
+  }
+
+  property bool keepAtStart: true
+  // A Timer dies with the sheet; Qt.callLater could run after teardown.
+  onRailStartYChanged: if (keepAtStart) alignTimer.restart()
+  Timer {
+    id: alignTimer
+    interval: 0
+    onTriggered: root.alignScrollStart()
+  }
+
+  function alignScrollStart() {
+    if (keepAtStart)
+      scrollToStart();
+  }
+
+  function scrollToStart() {
+    keepAtStart = true;
+    list.cancelFlick();
+    horizontalList.cancelFlick();
+    list.forceLayout();
+    list.positionViewAtBeginning();
+    list.contentY = railStartY;
+    horizontalList.contentY = horizontalList.originY;
+  }
 
   readonly property bool loading: shortcutService.loading
-  readonly property real scrollY: horizontal ? horizontalList.contentY - horizontalList.originY : list.contentY - list.originY
+  readonly property real railStartY: list.headerItem && list.headerItem.height > 0 ? list.headerItem.y : list.originY
+  readonly property real scrollY: horizontal ? horizontalList.contentY - horizontalList.originY
+    : list.contentY - railStartY
   // One tab per app the focused window is showing, innermost first, then
   // Hyprland last: a terminal running herdr or tmux gives you the program in
   // the focused pane, the multiplexer, and Hyprland.
   property var layers: []
+  readonly property var globalTabs: ["Desktop", "Window", "Apps", "System"]
   property var hyprSections: []
   property var sections: []
   readonly property var rows: Shortcuts.flattenSections(sections)
@@ -60,13 +119,42 @@ Item {
   // the hint line instead of leaving it lying.
   property string toggleKeys: ""
   property string switchKeys: ""
+  property string previousTabKeys: ""
+
+  FontMetrics {
+    id: tabFont
+    font.family: root.fontFamily
+    font.pixelSize: Commons.Style.font.caption
+  }
+
   property string pageUpKeys: ""
   property string pageDownKeys: ""
   property string cycleEdgeKeys: ""
-  property string extraOptionsKeys: ""
+  property string chordKeys: ""
+  property string groupKeys: ""
+  property string highlightKeys: ""
+  property string pagingHintKeys: ""
+  property string helpKeys: ""
+  readonly property var sheetHints: [
+    { "keys": toggleKeys, "label": "Toggle Cheatsheet" },
+    { "keys": dockEdge !== "" ? cycleEdgeKeys : "", "label": "Position" },
+    { "keys": tabs.length > 1 ? switchKeys : "", "label": "Next Cheatsheet Tab", "nextTab": true },
+    { "keys": tabs.length > 1 ? previousTabKeys : "", "label": "Prev Cheatsheet Tab", "previousTab": true },
+    { "keys": pageDownKeys, "label": "Page Down" },
+    { "keys": pageUpKeys, "label": "Page Up" },
+    { "keys": dockEdge !== "" ? pagingHintKeys : "", "pagingHints": true },
+    { "keys": chordKeys, "label": allChords ? "Show Most Common Chord" : "Show All Chords", "chords": true },
+    { "keys": groupKeys, "label": ungroupedOptions ? "Group Options" : "Ungroup Options", "grouping": true },
+    { "keys": dockEdge !== "" ? highlightKeys : "", "label": highlightPressedKeys ? "Stop Highlighting" : "Highlight Keys", "highlight": dockEdge !== "" },
+    { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide" }
+  ]
 
-  function toggleExtraOptions() {
-    root.extraOptionsExpanded = !root.extraOptionsExpanded;
+  function toggleAllChords() {
+    root.allChords = !root.allChords;
+  }
+
+  function toggleGrouping() {
+    root.ungroupedOptions = !root.ungroupedOptions;
   }
 
   // Each of these reads tab and layers directly rather than chaining off one
@@ -110,8 +198,7 @@ Item {
     var names = [];
     for (var i = 0; i < layers.length; i++)
       names.push(Shortcuts.layerName(layers[i], terminalWindowClass));
-    names.push("Desktop");
-    return names;
+    return names.concat(globalTabs);
   }
 
   // Read tab through the same guard the others use. Indexing tabs directly
@@ -145,12 +232,17 @@ Item {
     refreshError = !data.app && data.status === "failed" ? String(data.error || "Lookup failed") : "";
     terminalWindowClass = String((data.window || {}).class || "");
     hyprSections = Shortcuts.groupDesktopBindings(Array.isArray(data.hyprland) ? data.hyprland : []);
-    toggleKeys = keysFor("Cheat sheet", "SUPER SHIFT + K");
-    switchKeys = keysFor("Cheat sheet: next tab", "SUPER SHIFT + BACKSLASH");
-    pageUpKeys = keysFor("Cheat sheet: page up", "SUPER SHIFT + PAGE_UP");
-    pageDownKeys = keysFor("Cheat sheet: page down", "SUPER SHIFT + PAGE_DOWN");
-    cycleEdgeKeys = keysFor("Cheat sheet: cycle edge", "SUPER CTRL SHIFT + K");
-    extraOptionsKeys = keysFor("Cheat sheet: extra options", "SUPER CTRL SHIFT + BACKSLASH");
+    toggleKeys = keysFor("Cheat sheet", "SUPER CTRL ALT + K");
+    switchKeys = keysFor("Cheat sheet: next tab", "SUPER CTRL ALT + TAB");
+    previousTabKeys = keysFor("Cheat sheet: previous tab", "SUPER CTRL ALT SHIFT + TAB");
+    pageUpKeys = keysFor("Cheat sheet: page up", "SUPER CTRL ALT + PAGE_UP");
+    pageDownKeys = keysFor("Cheat sheet: page down", "SUPER CTRL ALT + PAGE_DOWN");
+    cycleEdgeKeys = keysFor("Cheat sheet: cycle edge", "SUPER CTRL ALT + L");
+    chordKeys = keysFor("Cheat sheet: all chords", "SUPER CTRL ALT + O");
+    groupKeys = keysFor("Cheat sheet: group options", "SUPER CTRL ALT + G");
+    highlightKeys = keysFor("Cheat sheet: highlight keys", "SUPER CTRL ALT + H");
+    pagingHintKeys = keysFor("Cheat sheet: toggle paging hints", "SUPER CTRL ALT + P");
+    helpKeys = keysFor("Cheat sheet: show or hide guide", "SUPER CTRL ALT + I");
     layers = Response.layers(data);
 
     TabMemory.prune(shortcutService.windowSource.toplevels.values);
@@ -159,10 +251,8 @@ Item {
     displayedGeneration = generation;
     var remembered = TabMemory.recall(window, paneId);
     tab = defaultTab();
-    if (remembered === "desktop") {
-      tab = layers.length;
-    } else if (remembered !== "") {
-      for (var j = 0; j < layers.length; j++) {
+    if (remembered !== "") {
+      for (var j = 0; j < tabs.length; j++) {
         if (tabKeyAt(j) === remembered) {
           tab = j;
           break;
@@ -170,17 +260,14 @@ Item {
       }
     }
 
-    if (changedContext || previousKey !== tabKeyAt(tab)) {
-      list.contentY = 0;
-      horizontalList.contentY = 0;
-    }
-
     rebuild();
+    if (changedContext || previousKey !== tabKeyAt(tab) || keepAtStart)
+      scrollToStart();
   }
 
   function tabKeyAt(index) {
-    if (index === layers.length)
-      return "desktop";
+    if (index >= layers.length && index < tabs.length)
+      return globalTabs[index - layers.length].toLowerCase();
     var layer = layerAt(index);
     return layer && layer.app ? String(layer.app.key || "") : "";
   }
@@ -198,8 +285,7 @@ Item {
     tab = (index + tabs.length) % tabs.length;
     if (displayedWindow === shortcutService.windowSource.activeToplevel && displayedGeneration === shortcutService.contextGeneration)
       TabMemory.remember(displayedWindow, displayedPaneId, tabKeyAt(tab));
-    list.contentY = 0;
-    horizontalList.contentY = 0;
+    scrollToStart();
     rebuild();
   }
 
@@ -210,10 +296,15 @@ Item {
     setTab(tab + 1);
   }
 
+  function previousTab() {
+    setTab(tab - 1);
+  }
+
   // Leave a little overlap between pages so a shortcut never falls in the seam.
   function pageBy(direction) {
+    keepAtStart = false;
     var view = horizontal ? horizontalList : list;
-    view.contentY = Paging.pagePosition(view, direction, horizontal, Commons.Style.space(40));
+    view.contentY = Paging.pagePosition(view, direction, horizontal, Commons.Style.space(40), horizontal ? undefined : railStartY);
   }
 
   function pageUp() {
@@ -229,12 +320,86 @@ Item {
   }
 
   function rebuild() {
-    sections = Shortcuts.buildSections(showingApp ? appSections : hyprSections, {
+    sections = Labels.displaySections(Shortcuts.buildSections(showingApp ? appSections : hyprSections.filter(group => (group.tab || "Desktop") === currentTabName), {
       appKey: showingApp && app ? String(app.key || "") : "",
       hideXf86Keys: hideXf86Keys,
-      expanded: extraOptionsExpanded
-    });
+      allChords: allChords,
+      ungrouped: ungroupedOptions
+    }));
   }
+
+  // Bottom and top sheets share one measured row height so a gap toggle,
+  // which resizes the sheet, cannot leave wrapped lines overlapping.
+  readonly property int packedSpacing: Commons.Style.space(10)
+  readonly property int packedRowSpacing: Commons.Style.space(2)
+  readonly property int entriesPerColumn: horizontal && horizontalList.height > 0 && measureRow.implicitHeight > 0
+    ? Columns.columnEntryLimit(horizontalList.height - horizontalList.firstPageInset - 2 * sectionPadding,
+        Math.ceil(measureRow.implicitHeight), packedRowSpacing) : 0
+  readonly property var flowColumns: entriesPerColumn > 0 ? Columns.splitColumns(sections, entriesPerColumn) : []
+  property var flowFrames: []
+  property int pageCount: 1
+  readonly property int horizontalFontSize: Commons.Style.font.caption
+  readonly property int horizontalSymbolSize: Commons.Style.font.caption + Commons.Style.space(2)
+  readonly property int horizontalReturnSize: Commons.Style.font.caption + Commons.Style.space(4)
+  readonly property int sectionPadding: Commons.Style.space(4)
+
+  function reflowColumns() {
+    if (!horizontal || flowRepeater.count !== root.flowColumns.length)
+      return;
+    var pageHeight = horizontalList.height;
+    var guidePages = horizontalList.guidePages;
+    var firstPageInset = horizontalList.firstPageInset;
+    function pageY(page) {
+      return (guidePages + page) * pageHeight + (page === 0 ? firstPageInset : 0);
+    }
+    var widths = [];
+    for (var i = 0; i < flowRepeater.count; i++) {
+      var item = flowRepeater.itemAt(i);
+      var measured = item ? item.contentWidth : 1;
+      widths.push(measured + 2 * sectionPadding);
+    }
+    var packed = Columns.packPages(widths, horizontalList.width, root.packedSpacing,
+      root.flowColumns.map(function(column) { return column.section; }));
+    var nextPages = Math.max(1, packed.pages.length);
+    if (root.pageCount !== nextPages)
+      root.pageCount = nextPages;
+    for (var j = 0; j < flowRepeater.count; j++) {
+      var column = flowRepeater.itemAt(j);
+      var place = packed.places[j];
+      if (!column || !place)
+        continue;
+      if (column.x !== place.x)
+        column.x = place.x;
+      var nextY = pageY(place.page);
+      if (column.y !== nextY)
+        column.y = nextY;
+      if (column.width !== place.width)
+        column.width = place.width;
+    }
+    root.flowFrames = packed.frames.map(function(frame) {
+      frame.y = pageY(frame.page);
+      return frame;
+    });
+    Qt.callLater(root.snapHorizontalPage);
+  }
+
+  function snapHorizontalPage() {
+    var view = horizontalList;
+    var page = view.height;
+    if (!(page > 0))
+      return;
+    var origin = Number(view.originY || 0);
+    var maxY = origin + Math.max(0, view.contentHeight - page);
+    var snapped = origin + Math.round((view.contentY - origin) / page) * page;
+    if (snapped < origin)
+      snapped = origin;
+    if (snapped > maxY)
+      snapped = maxY;
+    if (Math.abs(snapped - view.contentY) > 0.5)
+      view.contentY = snapped;
+  }
+
+  onFlowColumnsChanged: Qt.callLater(root.reflowColumns)
 
   function statusText() {
     if (loading)
@@ -244,7 +409,7 @@ Item {
     if (status === "failed")
       return errorText !== "" ? errorText : "Lookup failed";
     if (!showingApp)
-      return hyprSections.length === 0 ? "No bindings found" : "Your desktop shortcuts";
+      return sections.length === 0 ? "No bindings found" : "";
     if (!app)
       return "Nothing focused";
     if (status === "missing")
@@ -273,7 +438,9 @@ Item {
     syncSnapshot();
   }
   Component.onDestruction: shortcutService.setActive(root, false)
+  onDockEdgeChanged: scrollReset.restart()
   onActiveChanged: {
+    scrollReset.restart();
     shortcutService.setActive(root, active);
     syncSnapshot();
   }
@@ -285,242 +452,396 @@ Item {
 
   // ---- view ------------------------------------------------------------------
 
+  ShortcutRow {
+    id: measureRow
+    visible: false
+    width: 800
+    sizeToText: true
+    keys: "SUPER + CTRL + ALT + K"
+    action: "Window gaps"
+    foreground: root.foreground
+    fontFamily: root.fontFamily
+    keyFontFamily: Commons.Style.font.monoFamily || root.fontFamily
+    fontSize: root.horizontalFontSize
+    symbolSize: root.horizontalSymbolSize
+    returnSize: root.horizontalReturnSize
+    returnOffset: Commons.Style.space(2)
+    keyHorizontalPadding: Commons.Style.space(8)
+    keyVerticalPadding: Commons.Style.space(2)
+    actionGap: Commons.Style.space(5)
+  }
+
+  component HeaderGroup: Rectangle {
+    id: group
+    default property alias contents: entries.data
+    required property string title
+
+    implicitWidth: {
+      var total = entries.leftPadding + entries.rightPadding;
+      var count = 0;
+      for (var child of entries.children) {
+        if (child.visible && child.naturalWidth > 0) {
+          total += child.naturalWidth;
+          count++;
+        }
+      }
+      return Math.ceil(total + Math.max(0, count - 1) * entries.spacing);
+    }
+    implicitHeight: entries.implicitHeight
+    radius: Math.min(Commons.Style.cornerRadius, Commons.Style.space(5))
+    color: "transparent"
+    border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.24)
+    border.width: 1
+
+    Flow {
+      id: entries
+      objectName: "headerGroupEntries"
+      readonly property real availableWidth: Math.max(0, width - leftPadding - rightPadding)
+      width: group.width
+      leftPadding: Commons.Style.space(8)
+      rightPadding: leftPadding
+      topPadding: Commons.Style.space(2)
+      bottomPadding: topPadding
+      spacing: Commons.Style.space(root.horizontal ? 10 : 3)
+
+      Text {
+        readonly property real naturalWidth: implicitWidth
+        width: root.horizontal ? implicitWidth : parent.availableWidth
+        height: root.horizontal ? Math.max(implicitHeight, Commons.Style.font.caption + Commons.Style.space(10)) : implicitHeight
+        verticalAlignment: Text.AlignVCenter
+        textFormat: Text.PlainText
+        text: group.title.toUpperCase()
+        color: root.accent
+        font.family: root.fontFamily
+        font.pixelSize: Commons.Style.font.caption
+        font.bold: true
+      }
+    }
+  }
+
+  component PagingHint: Item {
+    id: pagingHint
+    required property bool above
+    readonly property string keys: above ? root.pageUpKeys : root.pageDownKeys
+    width: hintRow.width + Commons.Style.space(10)
+    height: hintRow.height + Commons.Style.space(4)
+    z: 2
+
+    Rectangle {
+      anchors.fill: parent
+      radius: Commons.Style.cornerRadius > 0 ? height / 2 : 2
+      color: Commons.Color.background
+      border.width: 1
+      border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.28)
+    }
+
+    Row {
+      id: hintRow
+      x: Commons.Style.space(5)
+      y: Commons.Style.space(2)
+      width: implicitWidth
+      height: implicitHeight
+      spacing: Commons.Style.space(4)
+
+      Text {
+        text: pagingHint.above ? "▴" : "▾"
+        textFormat: Text.PlainText
+        color: root.accent
+        font.family: root.fontFamily
+        font.pixelSize: root.horizontalFontSize
+      }
+
+      Text {
+        text: pagingHint.above ? "more above" : "more below"
+        textFormat: Text.PlainText
+        color: root.foreground
+        font.family: root.fontFamily
+        font.pixelSize: root.horizontalFontSize
+      }
+
+      KeyCombo {
+        visible: pagingHint.keys !== ""
+        pressedKeys: heldKeys.keys
+        pressedColor: root.accent
+        text: Shortcuts.compactKeys(pagingHint.keys)
+        color: root.foreground
+        fontFamily: Commons.Style.font.monoFamily || root.fontFamily
+        fontSize: root.horizontalFontSize
+        symbolSize: root.horizontalSymbolSize
+        returnSize: root.horizontalReturnSize
+      }
+    }
+
+    MouseArea {
+      anchors.fill: parent
+      cursorShape: Qt.PointingHandCursor
+      onClicked: root.pageBy(pagingHint.above ? -1 : 1)
+    }
+  }
+
   Column {
-    anchors.fill: parent
+    id: helpBoxes
+    parent: root.horizontal ? horizontalList.contentItem : list.headerItem
+    width: root.width
+    height: implicitHeight
     spacing: root.horizontal ? Commons.Style.space(2) : Commons.Style.spacing.sm
 
-    // In top/bottom mode the title and tabs share one compact header row.
-    Item {
-      width: parent.width
-      height: root.horizontal ? Math.max(headerTitle.height, tabStrip.height) : headerTitle.height + Commons.Style.spacing.sm + tabStrip.height
+      HeaderGroup {
+        objectName: "keyReference"
+        visible: root.helpVisible
+        title: "Key reference"
+        width: root.horizontal ? Math.min(parent.width, implicitWidth) : parent.width
+
+        KeyLegend {
+          objectName: "keyLegend"
+          readonly property real naturalWidth: implicitWidth
+          pressedKeys: heldKeys.keys
+          pressedColor: root.accent
+          width: root.horizontal ? Math.min(parent.availableWidth, implicitWidth) : parent.availableWidth
+          color: root.foreground
+          opacity: 0.7
+          fontFamily: root.fontFamily
+          fontSize: Commons.Style.font.caption
+        }
+      }
+
+      HeaderGroup {
+        objectName: "panelCommands"
+        visible: root.helpVisible
+        title: "Cheatsheet commands"
+        width: root.horizontal ? Math.min(parent.width, implicitWidth) : parent.width
+
+        Repeater {
+          model: root.sheetHints
+          delegate: Item {
+            required property var modelData
+            readonly property real labelGap: Commons.Style.space(4)
+            readonly property bool chords: modelData.chords === true
+            readonly property bool grouping: modelData.grouping === true
+            readonly property bool options: chords || grouping
+            readonly property bool highlight: modelData.highlight === true
+            readonly property bool nextTab: modelData.nextTab === true
+            readonly property bool previousTab: modelData.previousTab === true
+            readonly property bool pagingHints: modelData.pagingHints === true
+            readonly property bool hasKeys: hintKeys.text !== ""
+            readonly property real naturalWidth: hintLabel.implicitWidth + (hasKeys ? hintKeys.implicitWidth + labelGap : 0)
+            visible: options || highlight || pagingHints || hasKeys
+            width: root.horizontal
+              ? Math.min(parent.availableWidth, naturalWidth)
+              : parent.availableWidth
+            height: Math.max(hintKeys.implicitHeight, hintLabel.implicitHeight)
+
+            KeyCombo {
+              id: hintKeys
+              visible: text !== ""
+              pressedKeys: heldKeys.keys
+              pressedColor: root.accent
+              anchors.verticalCenter: parent.verticalCenter
+              text: Shortcuts.compactKeys(parent.modelData.keys)
+              color: root.foreground
+              opacity: 0.7
+              fontFamily: Commons.Style.font.monoFamily || root.fontFamily
+              fontSize: Commons.Style.font.caption
+              symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
+              returnSize: Commons.Style.font.caption + Commons.Style.space(4)
+            }
+
+            Text {
+              id: hintLabel
+              anchors.left: parent.hasKeys ? hintKeys.right : parent.left
+              anchors.leftMargin: parent.hasKeys ? parent.labelGap : 0
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              textFormat: Text.PlainText
+              text: parent.pagingHints ? (root.pagingHintsVisible ? "Hide Paging Hints" : "Show Paging Hints")
+                : String(parent.modelData.label)
+              color: root.foreground
+              opacity: 0.65
+              font.family: root.fontFamily
+              font.pixelSize: Commons.Style.font.caption
+              horizontalAlignment: root.horizontal ? Text.AlignLeft : Text.AlignRight
+              wrapMode: root.horizontal ? Text.NoWrap : Text.WordWrap
+              maximumLineCount: wrapMode === Text.WordWrap ? 2 : 1
+              elide: Text.ElideRight
+            }
+
+            MouseArea {
+              objectName: parent.pagingHints ? "pagingHintToggle" : ""
+              anchors.fill: parent
+              enabled: parent.options || parent.highlight || parent.pagingHints || parent.nextTab || parent.previousTab
+              cursorShape: Qt.PointingHandCursor
+              onClicked: {
+                if (parent.nextTab)
+                  root.switchTab();
+                else if (parent.previousTab)
+                  root.previousTab();
+                else if (parent.pagingHints)
+                  root.togglePagingHints();
+                else if (parent.highlight)
+                  root.toggleKeyHighlights();
+                else if (parent.grouping)
+                  root.toggleGrouping();
+                else
+                  root.toggleAllChords();
+              }
+            }
+          }
+        }
+      }
+
       Item {
-        id: headerTitle
-        width: root.horizontal ? Math.min(Commons.Style.space(220), parent.width * 0.25) : parent.width
-        height: headerColumn.implicitHeight
+        objectName: "restoreGuideHint"
+        visible: !root.helpVisible && root.helpKeys !== ""
+        width: Math.min(parent.width, restoreKeys.implicitWidth + Commons.Style.space(4) + restoreLabel.implicitWidth)
+        height: Math.max(restoreKeys.implicitHeight, restoreLabel.implicitHeight)
 
-        Column {
-          id: headerColumn
-          width: parent.width
-          spacing: Commons.Style.space(2)
+        KeyCombo {
+          id: restoreKeys
+          anchors.verticalCenter: parent.verticalCenter
+          width: Math.min(implicitWidth, parent.width)
+          text: Shortcuts.compactKeys(root.helpKeys)
+          color: root.foreground
+          opacity: 0.7
+          pressedKeys: heldKeys.keys
+          pressedColor: root.accent
+          fontFamily: Commons.Style.font.monoFamily || root.fontFamily
+          fontSize: Commons.Style.font.caption
+          symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
+          returnSize: Commons.Style.font.caption + Commons.Style.space(4)
+        }
 
-          Text {
-            width: parent.width
-            textFormat: Text.PlainText
-            text: root.currentTabName
-            color: root.foreground
-            font.family: root.fontFamily
-            font.pixelSize: Commons.Style.font.body
-            font.bold: true
-            elide: Text.ElideRight
-          }
-
-          Text {
-            width: parent.width
-            textFormat: Text.PlainText
-            text: root.statusText()
-            color: root.status === "failed" ? Commons.Color.urgent : root.foreground
-            opacity: root.status === "failed" ? 0.9 : 0.55
-            font.family: root.fontFamily
-            font.pixelSize: Commons.Style.font.caption
-            elide: Text.ElideRight
-            wrapMode: Text.WordWrap
-            maximumLineCount: 2
-          }
+        Text {
+          id: restoreLabel
+          anchors.left: restoreKeys.right
+          anchors.leftMargin: Commons.Style.space(4)
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          text: "Show Cheatsheet Guide"
+          textFormat: Text.PlainText
+          color: root.foreground
+          opacity: 0.65
+          font.family: root.fontFamily
+          font.pixelSize: Commons.Style.font.caption
+          elide: Text.ElideRight
         }
 
         MouseArea {
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor
-          acceptedButtons: Qt.LeftButton | Qt.RightButton
-          // Left cycles through the tabs, right forces a fresh lookup.
-          onClicked: function (mouse) {
-            if (mouse.button === Qt.RightButton)
-              root.relookup();
-            else
-              root.setTab(root.tab + 1);
-          }
+          onClicked: root.toggleHelp()
         }
       }
-      Row {
-        id: tabStrip
-        x: root.horizontal ? headerTitle.width + Commons.Style.space(12) : 0
-        y: root.horizontal ? Math.max(0, (headerTitle.height - height) / 2) : headerTitle.height + Commons.Style.spacing.sm
-        width: root.horizontal ? parent.width - x : parent.width
-        spacing: Commons.Style.space(4)
+  }
 
-        Repeater {
-          model: root.tabs
-          delegate: Rectangle {
-            required property var modelData
-            required property int index
-            width: Math.min(root.horizontal ? Commons.Style.space(180) : tabStrip.width, (tabStrip.width - tabStrip.spacing * (root.tabs.length - 1)) / root.tabs.length)
-            height: Math.max(Commons.Style.space(22), Commons.Style.font.caption + Commons.Style.space(10))
-            radius: Commons.Style.cornerRadius > 0 ? height / 2 : 0
-            color: root.tab === index ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.22) : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
-            border.width: root.tab === index ? 1 : 0
-            border.color: root.accent
+  Column {
+    anchors.fill: parent
+    spacing: root.horizontal ? Commons.Style.space(2) : Commons.Style.spacing.sm
 
-            Text {
-              anchors.centerIn: parent
-              width: parent.width - Commons.Style.space(8)
-              textFormat: Text.PlainText
-              text: String(parent.modelData)
-              color: root.foreground
-              opacity: root.tab === parent.index ? 1.0 : 0.6
-              font.family: root.fontFamily
-              font.pixelSize: Commons.Style.font.caption
-              horizontalAlignment: Text.AlignHCenter
-              elide: Text.ElideRight
-            }
-
-            MouseArea {
-              anchors.fill: parent
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.setTab(parent.index)
-            }
-          }
-        }
-      }
-
-    }
-
-    Flow {
-      visible: root.dockEdge !== ""
+    Item {
+      id: appTabs
+      objectName: "appTabs"
       width: parent.width
-      height: visible ? implicitHeight : 0
-      spacing: Commons.Style.space(8)
+      height: rowCount * tabHeight + Math.max(0, rowCount - 1) * gap
+
+      readonly property real gap: Commons.Style.space(4)
+      readonly property real tabHeight: Math.max(Commons.Style.space(22),
+        Commons.Style.font.caption + Commons.Style.space(10))
+      readonly property real preferredWidth: {
+        var widest = 0;
+        for (var name of root.tabs)
+          widest = Math.max(widest, tabFont.advanceWidth(name));
+        return Math.min(Commons.Style.space(135), Math.ceil(widest + Commons.Style.space(16)));
+      }
+      readonly property int appRows: Math.ceil(root.layers.length / 3)
+      readonly property int rowCount: appRows + Math.ceil(globalCount / globalPerRow)
+      readonly property real tabWidth: Math.max(0, Math.min(preferredWidth, (width - 2 * gap) / 3))
+      // The global tabs sit below the apps: one row when their names fit, else rows of two.
+      readonly property int globalCount: root.globalTabs.length
+      readonly property real globalNameWidth: {
+        var widest = 0;
+        for (var name of root.globalTabs)
+          widest = Math.max(widest, tabFont.advanceWidth(name));
+        return Math.ceil(widest + Commons.Style.space(16));
+      }
+      readonly property int globalPerRow: (width - (globalCount - 1) * gap) / globalCount >= globalNameWidth ? globalCount : 2
+      readonly property real globalTabWidth: Math.max(0, Math.min(preferredWidth, (width - (globalPerRow - 1) * gap) / globalPerRow))
+
       Repeater {
-        model: ["right", "top", "bottom"]
-        delegate: Text {
-          required property string modelData
-          text: modelData
-          color: root.dockEdge === modelData ? root.accent : root.foreground
-          opacity: root.dockEdge === modelData ? 1 : 0.6
-          font.family: root.fontFamily
-          font.pixelSize: Commons.Style.font.caption
+        model: root.tabs
+        delegate: Rectangle {
+          objectName: "appTab"
+          required property var modelData
+          required property int index
+          readonly property bool globalTab: index >= root.layers.length
+          readonly property int position: globalTab ? index - root.layers.length : index
+          readonly property int row: globalTab ? appTabs.appRows + Math.floor(position / appTabs.globalPerRow) : Math.floor(index / 3)
+          x: (globalTab ? position % appTabs.globalPerRow : position % 3) * (width + appTabs.gap)
+          y: row * (height + appTabs.gap)
+          width: globalTab ? appTabs.globalTabWidth : appTabs.tabWidth
+          height: appTabs.tabHeight
+          radius: Commons.Style.cornerRadius > 0 ? height / 2 : 0
+          clip: true
+          color: root.tab === index ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.22) : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
+          border.width: root.tab === index ? 1 : 0
+          border.color: root.accent
+
+          Text {
+            anchors.centerIn: parent
+            width: Math.max(0, parent.width - Commons.Style.space(8))
+            textFormat: Text.PlainText
+            text: String(parent.modelData)
+            color: root.foreground
+            opacity: root.tab === parent.index ? 1.0 : 0.6
+            font.family: root.fontFamily
+            font.pixelSize: Commons.Style.font.caption
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+          }
+
           MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.dockRequested(parent.modelData)
+            onClicked: root.setTab(parent.index)
           }
         }
       }
-
-      KeyCombo {
-        text: Shortcuts.compactKeys(root.cycleEdgeKeys)
-        color: root.foreground
-        opacity: 0.65
-        fontFamily: Commons.Style.font.monoFamily || root.fontFamily
-        fontSize: Commons.Style.font.caption
-        symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
-        returnSize: Commons.Style.font.caption + Commons.Style.space(4)
-      }
-    }
-
-    KeyLegend {
-      width: parent.width
-      color: root.foreground
-      opacity: 0.7
-      fontFamily: root.fontFamily
-      fontSize: Commons.Style.font.caption
     }
 
     Item {
-      width: parent.width
-      height: Math.max(optionsLabel.implicitHeight, optionsKeys.implicitHeight)
+      width: Math.min(parent.width, statusLabel.implicitWidth)
+      height: appDetails.implicitHeight
+      Flow {
+        id: appDetails
+        width: parent.width
+        spacing: Commons.Style.space(6)
 
-      Text {
-        id: optionsLabel
-        width: Math.min(implicitWidth, Math.max(0, parent.width - optionsKeys.width - Commons.Style.space(6)))
-        anchors.verticalCenter: parent.verticalCenter
-        text: root.extraOptionsExpanded ? "Collapse options" : "Expand options"
-        textFormat: Text.PlainText
-        color: root.accent
-        font.family: root.fontFamily
-        font.pixelSize: Commons.Style.font.caption
-        wrapMode: Text.WordWrap
-      }
-
-      KeyCombo {
-        id: optionsKeys
-        anchors.left: optionsLabel.right
-        anchors.leftMargin: Commons.Style.space(6)
-        anchors.verticalCenter: parent.verticalCenter
-        text: Shortcuts.compactKeys(root.extraOptionsKeys)
-        color: root.accent
-        fontFamily: Commons.Style.font.monoFamily || root.fontFamily
-        fontSize: Commons.Style.font.caption
-        symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
-        returnSize: Commons.Style.font.caption + Commons.Style.space(4)
+        Text {
+          id: statusLabel
+          objectName: "appContext"
+          visible: text !== ""
+          width: Math.min(parent.width, implicitWidth)
+          verticalAlignment: Text.AlignVCenter
+          textFormat: Text.PlainText
+          text: root.statusText()
+          color: root.status === "failed" ? Commons.Color.urgent : root.foreground
+          opacity: root.status === "failed" ? 0.9 : 0.55
+          font.family: root.fontFamily
+          font.pixelSize: Commons.Style.font.caption
+          elide: Text.ElideRight
+          wrapMode: root.horizontal ? Text.NoWrap : Text.WordWrap
+          maximumLineCount: root.horizontal ? 1 : 2
+        }
       }
 
       MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.toggleExtraOptions()
-      }
-    }
-
-    // The rail's own keys, spelled out under the tabs. Nothing else on screen
-    // says how to switch, because the surface takes no keyboard focus. One
-    // hint per line: the key names are long enough that a single centred line
-    // wraps and strands the separator.
-    Column {
-      width: parent.width
-      spacing: Commons.Style.space(1)
-      visible: !root.horizontal
-      height: visible ? implicitHeight : 0
-
-      Repeater {
-        model: [
-          {
-            keys: root.switchKeys,
-            label: "switch"
-          },
-          {
-            keys: root.pageDownKeys,
-            label: "page down"
-          },
-          {
-            keys: root.pageUpKeys,
-            label: "page up"
-          },
-          {
-            keys: root.toggleKeys,
-            label: "close"
-          }
-        ]
-        delegate: Item {
-          required property var modelData
-          width: root.width
-          height: hintKeys.implicitHeight
-          visible: String(modelData.keys) !== ""
-
-          KeyCombo {
-            id: hintKeys
-            anchors.left: parent.left
-            text: Shortcuts.compactKeys(parent.modelData.keys)
-            color: root.foreground
-            opacity: 0.7
-            fontFamily: Commons.Style.font.monoFamily || root.fontFamily
-            fontSize: Commons.Style.font.caption
-            symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
-            returnSize: Commons.Style.font.caption + Commons.Style.space(4)
-          }
-
-          Text {
-            anchors.right: parent.right
-            anchors.left: hintKeys.right
-            anchors.leftMargin: Commons.Style.space(4)
-            textFormat: Text.PlainText
-            text: String(parent.modelData.label)
-            color: root.foreground
-            opacity: 0.35
-            font.family: root.fontFamily
-            font.pixelSize: Commons.Style.font.caption
-            horizontalAlignment: Text.AlignRight
-            elide: Text.ElideRight
-          }
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: function (mouse) {
+          if (mouse.button === Qt.RightButton)
+            root.relookup();
+          else
+            root.switchTab();
         }
       }
     }
@@ -528,7 +849,7 @@ Item {
     // Compact keys and actions share a row; both wrap in a narrow rail.
     Item {
       width: parent.width
-      height: parent.height - y
+      height: Math.max(0, parent.height - y)
 
       ListView {
         id: list
@@ -537,22 +858,54 @@ Item {
         width: parent.width
         height: parent.height
         clip: true
-        spacing: Commons.Style.space(1)
         model: root.rows
+        onMovementStarted: root.keepAtStart = false
         boundsBehavior: Flickable.StopAtBounds
+        header: Item {
+          width: list.width
+          height: root.horizontal || helpBoxes.height <= 0 ? 0
+            : helpBoxes.height + Commons.Style.spacing.sm
+        }
 
         delegate: Item {
           required property var modelData
+          required property int index
+          readonly property bool lastInGroup: index + 1 >= root.rows.length || root.rows[index + 1].header
+          readonly property real groupGap: lastInGroup ? Commons.Style.space(3) : 0
+          // A subgroup's rows share a frame inside the section's border.
+          readonly property string subgroup: modelData.header ? "" : String(modelData.subgroup || "")
+          readonly property bool lastInSubgroup: subgroup !== "" && (index + 1 >= root.rows.length ||
+            root.rows[index + 1].subheader === true || String(root.rows[index + 1].subgroup || "") !== subgroup)
+          readonly property real subgroupInset: subgroup !== "" ? Commons.Style.space(4) : 0
+          readonly property real tail: groupGap + (lastInSubgroup ? Commons.Style.space(4) : 0)
           width: ListView.view ? ListView.view.width : 0
-          height: modelData.header ? headerLabel.implicitHeight + Commons.Style.space(8) : rowColumn.implicitHeight + Commons.Style.space(3)
+          height: tail + (modelData.header ? headerLabel.implicitHeight + Commons.Style.space(8)
+            : modelData.subheader ? subheaderLabel.implicitHeight + Commons.Style.space(6)
+            : rowColumn.implicitHeight + Commons.Style.space(4))
+
+          Item {
+            width: parent.width
+            height: parent.height - parent.groupGap
+            clip: true
+
+            Rectangle {
+              width: parent.width
+              y: parent.parent.modelData.header ? 0 : -1
+              height: parent.height - y + (parent.parent.lastInGroup ? 0 : 1)
+              color: "transparent"
+              border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.24)
+            }
+          }
 
           Text {
             id: headerLabel
             visible: parent.modelData.header
             anchors.left: parent.left
             anchors.right: parent.right
+            anchors.leftMargin: root.sectionPadding
+            anchors.rightMargin: root.sectionPadding
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Commons.Style.space(2)
+            anchors.bottomMargin: Commons.Style.space(2) + parent.groupGap
             textFormat: Text.PlainText
             text: String(parent.modelData.title).toUpperCase()
             color: root.accent
@@ -562,12 +915,55 @@ Item {
             elide: Text.ElideRight
           }
 
-          ShortcutRow {
-            id: rowColumn
-            visible: !parent.modelData.header
+          Item {
+            objectName: "subgroupFrame"
+            visible: parent.subgroup !== ""
+            x: Commons.Style.space(2)
+            y: parent.modelData.subheader === true ? Commons.Style.space(2) : 0
+            width: parent.width - 2 * x
+            height: parent.height - parent.groupGap - y - (parent.lastInSubgroup ? Commons.Style.space(2) : 0)
+            clip: true
+
+            Rectangle {
+              width: parent.width
+              y: parent.parent.modelData.subheader === true ? 0 : -1
+              height: parent.height - y + (parent.parent.lastInSubgroup ? 0 : 1)
+              color: "transparent"
+              border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.18)
+            }
+          }
+
+          Text {
+            id: subheaderLabel
+            objectName: "subgroupLabel"
+            visible: parent.modelData.subheader === true
             anchors.left: parent.left
             anchors.right: parent.right
+            anchors.leftMargin: root.sectionPadding + parent.subgroupInset
+            anchors.rightMargin: root.sectionPadding + parent.subgroupInset
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: (Commons.Style.space(2) - parent.tail) / 2
+            textFormat: Text.PlainText
+            text: String(parent.modelData.title)
+            color: root.foreground
+            opacity: 0.75
+            font.family: root.fontFamily
+            font.pixelSize: Commons.Style.font.caption
+            font.bold: true
+            elide: Text.ElideRight
+          }
+
+          ShortcutRow {
+            id: rowColumn
+            pressedKeys: heldKeys.keys
+            pressedColor: root.accent
+            visible: !parent.modelData.header && parent.modelData.subheader !== true
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: root.sectionPadding + parent.subgroupInset
+            anchors.rightMargin: root.sectionPadding + parent.subgroupInset
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: -parent.tail / 2
             keys: String(parent.modelData.keys)
             action: String(parent.modelData.action)
             foreground: root.foreground
@@ -580,7 +976,6 @@ Item {
             keyHorizontalPadding: Commons.Style.space(8)
             keyVerticalPadding: Commons.Style.space(4)
             actionGap: Commons.Style.space(5)
-            actionTopMargin: Commons.Style.space(2)
           }
         }
 
@@ -609,72 +1004,217 @@ Item {
         height: parent.height
         clip: true
         contentWidth: width
-        contentHeight: sectionBlocks.implicitHeight
+        contentHeight: flowBoard.height
         flickableDirection: Flickable.VerticalFlick
+        onMovementStarted: root.keepAtStart = false
         boundsBehavior: Flickable.StopAtBounds
+        readonly property real guideHeight: root.horizontal && helpBoxes.height > 0
+          ? helpBoxes.height + Commons.Style.space(2) : 0
+        readonly property int guidePages: height > 0 && guideHeight > 0
+          ? Math.max(0, Math.ceil((guideHeight + measureRow.implicitHeight + 2 * root.sectionPadding) / height) - 1) : 0
+        readonly property real firstPageInset: Math.max(0, guideHeight - guidePages * height)
+        onFirstPageInsetChanged: Qt.callLater(root.reflowColumns)
+        onGuidePagesChanged: if (height > 0 && root.horizontal) Qt.callLater(root.reflowColumns)
+        onWidthChanged: Qt.callLater(root.reflowColumns)
+        onHeightChanged: Qt.callLater(root.reflowColumns)
 
-        Flow {
-          id: sectionBlocks
+        // Each column is as wide as its text. Sections start a new column,
+        // a full column continues to the right, and the next page starts
+        // only when the row of columns runs out of width.
+        Item {
+          id: flowBoard
           width: horizontalList.width
-          flow: Flow.LeftToRight
-          spacing: 0
+          height: Math.max(horizontalList.height, horizontalList.guideHeight,
+            root.flowColumns.length ? (horizontalList.guidePages + root.pageCount) * horizontalList.height : 0)
 
           Repeater {
-            model: root.sections
-            delegate: Item {
-              id: sectionBlock
+            model: root.flowFrames
+            delegate: Rectangle {
+              objectName: "shortcutGroup"
               required property var modelData
-              width: Math.min(sectionBlocks.width, sectionColumn.childrenRect.width + Commons.Style.space(18))
-              height: horizontalList.height
-
-              Text {
-                id: sectionHeading
-                width: parent.width
-                text: String(sectionBlock.modelData.title).toUpperCase()
-                textFormat: Text.PlainText
-                color: root.accent
-                font.family: root.fontFamily
-                font.pixelSize: Commons.Style.font.caption
-                font.bold: true
-                elide: Text.ElideRight
+              x: modelData.x
+              y: modelData.y
+              width: modelData.width
+              height: {
+                var tallest = 0;
+                for (var i = modelData.first; i <= modelData.last; i++) {
+                  var column = flowRepeater.itemAt(i);
+                  if (column)
+                    tallest = Math.max(tallest, column.height);
+                }
+                return tallest;
               }
+              color: "transparent"
+              radius: Math.min(Commons.Style.cornerRadius, root.sectionPadding)
+              border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.24)
+            }
+          }
 
-              // Wrap complete section blocks across the panel. Their content
-              // stays vertical, so paging and the wheel both move up/down.
-              Flow {
-                id: sectionColumn
-                anchors.top: sectionHeading.bottom
-                anchors.topMargin: Commons.Style.space(3)
-                anchors.left: parent.left
-                height: Math.max(1, sectionBlock.height - sectionHeading.height - Commons.Style.space(3))
-                flow: Flow.TopToBottom
-                spacing: Commons.Style.space(2)
+          Repeater {
+            id: flowRepeater
+            model: root.flowColumns
+            delegate: Item {
+              id: columnItem
+              required property var modelData
+              required property int index
+              height: cells.height + 2 * root.sectionPadding
+              // Measured in measureContent(). A binding here loops: the column
+              // lays out the same children the width is read from.
+              property real contentWidth: 1
+              function measureContent() {
+                var w = 1;
+                var kids = cells.children;
+                for (var n = 0; n < kids.length; n++) {
+                  var child = kids[n];
+                  if (!child || child.objectName !== "columnCell")
+                    continue;
+                  if (child.wantedWidth > w)
+                    w = child.wantedWidth;
+                }
+                w = Math.ceil(w);
+                if (contentWidth !== w)
+                  contentWidth = w;
+              }
+              onContentWidthChanged: Qt.callLater(root.reflowColumns)
+              Component.onCompleted: Qt.callLater(root.reflowColumns)
+
+              Column {
+                id: cells
+                x: root.sectionPadding
+                y: root.sectionPadding
+                width: Math.max(0, columnItem.width - 2 * root.sectionPadding)
+                spacing: root.packedRowSpacing
 
                 Repeater {
-                  model: sectionBlock.modelData.shortcuts
-                  delegate: ShortcutRow {
+                  model: columnItem.modelData.entries
+                  delegate: Item {
+                    id: cell
+                    objectName: "columnCell"
                     required property var modelData
-                    width: Math.min(Commons.Style.space(280), horizontalList.width - Commons.Style.space(18))
-                    height: implicitHeight
-                    keys: String(modelData.keys)
-                    action: String(modelData.action)
-                    foreground: root.foreground
-                    fontFamily: root.fontFamily
-                    keyFontFamily: Commons.Style.font.monoFamily || root.fontFamily
-                    fontSize: Commons.Style.font.caption
-                    symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
-                    returnSize: Commons.Style.font.caption + Commons.Style.space(4)
-                    returnOffset: Commons.Style.space(2)
-                    keyHorizontalPadding: Commons.Style.space(8)
-                    keyVerticalPadding: Commons.Style.space(2)
-                    actionGap: Commons.Style.space(5)
-                    actionTopMargin: 0
+                    required property int index
+                    // A subgroup's rows share a frame; the column's row spacing joins them.
+                    readonly property var entries: columnItem.modelData.entries
+                    readonly property string subgroup: cell.modelData.header ? "" : String(cell.modelData.subgroup || "")
+                    readonly property bool lastInSubgroup: subgroup !== "" && (index + 1 >= entries.length ||
+                      entries[index + 1].subheader === true || String(entries[index + 1].subgroup || "") !== subgroup)
+                    readonly property real inset: subgroup !== "" ? Commons.Style.space(4) : 0
+                    readonly property real topPad: cell.modelData.subheader === true ? Commons.Style.space(2) : 0
+                    readonly property real bottomPad: lastInSubgroup ? Commons.Style.space(2) : 0
+                    width: cells.width
+                    height: topPad + bottomPad + (cell.modelData.header ? headerMeasure.implicitHeight
+                      : cell.modelData.subheader ? subheaderText.implicitHeight : actionRow.implicitHeight)
+                    readonly property real wantedWidth: 2 * inset + (cell.modelData.header ? headerMeasure.implicitWidth
+                      : cell.modelData.subheader ? subheaderText.implicitWidth : actionRow.textWidth)
+
+                    Item {
+                      objectName: "subgroupFrame"
+                      visible: cell.subgroup !== ""
+                      width: parent.width
+                      y: cell.modelData.subheader === true ? 0 : -root.packedRowSpacing
+                      height: parent.height - y
+                      clip: true
+
+                      Rectangle {
+                        width: parent.width
+                        y: cell.modelData.subheader === true ? 0 : -1
+                        height: parent.height - y + (cell.lastInSubgroup ? 0 : 1)
+                        color: "transparent"
+                        border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.18)
+                      }
+                    }
+                    onWantedWidthChanged: columnItem.measureContent()
+                    Component.onCompleted: columnItem.measureContent()
+
+                    Text {
+                      id: headerMeasure
+                      visible: false
+                      text: String(cell.modelData.title).toUpperCase()
+                      textFormat: Text.PlainText
+                      font.family: root.fontFamily
+                      font.pixelSize: root.horizontalFontSize
+                      font.bold: true
+                      wrapMode: Text.NoWrap
+                    }
+
+                    Text {
+                      visible: cell.modelData.header
+                      width: parent.width
+                      text: headerMeasure.text
+                      textFormat: Text.PlainText
+                      color: root.accent
+                      font.family: root.fontFamily
+                      font.pixelSize: root.horizontalFontSize
+                      font.bold: true
+                      wrapMode: headerMeasure.implicitWidth > parent.width ? Text.WordWrap : Text.NoWrap
+                      elide: Text.ElideNone
+                    }
+
+                    Text {
+                      id: subheaderText
+                      objectName: "subgroupLabel"
+                      visible: cell.modelData.subheader === true
+                      x: cell.inset
+                      y: cell.topPad
+                      width: parent.width - 2 * cell.inset
+                      text: String(cell.modelData.title)
+                      textFormat: Text.PlainText
+                      color: root.foreground
+                      opacity: 0.75
+                      font.family: root.fontFamily
+                      font.pixelSize: root.horizontalFontSize
+                      font.bold: true
+                      wrapMode: Text.NoWrap
+                    }
+
+                    ShortcutRow {
+                      id: actionRow
+                      pressedKeys: heldKeys.keys
+                      pressedColor: root.accent
+                      visible: !cell.modelData.header && cell.modelData.subheader !== true
+                      x: cell.inset
+                      width: parent.width - 2 * cell.inset
+                      sizeToText: true
+                      keys: String(cell.modelData.keys)
+                      action: String(cell.modelData.action)
+                      foreground: root.foreground
+                      fontFamily: root.fontFamily
+                      keyFontFamily: Commons.Style.font.monoFamily || root.fontFamily
+                      fontSize: root.horizontalFontSize
+                      symbolSize: root.horizontalSymbolSize
+                      returnSize: root.horizontalReturnSize
+                      returnOffset: Commons.Style.space(2)
+                      keyHorizontalPadding: Commons.Style.space(8)
+                      keyVerticalPadding: Commons.Style.space(2)
+                      actionGap: Commons.Style.space(5)
+                    }
                   }
                 }
               }
             }
           }
         }
+      }
+
+      PagingHint {
+        objectName: "moreAbove"
+        above: true
+        visible: root.pagingHintsVisible && root.scrollY > 1
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: Commons.Style.space(2)
+      }
+
+      PagingHint {
+        objectName: "moreBelow"
+        above: false
+        visible: {
+          var view = root.horizontal ? horizontalList : list;
+          return root.pagingHintsVisible && view.height > 0
+            && view.contentHeight > view.height + 1 && !view.atYEnd;
+        }
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: Commons.Style.space(2)
       }
 
       Text {

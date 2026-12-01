@@ -7,6 +7,16 @@ Item {
   property string fontFamily: "monospace"
   property int fontSize: 12
   property color color: "white"
+  property color pressedColor: root.color
+  property var pressedKeys: ({})
+  implicitWidth: {
+    var width = 0;
+    for (var child of legendFlow.children) {
+      if (child.width > 0)
+        width += (width > 0 ? legendFlow.spacing : 0) + child.width;
+    }
+    return width;
+  }
   implicitHeight: legendFlow.implicitHeight
 
   Flow {
@@ -36,6 +46,8 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           text: parent.modelData.key
           color: root.color
+          pressedColor: root.pressedColor
+          pressedKeys: root.pressedKeys
           fontFamily: root.fontFamily
           fontSize: root.fontSize
           symbolSize: root.fontSize + 2

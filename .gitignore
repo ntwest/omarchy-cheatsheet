@@ -5,3 +5,4 @@
 .codex/
 extraction.bundle
 /.agent-practice-docs/
+/.env.just

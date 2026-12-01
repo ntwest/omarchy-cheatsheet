@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const { groupDesktopBindings, buildSections, flattenSections } = require('../ShortcutTransforms.js');
 const render = (input, expanded) => {
-  const sections = buildSections(groupDesktopBindings(input), { expanded, hideXf86Keys: true });
+  const sections = buildSections(groupDesktopBindings(input), { allChords: expanded, ungrouped: expanded, hideXf86Keys: true });
   return { vertical: flattenSections(sections).filter(row => !row.header).map(({keys, action}) => ({keys, action})),
     horizontal: sections.flatMap(section => section.shortcuts) };
 };
@@ -14,13 +14,13 @@ const row = (action, keys) => ({ action, keys });
 test('Desktop collapses live workspace, group, and bar number families with digit ranges', () => {
   const { horizontal } = render(input, false);
   for (const expected of [
-    row('Switch to workspace 1–9', 'SUPER + 1–9'),
-    row('Move window to workspace 1–9', 'SUPER + SHIFT + 1–9'),
-    row('Move window silently to workspace 1–9', 'SUPER + SHIFT + ALT + 1–9'),
+    row('Switch to workspace 1–9, 0 (10)', 'SUPER + (1–9/0)'),
+    row('Move window to workspace 1–9, 0 (10)', 'SUPER + SHIFT + (1–9/0)'),
+    row('Move window silently to workspace 1–9, 0 (10)', 'SUPER + ALT + SHIFT + (1–9/0)'),
     row('Switch to group window 1–5', 'SUPER + ALT + 1–5'),
     row('Bar panel 1–9', 'SUPER + CTRL + 1–9'),
   ]) assert.deepEqual(horizontal.find(item => item.action === expected.action), expected);
-  assert.ok(horizontal.some(item => item.action === 'Switch to workspace 10' && /0$/.test(item.keys)));
+  assert.equal(horizontal.some(item => item.action === 'Switch to workspace 10'), false);
 });
 
 test('Desktop collapses complete directional and previous/next families in both layouts', () => {
@@ -37,18 +37,22 @@ test('Desktop collapses complete directional and previous/next families in both 
 test('Desktop collapses size adjustments without dropping their distinct step modifiers', () => {
   const { horizontal } = render(input, false);
   for (const suffix of ['', ' a little', ' a lot']) {
-    assert.ok(horizontal.some(row => row.action === 'Expand / shrink window horizontally' + suffix));
-    assert.ok(horizontal.some(row => row.action === 'Expand / shrink window vertically' + suffix));
+    assert.ok(horizontal.some(row => row.action === 'Window width' + suffix));
+    assert.ok(horizontal.some(row => row.action === 'Window height' + suffix));
   }
-  assert.deepEqual(horizontal.find(row => row.action === 'Expand / shrink window horizontally a little'),
-    row('Expand / shrink window horizontally a little', 'SUPER + ALT + (MINUS/EQUAL)'));
+  assert.deepEqual(horizontal.find(row => row.action === 'Window width a little'),
+    row('Window width a little', 'SUPER + ALT + (MINUS/EQUAL)'));
+  // Omarchy lists height as Expand (=) before Shrink (-); the pair still reads decrease first.
+  assert.deepEqual(horizontal.find(row => row.action === 'Window height a lot'),
+    row('Window height a lot', 'SUPER + CTRL + SHIFT + (MINUS/EQUAL)'));
 });
 
 test('expanded Desktop retains every non-media action and every ordinary alternative', () => {
   const { horizontal } = render(input, true);
   for (const section of input) for (const original of section.shortcuts) {
     const ordinary = original.keys.split(/\s+\/\s+/).filter(key => !/\bXF86[A-Za-z0-9_]+\b/i.test(key));
-    if (!ordinary.length) continue;
+    // The panel's own commands box lists the cheat sheet's bindings.
+    if (!ordinary.length || /^Cheat sheet\b/.test(original.action)) continue;
     const restored = horizontal.find(row => row.action === original.action);
     assert.ok(restored, original.action);
     for (const key of ordinary) assert.ok(restored.keys.split(/\s+\/\s+/).includes(key), `${original.action}: ${key}`);
@@ -62,7 +66,10 @@ test('partial or differently rebound number families stay explicit', () => {
 
 test('Desktop keeps compact clipboard, monitor, zoom, width, and notification families', () => {
   const { horizontal } = render(input, false);
-  for (const action of ['Universal copy / cut / paste', 'Monitor scaling down / up',
+  for (const action of ['Universal copy / cut / paste', 'Monitor scaling down', 'Monitor scaling up',
     'Smaller / larger webcam overlay', 'Zoom out / in', 'Save / restore window width',
     'Dismiss last / all notifications']) assert.ok(horizontal.some(row => row.action === action), action);
+  const downAt = horizontal.findIndex(row => row.action === 'Monitor scaling down');
+  assert.deepEqual(horizontal[downAt], row('Monitor scaling down', 'SUPER + ALT + SLASH'));
+  assert.deepEqual(horizontal[downAt + 1], row('Monitor scaling up', 'SUPER + SLASH'));
 });

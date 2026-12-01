@@ -1,0 +1,82 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { groupDesktopBindings, buildSections } = require('../ShortcutTransforms.js');
+const { displaySections } = require('../DisplayLabels.js');
+const { columnEntryLimit, splitColumns, packPages } = require('../ColumnPages.js');
+
+const row = (action) => ({ keys: 'SUPER + K', action });
+const names = (column) => column.entries.map(item => item.header ? item.title : item.action);
+
+test('a column stops after the length limit', () => {
+  assert.equal(columnEntryLimit(140, 18, 2), 7);
+  assert.equal(columnEntryLimit(0, 18, 2), 1);
+});
+
+test('a section starts a new column and a long section continues to the right', () => {
+  const columns = splitColumns([
+    { title: 'A', shortcuts: [row('A1'), row('A2')] },
+    { title: 'B', shortcuts: [row('B1'), row('B2'), row('B3'), row('B4')] }
+  ], 3);
+  assert.deepEqual(columns.map(names), [
+    ['A', 'A1', 'A2'],
+    ['B', 'B1', 'B2'],
+    ['B3', 'B4']
+  ]);
+});
+
+test('columns keep the width they need and the row wraps to the next page', () => {
+  const packed = packPages([120, 80, 200], 250, 10);
+  assert.deepEqual(packed.places.map(place => [place.page, place.x, place.width]), [
+    [0, 0, 120],
+    [0, 130, 80],
+    [1, 0, 200]
+  ]);
+  assert.equal(packPages([400], 250, 10).places[0].width, 250);
+});
+
+test('continuation columns share one frame and move together when they fit a page', () => {
+  const packed = packPages([110, 90, 90, 90], 240, 10, [0, 1, 1, 2]);
+  assert.deepEqual(packed.frames, [
+    { page: 0, x: 0, width: 110, first: 0, last: 0 },
+    { page: 1, x: 0, width: 190, first: 1, last: 2 },
+    { page: 2, x: 0, width: 90, first: 3, last: 3 }
+  ]);
+});
+
+test('an oversized section has just one frame on each page it spans', () => {
+  const packed = packPages([90, 90, 90], 240, 10, [0, 0, 0]);
+  assert.deepEqual(packed.frames, [
+    { page: 0, x: 0, width: 190, first: 0, last: 1 },
+    { page: 1, x: 0, width: 90, first: 2, last: 2 }
+  ]);
+});
+
+test('a length of one puts the heading in its own column', () => {
+  const columns = splitColumns([
+    { title: 'A', shortcuts: [row('A1')] },
+    { title: 'B', shortcuts: [row('B1')] }
+  ], 1);
+  assert.deepEqual(names(columns[0]), ['A']);
+  assert.deepEqual(names(columns[1]), ['A1']);
+  assert.deepEqual(names(columns[2]), ['B']);
+  assert.deepEqual(names(columns[3]), ['B1']);
+});
+
+test('empty input produces no columns', () => {
+  assert.deepEqual(splitColumns([], 4), []);
+  assert.deepEqual(splitColumns([{ title: 'A', shortcuts: [] }], 4), []);
+});
+
+test('window gaps stays in the Window layout column', () => {
+  const input = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'desktop-bindings.json'), 'utf8'));
+  const sections = displaySections(buildSections(groupDesktopBindings(input), {
+    hideXf86Keys: true
+  }));
+  const columns = splitColumns(sections, columnEntryLimit(1880, 18, 2));
+  const layout = columns.find(column => column.entries[0] && column.entries[0].title === 'Window layout');
+  assert.ok(layout);
+  assert.equal(layout.entries.filter(item => item.header).length, 1);
+  assert.ok(layout.entries.some(item => item.action === 'Window gaps'));
+});

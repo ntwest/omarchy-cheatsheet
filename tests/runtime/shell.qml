@@ -5,7 +5,6 @@ import QtQuick
 import QtTest
 import qs.Commons
 import "Plugin" as Plugin
-import "SidePanel" as Host
 
 ShellRoot {
   id: root
@@ -39,38 +38,12 @@ ShellRoot {
     path: Quickshell.env("CHEATSHEET_TEST_CALLS")
     blockLoading: true
   }
-  Component {
-    id: hostComponent
-    Host.SidePanel {
-      cacheRoot: ""
-      statePath: ""
-      // Keep the installed host's loader/lifecycle; replace its external catalog calls.
-      function refreshPluginCatalog() {}
-      bar: QtObject {
-        property QtObject shell: QtObject {
-          property QtObject pluginRegistry: QtObject {
-            property int registryRevision: 0
-            property var installedPlugins: ({
-              "ntw.cheatsheet": { id: "ntw.cheatsheet", __sourceDir: Quickshell.env("CHEATSHEET_TEST_PLUGIN_ROOT"),
-                entryPoints: { sidePanelPage: "SidePanelPage.qml" } }
-            })
-            signal pluginsChanged()
-            signal localPluginChanged(string pluginId)
-            function resolveEnabledId(id) { return String(id) }
-            function isEnabled(id) { return String(id) === "ntw.cheatsheet" }
-          }
-          function updateEntryInline(pluginId, entry) {}
-        }
-      }
-    }
-  }
   TestCase {
     id: suite
     name: "CheatSheetRuntime"
     when: root.testsReady
     property var sheet: null
     property var extra: null
-    property var host: null
     property var panel: null
     readonly property var chain: ["tui:codex", "tui:herdr", "app:foot"]
     function expect(value, message) {
@@ -134,7 +107,6 @@ ShellRoot {
       until(function() { return !root.service.loading && sheet.layers.length === 3; }, "initial helper and pane query completed");
     }
     function cleanup() {
-      if (host) { host.close(); host.destroy(); host = null; }
       if (panel) { panel.close(); panel.destroy(); panel = null; }
       if (extra) { extra.active = false; extra.destroy(); extra = null; }
       if (sheet) { sheet.active = false; sheet.destroy(); sheet = null; }
@@ -183,7 +155,8 @@ ShellRoot {
       extra.active = true;
       eq(calls("current"), before, "second view reuses current snapshot");
       sheet.setTab(1); eq(extra.tab, 0, "selection stays local");
-      sheet.toggleExtraOptions(); expect(!extra.extraOptionsExpanded, "options stay local");
+      sheet.toggleAllChords(); expect(!extra.allChords, "chord choice stays local");
+      sheet.toggleGrouping(); expect(!extra.ungroupedOptions, "grouping stays local");
       sheet.active = false; expect(root.service.active, "second view keeps service alive");
       extra.destroy(); extra = null;
       until(function() { return !root.service.active; }, "destroying last view releases service");
@@ -301,7 +274,7 @@ ShellRoot {
       sheet.width = row.horizontal ? 1200 : 260;
       sheet.height = row.horizontal ? 360 : 900;
       var sections = [];
-      for (var i = 0; i < 30; i++) sections.push({ title: "Section " + i, shortcuts: [
+      for (var i = 0; i < 50; i++) sections.push({ title: "Section " + i, shortcuts: [
         { keys: "Ctrl + PageDown", action: i % 3 === 0 ? "Short action" :
           "A long shortcut description that must wrap across several lines in the rail. ".repeat(i % 3 + 1) }
       ] });
@@ -311,44 +284,249 @@ ShellRoot {
       until(function() { return viewport.contentHeight > viewport.height && viewport.height > 0; }, function() {
         return "content exceeds viewport: " + row.tag + " sections=" + sheet.sections.length + " h=" + viewport.height + " content=" + viewport.contentHeight;
       });
+      var boxes = findChild(sheet, "panelCommands");
+      var restoreHint = findChild(sheet, "restoreGuideHint");
+      expect(boxes !== null && boxes.visible, "the guide starts visible");
+      expect(restoreHint !== null && !restoreHint.visible, "restore hint is hidden while the guide is visible");
+      sheet.scrollToStart();
+      var guideY = boxes.mapToItem(viewport, 0, 0).y;
+      expect(guideY >= 0, "guide is visible at the top");
+      var above = findChild(sheet, "moreAbove");
+      var below = findChild(sheet, "moreBelow");
+      expect(above !== null && below !== null, "both paging overlays exist");
+      expect(!above.visible && below.visible, "only more below is shown at the start");
+      if (row.horizontal) {
+        var group = findChild(viewport, "shortcutGroup");
+        expect(group !== null && group.height > 0 && group.border.width > 0,
+          "each horizontal shortcut group has an outline");
+      }
       wait(30);
       sheet.pageDown(); expect(viewport.contentY > 0, "page down moves content: " + row.tag + " height=" + viewport.height + " content=" + viewport.contentHeight);
+      expect(boxes.mapToItem(viewport, 0, 0).y < guideY, "guide scrolls with shortcuts");
+      expect(above.visible && below.visible, "both overlays show between the ends");
+      var pagingToggle = findChild(boxes, "pagingHintToggle");
+      expect(pagingToggle !== null, "panel commands include the overlay toggle");
+      pagingToggle.clicked(null);
+      expect(!above.visible && !below.visible, "the toggle hides both overlays");
+      pagingToggle.clicked(null);
+      expect(above.visible && below.visible, "the toggle restores both overlays");
+      var scrolled = sheet.scrollY;
+      above.children.find(function(item) { return typeof item.clicked === "function"; }).clicked(null);
+      until(function() { return sheet.scrollY < scrolled && below.visible; }, "clicking more above pages up");
+      scrolled = sheet.scrollY;
+      below.children.find(function(item) { return typeof item.clicked === "function"; }).clicked(null);
+      until(function() { return sheet.scrollY > scrolled && above.visible; }, "clicking more below pages down");
       for (i = 0; i < 100; i++) sheet.pageDown();
       expect(viewport.contentY <= viewport.originY + viewport.contentHeight - viewport.height + 1, "paging clamps at end");
+      expect(viewport.atYEnd, "paging reaches the last shortcuts");
+      expect(above.visible && !below.visible, "only more above is shown at the end");
+      sheet.dockEdge = row.horizontal ? "bottom" : "left";
+      until(function() { return Math.abs(sheet.scrollY) < 1; }, "moving to another edge resets scroll");
+      sheet.pageDown();
+      expect(sheet.scrollY > 1, "scrolled before hiding");
+      sheet.active = false;
+      until(function() { return Math.abs(sheet.scrollY) < 1; }, "hiding resets scroll");
+      sheet.pageDown();
+      expect(sheet.scrollY > 1, "scrolled while hidden");
+      sheet.active = true;
+      until(function() { return Math.abs(sheet.scrollY) < 1; }, "showing resets scroll");
+      sheet.pageDown();
       for (i = 0; i < 100; i++) sheet.pageUp();
-      eq(viewport.contentY, viewport.originY, "paging clamps at start");
+      eq(Math.round(sheet.scrollY), 0, "paging clamps at start");
+      expect(!above.visible && below.visible, "returning to the start hides more above");
+      sheet.pageDown();
+      sheet.toggleHelp();
+      expect(!boxes.visible, "the guide toggle hides both boxes");
+      expect(restoreHint.visible && restoreHint.height > 0, "hidden guide leaves one restore hint");
+      eq(restoreHint.children[0].text, "❖\u202f⌃\u202f⌥\u202fI", "restore hint shows the toggle chord");
+      eq(restoreHint.children[1].lineCount, 1, "restore label fits on one line");
+      restoreHint.children[2].clicked(null);
+      until(function() { return boxes.visible && !restoreHint.visible && Math.abs(sheet.scrollY) < 1; }, function() {
+        return "guide returns to top on " + row.tag + ": visible=" + boxes.visible + " scroll=" + sheet.scrollY
+          + " origin=" + viewport.originY + " contentY=" + viewport.contentY
+          + " guideY=" + boxes.mapToItem(viewport, 0, 0).y;
+      });
+    }
+    function test_edge_resize_reuses_horizontal_columns() {
+      var sections = [];
+      for (var i = 0; i < 60; i++)
+        sections.push({ title: "Section " + i, shortcuts: [{ keys: "Ctrl + K", action: "Action " + i }] });
+      var response = data(["app:test"]);
+      response.layers[0].sections = sections;
+      root.service.publishCurrent(JSON.stringify(response), windowA, "");
+      sheet.horizontal = true;
+      sheet.dockEdge = "bottom";
+      sheet.width = 1200;
+      sheet.height = 360;
+      var viewport = findChild(sheet, "shortcutBlocks");
+      until(function() { return sheet.flowColumns.length === sections.length && viewport.contentHeight > viewport.height; },
+        "bottom columns packed");
+      wait(50);
+      var columns = sheet.flowColumns;
+      for (var w = 1210; w <= 1300; w += 10)
+        sheet.width = w;
+      wait(1);
+      expect(sheet.flowColumns === columns, "width changes repack the same column delegates");
+    }
+
+    function test_nested_apps_wrap_above_global_tabs() {
+      var tabs = findChild(sheet, "appTabs");
+      function buttons() {
+        return tabs.children.filter(function(item) { return item.objectName === "appTab"; });
+      }
+      var keys = ["tui:longer-app-name", "tui:herdr", "app:foot", "app:terminal", "app:five", "app:six", "app:seven"];
+      for (var width of [185, 1200]) {
+        sheet.horizontal = width === 1200;
+        sheet.width = width;
+        for (var count = 0; count <= keys.length; count++) {
+          apply(windowA, "pane-A", keys.slice(0, count));
+          until(function() { return buttons().length === count + sheet.globalTabs.length; }, "nested apps and the global tabs");
+          var items = buttons();
+          var perRow = tabs.globalPerRow;
+          expect(width === 185 ? perRow === 2 : perRow === sheet.globalTabs.length, "global tabs use one row only when their names fit");
+          for (var i = 0; i < items.length; i++) {
+            var globalTab = i >= count;
+            var column = globalTab ? (i - count) % perRow : i % 3;
+            var row = globalTab ? Math.ceil(count / 3) + Math.floor((i - count) / perRow) : Math.floor(i / 3);
+            eq(items[i].x, column * (items[i].width + tabs.gap), "column");
+            eq(items[i].y, row * (items[i].height + tabs.gap), "row");
+          }
+        }
+      }
+      var wide = buttons();
+      var context = findChild(sheet, "appContext");
+      expect(context !== null, "app context is shown");
+      until(function() { return context.mapToItem(tabs, 0, 0).y >= tabs.height; }, "app context sits below the tabs");
+      var nextTab = sheet.sheetHints.find(function(hint) { return hint.nextTab === true; });
+      expect(nextTab !== undefined && nextTab.keys === sheet.switchKeys, "next tab is a cheatsheet command");
+      var positions = wide.map(function(item) { return [item.x, item.y, item.width].join(","); }).join(";");
+      sheet.setTab(sheet.tabs.length - 1);
+      eq(wide.map(function(item) { return [item.x, item.y, item.width].join(","); }).join(";"), positions,
+        "app selector does not move when System is selected");
+      expect(sheet.sheetHints.find(function(hint) { return hint.nextTab === true; }).keys !== "", "next tab stays available on System");
+      sheet.switchTab();
+      eq(sheet.tab, 0, "the switch shortcut advances from System to the first app");
+    }
+
+    function test_header_groups_commands_and_key_reference() {
+      sheet.horizontal = true;
+      sheet.width = 1920;
+      sheet.height = 360;
+      sheet.dockEdge = "top";
+
+      var reference = findChild(sheet, "keyReference");
+      var commands = findChild(sheet, "panelCommands");
+      expect(reference !== null && commands !== null, "both header boxes exist");
+      until(function() { return reference.width > 0 && commands.width > 0 &&
+        reference.width < sheet.width && commands.width < sheet.width; }, "wide guide fits its contents");
+      var legend = findChild(reference, "keyLegend");
+      var referenceList = findChild(reference, "headerGroupEntries");
+      var commandList = findChild(commands, "headerGroupEntries");
+      expect(legend !== null && referenceList !== null && commandList !== null, "each box contains its own entries");
+      until(function() { return reference.height > 0 && commands.y >= reference.y + reference.height; }, "guide boxes stack vertically");
+      var legendEntries = legend.children[0];
+      legendEntries.forceLayout();
+      referenceList.forceLayout();
+      commandList.forceLayout();
+      for (var entry of legendEntries.children.concat(referenceList.children, commandList.children)) {
+        if (entry.visible && entry.width > 0)
+          eq(entry.y, entry.parent.topPadding, "the wide box fits its entries on one line");
+      }
+
+      var position = commandList.children.find(function(item) {
+        return item.visible && item.modelData && item.modelData.keys === sheet.cycleEdgeKeys;
+      });
+      var options = commandList.children.find(function(item) {
+        return item.visible && item.modelData && item.modelData.keys === sheet.chordKeys;
+      });
+      expect(position !== undefined && options !== undefined, "position and options share the commands box");
+      var toggle = commandList.children.find(function(item) { return item.visible && item.highlight === true; });
+      expect(toggle !== undefined && !sheet.highlightPressedKeys, "highlighting starts off");
+      eq(toggle.modelData.keys, "SUPER CTRL ALT + H", "the highlight command shows its hotkey");
+      toggle.children.find(function(child) { return typeof child.clicked === "function"; }).clicked(null);
+      expect(sheet.highlightPressedKeys, "the command enables highlights");
+      toggle = commandList.children.find(function(item) { return item.visible && item.highlight === true; });
+      toggle.children.find(function(child) { return typeof child.clicked === "function"; }).clicked(null);
+      expect(!sheet.highlightPressedKeys, "the command disables highlights");
+
+      position = commandList.children.find(function(item) {
+        return item.visible && item.modelData && item.modelData.keys === sheet.cycleEdgeKeys;
+      });
+      options = commandList.children.find(function(item) {
+        return item.visible && item.modelData && item.modelData.keys === sheet.chordKeys;
+      });
+      for (var index = 0; index < 2; index++) {
+        eq(String(options.children[index].color), String(position.children[index].color), "options uses the standard command color");
+        eq(options.children[index].opacity, position.children[index].opacity, "options uses the standard command opacity");
+      }
+      var optionButton = options.children.find(function(child) { return typeof child.clicked === "function"; });
+      expect(optionButton !== undefined && optionButton.enabled, "options has an enabled click target");
+      optionButton.clicked(null);
+      expect(sheet.allChords, "all chords responds to clicks");
+      var grouping = commandList.children.find(function(item) {
+        return item.visible && item.modelData && item.modelData.keys === sheet.groupKeys;
+      });
+      expect(grouping !== undefined, "group options shares the commands box");
+      grouping.children.find(function(child) { return typeof child.clicked === "function"; }).clicked(null);
+      expect(sheet.ungroupedOptions, "ungroup options responds to clicks");
+
+      sheet.horizontal = false;
+      sheet.width = 185;
+      sheet.height = 900;
+      sheet.dockEdge = "right";
+      commandList.forceLayout();
+      for (var item of commandList.children) {
+        if (item.visible && item.width > 0)
+          expect(item.x + item.width <= commandList.width, "rail commands fit in the box");
+      }
+      for (var wanted of ["Show Most Common Chord", "Group Options", "Hide Cheatsheet Guide"]) {
+        var command = commandList.children.find(function(item) {
+          return item.visible && item.modelData && item.children.some(function(child) { return child.text === wanted; });
+        });
+        expect(command !== undefined, "rail shows " + wanted);
+        var commandLabel = command.children.find(function(child) { return child.text === wanted; });
+        until(function() { return commandLabel.visible && !commandLabel.truncated; }, "rail label fits: " + wanted);
+      }
     }
     function test_panel_docking_controls() {
       panel = createTemporaryObject(Qt.createComponent("file:" + Quickshell.env("CHEATSHEET_TEST_PLUGIN_ROOT") + "/Panel.qml"), scene);
       panel.open('{"edge":"right"}');
       eq(panel.edge, "right", "opens right");
+      var content = findChild(panel, "cheatSheet");
+      expect(content !== null, "docked content found");
+      until(function() { return content.width > 0 && content.height > content.width; }, "right rail configured");
+      for (var step = 0; step < 4; step++) {
+        panel.cycleEdge();
+        function hasDockShape() {
+          return content.width > 0 && content.height > 0 &&
+            (panel.horizontal ? content.width > content.height : content.height > content.width);
+        }
+        expect(content.width <= 0 || content.height <= 0 || hasDockShape(),
+          "the new edge never displays the previous edge's shape: " + panel.edge);
+        until(hasDockShape, "configured sheet on " + panel.edge);
+      }
       panel.cycleEdge(); eq(panel.edge, "top", "cycles top");
+      panel.cycleEdge(); eq(panel.edge, "left", "cycles left");
+      expect(!panel.horizontal, "left uses the vertical rail");
       panel.cycleEdge(); eq(panel.edge, "bottom", "cycles bottom");
       panel.cycleEdge(); eq(panel.edge, "right", "cycles right");
+      panel.open('{"edge":"left"}');
+      eq(panel.edge, "left", "opens directly on the left");
       expect(panel.opened, "docking preserves open state");
-      eq(JSON.parse(panel.status()).edge, "right", "IPC diagnostics report the current edge");
-    }
-    function test_real_side_panel_host_lifecycle() {
-      host = createTemporaryObject(hostComponent, scene);
-      expect(host !== null, "real side-panel host created");
-      var page = { title: "Shortcuts", items: [{ id: "ntw.cheatsheet", label: "Shortcuts", icon: "" }] };
-      host.sidePanelState = { version: 1, pages: [page], currentPage: 0 };
-      host.settings = { edge: "left", layoutMode: "overlay", pages: [page] };
-      var before = calls("current");
-      host.open();
-      until(function() { return host.activePanels.length === 1 && root.service.clients.length === 2; }, function() {
-        return "host loaded real page: panels=" + host.activePanels.length + " clients=" + root.service.clients.length + " errors=" + JSON.stringify(host.panelErrors) + " url=" + host.panelSource({ id: "ntw.cheatsheet" });
-      });
-      eq(calls("current"), before, "embedded host shares standalone helper");
-      expect(Object.keys(host.panelErrors).length === 0, "page initialization succeeded");
-      sheet.active = false;
-      expect(root.service.active, "embedded page keeps service active");
-      host.close();
-      until(function() { return !root.service.active; }, "host deactivated page");
-      host.open();
-      until(function() { return root.service.active && !root.service.loading; }, "host reopened page");
-      host.destroy(); host = null;
-      until(function() { return !root.service.active; }, "host destruction releases page");
+      eq(JSON.parse(panel.status()).edge, "left", "IPC diagnostics report the current edge");
+      expect(JSON.parse(panel.status()).highlightPressedKeys, "standalone panel starts with highlights on");
+      panel.toggleKeyHighlights();
+      expect(!JSON.parse(panel.status()).highlightPressedKeys, "panel hotkey method disables highlights");
+      panel.toggleKeyHighlights();
+      expect(JSON.parse(panel.status()).highlightPressedKeys, "panel hotkey method enables highlights again");
+      panel.togglePagingHints();
+      expect(!JSON.parse(panel.status()).pagingHintsVisible, "panel shortcut hides paging hints");
+      panel.togglePagingHints();
+      expect(JSON.parse(panel.status()).pagingHintsVisible, "panel shortcut restores paging hints");
+      panel.toggleHelp();
+      expect(!JSON.parse(panel.status()).helpVisible, "panel shortcut hides the guide");
+      panel.toggleHelp();
+      expect(JSON.parse(panel.status()).helpVisible, "panel shortcut restores the guide");
     }
     onCompletedChanged: if (completed) {
       console.log(qtest_results.failCount ? "RUNTIME_TESTS_FAILED" : "RUNTIME_TESTS_PASSED", qtest_results.passCount);

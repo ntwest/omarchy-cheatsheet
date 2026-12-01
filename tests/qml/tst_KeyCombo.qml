@@ -18,6 +18,22 @@ TestCase {
     }
   }
 
+  function test_pressed_keys_highlight_only_matching_caps() {
+    var combo = createTemporaryObject(comboComponent, this, {
+      text: Shortcuts.compactKeys("Ctrl + F8 / F9"),
+      pressedKeys: { "⌃": true, "F8": true }
+    });
+    verify(combo !== null);
+    var caps = combo.children[0].children;
+    var labels = function() {
+      return caps.filter(function(cap) { return cap.pressed === true; })
+        .map(function(cap) { return cap.modelData.label; });
+    };
+    compare(labels(), ["⌃", "F8"]);
+    combo.pressedKeys = {};
+    compare(labels(), []);
+  }
+
   function test_chords_fit_their_measured_width_data() {
     return [
       { tag: "period and comma", text: "⌥\u202f(./,)" },
@@ -62,7 +78,8 @@ TestCase {
       { tag: "brace right", text: "}", labels: ["}"], separators: [] },
       { tag: "legacy alternatives", text: "Ctrl + Alt + [ / ]", labels: ["⌃", "⌥", "[", "|", "]"], separators: ["|"] },
       { tag: "prefix and literal comma", text: "Ctrl + Space then ,", labels: ["⌃", "Space", ",", ","], separators: [","] },
-      { tag: "comma chord", text: "Alt + ,", labels: ["⌥", ","], separators: [] }
+      { tag: "comma chord", text: "Alt + ,", labels: ["⌥", ","], separators: [] },
+      { tag: "four arrows as alternatives", text: "SUPER + SHIFT + ALT + (Left/Right/Up/Down)", labels: ["❖", "⌥", "⇧", "←", "|", "→", "|", "↑", "|", "↓"], separators: ["|", "|", "|"] }
     ];
   }
 

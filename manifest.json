@@ -12,7 +12,6 @@
   ],
   "keepLoaded": true,
   "entryPoints": {
-    "panel": "Panel.qml",
-    "sidePanelPage": "SidePanelPage.qml"
+    "panel": "Panel.qml"
   }
 }

@@ -4,12 +4,11 @@ import Quickshell.Wayland
 import QtQuick
 import qs.Commons as Commons
 import qs.Ui
+import "WindowChrome.js" as WindowChrome
 
-// Standalone shortcut panel, docked right, top or bottom.
+// Standalone shortcut panel, docked along a screen edge.
 //
-// This is the version that does not need Side Panel: its own layer surface on
-// the right edge, reserving its width through the layer-shell exclusive zone
-// so Hyprland retiles around it instead of letting it cover anything.
+// The layer-shell exclusive zone lets Hyprland tile windows around the panel.
 //
 // Toggled from a keybinding:
 //   omarchy-shell shell toggle ntw.cheatsheet '{}'
@@ -22,7 +21,8 @@ Item {
 
   property bool opened: false
   property string edge: "right"
-  readonly property bool horizontal: edge !== "right"
+  readonly property var dockEdges: ["right", "top", "left", "bottom"]
+  readonly property bool horizontal: edge === "top" || edge === "bottom"
   property real heightFraction: 0.25
   // Fraction of the screen the rail takes, clamped to something readable.
   property real widthFraction: 0.10
@@ -36,6 +36,15 @@ Item {
       bottom: 10,
       left: 10
     })
+  // Hyprland general:border_size. Zero hides the card line, same as a window.
+  property int windowBorder: 2
+
+  function refreshWindowChrome() {
+    windowGapsProc.running = false;
+    windowBorderProc.running = false;
+    windowGapsProc.running = true;
+    windowBorderProc.running = true;
+  }
 
   function open(payloadJson) {
     var payload = ({});
@@ -47,7 +56,7 @@ Item {
     var fraction = Number(payload.widthFraction);
     if (isFinite(fraction) && fraction > 0.02 && fraction < 0.5)
       root.widthFraction = fraction;
-    if (["right", "top", "bottom"].indexOf(payload.edge) >= 0)
+    if (dockEdges.indexOf(payload.edge) >= 0)
       root.edge = payload.edge;
     var height = Number(payload.heightFraction);
     if (isFinite(height) && height >= 0.15 && height <= 0.5)
@@ -73,6 +82,10 @@ Item {
     sheet.switchTab();
   }
 
+  function previousTab() {
+    sheet.previousTab();
+  }
+
   function pageUp() {
     sheet.pageUp();
   }
@@ -80,11 +93,27 @@ Item {
     sheet.pageDown();
   }
   function cycleEdge() {
-    root.edge = root.edge === "right" ? "top" : root.edge === "top" ? "bottom" : "right";
+    root.edge = dockEdges[(dockEdges.indexOf(root.edge) + 1) % dockEdges.length];
   }
 
-  function toggleExtraOptions() {
-    sheet.toggleExtraOptions();
+  function toggleAllChords() {
+    sheet.toggleAllChords();
+  }
+
+  function toggleGrouping() {
+    sheet.toggleGrouping();
+  }
+
+  function toggleKeyHighlights() {
+    sheet.toggleKeyHighlights();
+  }
+
+  function togglePagingHints() {
+    sheet.togglePagingHints();
+  }
+
+  function toggleHelp() {
+    sheet.toggleHelp();
   }
 
   // Read-only diagnostics for shell IPC and live verification.
@@ -96,6 +125,11 @@ Item {
       tab: sheet.tab,
       tabName: sheet.currentTabName,
       rowCount: sheet.rows.length,
+      highlightPressedKeys: sheet.highlightPressedKeys,
+      helpVisible: sheet.helpVisible,
+      pagingHintsVisible: sheet.pagingHintsVisible,
+      windowBorder: root.windowBorder,
+      windowGaps: root.windowGaps,
       scrollY: sheet.scrollY,
       loading: sheet.loading,
       status: sheet.status,
@@ -110,18 +144,22 @@ Item {
       root.shell.hide((root.manifest && root.manifest.id) || "ntw.cheatsheet");
   }
 
-  PanelWindow {
+  // A mapped layer surface keeps its old buffer until the compositor configures
+  // its new size. Fixed anchors keep that buffer on its original edge.
+  component DockSurface: PanelWindow {
     id: panel
-    visible: root.opened
-    // Top and bottom together with right make this a full-height right edge
-    // strip; the bar's own exclusive zone keeps it clear of the bar.
+    required property string dockEdge
+    readonly property bool wide: dockEdge === "top" || dockEdge === "bottom"
+    readonly property alias contentHost: inset
+    visible: root.opened && root.edge === dockEdge
+    // Each dock anchors to three edges and reserves space on its dock edge.
     anchors {
-      top: root.edge !== "bottom"
-      bottom: root.edge !== "top"
-      left: root.horizontal
-      right: true
+      top: panel.dockEdge !== "bottom"
+      bottom: panel.dockEdge !== "top"
+      left: panel.dockEdge !== "right"
+      right: panel.dockEdge !== "left"
     }
-    implicitHeight: root.horizontal ? Math.round(Math.max(Commons.Style.space(220), (screen ? screen.height : 1080) * root.heightFraction)) : 0
+    implicitHeight: panel.wide ? Math.round(Math.max(Commons.Style.space(220), (screen ? screen.height : 1080) * root.heightFraction)) : 0
     implicitWidth: Math.round(Math.max(root.minWidth, Math.min(root.maxWidth, (screen ? screen.width : 1920) * root.widthFraction)))
     color: "transparent"
     WlrLayershell.namespace: "ntw-cheatsheet"
@@ -135,37 +173,51 @@ Item {
     BorderSurface {
       id: card
       anchors.fill: parent
-      // The window gap on every side but the left: the windows keep their own
-      // gap from the strip's edge.
+      // Windows keep their own gap on the side facing a vertical rail.
       anchors.topMargin: root.windowGaps.top
-      anchors.rightMargin: root.windowGaps.right
+      anchors.rightMargin: panel.dockEdge === "left" ? 0 : root.windowGaps.right
       anchors.bottomMargin: root.windowGaps.bottom
-      anchors.leftMargin: root.horizontal ? root.windowGaps.left : 0
+      anchors.leftMargin: panel.dockEdge === "right" ? 0 : root.windowGaps.left
       radius: Commons.Style.cornerRadius
       color: Commons.Util.alpha(Commons.Color.background, 1.0)
-      borderSpec: Commons.Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Commons.Style.space(2)))
+      borderSpec: Commons.Border.withWidth(Commons.Border.surfaceSpec("popups", "border", Commons.Color.popups.border, root.windowBorder), root.windowBorder)
       padding: Commons.Style.spacing.panelPadding
 
       // BorderSurface's padding only computes the insets — it does not inset
       // children — so the content has to take them as margins itself, or it
       // sits flush against the border.
-      CheatSheet {
-        id: sheet
+      Item {
+        id: inset
         anchors.fill: parent
         anchors.leftMargin: card.contentLeftInset
         anchors.rightMargin: card.contentRightInset
         anchors.topMargin: card.contentTopInset
         anchors.bottomMargin: card.contentBottomInset
-        active: root.opened
-        horizontal: root.horizontal
-        dockEdge: root.edge
-        onDockRequested: function(edge) { root.edge = edge }
       }
     }
   }
 
-  // general:gaps_out as CSS-style "top right bottom left". Re-read when the
-  // shell's Style picks up a new value (startup and theme changes).
+  DockSurface { id: rightDock; dockEdge: "right" }
+  DockSurface { id: topDock; dockEdge: "top" }
+  DockSurface { id: leftDock; dockEdge: "left" }
+  DockSurface { id: bottomDock; dockEdge: "bottom" }
+
+  CheatSheet {
+    id: sheet
+    parent: root.edge === "top" ? topDock.contentHost
+      : root.edge === "left" ? leftDock.contentHost
+      : root.edge === "bottom" ? bottomDock.contentHost : rightDock.contentHost
+    anchors.fill: parent
+    active: root.opened
+    highlightPressedKeys: true
+    horizontal: root.horizontal
+    dockEdge: root.edge
+  }
+
+  // general:gaps_out as CSS-style "top right bottom left", and
+  // general:border_size for the card line. Re-read when the gaps toggle
+  // file changes. Hyprland applies that file a moment later, so wait the
+  // same 200ms the shell's Style uses before asking hyprctl.
   Process {
     id: windowGapsProc
     command: ["hyprctl", "-j", "getoption", "general:gaps_out"]
@@ -173,34 +225,50 @@ Item {
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
-        try {
-          var json = JSON.parse(text || "{}");
-          var parts = (String(json.css || "").match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
-          if (parts.length === 0 && isFinite(Number(json.int)))
-            parts = [Number(json.int)];
-          if (parts.length === 0)
-            return;
-          var top = parts[0];
-          var right = parts.length > 1 ? parts[1] : top;
-          var bottom = parts.length > 2 ? parts[2] : top;
-          var left = parts.length > 3 ? parts[3] : right;
-          root.windowGaps = {
-            top: top,
-            right: right,
-            bottom: bottom,
-            left: left
-          };
-        } catch (e) {
-          // hyprctl missing or not Hyprland: keep the previous gaps.
-        }
+        var gaps = WindowChrome.parseGaps(text);
+        if (gaps)
+          root.windowGaps = gaps;
       }
     }
+  }
+
+  Process {
+    id: windowBorderProc
+    command: ["hyprctl", "-j", "getoption", "general:border_size"]
+    running: true
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        var border = WindowChrome.parseBorder(text);
+        if (border !== null)
+          root.windowBorder = border;
+      }
+    }
+  }
+
+  Timer {
+    id: chromeTimer
+    interval: 200
+    repeat: false
+    onTriggered: root.refreshWindowChrome()
+  }
+
+  FileView {
+    path: Quickshell.env("HOME") + "/.local/state/omarchy/toggles/hypr/window-no-gaps.lua"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: chromeTimer.restart()
+    onLoaded: chromeTimer.restart()
+    onLoadFailed: chromeTimer.restart()
   }
 
   Connections {
     target: Commons.Style
     function onGapsOutChanged() {
-      windowGapsProc.running = true;
+      root.refreshWindowChrome();
+    }
+    function onCornerRadiusChanged() {
+      root.refreshWindowChrome();
     }
   }
 }

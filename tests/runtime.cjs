@@ -7,11 +7,9 @@ const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const test = require('node:test');
 
-test('real QML service, view, and side-panel host contracts', async () => {
+test('real QML service and view contracts', async () => {
   const repo = path.resolve(__dirname, '..');
   const shell = process.env.OMARCHY_SHELL_ROOT || '/usr/share/omarchy/shell';
-  const host = process.env.SIDE_PANEL_ROOT || path.join(process.env.HOME, '.config/omarchy/plugins/gshulga.side-panel');
-  assert.ok(fs.existsSync(path.join(host, 'SidePanel.qml')), 'Install gshulga.side-panel for the desktop checks');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cheatsheet-runtime-'));
   const sockets = new Set();
   const server = net.createServer(socket => {
@@ -34,7 +32,6 @@ test('real QML service, view, and side-panel host contracts', async () => {
     fs.writeFileSync(path.join(tmp, 'plan.json'), '{}');
     fs.writeFileSync(path.join(tmp, 'calls.jsonl'), '');
     fs.symlinkSync(repo, path.join(tmp, 'Plugin'));
-    fs.symlinkSync(host, path.join(tmp, 'SidePanel'));
     for (const name of ['Commons', 'Ui', 'Services']) fs.symlinkSync(path.join(shell, name), path.join(tmp, name));
     fs.copyFileSync(path.join(__dirname, 'runtime/shell.qml'), path.join(tmp, 'shell.qml'));
     child = spawn('qs', ['-p', tmp, '--no-color'], { env: {
@@ -54,12 +51,7 @@ test('real QML service, view, and side-panel host contracts', async () => {
     assert.equal(code, 0, output);
     assert.match(output, /RUNTIME_TESTS_PASSED/, output);
     const problems = output.split('\n').filter(line => /RUNTIME_FAILURE|TypeError|ReferenceError|Unable to assign|Binding loop|Failed to load configuration/.test(line));
-    // The installed host has a Qt 6.12 Color-name conflict outside this repository.
-    // Keep those diagnostics visible while failing on every error in the plugin.
-    const knownHostPaletteProblem = line => /@SidePanel\/SidePanel(?:Shortcuts|PluginCatalog|Settings|ActionButton)?\.qml\[[^\]]+\]: (?:Unable to assign \[undefined\] to QColor|TypeError: Cannot read property '(?:background|border|text|r)' of undefined)$/.test(line);
-    const hostProblems = problems.filter(knownHostPaletteProblem);
-    assert.deepEqual(problems.filter(line => !knownHostPaletteProblem(line)), [], output);
-    if (hostProblems.length) console.log(`Installed side-panel diagnostics: ${hostProblems.length} palette warnings; embedded lifecycle still passed. Example: ${hostProblems[0].trim()}`);
+    assert.deepEqual(problems, [], output);
     const result = output.match(/RUNTIME_TESTS_PASSED (\d+)/);
     console.log(`Runtime QML checks passed: ${result[1]}`);
   } finally {

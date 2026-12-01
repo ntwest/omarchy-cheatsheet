@@ -1,341 +1,101 @@
-# ntw.cheatsheet
+---
+kind: process
+status: active
+last_verified: 2026-11-30
+---
 
-A narrow rail docked to the right edge showing keyboard shortcuts for whatever
-window has focus. Built to learn shortcuts by keeping them visible while
-working, rather than stopping to look them up.
+# Cheat sheet
 
-Built 2026-09-20 on office-tower-omarchy (Omarchy, Hyprland 0.56.2, Quickshell).
-Working and in daily use.
+A docked panel that shows keyboard shortcuts for the focused window, and the desktop bindings beside them. The panel draws the list. It does not decide which app is focused.
 
-```
-┌──────────────────────────┬──────┐
-│                          │ Codex│   SUPER + SHIFT + K
-│  your windows retile     │ ──── │
-│  into the remaining 90%  │ Enter│
-│                          │  send│
-└──────────────────────────┴──────┘
-```
+The plugin id is `ntw.cheatsheet`. The shell loads `Panel.qml` as a panel.
 
-## Why this exists rather than an upstream plugin
+## What the panel shows
 
-Two third-party plugins each covered half the problem:
+The panel is its own layer. It starts on the right edge. The position shortcut cycles through right, top, left, and bottom. The side rails run the full height and take about a tenth of the screen width, clamped to a readable range. Top and bottom are full width and take about a quarter of the screen height. Hyprland retiles around the strip.
 
-- **`funcoder.app-shortcuts`** has the hard part — working out what the focused
-  window actually *is* and what its shortcuts are — but renders its own centred
-  overlay card.
-- **`gshulga.side-panel`** has the docked edge panel with a real layer-shell
-  exclusive zone, but hosts other plugins' pages rather than supplying content.
+The card follows Hyprland's outer gaps and border width. A border of zero hides the line. Until those values are read, the card uses 10 px gaps and a 2 px border.
 
-They do not compose. app-shortcuts declares `kinds: ["overlay", "service"]` and
-maps its own `PanelWindow`, and side-panel's `docs/automatic-embedding.md` lists
-exactly that as a **non-goal**: it can only embed a plugin publishing an
-explicit `sidePanelPage` entry point, or adapt one built on Omarchy's standard
-`KeyboardPanel`. Wayland will not let it reparent a mapped surface.
+Nested app tabs follow the shortcut helper’s order and wrap three per row. Desktop, Apps, and System always share a separate row below them. Tab positions stay put when you select a tab. Left-click the title to move to the next tab. Click a tab to select it. The choice is remembered for that window, and for each pane id the helper reports, until the shell exits.
 
-So this is a thin view layer over app-shortcuts' engine, published in both
-shapes:
+On Desktop, the line under the title is the hotkey that switches those nested layers, labeled "nested apps". An app tab says whether the helper called it a web app or a program in a terminal. A lookup still in progress says "Looking up with Claude…". A layer with nothing stored says "No shortcuts stored yet".
 
-| Entry point | File | Used by |
-|---|---|---|
-| `panel` | `Panel.qml` | its own right-docked layer surface — what's in use |
-| `sidePanelPage` | `SidePanelPage.qml` | embedding as a page in `gshulga.side-panel` |
+The rail lists each section down the page. Top and bottom start a new column at each section, flow left to right, and start another page when the next column does not fit. Section titles and actions stay whole. They wrap only when the column is narrower than the text.
 
-**It duplicates none of the detection logic.** All content comes from the helper.
+The Key reference box names the key glyphs. The Cheatsheet commands box below it shows the shortcuts for the next tab, changing position, paging, closing, and choosing all chords or the most common chord, and grouping or ungrouping options. On top and bottom, both boxes fit their contents. Each shortcut section has one outline across its columns on each page.
 
-## How content is resolved
+The two boxes scroll with the shortcut list. Super+Ctrl+Alt+I hides or shows both. When the boxes are hidden, a Show Cheatsheet Guide line displays the shortcut. Click it or press the shortcut to restore the boxes and return to the top.
 
-One call does everything:
+The standalone panel highlights held keys by default while the app keeps keyboard focus. Click Stop Highlighting in Cheatsheet commands or use its shortcut to turn highlighting off. Highlighting pauses when the panel closes. It uses Hyprland 0.56 or later and maps letters and punctuation for the English (US) keyboard layout.
+
+## Where the rows come from
+
+Install [funcoder.app-shortcuts](https://github.com/funcoder/omarchy-app-shortcuts) first. While the sheet is on screen it runs that plugin's `shortcuts.py current`. The helper identifies the focused window, including a web app by site or the program in the foreground of a terminal, and prints the stored shortcuts plus the Hyprland bindings.
+
+One app plus those bindings is enough. The sheet then shows that app above the three global tabs. If the helper returns several layers, each layer becomes a tab, in the order given. This plugin does not reorder them, and it does not invent a terminal or multiplexer tab.
+
+Right-click the title on an app tab that is not already pending. That asks the helper for a fresh lookup. Desktop ignores the click, and so does a lookup that is still pending. The sheet polls `shortcuts.py current` until the helper stops marking that app as pending. The helper has 15 seconds to answer.
+
+Herdr is optional. If its socket is present, focus changes inside Herdr schedule another read, because they do not change the Wayland window. A snapshot of the focused pane is requested only when a returned layer is the Herdr program in a terminal. A missing socket does not block the panel.
+
+The JSON files in `shortcuts/` ship with this repo and are not what the panel reads.
+
+## Install
+
+The helper's `shortcuts.py` must already be installed under the Omarchy plugins directory. From a checkout of this repo:
 
 ```bash
-~/.config/omarchy/plugins/funcoder.app-shortcuts/shortcuts.py current
+./install.sh
+omarchy restart shell
 ```
 
-It returns a `layers` array (innermost program first) plus `hyprland` holding
-your live bindings. The rail draws one tab per layer, Hyprland last.
+`install.sh` links this checkout to `ntw.cheatsheet` in that plugins directory. It refuses to link when `shortcuts.py` is missing, and when the shell config does not already list the plugin id `ntw.cheatsheet`. Run it again with `--check` to confirm the link. Restarting the shell reloads the QML. The script does not restart the shell itself.
 
-Layers matter for terminals. Focus a terminal running a multiplexer running an
-editor and you get the thing you are actually looking at, not `foot`:
-
-```
-[ Claude Code ] [ herdr ] [ Hyprland ]
-```
-
-The inner program is not a child of the terminal window — herdr's server owns
-the pane — so it has to be asked for, via `herdr pane process-info` or tmux
-`#{pane_current_command}`, per the `MULTIPLEXERS` table in the helper.
-
-Detection also handles web apps by site (YouTube shows YouTube's keys, not
-Chromium's), desktop apps by window class via `.desktop`, and unknown apps by
-asking the Claude CLI once and caching the answer offline.
-
-Library: `~/.local/share/funcoder-app-shortcuts/shortcuts/`.
-
-## ⚠ Generated shortcuts are not trustworthy by default
-
-A Claude-generated entry can invent bindings. `tui_claude.json` was replaced by
-hand on 2026-09-20 after the generated version made up `Ctrl+X Enter`,
-`Ctrl+X Ctrl+B` and an entire scrolling section that does not exist.
-
-**Treat any generated entry as unverified until you have used it.** To pin a
-corrected one, write the file with `"source": "user"` — both `needs_lookup()`
-and `native_stale()` return false for it, so it is never overwritten:
-
-```bash
-$EDITOR ~/.local/share/funcoder-app-shortcuts/shortcuts/tui_<name>.json
-```
-
-## ⚠ app-shortcuts here is a local fork
-
-`~/.config/omarchy/plugins/funcoder.app-shortcuts/` is a git clone of
-`github.com/funcoder/omarchy-app-shortcuts` sitting on branch
-**`keys-arrays-and-nesting`**, three commits ahead of upstream:
-
-```
-911cd0e  Give each layer its own tab in the sheet
-f78297a  Show the program inside a multiplexer as its own layer
-6640312  Parse multi-key bindings and punctuation keys from configs
-```
-
-The layer support this rail depends on lives in those commits. They have **not
-been offered upstream yet** — still to do. Copies are in
-`~/patches/funcoder-app-shortcuts/*.patch`.
-
-**Rebase this branch before pulling from origin**, and do not let
-`omarchy plugin update` run over it unexamined.
+A restart closes the open panel. This plugin does not create the binding that opens it. Open it again with an existing binding whose action is "Cheat sheet", or run `omarchy-shell shell toggle ntw.cheatsheet '{}'`.
 
 ## Keys
 
-All six are global Hyprland binds in `~/.config/hypr/bindings.lua`.
+The panel displays simultaneous modifiers in Super, Ctrl, Alt, Shift order before the key. Prefix sequences keep their written order.
 
-| Key | Does |
-|---|---|
-| `SUPER + SHIFT + K` | toggle the rail |
-| `SUPER + SHIFT + BACKSLASH` | next tab |
-| `SUPER + SHIFT + PAGE_DOWN` | page down |
-| `SUPER + SHIFT + PAGE_UP` | page up |
-| `SUPER + CTRL + SHIFT + K` | cycle right → top → bottom |
-| `SUPER + CTRL + SHIFT + BACKSLASH` | expand/collapse options |
+For rows marked `equivalentKeys: true`, the first shortcut stays first. The panel sorts its fallbacks by special keys, then punctuation and mouse buttons, then digits and letters in case-insensitive ASCII order. Function keys sort by number.
 
-Mouse works directly — the surface masks no pointer input. Left-click the header
-cycles tabs, **right-click forces a fresh lookup**, clicking a pill selects it,
-wheel scrolls.
+This plugin does not create Hyprland bindings. The hints look up these action descriptions in the helper's Hyprland list. If you bind the same description, the hint follows your keys. If the description is missing, the hint shows the fallback.
 
-The reference icons and control hints use the same keycaps as shortcut rows.
-Collapsed rows use digit ranges such as `1–9` and `1–5`. Desktop collapses
-complete number, direction, navigation, size, and related action families too.
-Expand options to show their individual actions and alternate bindings.
-Incomplete families and custom bindings stay explicit.
+| Action | Fallback |
+| --- | --- |
+| Cheat sheet | `SUPER CTRL ALT + K` |
+| Cheat sheet: next tab | `SUPER CTRL ALT + TAB` |
+| Cheat sheet: previous tab | `SUPER CTRL ALT SHIFT + TAB` |
+| Cheat sheet: page down | `SUPER CTRL ALT + PAGE_DOWN` |
+| Cheat sheet: page up | `SUPER CTRL ALT + PAGE_UP` |
+| Cheat sheet: cycle edge | `SUPER CTRL ALT + L` |
+| Cheat sheet: all chords | `SUPER CTRL ALT + O` |
+| Cheat sheet: group options | `SUPER CTRL ALT + G` |
+| Cheat sheet: toggle paging hints | `SUPER CTRL ALT + P` |
+| Cheat sheet: highlight keys | `SUPER CTRL ALT + H` |
+| Cheat sheet: show or hide guide | `SUPER CTRL ALT + I` |
 
-### Remembered tabs
+The clickable “more below” and “more above” hints show the available paging direction. Use the paging hint toggle in Cheatsheet commands to hide or restore them.
 
-The rail remembers your chosen tab for each window and, within herdr, for each
-pane. Returning to that window or pane restores its choice. Window title changes
-and reordered app layers preserve the selection. Desktop stays Desktop.
+Page down and page up move the rail by most of its height, and move the top or bottom sheet by one full page.
 
-If the chosen app tab disappears, the rail uses its normal fallback until that
-tab returns. Choices survive closing and reopening the rail, and are shared
-with the embedded side-panel page. They reset when the shell restarts.
+## Desktop rows
 
-Herdr pane identity comes from the server's focused-pane snapshot. If that
-query is unavailable, shortcuts still display, but the rail does not save an
-ambiguous pane choice. Choices for closed windows are discarded.
+Desktop shows focus, groups, workspaces, then Window for the focused window (state, then where it goes), Window size, and Window layout for general tiling controls. Apps shows capture and tools such as Screenshot, Transcode, Share, and Emojis, then launchers, then shortcut help. System shows notifications and reminders, the bar, menus and look, monitors and zoom, hardware controls such as Bluetooth, networking, audio, and power, and App keys, the universal keys sent to the focused app. The cheat sheet's own bindings appear only in its Cheatsheet commands box. Anything no rule matches goes to Other on Desktop. Empty groups are omitted.
 
-### Why the keys are global binds
+The list starts collapsed. A complete family that shares one modifier prefix becomes one row, such as a digit range or a set of arrows. Move-window-to-monitor and move-workspace-to-monitor use one keycap whose arrows are left, right, up, then down. Scale down and scale up stay two rows, with scale down first, because those chords do not share one prefix. Ungroup Options shows every original action on its own row again. Show Most Common Chord, the default, shows one chord for an action that has several: it skips two-step chords, then mouse wheel bindings, then bare letter keys, and otherwise keeps the first. An action named as a pair, such as "Previous / next slide", keeps one key per action. Show All Chords shows every chord. Names that start with `XF86` stay visible unless the running service turns that filter on.
 
-The rail sets `WlrKeyboardFocus.None` deliberately: it describes the window you
-are already typing in, so taking focus would change the very thing it reports.
-The consequence is that it cannot hear a keypress, so each key is a Hyprland
-bind routed back through the shell IPC:
+## Check
 
-```bash
-omarchy-shell shell call ntw.cheatsheet switchTab '{}'
-```
+`just ci` and `just check` run the native tests, Agent Practice Docs and Sprawl. The full gate needs both `agent-practice-docs` and `agent-practice-sprawl` on PATH. `just test` runs `./verify.sh` for the logic, offscreen QML, installer and whitespace checks. `just test-desktop` adds the Quickshell tests, which need `qs`, the Omarchy shell, and a desktop session. Run them inside `gui-sandbox` as [EXTRACTION.md](EXTRACTION.md#work-in-this-checkout) describes, not in your own session.
 
-`callIfLoaded` only routes while the panel is loaded — exactly when switching
-tabs means anything. Returns `ok`, or `unknown` when closed.
+Use `just test-node tests/key-labels.test.cjs` for a focused Node test run. `just install` runs the installer and `just install --check` verifies the installed link.
 
-Note there are **two instances** of the rail: the docked `Panel.qml` and the
-side-panel page. The Hyprland binds reach only the docked one.
+`just test-qml` runs offscreen Qt tests and accepts Qt Test options and selectors. `just test-lua` checks held-key timing. Run `just eslint` for JavaScript or pass specific files and options. Lint Qt files with `just qmllint` and shell scripts with `just shellcheck` or `just shfmt`, passing the tool's options and file paths.
 
-### Rebinding
+To put test temporary files on the local SSD, add `BUILD_SCRATCH_ROOT=/mnt/build-scratch`
+to the Git-ignored `.env.just` and run `just test`. Each run locks its own private directory.
+With `BUILD_SCRATCH_ROOT` unset, tests use the usual temporary directory.
+`just clean` removes this project's unlocked scratch runs.
 
-**The hint line under the tabs reads your live bindings**, so rebinding
-relabels the rail automatically. It looks each key up by *binding description* —
-`"Cheat sheet"`, `"Cheat sheet: next tab"`, `"Cheat sheet: page up"`,
-`"Cheat sheet: page down"`, `"Cheat sheet: cycle edge"`, and
-`"Cheat sheet: extra options"` — in the Hyprland bindings it already fetched
-(`keysFor()` in `CheatSheet.qml`).
-
-Change the keys freely; **keep those description strings in sync** or the hints
-silently fall back to hardcoded defaults.
-
-Previously verified by temporarily rebinding next-tab to
-`SUPER+SHIFT+CTRL+BACKSLASH`; the hint followed, then the binding was reverted.
-That chord is now assigned to expand/collapse options.
-
-## What updates when you rebind something else
-
-`shortcuts.py` re-runs `omarchy menu keybindings --print` on **every** call, so
-nothing caches your Hyprland config.
-
-| Change | Picked up |
-|---|---|
-| Hyprland binds (`bindings.lua`) | Automatically, next refresh |
-| Neovim keymaps | Automatically — `tui:nvim` is a `NATIVE` source, fingerprinted, re-read from nvim |
-| A terminal program's config, e.g. `~/.config/herdr/config.toml` | Automatically — `config_fingerprint()` mtimes `~/.config/<cmd>/**`, `<cmd>.toml`, `<cmd>.conf`, `~/.<cmd>rc` |
-| Shortcuts inside a **GUI** app (Brave, VS Code, Signal) | **No** — right-click the header to force a re-lookup |
-| A hand-written `"source": "user"` file | Never overwritten |
-
-Refresh happens on focus change (250ms debounce), on open, and every 2s while a
-background lookup is pending. herdr switches workspaces, tabs and panes inside one
-terminal window, which Hyprland never sees as a focus change, so while the rail is
-open it also subscribes to herdr's socket API (`$HERDR_SOCKET_PATH`, else
-`~/.config/herdr/herdr.sock`; `events.subscribe` for `workspace.focused`,
-`tab.focused`, `pane.focused`, `pane.agent_detected` and `pane.exited`). Each event
-goes through the same debounce. If herdr's server is not running it retries every
-5s. tmux has no equivalent here: a tmux window or pane switch is only picked up on
-the next focus change.
-
-## Configuration
-
-Width is a fraction of the screen, clamped between `Style.space(210)` and
-`Style.space(420)`:
-
-```bash
-omarchy-shell shell summon ntw.cheatsheet '{"widthFraction":0.14}'
-```
-
-Default `0.10`. On a 2560px monitor that is 256px, and Hyprland retiles windows
-to end at x=2292 rather than covering them.
-
-## Gotchas
-
-**Editing this plugin's QML needs a full `omarchy-restart-shell`.** The shell
-logs `Local plugin changed, reloading: ntw.cheatsheet`, but Qt caches QML
-compilation units by URL and the reload can keep running the *previous* file.
-Edits appear to do nothing and new `console.log` lines never print — a
-`Component.onCompleted` log never fired while the plugin's own strings were
-plainly on screen. side-panel dodges the same cache with `?sidePanelEpoch=N`.
-
-**`Item` already declares `layer` as FINAL.** A QML property named `layer` fails
-with "Cannot override FINAL property" and the whole type silently becomes
-unavailable — the rail just does not load. Avoid `on`-prefixed property names
-for the same class of reason.
-
-**Do not chain a derived binding off another `var` property holding a JS
-object.** The dependent binding does not reliably see it change. Two siblings
-reading the same one disagreed within a single call, so every tab drew the same
-list. Each derived property now reads `tab` and `layers` directly through a
-plain `layerAt()` helper.
-
-**`BorderSurface.padding` does not inset children.** It only computes
-`contentLeftInset` / `contentTopInset` / etc. as readonly values; a child using
-`anchors.fill: parent` ignores padding and sits flush against the border.
-`Panel.qml` anchors to the four insets explicitly.
-
-**Do not index `tabs` directly in a binding.** `text: root.tabs[root.tab]` binds
-`undefined` for a frame whenever the chain gets shorter than the current tab —
-leaving a terminal running herdr drops three tabs to two while `tab` is still 2 —
-and QML logs `Unable to assign [undefined] to QString`. Read it through
-`currentTabName`, which applies the same bounds guard as `layerAt()`.
-
-**The helper can take seconds.** A refresh that arrives mid-call is queued through
-`refreshQueued` rather than dropped; otherwise, reopening could leave stale content
-displayed. Current-helper requests stop after 15 seconds, and herdr pane queries stop
-after 2 seconds. Launch failures, nonzero exits, empty output, and malformed shortcut
-data produce a visible error. A later focus change or reopening retries the request.
-
-## Logs
-
-```bash
-qs log "$(ls -t /run/user/1000/quickshell/by-id/*/log.qslog | head -1)" -t 2000 | grep -i cheatsheet
-```
-
-Same lines reach journald as `omarchy-shell[pid]: DEBUG qml:`. Helper stderr
-surfaces as `ntw.cheatsheet: …`.
-
-Read the loaded version, edge, tab, scroll position, row count, and error state
-without changing the panel:
-
-```bash
-omarchy-shell shell call ntw.cheatsheet status '{}'
-```
-
-## Files
-
-```
-~/.config/omarchy/plugins/ntw.cheatsheet/
-├── manifest.json        kinds:["panel"], keepLoaded, both entry points
-├── CheatSheet.qml       shared renderer — tabs, hints, and section layouts
-├── service/
-│   ├── qmldir           registers the shared service singleton
-│   ├── ShortcutService.qml  helper requests, focus events, polling, snapshots
-│   └── HelperRequest.qml    bounded subprocess requests and completion errors
-├── ShortcutTransforms.js   pure grouping, filtering, and key formatting
-├── HelperResponse.js    helper JSON parsing and layer normalization
-├── RuntimePaths.js      shared configuration-root and socket path rules
-├── ViewportPaging.js    paging bounds relative to the current scroll origin
-├── ShortcutRow.qml      shared shortcut-row rendering for both layouts
-├── KeyCombo.qml         individual keycaps and grouped alternatives
-├── KeyLegend.qml        wrapping reference icons with keycaps
-├── TabMemory.js         session choices by window, herdr pane, and tab identity
-├── Panel.qml            standalone right-docked layer surface
-├── SidePanelPage.qml    embeddable page for gshulga.side-panel
-└── README.md
-```
-
-Both entry points share one helper pipeline and one herdr event subscription.
-Each renderer keeps its own tab, scroll position, and expanded-options state.
-Both layouts derive their rows from one section model per renderer.
-
-Outside this directory:
-
-- `~/.config/hypr/bindings.lua` — the six binds
-- `~/.config/omarchy/shell.json` — `plugins[]` entry; the side-panel bar widget
-  carries `edge: right`, `layoutMode: reserve`
-- `~/patches/funcoder-app-shortcuts/` — the three fork patches
-
-## Side panel
-
-`gshulga.side-panel` is installed and set to the right edge in reserve mode, and
-this plugin publishes the `sidePanelPage` entry point it needs. The manifest
-resolves to
-`file:///home/ntw/.config/omarchy/plugins/ntw.cheatsheet/SidePanelPage.qml`.
-
-**Not exercised end to end** — adding the page needs `Alt+E` edit mode inside
-the panel. The standalone `Panel.qml` is what is used day to day.
-
-## Also tried
-
-**`slw.keyarchy`** — teaches the shortcut for actions you just did with the
-mouse. Good idea, **uninstalled 2026-09-20 because it did not work**: its
-Hyprland Lua shim gated all writes on an `os.execute` return value, and inside
-Hyprland's embedded Lua `os.execute` *always* fails with ECHILD even though the
-command runs. `writes_enabled` was false for the whole session, so the keypress
-beacon was never written and it taught back shortcuts that had just been
-pressed. It looked healthy because the same file evaluated outside Hyprland
-could write.
-
-A patch and full write-up are in **`docs/upstream/keyarchy-os-execute.md`**, still
-to be filed at `github.com/seth-wood/keyarchy`. The shim and its `require` line were
-cleanly removed; lesson history is kept at `~/.local/state/keyarchy/` in case it
-is ever reinstalled.
-
-**`justarieldotcom/omarchy-hotkey-hints`** — which-key style: hold a modifier to
-see what branches off it. Not installed; a different shape to this one, worth a
-look if learn-while-pressing appeals more than a persistent rail.
-
-## Uninstall
-
-```bash
-omarchy plugin remove ntw.cheatsheet
-# then drop the six "Cheat sheet" binds from ~/.config/hypr/bindings.lua
-hyprctl reload
-```
-
-The content engine and side panel are independent and can stay.
-
-## Standalone repository
-
-See [installation and extraction](EXTRACTION.md) for this checkout's tests,
-installer, preserved history, and completed machine integration.
+For the next layout check, see the [panel roadmap](ROADMAP.md). For installation history and rollback, see the [extraction and recovery guide](EXTRACTION.md).

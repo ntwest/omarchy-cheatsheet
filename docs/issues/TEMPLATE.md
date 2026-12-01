@@ -34,7 +34,7 @@ Level: I1                 # I1 repo-wide | I2 narrow/local
 - **Affected version:** <pkg + version / commit>
 - **Read when:** <when a future agent should pull this up>
 - **Search terms:** <comma-separated symptoms, error strings, component names>
-- **Relates to:** [<governed doc>](<relative/path.md>)
+- **Relates to:** Add a relative Markdown link to the document this issue affects.
 
 ## Summary
 

@@ -11,7 +11,7 @@ test('previous/next keeps Shift on previous and leaves unknown actions alone', (
   const input = [row('Next tab', 'Ctrl + Alt + Tab'), row('Previous tab', 'Ctrl + Alt + Shift + Tab'), row('Close pane', 'Ctrl + Alt + X')];
   assert.deepEqual(combine(input, false), [row('Previous / next tab', 'Ctrl + Alt + (Shift + Tab/Tab)'), input[2]]);
 });
-test('partial groups remain separate and expanded options preserve full detail', () => {
+test('partial groups remain separate and ungrouped options preserve full detail', () => {
   const input = [row('New tab', 'Ctrl + Alt + T'), row('Close tab', 'Ctrl + Alt + W')];
   assert.deepEqual(combine(input, false), input);
   assert.equal(combine(input, true), input);
@@ -25,16 +25,42 @@ test('all four pane focus directions collapse to Arrows', () => {
   assert.deepEqual(combine(input, false), [row('Focus pane', 'Ctrl + Alt + Arrows')]);
 });
 
+test('move to a monitor lists the four arrows left, right, up, down', () => {
+  const directions = ['left', 'down', 'up', 'right'];
+  const workspace = directions.map(direction => row('Move workspace to ' + direction + ' monitor', 'SUPER SHIFT ALT + ' + direction.toUpperCase()));
+  const windowMove = directions.map(direction => row('Move window to ' + direction + ' monitor', 'SUPER SHIFT CTRL + ' + direction.toUpperCase()));
+  assert.deepEqual(combine(workspace, false), [row('Move workspace to monitor', 'SUPER + ALT + SHIFT + (Left/Right/Up/Down)')]);
+  assert.deepEqual(combine(windowMove, false), [row('Move window to monitor', 'SUPER + CTRL + SHIFT + (Left/Right/Up/Down)')]);
+});
+
+test('monitor scale stays two chords because only scale down uses Alt', () => {
+  const input = [
+    row('Lock system', 'SUPER + CTRL + L'),
+    row('Monitor scaling up', 'SUPER + SLASH'),
+    row('Audio', 'SUPER + CTRL + A'),
+    row('Monitor scaling down', 'SUPER ALT + SLASH')
+  ];
+  assert.deepEqual(combine(input, false), [
+    row('Lock system', 'SUPER + CTRL + L'),
+    row('Monitor scaling down', 'SUPER + ALT + SLASH'),
+    row('Monitor scaling up', 'SUPER + SLASH'),
+    row('Audio', 'SUPER + CTRL + A')
+  ]);
+});
+
 test('desktop modifier notation supports four-arrow shorthand', () => {
   const actions = ['Focus on left window', 'Focus on below window', 'Focus on above window', 'Focus on right window'];
   const input = ['LEFT', 'DOWN', 'UP', 'RIGHT'].map((key, i) => row(actions[i], 'SUPER + ' + key));
   assert.deepEqual(combine(input, false), [row('Focus window', 'SUPER + Arrows')]);
 });
-test('complete desktop number sets use digit ranges and preserve workspace ten', () => {
+test('complete desktop number sets use digit ranges, and key 0 for workspace ten joins them', () => {
   const input = Array.from({length: 9}, (_, i) => row('Move window to workspace ' + (i + 1), 'SUPER SHIFT + ' + (i + 1)));
   input.push(row('Move window to workspace 10', 'SUPER SHIFT + 0'));
-  assert.deepEqual(combine(input, false), [row('Move window to workspace 1–9', 'SUPER + SHIFT + 1–9'), row('Move window to workspace 10', 'SUPER + SHIFT + 0')]);
+  assert.deepEqual(combine(input, false), [row('Move window to workspace 1–9, 0 (10)', 'SUPER + SHIFT + (1–9/0)')]);
   assert.equal(combine(input.slice(1), false).length, 9);
+  // Workspace ten on a different key stays its own row.
+  const rebound = input.slice(0, 9).concat(row('Move window to workspace 10', 'SUPER ALT + 0'));
+  assert.deepEqual(combine(rebound, false), [row('Move window to workspace 1–9', 'SUPER + SHIFT + 1–9'), row('Move window to workspace 10', 'SUPER + ALT + 0')]);
 });
 test('tab ranges use digit ranges with explicit bounds', () => {
   assert.deepEqual(combine([row('Select tab by position', 'Ctrl + Alt + 1..9')], false), [row('Select tab by position (1–9)', 'Ctrl + Alt + 1–9')]);

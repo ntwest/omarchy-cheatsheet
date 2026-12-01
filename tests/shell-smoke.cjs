@@ -76,8 +76,10 @@ ShellRoot {
         root.check(first.rows[1].keys === "Ctrl + PageDown", "fixture reached the views");
         first.setTab(1);
         root.check(first.tab === 1 && second.tab === 0, "tab selection remains local");
-        first.toggleExtraOptions();
-        root.check(first.extraOptionsExpanded && !second.extraOptionsExpanded, "options remain local");
+        first.toggleAllChords();
+        first.toggleGrouping();
+        root.check(first.allChords && !second.allChords, "chord choice remains local");
+        root.check(first.ungroupedOptions && !second.ungroupedOptions, "grouping remains local");
         first.active = false;
         root.check(service.active && service.clients.length === 1, "closing one view preserves the service");
         var old = service.snapshot;

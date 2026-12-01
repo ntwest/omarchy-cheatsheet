@@ -19,3 +19,11 @@ for (const originY of [0, 154.796875, -87.5]) {
     assert.equal(pagePosition(view, 1, true, 40), originY);
   });
 }
+
+test('an inline rail header extends paging above the first shortcut', () => {
+  const view = { originY: 20, contentY: -30, height: 100, contentHeight: 500 };
+  assert.equal(pagePosition(view, -1, false, 40, -30), -30);
+  assert.equal(pagePosition(view, 1, false, 40, -30), 60);
+  view.contentY = 390;
+  assert.equal(pagePosition(view, 1, false, 40, -30), 420);
+});

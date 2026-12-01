@@ -6,10 +6,10 @@ last_verified: 2026-11-29
 
 # Omarchy cheat sheet agent instructions
 
-<!-- >>> repo-setup:repo-facts sha256:d7fb87c8dd88874bcd1dd57779cefa982982ef12aa8494ddcd61703f6be20405 -->
+<!-- >>> repo-setup:repo-facts sha256:d0edb04ec64b4555cee7ba3f603c9afaf3e192386506432b0d1e9ad08fb8cd6d -->
 ## Repository
 
-The Omarchy shell loads the Qt Quick panel from `Panel.qml`. `SidePanelPage.qml` embeds the same cheat sheet in a side-panel host. `service/` gets shortcut data from the installed `funcoder.app-shortcuts` helper. `HeldKeys.lua` runs in Hyprland when key highlighting is enabled.
+The Omarchy shell loads the Qt Quick panel from `Panel.qml`. `service/` gets shortcut data from the installed `funcoder.app-shortcuts` helper. `HeldKeys.lua` runs in Hyprland when key highlighting is enabled.
 
 `./install.sh` links the checkout into the Omarchy plugin directory. The integration branch is `master`.
 <!-- <<< repo-setup:repo-facts -->
