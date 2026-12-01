@@ -68,6 +68,20 @@ Item {
     root.opened = false;
   }
 
+  readonly property string keyboardFocusMode: sheet.searching ? "exclusive" : "none"
+
+  // omarchy-shell shell call ntw.cheatsheet toggleSearch '{}' opens the sheet
+  // too, so the search binding works while the sheet is closed.
+  function toggleSearch() {
+    if (!root.opened)
+      root.open("{}");
+    sheet.toggleSearch();
+  }
+
+  function closeSearch() {
+    sheet.closeSearch();
+  }
+
   function toggle() {
     if (root.opened)
       root.dismiss();
@@ -127,6 +141,8 @@ Item {
       rowCount: sheet.rows.length,
       highlightPressedKeys: sheet.highlightPressedKeys,
       helpVisible: sheet.helpVisible,
+      searching: sheet.searching,
+      keyboardFocus: root.keyboardFocusMode,
       pagingHintsVisible: sheet.pagingHintsVisible,
       windowBorder: root.windowBorder,
       windowGaps: root.windowGaps,
@@ -164,9 +180,9 @@ Item {
     color: "transparent"
     WlrLayershell.namespace: "ntw-cheatsheet"
     WlrLayershell.layer: WlrLayer.Top
-    // Never take focus: the rail exists to describe the window you are already
-    // typing in, and stealing focus would change the very thing it reports.
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    // Take the keyboard only while searching: the rail exists to describe the
+    // window you are already typing in. Every way search ends drops it again.
+    WlrLayershell.keyboardFocus: root.keyboardFocusMode === "exclusive" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     // Reserve the strip rather than float over it.
     exclusionMode: ExclusionMode.Auto
 

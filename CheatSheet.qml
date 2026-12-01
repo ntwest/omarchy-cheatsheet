@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Io
 import qs.Commons as Commons
 import "TabMemory.js" as TabMemory
 import "ShortcutTransforms.js" as Shortcuts
@@ -6,6 +7,7 @@ import "HelperResponse.js" as Response
 import "ViewportPaging.js" as Paging
 import "ColumnPages.js" as Columns
 import "DisplayLabels.js" as Labels
+import "Search.js" as Search
 import "service" as Service
 
 // Shared renderer for the cheat sheet rail.
@@ -38,6 +40,111 @@ Item {
   property bool highlightPressedKeys: false
   property bool helpVisible: true
   property bool pagingHintsVisible: true
+  // Search replaces the current tab with matches from every tab. It is the
+  // only time the panel takes the keyboard; Panel.qml binds focus to this.
+  property bool searching: false
+  property string searchQuery: ""
+  property var shippedWords: ({})
+  property var localWords: ({})
+  readonly property var searchWords: Search.mergeWords(shippedWords, localWords)
+
+  function parseWords(text) {
+    try {
+      var data = JSON.parse(text);
+      return data && typeof data === "object" && !Array.isArray(data) ? data : ({});
+    } catch (e) {
+      return ({});
+    }
+  }
+
+  function filePath(name) {
+    return decodeURIComponent(String(Qt.resolvedUrl(name)).replace(/^file:\/\//, ""));
+  }
+
+  FileView {
+    path: root.filePath("SearchWords.json")
+    printErrors: false
+    onLoaded: root.shippedWords = root.parseWords(text())
+  }
+
+  // Personal words, never shipped. Missing is normal.
+  FileView {
+    path: root.filePath("SearchWords.local.json")
+    printErrors: false
+    onLoaded: root.localWords = root.parseWords(text())
+    onLoadFailed: root.localWords = ({})
+  }
+
+  function openSearch() {
+    if (searching)
+      return;
+    searching = true;
+    searchField.forceActiveFocus();
+  }
+
+  function closeSearch() {
+    if (!searching && searchQuery === "" && searchField.text === "")
+      return;
+    searching = false;
+    searchField.text = "";
+    searchQuery = "";
+    rebuild();
+    scrollToStart();
+  }
+
+  function toggleSearch() {
+    if (searching)
+      closeSearch();
+    else
+      openSearch();
+  }
+
+  // Keys typed into the search field that are not text.
+  function searchKey(key) {
+    if (key === Qt.Key_Escape) {
+      closeSearch();
+      return true;
+    }
+    if (key === Qt.Key_PageDown || key === Qt.Key_PageUp) {
+      pageBy(key === Qt.Key_PageDown ? 1 : -1);
+      return true;
+    }
+    if (key === Qt.Key_Down || key === Qt.Key_Up) {
+      keepAtStart = false;
+      var view = horizontal ? horizontalList : list;
+      var step = Commons.Style.space(40) * (key === Qt.Key_Down ? 1 : -1);
+      view.contentY = Math.max(view.originY, Math.min(view.contentY + step,
+        view.originY + Math.max(0, view.contentHeight - view.height)));
+      return true;
+    }
+    return false;
+  }
+
+  function searchRows() {
+    var rows = Search.rows(hyprSections, "Desktop", "", Labels.displayAction, Labels.subgroupFor);
+    for (var i = 0; i < layers.length; i++) {
+      var layer = layers[i] || {};
+      rows = rows.concat(Search.rows(layer.sections || [], tabs[i], layer.app ? String(layer.app.key || "") : "",
+        Labels.displayAction, Labels.subgroupFor));
+    }
+    return rows;
+  }
+
+  function searchSections() {
+    var out = [];
+    var everyChord = allChords || Search.hasKeyWords(searchQuery);
+    Search.search(searchQuery, searchRows(), searchWords, Shortcuts.compactKeys).forEach(function(found) {
+      Labels.displaySections(Shortcuts.buildSections([found], {
+        appKey: found.appKey,
+        hideXf86Keys: hideXf86Keys,
+        allChords: everyChord,
+        ungrouped: ungroupedOptions
+      })).forEach(function(section) {
+        out.push({ title: (found.related ? "Related: " : "") + found.tab + " › " + section.title, shortcuts: section.shortcuts });
+      });
+    });
+    return out;
+  }
 
   HeldKeys {
     id: heldKeys
@@ -135,8 +242,10 @@ Item {
   property string highlightKeys: ""
   property string pagingHintKeys: ""
   property string helpKeys: ""
+  property string searchKeys: ""
   readonly property var sheetHints: [
     { "keys": toggleKeys, "label": "Toggle Cheatsheet" },
+    { "keys": searchKeys, "label": "Search Cheatsheet", "search": true },
     { "keys": dockEdge !== "" ? cycleEdgeKeys : "", "label": "Position" },
     { "keys": tabs.length > 1 ? switchKeys : "", "label": "Next Cheatsheet Tab", "nextTab": true },
     { "keys": tabs.length > 1 ? previousTabKeys : "", "label": "Prev Cheatsheet Tab", "previousTab": true },
@@ -243,6 +352,7 @@ Item {
     highlightKeys = keysFor("Cheat sheet: highlight keys", "SUPER CTRL ALT + H");
     pagingHintKeys = keysFor("Cheat sheet: toggle paging hints", "SUPER CTRL ALT + P");
     helpKeys = keysFor("Cheat sheet: show or hide guide", "SUPER CTRL ALT + I");
+    searchKeys = keysFor("Cheat sheet: search", "SUPER CTRL ALT + SLASH");
     layers = Response.layers(data);
 
     TabMemory.prune(shortcutService.windowSource.toplevels.values);
@@ -320,6 +430,10 @@ Item {
   }
 
   function rebuild() {
+    if (searching && searchQuery.trim() !== "") {
+      sections = searchSections();
+      return;
+    }
     sections = Labels.displaySections(Shortcuts.buildSections(showingApp ? appSections : hyprSections.filter(group => (group.tab || "Desktop") === currentTabName), {
       appKey: showingApp && app ? String(app.key || "") : "",
       hideXf86Keys: hideXf86Keys,
@@ -402,6 +516,8 @@ Item {
   onFlowColumnsChanged: Qt.callLater(root.reflowColumns)
 
   function statusText() {
+    if (searching && searchQuery.trim() !== "")
+      return sections.length === 0 ? "No matches" : "";
     if (loading)
       return "Reading…";
     if (status === "pending")
@@ -440,6 +556,8 @@ Item {
   Component.onDestruction: shortcutService.setActive(root, false)
   onDockEdgeChanged: scrollReset.restart()
   onActiveChanged: {
+    if (!active)
+      closeSearch();
     scrollReset.restart();
     shortcutService.setActive(root, active);
     syncSnapshot();
@@ -623,9 +741,10 @@ Item {
             readonly property bool nextTab: modelData.nextTab === true
             readonly property bool previousTab: modelData.previousTab === true
             readonly property bool pagingHints: modelData.pagingHints === true
+            readonly property bool searchEntry: modelData.search === true
             readonly property bool hasKeys: hintKeys.text !== ""
             readonly property real naturalWidth: hintLabel.implicitWidth + (hasKeys ? hintKeys.implicitWidth + labelGap : 0)
-            visible: options || highlight || pagingHints || hasKeys
+            visible: options || highlight || pagingHints || searchEntry || hasKeys
             width: root.horizontal
               ? Math.min(parent.availableWidth, naturalWidth)
               : parent.availableWidth
@@ -668,10 +787,12 @@ Item {
             MouseArea {
               objectName: parent.pagingHints ? "pagingHintToggle" : ""
               anchors.fill: parent
-              enabled: parent.options || parent.highlight || parent.pagingHints || parent.nextTab || parent.previousTab
+              enabled: parent.options || parent.highlight || parent.pagingHints || parent.nextTab || parent.previousTab || parent.searchEntry
               cursorShape: Qt.PointingHandCursor
               onClicked: {
-                if (parent.nextTab)
+                if (parent.searchEntry)
+                  root.openSearch();
+                else if (parent.nextTab)
                   root.switchTab();
                 else if (parent.previousTab)
                   root.previousTab();
@@ -737,9 +858,57 @@ Item {
     anchors.fill: parent
     spacing: root.horizontal ? Commons.Style.space(2) : Commons.Style.spacing.sm
 
+    Rectangle {
+      objectName: "searchBox"
+      visible: root.searching
+      width: parent.width
+      height: searchField.implicitHeight + Commons.Style.space(10)
+      radius: Commons.Style.cornerRadius > 0 ? Commons.Style.space(6) : 0
+      color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
+      border.width: 1
+      border.color: root.accent
+
+      TextInput {
+        id: searchField
+        objectName: "searchField"
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: Commons.Style.space(8)
+        anchors.rightMargin: Commons.Style.space(8)
+        clip: true
+        color: root.foreground
+        selectionColor: root.accent
+        font.family: root.fontFamily
+        font.pixelSize: Commons.Style.font.caption + Commons.Style.space(2)
+        onTextChanged: {
+          root.searchQuery = text;
+          root.rebuild();
+          root.scrollToStart();
+        }
+        Keys.onPressed: function (event) {
+          if (root.searchKey(event.key))
+            event.accepted = true;
+        }
+
+        Text {
+          visible: searchField.text === ""
+          anchors.verticalCenter: parent.verticalCenter
+          textFormat: Text.PlainText
+          text: "Search shortcuts, keys or words"
+          color: root.foreground
+          opacity: 0.45
+          font: searchField.font
+          elide: Text.ElideRight
+          width: parent.width
+        }
+      }
+    }
+
     Item {
       id: appTabs
       objectName: "appTabs"
+      visible: !root.searching
       width: parent.width
       height: rowCount * tabHeight + Math.max(0, rowCount - 1) * gap
 

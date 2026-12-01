@@ -410,7 +410,7 @@ ShellRoot {
 
     function test_header_groups_commands_and_key_reference() {
       sheet.horizontal = true;
-      sheet.width = 1920;
+      sheet.width = 2400;
       sheet.height = 360;
       sheet.dockEdge = "top";
 
@@ -527,6 +527,54 @@ ShellRoot {
       expect(!JSON.parse(panel.status()).helpVisible, "panel shortcut hides the guide");
       panel.toggleHelp();
       expect(JSON.parse(panel.status()).helpVisible, "panel shortcut restores the guide");
+    }
+    function test_search_finds_rows_across_tabs() {
+      expect(!sheet.searching, "search starts closed");
+      var field = findChild(sheet, "searchField");
+      expect(field !== null && !field.visible, "the search field is hidden until search opens");
+      var before = sheet.sections.length;
+      sheet.openSearch();
+      expect(sheet.searching && field.visible, "search opens and shows its field");
+      field.text = "next";
+      until(function() { return sheet.sections.length === 3; }, function() {
+        return "one result section per app: " + JSON.stringify(sheet.sections.map(function(section) { return section.title; }));
+      });
+      expect(sheet.sections.every(function(section) { return section.title.indexOf(" › ") > 0; }), "result titles name their tab");
+      field.text = "zzzz";
+      until(function() { return sheet.sections.length === 0 && sheet.statusText() === "No matches"; }, "no matches is reported");
+      sheet.searchKey(Qt.Key_Escape);
+      expect(!sheet.searching && field.text === "" && !field.visible, "Esc closes and clears search");
+      eq(sheet.sections.length, before, "the current tab returns");
+      sheet.openSearch();
+      field.text = "next";
+      sheet.active = false;
+      expect(!sheet.searching && field.text === "", "closing the sheet ends search");
+    }
+    function test_search_takes_and_returns_the_keyboard() {
+      panel = createTemporaryObject(Qt.createComponent("file:" + Quickshell.env("CHEATSHEET_TEST_PLUGIN_ROOT") + "/Panel.qml"), scene);
+      panel.open('{"edge":"right"}');
+      eq(panel.keyboardFocusMode, "none", "the panel starts without the keyboard");
+      panel.toggleSearch();
+      eq(panel.keyboardFocusMode, "exclusive", "search takes the keyboard");
+      expect(JSON.parse(panel.status()).searching, "status reports search");
+      panel.toggleSearch();
+      eq(panel.keyboardFocusMode, "none", "the search binding closes search and returns the keyboard");
+      panel.toggleSearch();
+      panel.closeSearch();
+      eq(panel.keyboardFocusMode, "none", "closeSearch returns the keyboard");
+      panel.toggleSearch();
+      panel.toggle();
+      eq(panel.keyboardFocusMode, "none", "closing the sheet returns the keyboard");
+      expect(!JSON.parse(panel.status()).searching, "closing the sheet ends search");
+      panel.open("{}");
+      var content = findChild(panel, "cheatSheet");
+      var list = findChild(findChild(content, "panelCommands"), "headerGroupEntries");
+      var entry = list.children.find(function(item) { return item.visible && item.modelData && item.modelData.search === true; });
+      expect(entry !== undefined, "the commands box offers search");
+      entry.children.find(function(child) { return typeof child.clicked === "function"; }).clicked(null);
+      eq(panel.keyboardFocusMode, "exclusive", "the commands entry opens search");
+      panel.close();
+      eq(panel.keyboardFocusMode, "none", "closing the panel returns the keyboard");
     }
     onCompletedChanged: if (completed) {
       console.log(qtest_results.failCount ? "RUNTIME_TESTS_FAILED" : "RUNTIME_TESTS_PASSED", qtest_results.passCount);

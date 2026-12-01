@@ -141,7 +141,7 @@ function hasKeyWords(query) {
 
 // rows: [{ tab, section, subgroup, label, action, keys, appKey, shortcut }]
 // words: the search-words table. compact: ShortcutTransforms.compactKeys.
-// Returns sections shaped like the sheet's own: { tab, title, related, shortcuts }.
+// Returns sections shaped like the sheet's own: { tab, title, appKey, related, shortcuts }.
 // Tier 4 rows rank last in their section. A section whose rows are all tier 4
 // is related and moves after the rest, so a subgroup is never split.
 function search(query, rows, words, compact) {
@@ -159,7 +159,7 @@ function search(query, rows, words, compact) {
     var hit = { tier: tier, position: position, shortcut: row.shortcut || { keys: row.keys, action: row.action } };
     var key = String(row.tab) + "\u0000" + String(row.section);
     if (!Object.prototype.hasOwnProperty.call(byKey, key)) {
-      byKey[key] = { tab: String(row.tab || ""), title: String(row.section || ""), hits: [] };
+      byKey[key] = { tab: String(row.tab || ""), title: String(row.section || ""), appKey: String(row.appKey || ""), hits: [] };
       sections.push(byKey[key]);
     }
     byKey[key].hits.push(hit);
@@ -170,7 +170,7 @@ function search(query, rows, words, compact) {
     .concat(sections.filter(related));
   return ordered.map(function(section) {
     var hits = section.hits.slice().sort(function(a, b) { return a.tier - b.tier || a.position - b.position; });
-    return { tab: section.tab, title: section.title, related: related(section),
+    return { tab: section.tab, title: section.title, appKey: section.appKey, related: related(section),
       shortcuts: hits.map(function(hit) { return hit.shortcut; }) };
   });
 }

@@ -76,6 +76,7 @@ test('a section matched only by section names or search words moves to the end a
   assert.deepEqual(sections.map(section => [section.title, section.related]), [['Things', false], ['Window controls', true]]);
   assert.deepEqual(actions(sections), ['Maximize', 'Full screen']);
   assert.deepEqual(actions(find('south', rows, words)), ['Move cursor down']);
+  assert.equal(find('south', rows, words)[0].appKey, 'Test', 'a section carries its app key');
   assert.deepEqual(find('controls', rows, words).map(section => section.related), [true]);
 });
 
