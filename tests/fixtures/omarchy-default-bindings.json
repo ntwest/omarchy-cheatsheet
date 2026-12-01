@@ -1,0 +1,960 @@
+{
+  "source": "/usr/share/omarchy/default/hypr/bindings",
+  "bindings": [
+    {
+      "action": "Activity",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Agent",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Apps",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Audio",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Background switcher",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Bar panel ",
+      "prefix": true,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Bluetooth",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Brightness down",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Brightness down precise",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Brightness maximum",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Brightness minimum",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Brightness up",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Brightness up precise",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Browser",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Browser (private)",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Calculator",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Calendar",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Capture menu",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "ChatGPT",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Clear reminders",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Clipboard manager",
+      "prefix": false,
+      "file": "clipboard.lua"
+    },
+    {
+      "action": "Close all windows",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Close window",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Color picker",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Control notifications with the keyboard",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Cycle workspace layout",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Cycle workspace layout back",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Direct input for the terminal prefix",
+      "prefix": false,
+      "file": "input-method.lua"
+    },
+    {
+      "action": "Disable touchpad",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Dismiss all notifications",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Dismiss last notification",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Dismiss, invoke, or focus last notification",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Display",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Docker",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Editor",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Eject media",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Email",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Emojis",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Enable touchpad",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Expand window down",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Expand window down a little",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Expand window down a lot",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Expand window left",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Expand window left a little",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Expand window left a lot",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Extract text (OCR) from screenshot",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "File manager",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "File manager (cwd)",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Focus on above window",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Focus on below window",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Focus on left window",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Focus on next monitor",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Focus on next window",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Focus on previous monitor",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Focus on previous window",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Focus on right window",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Former workspace",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Full screen",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Full width",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Google Maps",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Google Messages",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Google Photos",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Grok",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Hardware menu",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Herdr",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Herdr keybindings",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Keybindings",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Keyboard backlight cycle",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Keyboard brightness down",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Keyboard brightness up",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Lock system",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Make webcam overlay larger",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Make webcam overlay smaller",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Minimize window to the dock",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Monitor scaling down",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Monitor scaling up",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move active window out of group",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move grouped window focus left",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move grouped window focus right",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window silently to workspace ",
+      "prefix": true,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to down monitor",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to group on bottom",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to group on left",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to group on right",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to group on top",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to left monitor",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to Quake console",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to right monitor",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to scratchpad",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to up monitor",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move window to workspace ",
+      "prefix": true,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move workspace to down monitor",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move workspace to left monitor",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move workspace to right monitor",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Move workspace to up monitor",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Music",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Music TUI",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Mute",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Mute microphone",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Network",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "New email",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Next track",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Next window in group",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Next workspace",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Obsidian",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Omarchy menu",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Omawrite",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Open notification history",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Passwords",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Pause",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Play",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Pop window out (float & pin)",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Power",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Power menu",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Previous track",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Previous window in group",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Previous workspace",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Pseudo window",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Reset zoom",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Resize window",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Restore window width",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Reveal active window on top",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Save window width",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Screenrecording",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Screenshot",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Scroll active workspace backward",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Scroll active workspace forward",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Select all",
+      "prefix": false,
+      "file": "clipboard.lua"
+    },
+    {
+      "action": "Set reminder",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Share",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Show battery remaining",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Show reminders",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Show time",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Shrink window left",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Shrink window left a little",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Shrink window left a lot",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Shrink window up",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Shrink window up a little",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Shrink window up a lot",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Signal",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Start dictation (push-to-talk)",
+      "prefix": false,
+      "file": "dictation.lua"
+    },
+    {
+      "action": "Swap window down",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Swap window to the left",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Swap window to the right",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Swap window up",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Switch audio output",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Switch input language",
+      "prefix": false,
+      "file": "input-method.lua"
+    },
+    {
+      "action": "Switch input language back",
+      "prefix": false,
+      "file": "input-method.lua"
+    },
+    {
+      "action": "Switch media source",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Switch to group window ",
+      "prefix": true,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Switch to workspace ",
+      "prefix": true,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "System menu",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Terminal",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Theme menu",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Tiled full screen",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Tmux",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Tmux keybindings",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle dictation",
+      "prefix": false,
+      "file": "dictation.lua"
+    },
+    {
+      "action": "Toggle full screen desktop",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle laptop display",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle laptop display mirroring",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle locking on idle",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle menu",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle Quake console",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Toggle scratchpad",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Toggle silencing notifications",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle single-window square aspect",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle top bar",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle touchpad",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Toggle transparency on a window",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle weather",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle window floating/tiling",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Toggle window gaps",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Toggle window grouping",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Toggle window split",
+      "prefix": false,
+      "file": "tiling.lua"
+    },
+    {
+      "action": "Transcode",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Universal copy",
+      "prefix": false,
+      "file": "clipboard.lua"
+    },
+    {
+      "action": "Universal cut",
+      "prefix": false,
+      "file": "clipboard.lua"
+    },
+    {
+      "action": "Universal paste",
+      "prefix": false,
+      "file": "clipboard.lua"
+    },
+    {
+      "action": "Volume down",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Volume down precise",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Volume up",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "Volume up precise",
+      "prefix": false,
+      "file": "media.lua"
+    },
+    {
+      "action": "WhatsApp",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "World clock",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "X",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "X Post",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "YouTube",
+      "prefix": false,
+      "file": "applications.lua"
+    },
+    {
+      "action": "Zoom in",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Zoom in (JIS + key)",
+      "prefix": false,
+      "file": "jis.lua"
+    }
+  ]
+}

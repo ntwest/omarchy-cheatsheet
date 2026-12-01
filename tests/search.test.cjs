@@ -68,15 +68,23 @@ test('rows rank by their weakest word inside a section', () => {
   assert.deepEqual(actions(find('screen full', rows, {})), ['Tiled full screen', 'Full screen']);
 });
 
-test('matches only in section names or the search words go under Other matches', () => {
+test('a section matched only by section names or search words moves to the end as related', () => {
   const words = { 'Full screen': ['maximize'], 'Test|Move cursor down': ['south'] };
   const rows = [row('Full screen', 'SUPER + F', { section: 'Window controls' }),
     row('Move cursor down', 'J', { appKey: 'Test', tab: 'Yazi' }), row('Maximize', 'M')];
   const sections = find('maximize', rows, words);
-  assert.deepEqual(sections.map(section => section.title), ['Things', 'Other matches']);
+  assert.deepEqual(sections.map(section => [section.title, section.related]), [['Things', false], ['Window controls', true]]);
   assert.deepEqual(actions(sections), ['Maximize', 'Full screen']);
   assert.deepEqual(actions(find('south', rows, words)), ['Move cursor down']);
-  assert.deepEqual(find('controls', rows, words).map(section => section.title), ['Other matches']);
+  assert.deepEqual(find('controls', rows, words).map(section => section.related), [true]);
+});
+
+test('a search-words match stays in a section that has better matches, ranked last', () => {
+  const words = { 'Grow': ['bigger'] };
+  const rows = [row('Grow', 'A'), row('Bigger font', 'B')];
+  const sections = find('bigger', rows, words);
+  assert.deepEqual(sections.map(section => [section.title, section.related]), [['Things', false]]);
+  assert.deepEqual(actions(sections), ['Bigger font', 'Grow']);
 });
 
 test('results keep tab and section order', () => {

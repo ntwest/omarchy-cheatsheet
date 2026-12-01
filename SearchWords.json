@@ -1,0 +1,791 @@
+{
+  "Activity": [
+    "activity monitor",
+    "system monitor",
+    "btop",
+    "processes",
+    "cpu",
+    "task manager"
+  ],
+  "Agent": [
+    "ai",
+    "assistant",
+    "claude",
+    "llm"
+  ],
+  "Apps": [
+    "launcher",
+    "app launcher",
+    "run",
+    "start program"
+  ],
+  "Audio": [
+    "sound settings",
+    "volume mixer",
+    "speakers"
+  ],
+  "Background switcher": [
+    "wallpaper",
+    "desktop background"
+  ],
+  "Bar panel *": [
+    "waybar",
+    "top bar",
+    "status bar"
+  ],
+  "Bluetooth": [
+    "headphones",
+    "pair device",
+    "wireless"
+  ],
+  "Brightness down": [
+    "dim",
+    "screen darker",
+    "backlight"
+  ],
+  "Brightness down precise": [
+    "dim a little",
+    "backlight fine"
+  ],
+  "Brightness maximum": [
+    "full brightness",
+    "backlight max"
+  ],
+  "Brightness minimum": [
+    "lowest brightness",
+    "backlight min"
+  ],
+  "Brightness up": [
+    "brighter",
+    "backlight"
+  ],
+  "Brightness up precise": [
+    "brighter a little",
+    "backlight fine"
+  ],
+  "Browser": [
+    "web",
+    "internet",
+    "chromium",
+    "brave"
+  ],
+  "Browser (private)": [
+    "incognito",
+    "private window"
+  ],
+  "Calculator": [
+    "math",
+    "calc"
+  ],
+  "Calendar": [
+    "date",
+    "schedule"
+  ],
+  "Capture menu": [
+    "screenshot menu",
+    "record menu"
+  ],
+  "ChatGPT": [
+    "ai",
+    "openai",
+    "chat"
+  ],
+  "Clear reminders": [
+    "delete reminders",
+    "remove reminders"
+  ],
+  "Clipboard manager": [
+    "clipboard history",
+    "paste history",
+    "copied"
+  ],
+  "Close all windows": [
+    "quit all",
+    "kill all"
+  ],
+  "Close window": [
+    "quit",
+    "kill window",
+    "exit app"
+  ],
+  "Color picker": [
+    "eyedropper",
+    "pick colour",
+    "hex color"
+  ],
+  "Control notifications with the keyboard": [
+    "notification keys",
+    "navigate notifications"
+  ],
+  "Cycle workspace layout": [
+    "tiling layout",
+    "dwindle",
+    "master",
+    "scrolling layout"
+  ],
+  "Cycle workspace layout back": [
+    "previous layout"
+  ],
+  "Direct input for the terminal prefix": [
+    "send prefix",
+    "passthrough"
+  ],
+  "Disable touchpad": [
+    "trackpad off"
+  ],
+  "Dismiss all notifications": [
+    "clear notifications"
+  ],
+  "Dismiss last notification": [
+    "close notification"
+  ],
+  "Dismiss, invoke, or focus last notification": [
+    "open notification",
+    "act on notification"
+  ],
+  "Display": [
+    "monitor settings",
+    "screen settings",
+    "resolution"
+  ],
+  "Docker": [
+    "containers",
+    "lazydocker"
+  ],
+  "Editor": [
+    "text editor",
+    "code",
+    "neovim",
+    "vim"
+  ],
+  "Eject media": [
+    "unmount",
+    "usb",
+    "safely remove"
+  ],
+  "Email": [
+    "mail",
+    "inbox"
+  ],
+  "Emojis": [
+    "emoji picker",
+    "smiley",
+    "symbols"
+  ],
+  "Enable touchpad": [
+    "trackpad on"
+  ],
+  "Expand window down": [
+    "height",
+    "taller",
+    "resize",
+    "grow"
+  ],
+  "Expand window down a little": [
+    "height",
+    "taller",
+    "resize",
+    "grow"
+  ],
+  "Expand window down a lot": [
+    "height",
+    "taller",
+    "resize",
+    "grow"
+  ],
+  "Expand window left": [
+    "width",
+    "wider",
+    "resize",
+    "grow"
+  ],
+  "Expand window left a little": [
+    "width",
+    "wider",
+    "resize",
+    "grow"
+  ],
+  "Expand window left a lot": [
+    "width",
+    "wider",
+    "resize",
+    "grow"
+  ],
+  "Extract text (OCR) from screenshot": [
+    "ocr",
+    "copy text from image",
+    "read text"
+  ],
+  "File manager": [
+    "files",
+    "nautilus",
+    "explorer",
+    "folders"
+  ],
+  "File manager (cwd)": [
+    "files here",
+    "current folder"
+  ],
+  "Focus on above window": [
+    "select window up",
+    "move focus up"
+  ],
+  "Focus on below window": [
+    "select window down",
+    "move focus down"
+  ],
+  "Focus on left window": [
+    "select window left",
+    "move focus left"
+  ],
+  "Focus on next monitor": [
+    "other screen",
+    "switch display"
+  ],
+  "Focus on next window": [
+    "cycle windows",
+    "alt tab"
+  ],
+  "Focus on previous monitor": [
+    "other screen",
+    "switch display"
+  ],
+  "Focus on previous window": [
+    "cycle windows back"
+  ],
+  "Focus on right window": [
+    "select window right",
+    "move focus right"
+  ],
+  "Former workspace": [
+    "last workspace",
+    "back and forth",
+    "previous desktop"
+  ],
+  "Full screen": [
+    "maximize",
+    "fullscreen"
+  ],
+  "Full width": [
+    "maximize width",
+    "wide"
+  ],
+  "Google Maps": [
+    "map",
+    "directions"
+  ],
+  "Google Messages": [
+    "sms",
+    "text messages"
+  ],
+  "Google Photos": [
+    "pictures",
+    "gallery"
+  ],
+  "Grok": [
+    "ai",
+    "xai",
+    "chat"
+  ],
+  "Hardware menu": [
+    "devices"
+  ],
+  "Herdr": [
+    "terminal multiplexer",
+    "workspace terminal"
+  ],
+  "Herdr keybindings": [
+    "herdr shortcuts",
+    "help"
+  ],
+  "Keybindings": [
+    "shortcuts",
+    "help",
+    "hotkeys",
+    "cheat sheet"
+  ],
+  "Keyboard backlight cycle": [
+    "keyboard light"
+  ],
+  "Keyboard brightness down": [
+    "keyboard light dimmer"
+  ],
+  "Keyboard brightness up": [
+    "keyboard light brighter"
+  ],
+  "Lock system": [
+    "lock screen",
+    "lockscreen",
+    "away"
+  ],
+  "Make webcam overlay larger": [
+    "camera bigger"
+  ],
+  "Make webcam overlay smaller": [
+    "camera smaller"
+  ],
+  "Minimize window to the dock": [
+    "hide window",
+    "minimise",
+    "iconify"
+  ],
+  "Monitor scaling down": [
+    "smaller ui",
+    "dpi",
+    "scale"
+  ],
+  "Monitor scaling up": [
+    "bigger ui",
+    "dpi",
+    "scale"
+  ],
+  "Move active window out of group": [
+    "ungroup",
+    "leave tabs"
+  ],
+  "Move grouped window focus left": [
+    "previous tab in group"
+  ],
+  "Move grouped window focus right": [
+    "next tab in group"
+  ],
+  "Move window": [
+    "drag window",
+    "mouse move"
+  ],
+  "Move window silently to workspace *": [
+    "send to desktop",
+    "throw window",
+    "stay"
+  ],
+  "Move window to down monitor": [
+    "other screen",
+    "send to display"
+  ],
+  "Move window to group on bottom": [
+    "join group",
+    "tabbed"
+  ],
+  "Move window to group on left": [
+    "join group",
+    "tabbed"
+  ],
+  "Move window to group on right": [
+    "join group",
+    "tabbed"
+  ],
+  "Move window to group on top": [
+    "join group",
+    "tabbed"
+  ],
+  "Move window to left monitor": [
+    "other screen",
+    "send to display"
+  ],
+  "Move window to Quake console": [
+    "dropdown terminal"
+  ],
+  "Move window to right monitor": [
+    "other screen",
+    "send to display"
+  ],
+  "Move window to scratchpad": [
+    "hide window",
+    "stash"
+  ],
+  "Move window to up monitor": [
+    "other screen",
+    "send to display"
+  ],
+  "Move window to workspace *": [
+    "send to desktop",
+    "follow"
+  ],
+  "Move workspace to down monitor": [
+    "move desktop to screen"
+  ],
+  "Move workspace to left monitor": [
+    "move desktop to screen"
+  ],
+  "Move workspace to right monitor": [
+    "move desktop to screen"
+  ],
+  "Move workspace to up monitor": [
+    "move desktop to screen"
+  ],
+  "Music": [
+    "spotify",
+    "songs",
+    "player"
+  ],
+  "Music TUI": [
+    "terminal music player"
+  ],
+  "Mute": [
+    "silence",
+    "sound off",
+    "volume off"
+  ],
+  "Mute microphone": [
+    "mic off",
+    "mute mic"
+  ],
+  "Network": [
+    "wifi",
+    "wi-fi",
+    "internet",
+    "ethernet"
+  ],
+  "New email": [
+    "compose",
+    "write mail"
+  ],
+  "Next track": [
+    "skip song",
+    "media next"
+  ],
+  "Next window in group": [
+    "next tab"
+  ],
+  "Next workspace": [
+    "next desktop"
+  ],
+  "Obsidian": [
+    "notes",
+    "vault"
+  ],
+  "Omarchy menu": [
+    "main menu",
+    "start menu",
+    "settings"
+  ],
+  "Omawrite": [
+    "writing",
+    "distraction free"
+  ],
+  "Open notification history": [
+    "past notifications"
+  ],
+  "Passwords": [
+    "password manager",
+    "1password",
+    "keepass"
+  ],
+  "Pause": [
+    "media pause",
+    "stop music"
+  ],
+  "Play": [
+    "media play",
+    "resume music"
+  ],
+  "Pop window out (float & pin)": [
+    "sticky",
+    "always on top",
+    "pin",
+    "picture in picture"
+  ],
+  "Power": [
+    "battery",
+    "shutdown"
+  ],
+  "Power menu": [
+    "shutdown",
+    "reboot",
+    "restart",
+    "log out",
+    "suspend",
+    "sleep"
+  ],
+  "Previous track": [
+    "previous song",
+    "media back"
+  ],
+  "Previous window in group": [
+    "previous tab"
+  ],
+  "Previous workspace": [
+    "previous desktop"
+  ],
+  "Pseudo window": [
+    "keep size",
+    "pseudotile"
+  ],
+  "Reset zoom": [
+    "zoom normal",
+    "unzoom"
+  ],
+  "Resize window": [
+    "drag size",
+    "mouse resize"
+  ],
+  "Restore window width": [
+    "width",
+    "undo width"
+  ],
+  "Reveal active window on top": [
+    "bring to front",
+    "raise window"
+  ],
+  "Save window width": [
+    "width",
+    "remember width"
+  ],
+  "Screenrecording": [
+    "record screen",
+    "video capture",
+    "screencast"
+  ],
+  "Screenshot": [
+    "screen capture",
+    "snip",
+    "print screen"
+  ],
+  "Scroll active workspace backward": [
+    "scroll left"
+  ],
+  "Scroll active workspace forward": [
+    "scroll right"
+  ],
+  "Select all": [
+    "highlight everything"
+  ],
+  "Set reminder": [
+    "timer",
+    "alarm",
+    "remind me"
+  ],
+  "Share": [
+    "send file",
+    "localsend"
+  ],
+  "Show battery remaining": [
+    "battery level",
+    "charge"
+  ],
+  "Show reminders": [
+    "list reminders"
+  ],
+  "Show time": [
+    "clock",
+    "date"
+  ],
+  "Shrink window left": [
+    "width",
+    "narrower",
+    "resize"
+  ],
+  "Shrink window left a little": [
+    "width",
+    "narrower",
+    "resize"
+  ],
+  "Shrink window left a lot": [
+    "width",
+    "narrower",
+    "resize"
+  ],
+  "Shrink window up": [
+    "height",
+    "shorter",
+    "resize"
+  ],
+  "Shrink window up a little": [
+    "height",
+    "shorter",
+    "resize"
+  ],
+  "Shrink window up a lot": [
+    "height",
+    "shorter",
+    "resize"
+  ],
+  "Signal": [
+    "messenger",
+    "chat"
+  ],
+  "Start dictation (push-to-talk)": [
+    "voice typing",
+    "speech to text"
+  ],
+  "Swap window down": [
+    "move window down",
+    "rearrange"
+  ],
+  "Swap window to the left": [
+    "move window left",
+    "rearrange"
+  ],
+  "Swap window to the right": [
+    "move window right",
+    "rearrange"
+  ],
+  "Swap window up": [
+    "move window up",
+    "rearrange"
+  ],
+  "Switch audio output": [
+    "speakers",
+    "headphones",
+    "sound device"
+  ],
+  "Switch input language": [
+    "keyboard layout",
+    "language"
+  ],
+  "Switch input language back": [
+    "keyboard layout",
+    "language"
+  ],
+  "Switch media source": [
+    "player"
+  ],
+  "Switch to group window *": [
+    "tab number"
+  ],
+  "Switch to workspace *": [
+    "go to desktop",
+    "virtual desktop"
+  ],
+  "System menu": [
+    "settings"
+  ],
+  "Terminal": [
+    "console",
+    "shell",
+    "command line"
+  ],
+  "Theme menu": [
+    "colors",
+    "appearance",
+    "dark mode"
+  ],
+  "Tiled full screen": [
+    "fake fullscreen",
+    "maximize in tile"
+  ],
+  "Tmux": [
+    "terminal multiplexer"
+  ],
+  "Tmux keybindings": [
+    "tmux shortcuts",
+    "help"
+  ],
+  "Toggle dictation": [
+    "voice typing",
+    "speech to text"
+  ],
+  "Toggle full screen desktop": [
+    "hide bar and gaps"
+  ],
+  "Toggle laptop display": [
+    "internal screen"
+  ],
+  "Toggle laptop display mirroring": [
+    "mirror screen",
+    "duplicate display"
+  ],
+  "Toggle locking on idle": [
+    "stay awake",
+    "caffeine",
+    "idle"
+  ],
+  "Toggle menu": [],
+  "Toggle Quake console": [
+    "dropdown terminal"
+  ],
+  "Toggle scratchpad": [
+    "hidden windows"
+  ],
+  "Toggle silencing notifications": [
+    "do not disturb",
+    "dnd",
+    "quiet"
+  ],
+  "Toggle single-window square aspect": [
+    "square window"
+  ],
+  "Toggle top bar": [
+    "hide bar",
+    "waybar",
+    "panel"
+  ],
+  "Toggle touchpad": [
+    "trackpad"
+  ],
+  "Toggle transparency on a window": [
+    "opacity",
+    "see through"
+  ],
+  "Toggle weather": [
+    "forecast"
+  ],
+  "Toggle window floating/tiling": [
+    "float",
+    "floating window"
+  ],
+  "Toggle window gaps": [
+    "spacing",
+    "no gaps"
+  ],
+  "Toggle window grouping": [
+    "tabs",
+    "tabbed group"
+  ],
+  "Toggle window split": [
+    "split direction",
+    "vertical",
+    "horizontal"
+  ],
+  "Transcode": [
+    "convert video",
+    "ffmpeg"
+  ],
+  "Universal copy": [
+    "copy"
+  ],
+  "Universal cut": [
+    "cut"
+  ],
+  "Universal paste": [
+    "paste"
+  ],
+  "Volume down": [
+    "quieter",
+    "sound"
+  ],
+  "Volume down precise": [
+    "quieter a little"
+  ],
+  "Volume up": [
+    "louder",
+    "sound"
+  ],
+  "Volume up precise": [
+    "louder a little"
+  ],
+  "WhatsApp": [
+    "messenger",
+    "chat"
+  ],
+  "World clock": [
+    "time zones"
+  ],
+  "X": [
+    "twitter"
+  ],
+  "X Post": [
+    "tweet",
+    "post to x"
+  ],
+  "YouTube": [
+    "video"
+  ],
+  "Zoom in": [
+    "magnify",
+    "bigger"
+  ],
+  "Zoom in (JIS + key)": [
+    "magnify"
+  ]
+}

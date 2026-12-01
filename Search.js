@@ -14,7 +14,6 @@ var keyNames = {
 };
 var modifierGlyphs = "❖⌃⌥⇧";
 var separators = /[\s/(),.:;&+·–—-]+/;
-var otherTitle = "Other matches";
 
 function queryWords(query) {
   return String(query || "").toLowerCase().split(/\s+/).filter(function(word) { return word !== ""; });
@@ -99,7 +98,7 @@ function rowTier(row, parts, words, compact) {
     return keyParts.every(function(part) { return chord[part.value] === true; });
   }))
     return -1;
-  var extra = words[row.appKey ? row.appKey + "|" + row.action : row.action] || [];
+  var extra = wordsFor(row.appKey ? row.appKey + "|" + row.action : row.action, words);
   var weakest = 1;
   for (var i = 0; i < parts.length; i++) {
     if (parts[i].key)
@@ -112,13 +111,39 @@ function rowTier(row, parts, words, compact) {
   return weakest;
 }
 
+// An entry ending in * covers every action that starts with the rest.
+function wordsFor(name, words) {
+  if (Object.prototype.hasOwnProperty.call(words, name))
+    return words[name];
+  var out = [];
+  Object.keys(words).forEach(function(key) {
+    if (key.charAt(key.length - 1) === "*" && name.indexOf(key.slice(0, -1)) === 0)
+      out = out.concat(words[key]);
+  });
+  return out;
+}
+
+// Local words, never shipped, add to the shipped table.
+function mergeWords(base, local) {
+  var out = {};
+  [base, local].forEach(function(table) {
+    Object.keys(table || {}).forEach(function(key) {
+      if (Array.isArray(table[key]))
+        out[key] = (out[key] || []).concat(table[key]);
+    });
+  });
+  return out;
+}
+
 function hasKeyWords(query) {
   return classify(queryWords(query), function(word) { return word; }).some(function(part) { return part.key; });
 }
 
 // rows: [{ tab, section, subgroup, label, action, keys, appKey, shortcut }]
 // words: the search-words table. compact: ShortcutTransforms.compactKeys.
-// Returns sections shaped like the sheet's own: { tab, title, shortcuts }.
+// Returns sections shaped like the sheet's own: { tab, title, related, shortcuts }.
+// Tier 4 rows rank last in their section. A section whose rows are all tier 4
+// is related and moves after the rest, so a subgroup is never split.
 function search(query, rows, words, compact) {
   compact = compact || function(text) { return text; };
   var list = queryWords(query);
@@ -127,16 +152,11 @@ function search(query, rows, words, compact) {
   var parts = classify(list, compact);
   var sections = [];
   var byKey = {};
-  var other = [];
   (rows || []).forEach(function(row, position) {
     var tier = rowTier(row, parts, words || {}, compact);
     if (tier < 0)
       return;
     var hit = { tier: tier, position: position, shortcut: row.shortcut || { keys: row.keys, action: row.action } };
-    if (tier === 4) {
-      other.push(hit);
-      return;
-    }
     var key = String(row.tab) + "\u0000" + String(row.section);
     if (!Object.prototype.hasOwnProperty.call(byKey, key)) {
       byKey[key] = { tab: String(row.tab || ""), title: String(row.section || ""), hits: [] };
@@ -144,11 +164,14 @@ function search(query, rows, words, compact) {
     }
     byKey[key].hits.push(hit);
   });
-  if (other.length > 0)
-    sections.push({ tab: "", title: otherTitle, hits: other });
-  return sections.map(function(section) {
+  // A section with no row better than tier 4 is only related to the query.
+  var related = function(section) { return section.hits.every(function(hit) { return hit.tier === 4; }); };
+  var ordered = sections.filter(function(section) { return !related(section); })
+    .concat(sections.filter(related));
+  return ordered.map(function(section) {
     var hits = section.hits.slice().sort(function(a, b) { return a.tier - b.tier || a.position - b.position; });
-    return { tab: section.tab, title: section.title, shortcuts: hits.map(function(hit) { return hit.shortcut; }) };
+    return { tab: section.tab, title: section.title, related: related(section),
+      shortcuts: hits.map(function(hit) { return hit.shortcut; }) };
   });
 }
 
@@ -171,4 +194,4 @@ function rows(groups, tab, appKey, label, subgroup) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = { search, rows, hasKeyWords, otherTitle };
+  module.exports = { search, rows, hasKeyWords, mergeWords };

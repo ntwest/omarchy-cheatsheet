@@ -12,7 +12,7 @@ if [[ ${1:-} == --help ]]; then
 fi
 [[ $# == 0 || ( $# == 1 && $1 == --check ) ]] || { echo 'Invalid arguments' >&2; exit 2; }
 [[ -f $helper ]] || { echo "Missing dependency: $helper" >&2; exit 1; }
-for file in manifest.json Panel.qml CheatSheet.qml KeyCombo.qml KeyLegend.qml HeldKeys.qml HeldKeys.lua TabMemory.js ShortcutTransforms.js DisplayLabels.js ColumnPages.js WindowChrome.js HelperResponse.js RuntimePaths.js ViewportPaging.js ShortcutRow.qml service/qmldir service/ShortcutService.qml service/HelperRequest.qml; do
+for file in manifest.json Panel.qml CheatSheet.qml KeyCombo.qml KeyLegend.qml HeldKeys.qml HeldKeys.lua TabMemory.js ShortcutTransforms.js DisplayLabels.js ColumnPages.js WindowChrome.js HelperResponse.js RuntimePaths.js ViewportPaging.js Search.js SearchWords.json ShortcutRow.qml service/qmldir service/ShortcutService.qml service/HelperRequest.qml; do
   [[ -f $repo/$file ]] || { echo "Missing panel file: $file" >&2; exit 1; }
 done
 node - "$config/omarchy/shell.json" <<'JS'

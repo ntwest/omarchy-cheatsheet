@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+// Write the descriptions of Omarchy's stock Hyprland bindings as JSON.
+// Usage: scripts/stock-bindings [bindings-dir] > tests/fixtures/omarchy-default-bindings.json
+// A description built in a loop, such as "Switch to workspace " .. n, is kept
+// as a prefix.
+const fs = require('node:fs');
+const path = require('node:path');
+const dir = process.argv[2] || '/usr/share/omarchy/default/hypr/bindings';
+const found = new Map();
+for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.lua')).sort()) {
+  const text = fs.readFileSync(path.join(dir, file), 'utf8');
+  for (const match of text.matchAll(/\bbind\w*\(\s*(?:[^,"]|"[^"]*")+?,\s*"((?:[^"\\]|\\.)*)"(\s*\.\.)?/g)) {
+    const action = match[1].replace(/\\(.)/g, '$1');
+    const key = action + (match[2] ? '*' : '');
+    if (!found.has(key)) found.set(key, { action, prefix: Boolean(match[2]), file });
+  }
+}
+const list = [...found.values()].sort((a, b) => a.action.localeCompare(b.action));
+process.stdout.write(JSON.stringify({ source: dir, bindings: list }, null, 2) + '\n');
