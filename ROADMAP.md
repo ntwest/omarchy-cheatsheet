@@ -1,7 +1,7 @@
 ---
 kind: plan
 status: active
-last_verified: 2026-11-30
+last_verified: 2026-12-01
 ---
 
 # Panel roadmap
@@ -24,10 +24,10 @@ The panel uses Qt Quick in Quickshell. Node tests cover the JavaScript layout lo
 2. Extend the runtime docking test to open the panel with `panel.open('{"edge":"bottom"}')`. After the initial chrome read, set all four `windowGaps` values to 10 pixels and `windowBorder` to 2 pixels. Then set both to zero and restore them. At each size, check row bounds for overlap, confirm that the hint leaves the last row visible, and page down and back to the start. Run these assertions with the [sandbox desktop suite](EXTRACTION.md#work-in-this-checkout).
 3. Keep the regression test. If either check fails, fix the measured cause in column packing, row sizing, or paging. Then repeat both checks. Run `just ci`, `just test-lua`, and the sandbox desktop suite. Leave confirmation on the owner's display open until the owner has seen the bottom sheet.
 
-## Planned: search
+## Search
 
-The [cheat sheet search plan](docs/plans/2026-12-01-cheatsheet-search.md) covers search across every tab, with plain matching and a shipped table of search words.
+Search is built. The README's [Search section](README.md#search) describes it, and the [search plan](docs/plans/2026-12-01-cheatsheet-search.md) records the design and the choices made while building it.
 
 ## Global Constraints
 
-Keep the personal panel and its helper separate. The November 27 tooling work placed the general-purpose plugin and checker in the separate omarchy-shortcuts-sheet repository. Public release and installation over this panel remain separate decisions. Run desktop checks in the sandbox and leave the owner's shell running.
+Keep the panel and its helper separate. Since December 1 this repository is the shareable plugin, installed with `omarchy plugin add`; the omarchy-shortcuts-sheet repository keeps the shortcut-file checker and its skills. Making the GitHub repository public remains the owner's decision. Run desktop checks in the sandbox and leave the owner's shell running.

@@ -65,6 +65,7 @@ o.bind("SUPER + CTRL + ALT + G", "Cheat sheet: group options", "omarchy-shell sh
 o.bind("SUPER + CTRL + ALT + H", "Cheat sheet: highlight keys", "omarchy-shell shell call ntw.cheatsheet toggleKeyHighlights '{}'")
 o.bind("SUPER + CTRL + ALT + I", "Cheat sheet: show or hide guide", "omarchy-shell shell call ntw.cheatsheet toggleHelp '{}'")
 o.bind("SUPER + CTRL + ALT + P", "Cheat sheet: toggle paging hints", "omarchy-shell shell call ntw.cheatsheet togglePagingHints '{}'")
+o.bind("SUPER + CTRL + ALT + SLASH", "Cheat sheet: search", "omarchy-shell shell call ntw.cheatsheet toggleSearch '{}'")
 ```
 
 Update with `omarchy plugin update ntw.cheatsheet`. The plugin folder must pass `omarchy plugin validate`, so the repository holds no symlinks.
@@ -72,6 +73,18 @@ Update with `omarchy plugin update ntw.cheatsheet`. The plugin folder must pass 
 ### Install from a checkout for development
 
 `./install.sh` links a checkout to `ntw.cheatsheet` in the plugins directory instead of cloning it. It refuses to link when the helper's `shortcuts.py` is missing, and when the shell config does not already list the plugin id `ntw.cheatsheet`. Run it again with `--check` to confirm the link. Then run `omarchy restart shell` to reload the QML. The script does not restart the shell itself, and a restart closes the open panel.
+
+## Search
+
+Super+Ctrl+Alt+/ opens search, and so does Search Cheatsheet in the Cheatsheet commands box. A field appears above the sheet and takes the keyboard. Results from every tab replace the current tab as you type, and each section title names its tab, such as "System › Monitors". The tabs are hidden while search is open.
+
+A word such as `ctrl`, `super`, `alt`, `shift`, `tab`, or `esc`, a key glyph, or punctuation matches keys only. A single letter or digit also matches keys only when the query names a modifier or is that one character, so `super alt f` finds Super+Alt+F, while the `a` in "toggle transparency on a window" is text. All key words must fall in one chord. Other words match the label, Omarchy's full action text, named keys such as Home or WheelUp, the section and subgroup names, and the search words. A word matches the start of a word, and a word of three or more letters also matches inside one.
+
+Rows whose label starts with a word come first, then rows where a word starts another word, then matches inside a word, then matches only through section names or search words. A section with only those last matches moves to the end, titled "Related". A query with a key word shows every chord.
+
+`SearchWords.json` gives other words for every stock Omarchy binding, such as "maximize" for Full screen. An entry whose name ends in `*` covers a numbered family, such as `Switch to workspace *`. App actions are keyed by app key and action, joined by a vertical bar, such as `tui:yazi|Move cursor down`. Put your own words in `SearchWords.local.json` beside it, in the same shape. Git ignores that file, and its words add to the shipped ones.
+
+Up, Down, Page Up, and Page Down scroll the results. Esc closes search and clears the field. Super+Ctrl+Alt+/ also closes it, and so does closing the sheet. The panel holds the keyboard only while search is open. If the keyboard ever stays with the panel, Super+Ctrl+Alt+K closes the sheet, and `omarchy restart shell` from another terminal or TTY resets it.
 
 ## Keys
 
@@ -94,6 +107,7 @@ This plugin does not create Hyprland bindings. The hints look up these action de
 | Cheat sheet: toggle paging hints | `SUPER CTRL ALT + P` |
 | Cheat sheet: highlight keys | `SUPER CTRL ALT + H` |
 | Cheat sheet: show or hide guide | `SUPER CTRL ALT + I` |
+| Cheat sheet: search | `SUPER CTRL ALT + SLASH` |
 
 The clickable “more below” and “more above” hints show the available paging direction. Use the paging hint toggle in Cheatsheet commands to hide or restore them.
 
@@ -109,7 +123,7 @@ The list starts collapsed. A complete family that shares one modifier prefix bec
 
 `just ci` and `just check` run the native tests, Agent Practice Docs and Sprawl. The full gate needs both `agent-practice-docs` and `agent-practice-sprawl` on PATH. `just test` runs `./verify.sh` for the logic, offscreen QML, installer and whitespace checks. `just test-desktop` adds the Quickshell tests, which need `qs`, the Omarchy shell, and a desktop session. Run them inside `gui-sandbox` as [EXTRACTION.md](EXTRACTION.md#work-in-this-checkout) describes, not in your own session.
 
-Use `just test-node tests/key-labels.test.cjs` for a focused Node test run. `just install` runs the installer and `just install --check` verifies the installed link.
+Use `just test-node tests/key-labels.test.cjs` for a focused Node test run. A test checks that every stock Omarchy binding has search words. After an Omarchy update, run `scripts/stock-bindings > tests/fixtures/omarchy-default-bindings.json` and add words for any new binding it lists. `just install` runs the installer and `just install --check` verifies the installed link.
 
 `just test-qml` runs offscreen Qt tests and accepts Qt Test options and selectors. `just test-lua` checks held-key timing. Run `just eslint` for JavaScript or pass specific files and options. Lint Qt files with `just qmllint` and shell scripts with `just shellcheck` or `just shfmt`, passing the tool's options and file paths.
 

@@ -1,6 +1,6 @@
 ---
 kind: plan
-status: draft
+status: implemented
 last_verified: 2026-12-01
 ---
 
@@ -8,7 +8,7 @@ last_verified: 2026-12-01
 
 ## Agent Index
 - **Kind:** plan
-- **Status:** draft
+- **Status:** implemented
 - **Last verified:** 2026-12-01
 - **Read when:** building search for the cheat sheet, or porting it to the shared
   `omarchy-shortcuts-sheet` plugin.
@@ -223,7 +223,16 @@ sheet is a separate step. That step moves personal labels, such as "Monitor back
 into a local overrides file, and replaces the edits to the owner's Hyprland config with documented
 bindings.
 
-## Questions still open
+## Choices made while building
 
-- Confirm Super+Ctrl+Alt+/ as the search key.
-- Confirm that search covers every tab, rather than only the current one.
+The owner confirmed Super+Ctrl+Alt+/ and search across every tab on 2026-12-01. The [README](../../README.md#search) describes search as built. These choices differ from the plan above:
+
+- A single letter or digit is a key word only when the query names a modifier or is that one character. The plan's own example, "toggle transparency on a window", needs the `a` to be text.
+- There is no single "Other matches" section. A row that matches only through section names or search words ranks last in its own section. A section with nothing better moves to the end, titled "Related". One shared section would split a subgroup such as Adjust Width.
+- Raw rows do not carry merged-row subgroup names such as Adjust Width. "width" reaches the expand and shrink rows through their search words instead.
+- `Search.js` takes `compactKeys` as an argument instead of keeping its own glyph map, and each row also carries its display label.
+- Search-word entries ending in `*` cover numbered families, because the stock files build workspace and group-window bindings in loops. `scripts/stock-bindings` writes the stock fixture.
+- A query with a key word shows every chord, instead of tracking which hidden chord matched.
+- The tabs are hidden while search is open. `toggleSearch` also opens a closed sheet.
+- Search is tested in the runtime suite with the real panel. The wide-guide test grew to 2400 px, because at 1920 px the commands box now wraps to a second line.
+- This repository is now the shareable plugin, installed with `omarchy plugin add`, so the section on porting to `omarchy-shortcuts-sheet` no longer applies.
