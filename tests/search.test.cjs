@@ -1,0 +1,102 @@
+// Search matches raw rows by key words and text words, then ranks them.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const Search = require('../Search.js');
+const { groupDesktopBindings, buildSections, compactKeys } = require('../ShortcutTransforms.js');
+const { displayAction, displaySections, subgroupFor } = require('../DisplayLabels.js');
+
+const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'desktop-bindings.json'), 'utf8'));
+const desktopRows = groupDesktopBindings(fixture).flatMap(group =>
+  Search.rows([group], group.tab || 'Desktop', '', displayAction, subgroupFor));
+const find = (query, rows, words) => Search.search(query, rows, words, compactKeys);
+const actions = sections => sections.flatMap(section => section.shortcuts.map(shortcut => shortcut.action));
+const row = (action, keys, extra) => Object.assign({ tab: 'Test', section: 'Things', subgroup: '', label: action,
+  action, keys, appKey: '', shortcut: { action, keys } }, extra || {});
+
+test('modifier words and a single letter match the keys of one chord', () => {
+  // A chord with more modifiers, such as Super+Alt+Shift+F, also matches.
+  const expected = actions(find('super alt f', desktopRows, {}));
+  assert.ok(expected.includes('Full width'), expected.join(', '));
+  assert.ok(!expected.includes('Full screen') && !expected.includes('Tiled full screen'), expected.join(', '));
+  assert.deepEqual(actions(find('f ❖ ⌥', desktopRows, {})), expected);
+});
+
+test('a key-only query keeps the sheet order', () => {
+  const rows = [row('Tiled full screen', 'SUPER CTRL + F'), row('Full screen', 'SUPER + F'), row('Other', 'SUPER + G')];
+  assert.deepEqual(actions(find('super f', rows, {})), ['Tiled full screen', 'Full screen']);
+});
+
+test('a key word never matches label text', () => {
+  const rows = [row('Next tab', 'Ctrl + PageDown'), row('Cycle', 'Ctrl + Tab')];
+  assert.deepEqual(actions(find('tab', rows, {})), ['Cycle']);
+  assert.deepEqual(actions(find('ctrl', rows, {})), ['Next tab', 'Cycle']);
+});
+
+test('a single letter in a phrase without modifiers is a text word', () => {
+  const rows = [row('Toggle transparency on a window', 'SUPER + BACKSPACE')];
+  assert.deepEqual(actions(find('toggle transparency on a window', rows, {})), ['Toggle transparency on a window']);
+});
+
+test('text words match the display label and the full action text', () => {
+  assert.deepEqual(actions(find('transparency', desktopRows, {})), ['Toggle window transparency']);
+  assert.ok(actions(find('trans', desktopRows, {})).includes('Toggle window transparency'));
+  assert.deepEqual(actions(find('toggle window transparency', desktopRows, {})), ['Toggle window transparency']);
+});
+
+test('wheel matches the named keys WheelUp and WheelDown', () => {
+  const found = actions(find('wheel', desktopRows, {}));
+  for (const action of ['Scroll active workspace forward', 'Scroll active workspace backward',
+    'Next window in group', 'Previous window in group'])
+    assert.ok(found.includes(action), action);
+});
+
+test('every chord of a row can match, and key words must share one chord', () => {
+  const rows = [row('Copy', 'Ctrl + Insert / Ctrl + Shift + C / XF86Copy')];
+  assert.deepEqual(actions(find('ctrl shift c', rows, {})), ['Copy']);
+  assert.deepEqual(actions(find('ctrl ins', rows, {})), ['Copy']);
+  assert.deepEqual(actions(find('alt c', rows, {})), []);
+  assert.deepEqual(actions(find('shift ins', rows, {})), ['Copy'], 'a named key is a text word and may sit in any chord');
+});
+
+test('rows rank by their weakest word inside a section', () => {
+  const rows = [row('Tiled full screen', 'A'), row('Full screen', 'B'), row('Carefully', 'C')];
+  assert.deepEqual(actions(find('full', rows, {})), ['Full screen', 'Tiled full screen', 'Carefully']);
+  assert.deepEqual(actions(find('full tiled', rows, {})), ['Tiled full screen']);
+  // Both rows rank by "screen", which starts a later word, so sheet order holds.
+  assert.deepEqual(actions(find('screen full', rows, {})), ['Tiled full screen', 'Full screen']);
+});
+
+test('matches only in section names or the search words go under Other matches', () => {
+  const words = { 'Full screen': ['maximize'], 'Test|Move cursor down': ['south'] };
+  const rows = [row('Full screen', 'SUPER + F', { section: 'Window controls' }),
+    row('Move cursor down', 'J', { appKey: 'Test', tab: 'Yazi' }), row('Maximize', 'M')];
+  const sections = find('maximize', rows, words);
+  assert.deepEqual(sections.map(section => section.title), ['Things', 'Other matches']);
+  assert.deepEqual(actions(sections), ['Maximize', 'Full screen']);
+  assert.deepEqual(actions(find('south', rows, words)), ['Move cursor down']);
+  assert.deepEqual(find('controls', rows, words).map(section => section.title), ['Other matches']);
+});
+
+test('results keep tab and section order', () => {
+  const rows = [row('Alpha one', 'A', { tab: 'Desktop', section: 'First' }), row('Alpha two', 'B', { tab: 'System', section: 'Second' }),
+    row('Alpha three', 'C', { tab: 'Desktop', section: 'First' })];
+  const sections = find('alpha', rows, {});
+  assert.deepEqual(sections.map(section => [section.tab, section.title, section.shortcuts.length]), [['Desktop', 'First', 2], ['System', 'Second', 1]]);
+});
+
+test('an empty query finds nothing, and key words are reported', () => {
+  assert.deepEqual(find('   ', desktopRows, {}), []);
+  assert.equal(Search.hasKeyWords('super f'), true);
+  assert.equal(Search.hasKeyWords('full screen'), false);
+});
+
+test('results merge and keep subgroup frames like a tab does', () => {
+  const sections = find('workspace', desktopRows, {});
+  const built = displaySections(buildSections(sections, { hideXf86Keys: true }));
+  const window = built.find(section => section.title === 'Window');
+  assert.ok(window, built.map(section => section.title).join(', '));
+  assert.ok(window.shortcuts.some(shortcut => shortcut.subheader && shortcut.title === 'Move to Workspace'));
+  assert.ok(window.shortcuts.some(shortcut => shortcut.action === 'Follow: 1–9, 0 (10)'));
+});

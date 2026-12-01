@@ -130,4 +130,4 @@ function displaySections(sections) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = { displayTitle, displayAction, displaySections };
+  module.exports = { displayTitle, displayAction, displaySections, subgroupFor };
