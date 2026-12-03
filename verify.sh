@@ -70,6 +70,7 @@ qml)
 	;;
 esac
 node --test tests/*.test.cjs
+python3 -B tests/cheatsheet-herdr.test.py
 QT_QPA_PLATFORM=offscreen "${QMLTESTRUNNER:-/usr/lib/qt6/bin/qmltestrunner}" -input tests/qml
 bash tests/install.test.bash
 if "$desktop"; then

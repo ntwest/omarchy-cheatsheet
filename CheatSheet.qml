@@ -705,6 +705,23 @@ Item {
     height: implicitHeight
     spacing: root.horizontal ? Commons.Style.space(2) : Commons.Style.spacing.sm
 
+      Text {
+        objectName: "herdrPaneHelp"
+        readonly property var selection: root.shortcutService.snapshotIsCurrent()
+          ? root.shortcutService.snapshot.data : null
+        visible: !!selection && selection.paneSource === "server" &&
+          !!selection.paneId && selection.multipleHerdrClients === true
+        text: '<a href="https://github.com/ntwest/omarchy-cheatsheet/blob/master/docs/herdr-pane.md">Seeing the wrong pane?</a>'
+        textFormat: Text.RichText
+        linkColor: root.accent
+        font.family: root.fontFamily
+        font.pixelSize: Commons.Style.font.caption
+        width: Math.min(parent.width, implicitWidth)
+        wrapMode: Text.WordWrap
+        onLinkActivated: link => Qt.openUrlExternally(link)
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+      }
+
       HeaderGroup {
         objectName: "keyReference"
         visible: root.helpVisible

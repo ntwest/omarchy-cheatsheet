@@ -1,0 +1,502 @@
+diff --git a/shortcuts.py b/shortcuts.py
+index 43dff1c..7c498c1 100755
+--- a/shortcuts.py
++++ b/shortcuts.py
+@@ -24,6 +24,8 @@ wins over them.
+   lookup.log           lookup failures
+ """
+
++from __future__ import annotations
++
+ import argparse
+ import fcntl
+ import fnmatch
+@@ -39,6 +41,7 @@ from concurrent.futures import ThreadPoolExecutor
+ from contextlib import contextmanager
+ from datetime import datetime, timezone
+ from pathlib import Path
++from typing import TypedDict
+ from urllib.parse import urlparse
+
+ HOME = Path.home()
+@@ -381,6 +384,15 @@ def proc_read(pid, name):
+         return ""
+
+
++def proc_state(pid: int) -> str | None:
++    """Linux process state, or None when the process has exited."""
++    raw = proc_read(pid, "stat")
++    if ")" not in raw:
++        return None
++    fields = raw.rsplit(")", 1)[1].split()
++    return fields[0] if fields else None
++
++
+ def proc_stat(pid):
+     raw = proc_read(pid, "stat")
+     if ")" not in raw:
+@@ -467,6 +479,321 @@ def identify_shell_window(window, apps):
+     return {**apps[key], **app} if key in apps else app
+
+
++# A multiplexer is the foreground program of its terminal window, and the app
++# the user is really looking at runs inside one of its panes — under the
++# multiplexer's own server, not under the window. It is not a descendant of the
++# window's process, so it has to be asked for by name.
++MULTIPLEXERS = {
++    "herdr": ["herdr", "pane", "process-info"],
++    "tmux": ["tmux", "display-message", "-p", "#{pane_current_command}"],
++}
++MAX_LAYERS = 3
++# The pane may come from this terminal's client or from the server. Server
++# selection is useful but can change when another client changes focus.
++proven_herdr_pane_id = ""
++herdr_pane_source = ""
++herdr_multiple_clients = False
++herdr_pane_env: dict[str, str] | None = None
++HERDR_CALL_ENV_DROP = (
++    "HERDR_ENV", "HERDR_PANE_ID", "HERDR_TAB_ID", "HERDR_WORKSPACE_ID",
++    "HERDR_SOCKET_PATH", "HERDR_CLIENT_SOCKET_PATH", "HERDR_CONFIG_PATH", "HERDR_SESSION",
++)
++UNIX_SOCKET_LINE = re.compile(r"^\S+(?:\s+ESTAB)?\s+\d+\s+\d+\s+(.*?)\s+\d+\s+\*\s+\d+(?:\s+.*)?$")
++
++
++class HerdrClient(TypedDict):
++    pid: int
++    session: str
++    start: str
++    config_home: str
++    observer: bool
++    executable: str
++
++
++def herdr_call_env(config_home: str | None = None) -> dict[str, str]:
++    env = os.environ.copy()
++    for key in HERDR_CALL_ENV_DROP:
++        env.pop(key, None)
++    if config_home:
++        env["XDG_CONFIG_HOME"] = config_home
++    return env
++
++
++def proc_start_ticks(pid: int) -> str | None:
++    raw = proc_read(pid, "stat")
++    if ")" not in raw:
++        return None
++    fields = raw.rsplit(")", 1)[1].split()
++    return fields[19] if len(fields) >= 20 and fields[19].isdigit() else None
++
++
++def herdr_child_pids(pid: int) -> list[int]:
++    return [child for child in proc_children(pid) if proc_read(child, "comm").strip() == "herdr"]
++
++
++def proc_executable(pid: int) -> str:
++    try:
++        return os.readlink(f"/proc/{pid}/exe")
++    except OSError:
++        return ""
++
++
++def herdr_client_identity(pid: int) -> HerdrClient | None:
++    """Local Herdr client identity and the config root it uses."""
++    argv = proc_argv(pid)
++    if not argv:
++        return None
++    session, session_flag = "", False
++    if len(argv) >= 4 and argv[1:3] == ["session", "attach"]:
++        session, session_flag = argv[3], True
++    for index, arg in enumerate(argv[1:], 1):
++        if arg in {"--remote", "--no-session"} or arg.startswith("--remote="):
++            return None
++        if arg == "--session" and index + 1 < len(argv):
++            session, session_flag = argv[index + 1], True
++        elif arg.startswith("--session="):
++            session, session_flag = arg.split("=", 1)[1], True
++    config_home = home = runtime_dir = client_socket = ""
++    for entry in proc_read(pid, "environ").split("\0"):
++        key, separator, value = entry.partition("=")
++        if not separator:
++            continue
++        if key == "HERDR_SOCKET_PATH" and value:
++            return None
++        if key == "HERDR_CLIENT_SOCKET_PATH" and value:
++            client_socket = value
++        elif key == "HERDR_SESSION" and value and not session_flag:
++            session = value
++        elif key == "XDG_CONFIG_HOME" and value:
++            config_home = value
++        elif key == "XDG_RUNTIME_DIR" and value:
++            runtime_dir = value
++        elif key == "HOME" and value:
++            home = value
++    if session_flag and not session:
++        return None
++    session = session or "default"
++    if re.fullmatch(r"[A-Za-z0-9_-]+", session) is None or not (config_home or home):
++        return None
++    observer_dir = Path(runtime_dir) / "omarchy-cheatsheet" / "herdr-observer"
++    observer = bool(client_socket and Path(client_socket).parent == observer_dir and
++                    Path(client_socket).name.startswith("proxy-"))
++    if client_socket and not observer:
++        return None
++    start = proc_start_ticks(pid)
++    if start is None:
++        return None
++    return {"pid": pid, "session": session, "start": start,
++            "config_home": config_home or str(Path(home) / ".config"), "observer": observer,
++            "executable": proc_executable(pid) or "herdr"}
++
++
++def herdr_client_in_window(terminal_pid: int) -> HerdrClient | None:
++    clients = herdr_child_pids(terminal_pid)
++    if not clients:
++        for child in proc_children(terminal_pid):
++            clients += herdr_child_pids(child)
++    return herdr_client_identity(clients[0]) if len(clients) == 1 else None
++
++
++def herdr_client_socket(client: HerdrClient) -> Path:
++    directory = Path(client["config_home"]) / "herdr"
++    if client["session"] != "default":
++        directory = directory / "sessions" / client["session"]
++    return directory / "herdr-client.sock"
++
++
++def herdr_client_connection_count(client: HerdrClient) -> int:
++    try:
++        result = subprocess.run(["ss", "-xH", "state", "established"], capture_output=True,
++                                text=True, timeout=2, check=False)
++    except (OSError, subprocess.TimeoutExpired):
++        return 0
++    socket = str(herdr_client_socket(client))
++    if result.returncode != 0:
++        return 0
++    return sum(match is not None and match.group(1) == socket
++               for line in result.stdout.splitlines()
++               for match in [UNIX_SOCKET_LINE.fullmatch(line)])
++
++
++def herdr_observer_pane(client: HerdrClient) -> str | None:
++    if not client["observer"]:
++        return None
++    configured = os.environ.get("CHEATSHEET_HERDR_OBSERVER")
++    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
++    observer = Path(configured) if configured else config_home / "omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-herdr"
++    if not observer.is_file():
++        return None
++    try:
++        result = subprocess.run([str(observer), "--pane-for-pid", str(client["pid"]),
++                                 "--start-ticks", client["start"]], capture_output=True,
++                                text=True, timeout=2, check=False)
++        record = json.loads(result.stdout) if result.returncode == 0 else None
++    except (OSError, subprocess.TimeoutExpired, ValueError):
++        return None
++    pane = record.get("pane_id") if isinstance(record, dict) else None
++    return pane if isinstance(pane, str) and pane else None
++
++
++def herdr_supports_client_get(client: HerdrClient) -> bool | None:
++    try:
++        result = subprocess.run([client.get("executable", "herdr"), "api", "schema", "--json"], capture_output=True,
++                                text=True, timeout=2, check=False,
++                                env=herdr_call_env(client["config_home"]))
++    except (OSError, subprocess.TimeoutExpired):
++        return None
++    return '"client.get"' in result.stdout if result.returncode == 0 and result.stdout else None
++
++
++def herdr_client_pane(client: HerdrClient) -> str | None:
++    try:
++        result = subprocess.run([client.get("executable", "herdr"), "--session", client["session"], "client", "info",
++                                 "--pid", str(client["pid"]), "--start-time", client["start"]],
++                                capture_output=True, text=True, timeout=2, check=False,
++                                env=herdr_call_env(client["config_home"]))
++        record = json.loads(result.stdout) if result.returncode == 0 else None
++        pane = record["result"]["client"]["selection"]["pane_id"]
++    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
++        return None
++    return pane if isinstance(pane, str) and pane else None
++
++
++def session_focused_pane(client: HerdrClient) -> str | None:
++    try:
++        result = subprocess.run([client.get("executable", "herdr"), "--session", client["session"], "api", "snapshot"],
++                                capture_output=True, text=True, timeout=2, check=False,
++                                env=herdr_call_env(client["config_home"]))
++        record = json.loads(result.stdout) if result.returncode == 0 else None
++        pane = record["result"]["snapshot"]["focused_pane_id"]
++    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
++        return None
++    return pane if isinstance(pane, str) and pane else None
++
++
++def pane_process_command(session: str, pane: str, executable: str = "herdr") -> list[str]:
++    return [executable, "--session", session, "pane", "process-info", "--pane", pane]
++
++
++def remember_herdr_pane(command: list[str], source: str, client: HerdrClient | None = None,
++                       multiple_clients: bool = False) -> list[str]:
++    global proven_herdr_pane_id, herdr_pane_source, herdr_multiple_clients, herdr_pane_env
++    proven_herdr_pane_id = command[-1]
++    herdr_pane_source = source
++    herdr_multiple_clients = multiple_clients
++    herdr_pane_env = herdr_call_env(client["config_home"]) if client else None
++    return command
++
++
++def herdr_pane_command(window):
++    """process-info for a client-specific pane, or its local server's best effort."""
++    global proven_herdr_pane_id, herdr_pane_source, herdr_multiple_clients, herdr_pane_env
++    proven_herdr_pane_id = ""
++    herdr_pane_source = "unavailable"
++    herdr_multiple_clients = False
++    herdr_pane_env = None
++    pid = (window or {}).get("pid") or 0
++    address = (window or {}).get("address") or ""
++    if not isinstance(pid, int) or pid <= 0 or not address:
++        return None
++    client = herdr_client_in_window(pid)
++    helper = os.environ.get("HERDR_DESKTOP_PANE") or str(HOME / ".local/bin/herdr-desktop-pane")
++    try:
++        out = subprocess.run([helper, "--terminal-pid", str(pid), "--window", address],
++                             capture_output=True, text=True, timeout=2, check=False)
++        proof = json.loads(out.stdout) if out.returncode == 0 else None
++    except (OSError, subprocess.TimeoutExpired, ValueError):
++        proof = None
++    if isinstance(proof, dict):
++        session, pane = proof.get("session"), proof.get("pane_id")
++        if isinstance(session, str) and isinstance(pane, str) and session and pane:
++            executable = client.get("executable", "herdr") if client else "herdr"
++            return remember_herdr_pane(pane_process_command(session, pane, executable), "exact", client)
++    if client is None:
++        return None
++    pane = herdr_observer_pane(client)
++    if pane:
++        return remember_herdr_pane(pane_process_command(client["session"], pane, client.get("executable", "herdr")), "exact", client)
++    if herdr_supports_client_get(client):
++        pane = herdr_client_pane(client)
++        if pane:
++            return remember_herdr_pane(pane_process_command(client["session"], pane, client.get("executable", "herdr")), "exact", client)
++    pane = session_focused_pane(client)
++    if not pane:
++        return None
++    return remember_herdr_pane(pane_process_command(client["session"], pane, client.get("executable", "herdr")), "server", client,
++                               herdr_client_connection_count(client) > 1)
++
++
++def multiplexed_program(name, window=None):
++    """Program running in the focused pane of a multiplexer, or "" for a prompt."""
++    command = herdr_pane_command(window) if name == "herdr" else MULTIPLEXERS.get(name)
++    if not command:
++        return ""
++    try:
++        options = {"capture_output": True, "text": True, "timeout": 5}
++        if name == "herdr" and herdr_pane_env is not None:
++            options["env"] = herdr_pane_env
++        out = subprocess.run(command, **options)
++    except (OSError, subprocess.TimeoutExpired):
++        return ""
++    text = (out.stdout or "").strip()
++    if not text:
++        return ""
++    argv = [text]
++    if text.startswith("{"):
++        # Herdr can report exited descendants before the live foreground
++        # process. The process-group ID identifies the program the pane owns.
++        try:
++            info = json.loads(text)["result"]["process_info"]
++            leader = info["foreground_process_group_id"]
++            processes = info["foreground_processes"]
++        except (ValueError, KeyError, TypeError):
++            return ""
++        if not isinstance(leader, int) or not isinstance(processes, list):
++            return ""
++        leader_process = next((process for process in processes if process.get("pid") == leader), None)
++        if not leader_process:
++            return ""
++        if proc_state(leader) in ("Z", None):
++            return ""
++        argv = leader_process.get("argv") or [leader_process.get("name", "")]
++    inner = program_name([a for a in argv if a])
++    return "" if not inner or inner in SHELLS or inner in MULTIPLEXERS else inner
++
++
++def terminal_app(window, apps):
++    """The terminal emulator hosting a focused terminal window, if any."""
++    pid = window.get("pid") or 0
++    command = proc_read(pid, "comm").strip().lower() if pid else ""
++    if command not in TERMINALS:
++        return None
++    key = f"app:{command}"
++    return apps.get(key) or {"key": key, "kind": "gui", "name": command, "aliases": [command]}
++
++
++def app_chain(window, apps):
++    """Every app the focused window is showing, innermost first.
++
++    Usually one. A terminal running a multiplexer shows its focused program,
++    the multiplexer, and then the terminal emulator.
++    """
++    chain = [identify(window, apps)]
++    while len(chain) < MAX_LAYERS:
++        outer = chain[0]
++        if outer.get("kind") != "tui":
++            break
++        inner = multiplexed_program(outer.get("command") or outer.get("name", ""), window)
++        key = f"tui:{inner}" if inner else ""
++        if not key or any(app["key"] == key for app in chain):
++            break
++        chain.insert(0, apps.get(key) or {"key": key, "kind": "tui", "name": inner, "command": inner})
++    terminal = terminal_app(window, apps)
++    if terminal and not any(app["key"] == terminal["key"] for app in chain):
++        chain.append(terminal)
++    return chain
++
++
+ def identify(window, apps):
+     cls = window.get("class", "")
+     if SHELL_CLASS in (cls.lower(), window.get("initialClass", "").lower()):
+@@ -482,9 +809,14 @@ def identify(window, apps):
+     comm = proc_read(pid, "comm").strip().lower() if pid else ""
+     if comm in TERMINALS:
+         program = foreground_program(pid)
++        if program == "cheatsheet-herdr" and herdr_client_in_window(pid):
++            program = "herdr"
+         if program:
+             key = f"tui:{program}"
+             return apps.get(key) or {"key": key, "kind": "tui", "name": program, "command": program}
++        terminal = terminal_app(window, apps)
++        if terminal:
++            return terminal
+
+     candidates = [cls.lower(), window.get("initialClass", "").lower(), comm]
+     for candidate in filter(None, candidates):
+@@ -749,17 +1081,19 @@ TRAILING_CR = re.compile(r"<(?:cr|enter|return)>\s*$", re.I)
+ SECTION_PAIR = re.compile(r"^[\"\']?([A-Za-z][A-Za-z0-9_\-]{0,40})[\"\']?\s*[:=]\s*"
+                           r"[\"\']?([^\"\'\s]{1,24})[\"\']?\s*,?$")
+
+-
+-def config_candidates(command):
++def config_candidates(command: str) -> list[Path]:
+     """Config files for a terminal program that are safe to open and look at."""
+     config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+-    candidates = []
++    candidates: list[Path] = []
+     directory = config_home / command
+-    if directory.is_dir():
++    if command == "herdr":
++        # Herdr stores release notes and session state beside its keybinding config.
++        candidates.append(directory / "config.toml")
++    elif directory.is_dir():
+         candidates += sorted(p for p in directory.rglob("*") if p.is_file())
+     candidates += [config_home / f"{command}.toml", config_home / f"{command}.conf", HOME / f".{command}rc",
+                    HOME / f".{command}.conf"]
+-    found = []
++    found: list[Path] = []
+     for path in candidates:
+         if len(found) >= MAX_BINDING_FILES:
+             break
+@@ -1228,25 +1562,44 @@ def emit(value):
+ # ---- commands --------------------------------------------------------------------
+
+
+-def cmd_current(args):
+-    window = active_window()
+-    if not window:
+-        emit({"app": None, "status": "none", "sections": [], "hyprland": hyprland_bindings()})
+-        return
+-    apps = load_apps()
+-    app = identify(window, apps)
++def resolve(app, window, apps, config):
++    """One layer's shortcuts, starting a background lookup when there are none."""
+     if app["key"] not in apps:
+         app = remember(app, window)
+     if app["key"] in NATIVE and native_stale(app["key"]):
+         refresh_native(app["key"])
+     payload = payload_for(app)
+     if payload["status"] == "missing" or (payload["status"] != "pending" and app["key"] not in NATIVE
+-                                          and needs_lookup(app["key"], load_config(), app)):
++                                          and needs_lookup(app["key"], config, app)):
+         start_background_lookup(app["key"])
+         payload["status"] = "pending"
+         payload["sections"] = []
++    return payload
++
++
++def cmd_current(args):
++    global proven_herdr_pane_id, herdr_pane_source, herdr_multiple_clients, herdr_pane_env
++    proven_herdr_pane_id = herdr_pane_source = ""
++    herdr_multiple_clients = False
++    herdr_pane_env = None
++    window = active_window()
++    if not window:
++        emit({"app": None, "status": "none", "sections": [], "layers": [], "hyprland": hyprland_bindings()})
++        return
++    apps, config = load_apps(), load_config()
++    layers = [resolve(app, window, apps, config) for app in app_chain(window, apps)]
++    # The innermost app is still the top-level answer, so a reader that knows
++    # nothing about layers gets the program the user is actually looking at.
++    payload = dict(layers[0])
++    payload["layers"] = layers
+     payload["window"] = {"class": window.get("class", ""), "title": window.get("title", "")}
+     payload["hyprland"] = hyprland_bindings()
++    if proven_herdr_pane_id:
++        payload["paneId"] = proven_herdr_pane_id
++    if herdr_pane_source:
++        payload["paneSource"] = herdr_pane_source
++    if herdr_multiple_clients:
++        payload["multipleHerdrClients"] = True
+     emit(payload)
+
+
+diff --git a/tests/test_herdr_selection.py b/tests/test_herdr_selection.py
+new file mode 100644
+index 0000000..6cbf159
+--- /dev/null
++++ b/tests/test_herdr_selection.py
+@@ -0,0 +1,44 @@
++from __future__ import annotations
++
++from subprocess import CompletedProcess
++from unittest import TestCase
++from unittest.mock import patch
++
++import shortcuts
++
++
++class HerdrSelectionTest(TestCase):
++    def test_server_fallback_marks_multiple_clients(self) -> None:
++        client = {"pid": 7, "session": "work", "start": "100", "config_home": "/config", "observer": False}
++        with (
++            patch.object(shortcuts.subprocess, "run", side_effect=FileNotFoundError("helper")),
++            patch.object(shortcuts, "herdr_client_in_window", return_value=client),
++            patch.object(shortcuts, "herdr_observer_pane", return_value=None),
++            patch.object(shortcuts, "herdr_supports_client_get", return_value=False),
++            patch.object(shortcuts, "session_focused_pane", return_value="w3:p1"),
++            patch.object(shortcuts, "herdr_client_connection_count", return_value=2),
++        ):
++            command = shortcuts.herdr_pane_command({"pid": 42, "address": "0xwin"})
++        self.assertEqual(command, ["herdr", "--session", "work", "pane", "process-info", "--pane", "w3:p1"])
++        self.assertEqual(shortcuts.herdr_pane_source, "server")
++        self.assertTrue(shortcuts.herdr_multiple_clients)
++
++    def test_observer_pane_is_exact(self) -> None:
++        client = {"pid": 7, "session": "work", "start": "100", "config_home": "/config", "observer": True}
++        with (
++            patch.object(shortcuts.subprocess, "run", side_effect=FileNotFoundError("helper")),
++            patch.object(shortcuts, "herdr_client_in_window", return_value=client),
++            patch.object(shortcuts, "herdr_observer_pane", return_value="w3:p1"),
++        ):
++            command = shortcuts.herdr_pane_command({"pid": 42, "address": "0xwin"})
++        self.assertEqual(command, ["herdr", "--session", "work", "pane", "process-info", "--pane", "w3:p1"])
++        self.assertEqual(shortcuts.herdr_pane_source, "exact")
++
++    def test_connection_count_accepts_spaces_and_rejects_a_suffix(self) -> None:
++        client = {"pid": 7, "session": "work", "start": "100", "config_home": "/config space", "observer": False}
++        socket = "/config space/herdr/sessions/work/herdr-client.sock"
++        output = "\n".join((f"u_str 0 0 {socket} 101 * 102",
++                            "u_str 0 0 /config space/herdr/sessions/work/herdr-client.sock-old 103 * 104",
++                            f"u_str ESTAB 0 0 {socket} 105 * 106"))
++        with patch.object(shortcuts.subprocess, "run", return_value=CompletedProcess([], 0, output)):
++            self.assertEqual(shortcuts.herdr_client_connection_count(client), 2)

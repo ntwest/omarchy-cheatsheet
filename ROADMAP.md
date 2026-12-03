@@ -8,7 +8,7 @@ last_verified: 2026-12-01
 
 ## Goal
 
-Make “Window gaps” easy to find on the bottom Desktop sheet. Next, check where the row lands. The [November 25 handoff](docs/handoff/2026-11-25-160512-bottom-cheat-sheet-columns.md) reports it on page one with a sheet width of 1880 pixels and a row height of 18 pixels. It also records that nobody inspected the live panel.
+Make “Window gaps” easy to find on the bottom Desktop sheet. Next, check where the row lands. The [November 25 handoff](docs/_archive/handoff/2026-11-25-160512-bottom-cheat-sheet-columns.md) reports it on page one with a sheet width of 1880 pixels and a row height of 18 pixels. It also records that nobody inspected the live panel.
 
 ## Architecture
 

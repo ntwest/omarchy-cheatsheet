@@ -1,0 +1,512 @@
+#!/usr/bin/env python3
+"""Launch a local Herdr client and retain the pane it displays.
+
+The stock Herdr client protocol sends a client-specific shell snapshot.  This
+wrapper relays that protocol socket and retains only its focused pane ID.  It
+never records terminal content or client input.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import select
+import signal
+import socket
+import stat
+import subprocess
+import sys
+import tempfile
+import threading
+import uuid
+from pathlib import Path
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from typing import NoReturn, TypeGuard
+
+MAX_FRAME_BYTES = 4 * 1024 * 1024
+SNAPSHOT_KIND = "shell.snapshot.v1"
+ENDPOINT_CONTROL_TAG = 20
+ENDPOINT_REQUEST_TAG = 15
+POLL_SECONDS = 0.1
+
+
+def runtime_directory() -> Path:
+    """Return the private directory used for live observer records."""
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    if runtime:
+        base = Path(runtime)
+    else:
+        base = Path(f"/run/user/{os.getuid()}")
+    directory = base / "omarchy-cheatsheet" / "herdr-observer"
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    directory.chmod(0o700)
+    return directory
+
+
+def proc_start_time(pid: int) -> str | None:
+    """Read Linux start ticks, handling spaces and parentheses in comm."""
+    try:
+        value = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    _, separator, fields = value.rpartition(") ")
+    if not separator:
+        return None
+    values = fields.split()
+    return values[19] if len(values) > 19 and values[19].isdigit() else None
+
+
+def client_socket_path() -> Path | None:
+    """Return stock Herdr's default client socket when it is interceptable."""
+    if os.environ.get("HERDR_SOCKET_PATH") or os.environ.get(
+        "HERDR_CLIENT_SOCKET_PATH"
+    ):
+        return None
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
+    session = os.environ.get("HERDR_SESSION")
+    if session and session != "default":
+        return config_home / "herdr" / "sessions" / session / "herdr-client.sock"
+    return config_home / "herdr" / "herdr-client.sock"
+
+
+def unsupported_arguments(arguments: Sequence[str]) -> bool:
+    """Only observe the bare local TUI launch the setup command installs."""
+    return bool(arguments)
+
+
+def decode_varint(value: bytes, offset: int) -> tuple[int, int] | None:
+    """Decode bincode's standard unsigned integer encoding."""
+    if offset >= len(value):
+        return None
+    marker = value[offset]
+    offset += 1
+    widths = {251: 2, 252: 4, 253: 8, 254: 16}
+    width = widths.get(marker)
+    if width is None:
+        return marker, offset
+    end = offset + width
+    if end > len(value):
+        return None
+    return int.from_bytes(value[offset:end], "little"), end
+
+
+def decode_string(value: bytes, offset: int) -> tuple[str, int] | None:
+    """Decode one bincode UTF-8 string."""
+    length = decode_varint(value, offset)
+    if length is None:
+        return None
+    size, start = length
+    end = start + size
+    if end > len(value):
+        return None
+    try:
+        return value[start:end].decode("utf-8"), end
+    except UnicodeDecodeError:
+        return None
+
+
+def is_json_object(value: object) -> TypeGuard[dict[str, object]]:
+    # JSON object keys are strings. Values are narrowed at each use.
+    return isinstance(value, dict)
+
+
+def snapshot_pane(payload: bytes) -> tuple[bool, str | None]:
+    """Return whether this is a snapshot and its focused pane, if any."""
+    tag = decode_varint(payload, 0)
+    if tag is None or tag[0] != ENDPOINT_CONTROL_TAG:
+        return False, None
+    kind = decode_string(payload, tag[1])
+    if kind is None or kind[0] != SNAPSHOT_KIND:
+        return False, None
+    data = decode_string(payload, kind[1])
+    if data is None:
+        return False, None
+    try:
+        snapshot = cast(object, json.loads(data[0]))
+    except json.JSONDecodeError:
+        return False, None
+    if not is_json_object(snapshot):
+        return False, None
+    pane = snapshot.get("focused_pane_id")
+    return True, pane if isinstance(pane, str) and pane else None
+
+
+class SnapshotStream:
+    """Extract shell snapshots from a length-prefixed server byte stream."""
+
+    def __init__(self) -> None:
+        self.buffer: bytearray = bytearray()
+
+    def feed(self, value: bytes) -> list[str | None]:
+        """Add bytes and return each complete snapshot's focused pane ID."""
+        self.buffer.extend(value)
+        panes: list[str | None] = []
+        while len(self.buffer) >= 4:
+            length = int.from_bytes(self.buffer[:4], "little")
+            if length > MAX_FRAME_BYTES:
+                self.buffer.clear()
+                return panes
+            end = 4 + length
+            if len(self.buffer) < end:
+                return panes
+            is_snapshot, pane = snapshot_pane(bytes(self.buffer[4:end]))
+            del self.buffer[:end]
+            if is_snapshot:
+                panes.append(pane)
+        return panes
+
+
+def surface_interest(payload: bytes) -> bool | None:
+    """Return a local surface activation change from a client request frame."""
+    tag = decode_varint(payload, 0)
+    if tag is None or tag[0] != ENDPOINT_REQUEST_TAG:
+        return None
+    boot_id = decode_string(payload, tag[1])
+    if boot_id is None:
+        return None
+    request = decode_string(payload, boot_id[1])
+    if request is None:
+        return None
+    try:
+        value = cast(object, json.loads(request[0]))
+    except json.JSONDecodeError:
+        return None
+    if not is_json_object(value) or value.get("method") != "client_shell.surface.set":
+        return None
+    params = value.get("params")
+    if not is_json_object(params):
+        return None
+    active = params.get("active")
+    return active if isinstance(active, bool) else None
+
+
+class SurfaceInterestStream:
+    """Extract local surface activation changes from a client byte stream."""
+
+    def __init__(self) -> None:
+        self.buffer: bytearray = bytearray()
+
+    def feed(self, value: bytes) -> list[bool]:
+        """Add bytes and return completed local surface activation changes."""
+        self.buffer.extend(value)
+        states: list[bool] = []
+        while len(self.buffer) >= 4:
+            length = int.from_bytes(self.buffer[:4], "little")
+            if length > MAX_FRAME_BYTES:
+                self.buffer.clear()
+                return states
+            end = 4 + length
+            if len(self.buffer) < end:
+                return states
+            state = surface_interest(bytes(self.buffer[4:end]))
+            del self.buffer[:end]
+            if state is not None:
+                states.append(state)
+        return states
+
+
+def write_record(path: Path, *, pid: int, start_time: str, pane_id: str) -> None:
+    """Replace a private observer record atomically."""
+    payload = json.dumps(
+        {"pid": pid, "start_time": start_time, "pane_id": pane_id},
+        separators=(",", ":"),
+    )
+    descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            _ = stream.write(payload)
+            stream.flush()
+            os.fchmod(stream.fileno(), stat.S_IRUSR | stat.S_IWUSR)
+        _ = Path(temporary).replace(path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def pane_for_process(pid: int, start_time: str) -> str | None:
+    """Return an exact observed pane for a still-running client process."""
+    if proc_start_time(pid) != start_time:
+        return None
+    path = runtime_directory() / f"{pid}-{start_time}.json"
+    try:
+        payload = cast(object, json.loads(path.read_text(encoding="utf-8")))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not is_json_object(payload):
+        return None
+    pane = payload.get("pane_id")
+    recorded_pid = payload.get("pid")
+    recorded_start = payload.get("start_time")
+    if (
+        recorded_pid != pid
+        or recorded_start != start_time
+        or not isinstance(pane, str)
+        or not pane
+    ):
+        return None
+    return pane
+
+
+def bind_proxy(directory: Path) -> tuple[socket.socket, Path]:
+    """Bind one owner-only Unix socket for the child client's connection."""
+    path = directory / f"proxy-{uuid.uuid4().hex}.sock"
+    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    listener.bind(str(path))
+    path.chmod(0o600)
+    listener.listen(1)
+    listener.setblocking(False)
+    return listener, path
+
+
+def connect(path: Path) -> socket.socket | None:
+    """Open one short-timeout connection to a Unix socket."""
+    connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    connection.settimeout(POLL_SECONDS)
+    try:
+        connection.connect(str(path))
+    except OSError:
+        connection.close()
+        return None
+    return connection
+
+
+def relay_direction(
+    source: socket.socket,
+    destination: socket.socket,
+    *,
+    observe: bool,
+    record_path: Path,
+    child: subprocess.Popen[bytes],
+    start_time: str,
+    stopping: threading.Event,
+    local_surface_active: threading.Event,
+    record_lock: threading.Lock,
+) -> None:
+    """Pump a stream direction and retain only snapshots sent to the client."""
+    snapshots = SnapshotStream()
+    surface_interest_stream = SurfaceInterestStream()
+    observed_snapshot = False
+
+    def send_all(value: bytes) -> bool:
+        remaining = memoryview(value)
+        while remaining and not stopping.is_set():
+            try:
+                sent = destination.send(remaining)
+            except BlockingIOError:
+                _ = select.select([], [destination], [], POLL_SECONDS)
+                continue
+            except OSError:
+                return False
+            if sent == 0:
+                return False
+            remaining = remaining[sent:]
+        return not remaining
+
+    source.setblocking(False)
+    destination.setblocking(False)
+    try:
+        while not stopping.is_set():
+            readable, _, _ = select.select([source], [], [], POLL_SECONDS)
+            if not readable:
+                continue
+            try:
+                data = source.recv(65536)
+            except BlockingIOError:
+                continue
+            except OSError:
+                break
+            if not data:
+                try:
+                    destination.shutdown(socket.SHUT_WR)
+                except OSError:
+                    pass
+                break
+            if observe:
+                for pane in snapshots.feed(data):
+                    observed_snapshot = True
+                    with record_lock:
+                        if pane is None or not local_surface_active.is_set():
+                            record_path.unlink(missing_ok=True)
+                        else:
+                            write_record(
+                                record_path,
+                                pid=child.pid,
+                                start_time=start_time,
+                                pane_id=pane,
+                            )
+            else:
+                for active in surface_interest_stream.feed(data):
+                    with record_lock:
+                        if active:
+                            local_surface_active.set()
+                        else:
+                            local_surface_active.clear()
+                            record_path.unlink(missing_ok=True)
+            if not send_all(data):
+                break
+    finally:
+        if observe and observed_snapshot:
+            record_path.unlink(missing_ok=True)
+
+
+def relay_connection(
+    client: socket.socket,
+    server: socket.socket,
+    *,
+    record_path: Path,
+    child: subprocess.Popen[bytes],
+    start_time: str,
+    stopping: threading.Event,
+    local_surface_active: threading.Event,
+    record_lock: threading.Lock,
+) -> None:
+    """Relay a client connection without retaining its input or screen content."""
+    upstream = threading.Thread(
+        target=relay_direction,
+        args=(client, server),
+        kwargs={
+            "observe": False,
+            "record_path": record_path,
+            "child": child,
+            "start_time": start_time,
+            "stopping": stopping,
+            "local_surface_active": local_surface_active,
+            "record_lock": record_lock,
+        },
+        daemon=True,
+    )
+    downstream = threading.Thread(
+        target=relay_direction,
+        args=(server, client),
+        kwargs={
+            "observe": True,
+            "record_path": record_path,
+            "child": child,
+            "start_time": start_time,
+            "stopping": stopping,
+            "local_surface_active": local_surface_active,
+            "record_lock": record_lock,
+        },
+        daemon=True,
+    )
+    upstream.start()
+    downstream.start()
+    upstream.join()
+    downstream.join()
+    client.close()
+    server.close()
+
+
+def upstream_available(path: Path) -> bool:
+    """Check whether a stock client socket is available before interception."""
+    connection = connect(path)
+    if connection is None:
+        return False
+    connection.close()
+    return True
+
+
+def exec_passthrough(binary: str, arguments: Sequence[str]) -> NoReturn:
+    """Replace the wrapper with an ordinary Herdr launch."""
+    os.execvpe(binary, [binary, *arguments], os.environ)
+
+
+def launch(arguments: Sequence[str]) -> int:
+    """Start Herdr under a client-socket relay when stock selection permits it."""
+    binary = os.environ.get("CHEATSHEET_HERDR_BIN", "herdr")
+    upstream_path = client_socket_path()
+    if (
+        unsupported_arguments(arguments)
+        or upstream_path is None
+        or not upstream_available(upstream_path)
+    ):
+        exec_passthrough(binary, arguments)
+    try:
+        directory = runtime_directory()
+        listener, proxy_path = bind_proxy(directory)
+    except OSError:
+        exec_passthrough(binary, arguments)
+    environment = os.environ.copy()
+    environment["HERDR_CLIENT_SOCKET_PATH"] = str(proxy_path)
+    try:
+        child = subprocess.Popen[bytes]([binary, *arguments], env=environment)
+    except OSError:
+        listener.close()
+        proxy_path.unlink(missing_ok=True)
+        exec_passthrough(binary, arguments)
+    start_time = proc_start_time(child.pid)
+    if start_time is None:
+        child.terminate()
+        return child.wait()
+    record_path = directory / f"{child.pid}-{start_time}.json"
+    try:
+        stopping = threading.Event()
+        local_surface_active = threading.Event()
+        local_surface_active.set()
+        record_lock = threading.Lock()
+        workers: list[threading.Thread] = []
+        listener.settimeout(POLL_SECONDS)
+        while child.poll() is None:
+            try:
+                client = listener.accept()[0]
+            except TimeoutError:
+                workers = [worker for worker in workers if worker.is_alive()]
+                continue
+            server = connect(upstream_path)
+            if server is None:
+                client.close()
+                continue
+            worker = threading.Thread(
+                target=relay_connection,
+                args=(client, server),
+                kwargs={
+                    "record_path": record_path,
+                    "child": child,
+                    "start_time": start_time,
+                    "stopping": stopping,
+                    "local_surface_active": local_surface_active,
+                    "record_lock": record_lock,
+                },
+                daemon=True,
+            )
+            worker.start()
+            workers.append(worker)
+        with record_lock:
+            local_surface_active.clear()
+            record_path.unlink(missing_ok=True)
+        stopping.set()
+        for worker in workers:
+            worker.join(timeout=POLL_SECONDS * 4)
+        return child.wait()
+    finally:
+        listener.close()
+        proxy_path.unlink(missing_ok=True)
+        record_path.unlink(missing_ok=True)
+
+
+def main(arguments: Sequence[str]) -> int:
+    """Run the observer query or pass the full command through to Herdr."""
+    if not arguments or arguments[0] not in {"--pane-for-pid", "--start-ticks"}:
+        return launch(arguments)
+    if (
+        len(arguments) != 4
+        or arguments[0] != "--pane-for-pid"
+        or arguments[2] != "--start-ticks"
+    ):
+        return 2
+    if not arguments[1].isdecimal() or not arguments[3].isdecimal():
+        return 2
+    pane = pane_for_process(int(arguments[1]), arguments[3])
+    if pane is None:
+        return 1
+    print(json.dumps({"pane_id": pane}, separators=(",", ":")))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        raise SystemExit(signal.SIGINT)

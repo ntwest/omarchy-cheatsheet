@@ -40,6 +40,8 @@ Herdr is optional. If its socket is present, focus changes inside Herdr schedule
 
 The JSON files in `shortcuts/` ship with this repo and are not what the panel reads.
 
+Stock Herdr can supply the server’s focused pane. When several TUI clients share that server, the sheet offers a link to [Seeing the wrong Herdr pane?](docs/herdr-pane.md). The guide includes an optional launcher for per-window selection.
+
 ## Install
 
 Install the helper first, then this plugin, then add key bindings.
@@ -50,6 +52,14 @@ omarchy plugin add https://github.com/ntwest/omarchy-cheatsheet.git --enable
 ```
 
 Without the helper, the sheet says it could not start the shortcut helper and asks whether funcoder.app-shortcuts is installed. Upstream's helper reports one app for the focused window, so the sheet shows one app tab beside Desktop, Window, Apps, and System.
+
+For Herdr pane detection with the upstream helper, run the following once after installation. This enables the server fallback. The [Herdr guide](docs/herdr-pane.md) covers the optional per-window launcher.
+
+```sh
+"${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/ntw.cheatsheet/install.sh" --enable-herdr-helper
+```
+
+The optional launcher finds `herdr` on your command path. If you keep multiple builds, you can select the packaged binary for a window with `foot -e env CHEATSHEET_HERDR_BIN=/usr/bin/herdr "$HOME/.local/bin/cheatsheet-herdr"`.
 
 A plugin cannot add Hyprland bindings, so add them to `~/.config/hypr/bindings.lua`. Only the first line is needed. The rest match the key hints in the sheet:
 

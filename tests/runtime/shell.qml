@@ -170,6 +170,48 @@ ShellRoot {
       until(function() { return calls("current") === before + 2 && !root.service.loading; }, "one queued request completed");
       eq(calls("current"), before + 2, "queue coalesced");
     }
+    function test_proven_pane_skips_the_server_focus() {
+      var paneBefore = calls("pane");
+      var body = data();
+      body.paneId = "pane-proven";
+      writePlan({ output: JSON.stringify(body) });
+      refresh();
+      eq(calls("pane"), paneBefore, "proven pane skips the server snapshot");
+      eq(sheet.displayedPaneId, "pane-proven", "sheet uses the helper's pane");
+    }
+    function test_unavailable_pane_skips_the_default_server() {
+      var before = calls("pane");
+      var body = data();
+      body.paneSource = "unavailable";
+      writePlan({ output: JSON.stringify(body) });
+      refresh();
+      eq(calls("pane"), before, "unknown session does not query the default server");
+      eq(root.service.snapshot.window, null, "unavailable pane has no tab-memory context");
+    }
+    function test_herdr_pane_help_data() {
+      return [
+        { tag: "server-multiple", source: "server", multiple: true, shown: true },
+        { tag: "server-single", source: "server", multiple: false, shown: false },
+        { tag: "server-unknown", source: "server", shown: false },
+        { tag: "exact-multiple", source: "client", multiple: true, shown: false },
+        { tag: "legacy", shown: false }
+      ];
+    }
+    function test_herdr_pane_help(row) {
+      var body = data();
+      body.paneId = "w2:p1";
+      body.paneSource = row.source;
+      body.multipleHerdrClients = row.multiple;
+      writePlan({ output: JSON.stringify(body) });
+      refresh();
+      var link = findChild(sheet, "herdrPaneHelp");
+      eq(link.visible, row.shown, "show the manual only for ambiguous server focus");
+      if (row.shown) {
+        expect(link.text.indexOf("/blob/master/docs/herdr-pane.md") >= 0, "opens the GitHub manual");
+        windows.activeToplevel = windowB;
+        expect(!link.visible, "hide the stale window's link immediately");
+      }
+    }
     function test_pane_query_serializes_refresh() {
       writePlan({}, { delayMs: 400 });
       var paneBefore = calls("pane");

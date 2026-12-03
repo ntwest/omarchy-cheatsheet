@@ -6,8 +6,45 @@ config=${XDG_CONFIG_HOME:-$HOME/.config}
 target=$config/omarchy/plugins/ntw.cheatsheet
 helper=$config/omarchy/plugins/funcoder.app-shortcuts/shortcuts.py
 if [[ ${1:-} == --help ]]; then
-  echo 'Usage: ./install.sh [--check]'
+  echo 'Usage: ./install.sh [--check | --enable-herdr-helper | --install-herdr-launcher | --remove-herdr-launcher]'
   echo 'Requires funcoder.app-shortcuts and an existing ntw.cheatsheet shell registration.'
+  exit 0
+fi
+if [[ $# == 1 && $1 == --enable-herdr-helper ]]; then
+  patch=$repo/integration/funcoder-herdr.patch
+  [[ -f $helper && -f $patch ]] || { echo 'Missing shortcut helper or Herdr patch' >&2; exit 1; }
+  helper_dir=$(dirname -- "$helper")
+  if git -C "$helper_dir" apply --reverse --check "$patch" 2>/dev/null; then
+    echo 'Herdr support is already installed in the shortcut helper.'
+  else
+    git -C "$helper_dir" apply --check "$patch" || {
+      echo 'Herdr patch does not match this helper version. See docs/herdr-pane.md.' >&2
+      exit 1
+    }
+    git -C "$helper_dir" apply "$patch"
+    echo 'Enabled Herdr support in the shortcut helper.'
+  fi
+  exit 0
+fi
+if [[ $# == 1 && ( $1 == --install-herdr-launcher || $1 == --remove-herdr-launcher ) ]]; then
+  launcher=$repo/scripts/cheatsheet-herdr
+  link=$HOME/.local/bin/cheatsheet-herdr
+  if [[ -L $link && $(readlink -f -- "$link") == "$(realpath -- "$launcher")" ]]; then
+    if [[ $1 == --remove-herdr-launcher ]]; then
+      rm -- "$link"
+      echo "Removed $link"
+    else
+      echo "Already installed: $link"
+    fi
+  elif [[ -e $link || -L $link ]]; then
+    echo "Another file already uses $link" >&2
+    exit 1
+  elif [[ $1 == --install-herdr-launcher ]]; then
+    [[ -x $launcher ]] || { echo "Missing executable: $launcher" >&2; exit 1; }
+    mkdir -p -- "$(dirname -- "$link")"
+    ln -sT -- "$launcher" "$link"
+    echo "Installed $link. Use it in the terminal command that launches Herdr."
+  fi
   exit 0
 fi
 [[ $# == 0 || ( $# == 1 && $1 == --check ) ]] || { echo 'Invalid arguments' >&2; exit 2; }

@@ -78,11 +78,14 @@ Item {
     var hasHerdr = entries.some(function(entry) {
       return entry && entry.app && entry.app.key === "tui:herdr";
     });
-    if (hasHerdr) {
+    // New helpers resolve the pane in the window's session and report how.
+    // Keep the snapshot lookup for older helpers without that information.
+    var paneId = String(data.paneId || "");
+    if (hasHerdr && paneId === "" && !data.paneSource) {
       pendingCurrent = raw;
       paneRequest.start(["herdr", "api", "snapshot"]);
     } else {
-      publishCurrent(raw, requestWindow, "");
+      publishCurrent(raw, hasHerdr && !paneId ? null : requestWindow, paneId);
     }
   }
 
