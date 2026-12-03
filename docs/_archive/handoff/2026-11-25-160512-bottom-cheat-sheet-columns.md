@@ -1,19 +1,21 @@
 ---
-kind: handoff
-status: "active"
-created: "2026-11-25"
+kind: archive
+status: retired
 created_at: "2026-11-25T16:05:12Z"
-owner: agent:grok
-branch: master
-scope: bottom-cheat-sheet
-worktree: /mnt/work/projects/omarchy-cheatsheet
+owner: "agent:grok"
+branch: "master"
+scope: "bottom-cheat-sheet"
+worktree: "/mnt/work/projects/omarchy-cheatsheet"
 base_commit: "523355a6d9dfa899d067f626e7ecee25685461a5"
-supersedes: ""
-handoff_reason: user_requested
-host: grok
+handoff_reason: "user_requested"
+host: "grok"
+created: "2026-11-25"
+last_verified: "2026-12-03"
 ---
 
 # Bottom cheat sheet columns
+
+> **Retired — superseded by `docs/handoff/2026-12-03-125128-plugin-search-and-upstream-helper.md`.**
 
 ## Goal
 
