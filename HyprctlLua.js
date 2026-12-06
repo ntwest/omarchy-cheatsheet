@@ -17,7 +17,7 @@ function luaString(value) {
 }
 
 function pollExpression(sourcePath) {
-  return "(hl._ntwCheatSheetHeld and hl._ntwCheatSheetHeld.holdDelayMs " +
+  return "(hl._ntwCheatSheetHeld and hl._ntwCheatSheetHeld.pushEvents " +
     "and hl._ntwCheatSheetHeld or dofile(" + luaString(sourcePath) + ")).poll()";
 }
 

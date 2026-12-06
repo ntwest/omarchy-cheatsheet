@@ -1,6 +1,7 @@
 local keyboard
 local elapsed = 0
 local timers = {}
+local events = {}
 
 hl = {
   on = function(event, callback)
@@ -10,6 +11,15 @@ hl = {
   timer = function(callback, options)
     assert(options.type == "oneshot")
     timers[#timers + 1] = { callback = callback, due = elapsed + options.timeout }
+  end,
+  dsp = {
+    event = function(payload)
+      return { kind = "event", payload = payload }
+    end,
+  },
+  dispatch = function(dispatcher)
+    assert(dispatcher.kind == "event")
+    events[#events + 1] = dispatcher.payload
   end,
 }
 
@@ -24,22 +34,29 @@ local function advance(ms)
 end
 
 local held = dofile("HeldKeys.lua")
+assert(held.pushEvents == true)
 assert(held.poll() == "held:")
+assert(#events == 0, "initial poll emits no redundant event")
 keyboard(74, 0, 1)
 advance(50)
 assert(held.poll() == "held:", "a short press stays dark")
+assert(#events == 0, "a short press emits no event")
 keyboard(74, 0, 0)
 keyboard(74, 0, 1)
 advance(100)
 assert(held.poll() == "held:", "a second press starts its own delay")
 advance(50)
 assert(held.poll() == "held:74", "holding for 150 ms highlights")
+assert(#events == 1 and events[1] == "ntw.cheatsheet:held:74", "holding for 150 ms pushes held event")
 keyboard(74, 0, 0)
+assert(#events == 2 and events[2] == "ntw.cheatsheet:held:", "releasing pushes empty held event")
 assert(held.poll() == "held:", "a release clears the highlight")
 keyboard(74, 0, 1)
 advance(150)
+assert(#events == 3 and events[3] == "ntw.cheatsheet:held:74", "a later sustained hold also pushes")
 assert(held.poll() == "held:74", "a later sustained hold also highlights")
 held.stop()
+assert(#events == 4 and events[4] == "ntw.cheatsheet:held:", "stopping clears and pushes empty held event")
 advance(150)
 assert(held.poll() == "held:", "stopping clears held keys")
 keyboard(74, 0, 1)
@@ -47,4 +64,5 @@ held.stop()
 held.poll()
 advance(150)
 assert(held.poll() == "held:", "stopping also cancels pending presses")
-print("Held key delay checks passed")
+assert(#events == 4, "stopping while empty emits no duplicate event")
+print("Held key delay and push event checks passed")

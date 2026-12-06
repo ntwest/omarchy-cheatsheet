@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import "HyprctlLua.js" as HyprctlLua
 
@@ -85,9 +86,22 @@ Item {
     query();
   }
 
+  Connections {
+    target: Hyprland
+    enabled: root.listening && !root.pausedForLock && !root.backedOff
+    function onRawEvent(event) {
+      if (event.name !== "custom")
+        return;
+      var prefix = "ntw.cheatsheet:held:";
+      if (event.data.indexOf(prefix) !== 0)
+        return;
+      root.showCodes(event.data.slice(prefix.length));
+    }
+  }
+
   Timer {
-    id: pollTimer
-    interval: root.pausedForLock ? 500 : 50
+    id: heartbeatTimer
+    interval: root.pausedForLock ? 1000 : 5000
     running: root.listening && !root.backedOff
     repeat: true
     onTriggered: root.query()

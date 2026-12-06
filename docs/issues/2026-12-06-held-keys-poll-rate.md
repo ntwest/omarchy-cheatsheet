@@ -1,5 +1,5 @@
 ---
-Status: active
+Status: resolved
 Owner: ntw
 Created: 2026-12-06
 Last verified: 2026-12-06
@@ -12,10 +12,10 @@ Level: I2
 ## Agent Index
 
 - **Kind:** issue
-- **Status:** active
+- **Status:** resolved
 - **Level:** I2
 - **Last verified:** 2026-12-06
-- **Resolution:** Open
+- **Resolution:** Fixed — switched to Hyprland custom event push (`hl.dispatch(hl.dsp.event(...))` + `Quickshell.Hyprland.rawEvent`) with a 5 s lease/lock heartbeat.
 - **Severity:** Low — wasted work, and it made a Hyprland crash likely
 - **Affected version:** master at 1f01173
 - **Read when:** changing `HeldKeys.qml` or `HeldKeys.lua`, or looking at
@@ -52,4 +52,13 @@ stops the misreading, but the poll rate is unchanged.
 
 ## Resolution
 
-_Open._
+Switched held-key updates from 50 ms `hyprctl` polling to push events:
+
+- `HeldKeys.lua` pushes `ntw.cheatsheet:held:<codes>` via
+  `hl.dispatch(hl.dsp.event(...))` only when the held set changes (after the
+  150 ms hold delay or on release), with a 15 s lease.
+- `HeldKeys.qml` listens to `Quickshell.Hyprland` (`Hyprland.rawEvent`) for
+  `custom>>ntw.cheatsheet:held:...` events, and uses a 5 s heartbeat (1 s while
+  locked) solely to renew the Lua lease and check lock-screen state.
+- `HyprctlLua.js` checks `hl._ntwCheatSheetHeld.pushEvents` so running Hyprland
+  sessions hot-reload the updated `HeldKeys.lua` on next open.
