@@ -94,7 +94,7 @@ Update with `omarchy plugin update ntw.cheatsheet`. The plugin folder must pass 
 
 Because `ntw.cheatsheet` reserves a tiled strip (`ExclusionMode.Auto`) so Hyprland tiles windows around it:
 
-- **Auto-hidden dock:** If `omarchy-dock` is set to `visibility: hidden` on the same edge as the cheat sheet, Hyprland pushes the dock inward above the sheet. Move the dock to another edge (`omarchy dock position left`), keep it pinned (`omarchy dock visibility always`), or cycle the cheat sheet to another edge (`Super+Ctrl+Alt+L`).
+- **Dock on the same edge:** Because `omarchy-dock` floats without an exclusive zone, Hyprland pushes it inward when `ntw.cheatsheet` is open on the same edge. Move the dock to another edge (`omarchy dock position left`), hide it (`omarchy dock visibility off`), or cycle the cheat sheet to another edge (`Super+Ctrl+Alt+L`).
 - **Notifications:** `omarchy-notifications` overlays the top-right corner, so docking the cheat sheet on `left`, `top`, or `bottom` avoids overlap.
 
 Optional `~/.config/hypr/bindings.lua` additions to toggle or move the Omarchy dock on the fly:
