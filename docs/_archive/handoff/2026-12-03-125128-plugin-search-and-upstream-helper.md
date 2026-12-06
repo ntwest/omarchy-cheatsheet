@@ -1,19 +1,22 @@
 ---
-kind: handoff
-status: "active"
-created: "2026-12-03"
+kind: archive
+status: retired
 created_at: "2026-12-03T12:51:28Z"
-owner: agent:claude
-branch: master
-scope: cheatsheet-plugin
-worktree: /mnt/work/projects/omarchy-cheatsheet
+owner: "agent:claude"
+branch: "master"
+scope: "cheatsheet-plugin"
+worktree: "/mnt/work/projects/omarchy-cheatsheet"
 base_commit: "b4105acbb9470a116b35786404b6a80512fcca24"
 supersedes: "2026-11-25-160512-bottom-cheat-sheet-columns.md"
-handoff_reason: agent_switch
-host: claude-code
+handoff_reason: "agent_switch"
+host: "claude-code"
+created: "2026-12-03"
+last_verified: "2026-12-06"
 ---
 
 # Cheat sheet plugin, search, and the upstream helper
+
+> **Retired — superseded by `docs/handoff/docs/handoff/2026-12-06-125129-marketplace-readiness-and-plugin-release.md`.**
 
 ## Goal
 
