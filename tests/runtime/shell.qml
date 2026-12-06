@@ -118,12 +118,19 @@ ShellRoot {
       root.service.windowSource = ToplevelManager;
     }
     function test_window_and_pane_memory() {
+      sheet.keepSelectedTab = false;
       apply(windowA, "pane-A"); sheet.setTab(1);
       apply(windowB, "pane-A"); eq(sheet.tab, 0, "new window fallback"); sheet.setTab(3);
       apply(windowA, "pane-B"); eq(sheet.tab, 0, "new pane fallback"); sheet.setTab(2);
       apply(windowA, "pane-A"); eq(sheet.tab, 1, "first window and pane restored");
       apply(windowA, "pane-B"); eq(sheet.tab, 2, "second pane restored");
       apply(windowB, "pane-A"); eq(sheet.tab, 3, "second window restored");
+      // With keepSelectedTab enabled, shared layers and global tabs stay selected on switch.
+      sheet.keepSelectedTab = true;
+      apply(windowA, "pane-A"); sheet.setTab(3);
+      apply(windowB, "pane-A"); eq(sheet.tab, 3, "sticky Desktop survives window switch");
+      sheet.setTab(1);
+      apply(windowA, "pane-B"); eq(sheet.tab, 1, "sticky shared layer survives pane switch");
     }
     function test_tab_identity_and_temporary_fallback() {
       sheet.setTab(1);
@@ -438,7 +445,13 @@ ShellRoot {
       var wide = buttons();
       var context = findChild(sheet, "appContext");
       expect(context !== null, "app context is shown");
-      until(function() { return context.mapToItem(tabs, 0, 0).y >= tabs.height; }, "app context sits below the tabs");
+      until(function() { return context.mapToItem(tabs, 0, 0).x >= tabs.firstRowRight && context.mapToItem(tabs, 0, 0).y < tabs.height; },
+        "horizontal app context sits to the right of the tabs");
+      sheet.horizontal = false;
+      sheet.width = 260;
+      until(function() { return context.mapToItem(tabs, 0, 0).y >= tabs.height; }, "vertical app context sits below the tabs");
+      sheet.horizontal = true;
+      sheet.width = 1200;
       var nextTab = sheet.sheetHints.find(function(hint) { return hint.nextTab === true; });
       expect(nextTab !== undefined && nextTab.keys === sheet.switchKeys, "next tab is a cheatsheet command");
       var positions = wide.map(function(item) { return [item.x, item.y, item.width].join(","); }).join(";");

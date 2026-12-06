@@ -132,19 +132,19 @@ test('horizontal height follows heightFraction by default and steps within bound
   assert.equal(height, 540);
 });
 
-test('parsePrefs and serializePrefs keep separate L/R, T/B, and keepSelectedTab preferences safely', () => {
-  assert.deepEqual(parsePrefs(''), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true });
-  assert.deepEqual(parsePrefs('not json'), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true });
-  assert.deepEqual(parsePrefs('{"railWidth":330}'), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true });
-  assert.deepEqual(parsePrefs('{"horizontalHeight":350,"keepSelectedTab":false}'),
-    { railWidth: 0, horizontalHeight: 350, keepSelectedTab: false });
-  assert.deepEqual(parsePrefs('{"railWidth":true,"horizontalHeight":false,"keepSelectedTab":"no"}'),
-    { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true });
-  const saved = serializePrefs(330, 350, false);
-  assert.deepEqual(parsePrefs(saved), { railWidth: 330, horizontalHeight: 350, keepSelectedTab: false });
+test('parsePrefs and serializePrefs keep separate L/R, T/B, keepSelectedTab, and hideXf86Keys preferences safely', () => {
+  assert.deepEqual(parsePrefs(''), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false });
+  assert.deepEqual(parsePrefs('not json'), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false });
+  assert.deepEqual(parsePrefs('{"railWidth":330}'), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false });
+  assert.deepEqual(parsePrefs('{"horizontalHeight":350,"keepSelectedTab":false,"hideXf86Keys":true}'),
+    { railWidth: 0, horizontalHeight: 350, keepSelectedTab: false, hideXf86Keys: true });
+  assert.deepEqual(parsePrefs('{"railWidth":true,"horizontalHeight":false,"keepSelectedTab":"no","hideXf86Keys":"yes"}'),
+    { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false });
+  const saved = serializePrefs(330, 350, false, true);
+  assert.deepEqual(parsePrefs(saved), { railWidth: 330, horizontalHeight: 350, keepSelectedTab: false, hideXf86Keys: true });
   const partial = serializePrefs(330, 0);
   assert.deepEqual(JSON.parse(partial), { railWidth: 330, horizontalHeight: null });
-  assert.deepEqual(parsePrefs(partial), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true });
+  assert.deepEqual(parsePrefs(partial), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false });
 });
 
 test('CheatSheet.qml shows resize hints for both vertical and horizontal edges', () => {

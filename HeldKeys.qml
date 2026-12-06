@@ -11,6 +11,9 @@ Item {
   property bool pausedForLock: false
   property int epoch: 0
   property int requestEpoch: 0
+  property int consecutiveFailures: 0
+  readonly property int maxConsecutiveFailures: 5
+  property bool backedOff: false
   readonly property string sourcePath: decodeURIComponent(String(Qt.resolvedUrl("HeldKeys.lua")).replace(/^file:\/\//, ""))
   readonly property string pollExpression: "(hl._ntwCheatSheetHeld and hl._ntwCheatSheetHeld.holdDelayMs " +
     "and hl._ntwCheatSheetHeld or dofile(" +
@@ -78,12 +81,15 @@ Item {
     epoch++;
     showCodes("");
     pausedForLock = false;
+    consecutiveFailures = 0;
+    backedOff = false;
     query();
   }
 
   Timer {
+    id: pollTimer
     interval: root.pausedForLock ? 500 : 50
-    running: root.listening
+    running: root.listening && !root.backedOff
     repeat: true
     onTriggered: root.query()
   }
@@ -98,9 +104,18 @@ Item {
       }
       if (!root.listening)
         return;
-      var result = root.sample.match(/^false\s+held:([\d,]*)$/);
-      root.showCodes(exitCode === 0 && result ? result[1] : "");
-      root.pausedForLock = root.sample === "true" || /^true\s/.test(root.sample);
+      if (exitCode === 0) {
+        root.consecutiveFailures = 0;
+        var result = root.sample.match(/^false\s+held:([\d,]*)$/);
+        root.showCodes(result ? result[1] : "");
+        root.pausedForLock = root.sample === "true" || /^true\s/.test(root.sample);
+      } else {
+        root.showCodes("");
+        root.pausedForLock = false;
+        root.consecutiveFailures++;
+        if (root.consecutiveFailures >= root.maxConsecutiveFailures)
+          root.backedOff = true;
+      }
     }
   }
 }

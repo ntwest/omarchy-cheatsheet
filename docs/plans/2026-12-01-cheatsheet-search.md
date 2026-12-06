@@ -103,7 +103,7 @@ bindings, such as "Monitor back from Moonlight", so it cannot be the reference. 
 `/usr/share/omarchy/default/hypr/bindings/`. A test checks that each of them has an entry, so a new
 Omarchy binding fails the test instead of silently missing search words. App coverage is best
 effort, because app files change outside this repository. A second test lists the app actions in
-[`shortcuts/`](../../shortcuts) that have no entry, as a report rather than a failure. A user's own
+[`library/`](../../library) that have no entry, as a report rather than a failure. A user's own
 bindings get plain matching on their action text only. Search words for the owner's personal
 bindings go in an optional local file, `SearchWords.local.json`, which is read when present and
 never shipped.
@@ -186,7 +186,7 @@ file. Tests use the Node test runner, `qmltestrunner`, and the runtime suite run
 ## Build steps
 
 1. Add `Search.js` with the input and output described above. Node tests use the Desktop bindings
-   fixture and the files in [`shortcuts/`](../../shortcuts). They cover:
+   fixture and the files in [`library/`](../../library). They cover:
    - key words and text words, including the single letter in `super shift f`;
    - the ranking of a key-only query;
    - a key word that also appears in a label;

@@ -113,6 +113,7 @@ ShellRoot {
 `);
     child = spawn('qs', ['-p', path.join(tmp, 'shell.qml'), '--no-color'], {
       env: { ...process.env, XDG_CONFIG_HOME: config, HERDR_SOCKET_PATH: socketPath,
+        CHEATSHEET_HELPER: path.join(helperDir, 'shortcuts.py'),
         CHEATSHEET_TEST_CALLS: path.join(tmp, 'calls'), CHEATSHEET_TEST_RESPONSE: path.join(tmp, 'response.json') },
       stdio: ['ignore', 'pipe', 'pipe'],
     });

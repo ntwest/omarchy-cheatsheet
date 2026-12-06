@@ -36,6 +36,7 @@ test('real QML service and view contracts', async () => {
     fs.copyFileSync(path.join(__dirname, 'runtime/shell.qml'), path.join(tmp, 'shell.qml'));
     child = spawn('qs', ['-p', tmp, '--no-color'], { env: {
       ...process.env, XDG_CONFIG_HOME: config, HERDR_SOCKET_PATH: socketPath,
+      CHEATSHEET_HELPER: helper,
       PATH: path.join(tmp, 'bin') + ':' + process.env.PATH,
       CHEATSHEET_TEST_PLAN: path.join(tmp, 'plan.json'), CHEATSHEET_TEST_CALLS: path.join(tmp, 'calls.jsonl'),
       CHEATSHEET_TEST_FIXTURE: path.join(__dirname, 'runtime/fixture.cjs'),

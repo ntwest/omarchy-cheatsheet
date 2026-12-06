@@ -17,7 +17,7 @@ const rank = { '❖': 0, '⌃': 1, '⌥': 2, '⇧': 3 };
 // Every shortcut source the panel can show: the desktop fixture and each app file.
 function sources() {
   const list = [{ name: 'desktop fixture', sections: groupDesktopBindings(fixture), appKey: '' }];
-  for (const dir of [path.join(__dirname, '..', 'shortcuts')]) {
+  for (const dir of [path.join(__dirname, '..', 'library')]) {
     for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.json'))) {
       const data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
       list.push({ name: file, sections: data.sections || [], appKey: data.key || '' });

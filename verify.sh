@@ -73,6 +73,21 @@ node --test tests/*.test.cjs
 python3 -B tests/cheatsheet-herdr.test.py
 python3 -B -m unittest discover -s tests -p 'test_*.py'
 python3 -B scripts/check-shortcuts.py library
+if command -v lua >/dev/null; then
+	lua tests/held-keys.test.lua
+fi
+if command -v omarchy-plugin-validate >/dev/null; then
+	omarchy-plugin-validate "$repo"
+fi
+privacy_status=0
+grep -rnE --exclude-dir=__pycache__ '/home/ntw|omarchy-main' -- *.qml *.js *.py *.lua service/ library/ scripts/ || privacy_status=$?
+if [[ $privacy_status -eq 0 ]]; then
+	echo 'Privacy check failed: personal path or host reference found in runtime/bundled files' >&2
+	exit 1
+elif [[ $privacy_status -ne 1 ]]; then
+	echo 'Privacy check errored' >&2
+	exit "$privacy_status"
+fi
 QT_QPA_PLATFORM=offscreen "${QMLTESTRUNNER:-/usr/lib/qt6/bin/qmltestrunner}" -input tests/qml
 bash tests/install.test.bash
 if "$desktop"; then

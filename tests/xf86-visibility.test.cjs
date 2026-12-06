@@ -1,6 +1,4 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 
 const { visibleShortcuts } = require('../ShortcutTransforms.js');
@@ -16,12 +14,23 @@ test('tower hides dedicated XF86 rows, including modified media keys', () => {
 });
 
 test('mixed clipboard alternatives retain ordinary keys and their action', () => {
-  const foot = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'shortcuts', 'app_foot.json')));
-  const rows = filter(true)(foot.sections[0].shortcuts);
+  const footClipboard = [
+    {
+      keys: 'Ctrl + Insert / Ctrl + Shift + C / XF86Copy',
+      equivalentKeys: true,
+      action: 'Copy selection to clipboard',
+    },
+    {
+      keys: 'Shift + Insert / Ctrl + Shift + V / XF86Paste',
+      equivalentKeys: true,
+      action: 'Paste from clipboard',
+    },
+  ];
+  const rows = filter(true)(footClipboard);
   assert.equal(rows.length, 2);
   assert.equal(rows[0].keys, 'Ctrl + Insert / Ctrl + Shift + C');
   assert.equal(rows[1].keys, 'Shift + Insert / Ctrl + Shift + V');
-  assert.equal(rows[0].action, foot.sections[0].shortcuts[0].action);
+  assert.equal(rows[0].action, footClipboard[0].action);
 });
 
 test('laptop/default policy preserves every shortcut without mutation', () => {

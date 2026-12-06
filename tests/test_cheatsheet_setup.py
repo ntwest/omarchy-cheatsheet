@@ -379,6 +379,7 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertEqual(prefs["railWidth"], 320)
         self.assertEqual(prefs["horizontalHeight"], 260)
         self.assertIs(prefs["keepSelectedTab"], False)
+        self.assertIs(prefs["hideXf86Keys"], False)
 
         cfg = json.loads(self.config_file.read_text(encoding="utf-8"))
         self.assertEqual(cfg["agent"], "codex")
@@ -416,6 +417,54 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertEqual(shown.returncode, 0, shown.stderr)
         self.assertIn("agent: codex", shown.stdout)
         self.assertIn("keepSelectedTab: True", shown.stdout)
+        self.assertIn("hideXf86Keys: False", shown.stdout)
+
+    def test_prefs_hide_xf86_round_trip_and_preserves_other_prefs(self):
+        self.write_file(
+            self.prefs_file,
+            json.dumps(
+                {
+                    "railWidth": 340,
+                    "horizontalHeight": 240,
+                    "keepSelectedTab": False,
+                }
+            )
+            + "\n",
+        )
+
+        enable = self.run_cli(
+            "prefs",
+            "--hide-xf86",
+            "true",
+            "--prefs-file",
+            str(self.prefs_file),
+            "--config-file",
+            str(self.config_file),
+        )
+        self.assertEqual(enable.returncode, 0, enable.stderr)
+        prefs = json.loads(self.prefs_file.read_text(encoding="utf-8"))
+        self.assertIs(prefs["hideXf86Keys"], True)
+        self.assertEqual(prefs["railWidth"], 340)
+        self.assertEqual(prefs["horizontalHeight"], 240)
+        self.assertIs(prefs["keepSelectedTab"], False)
+        self.assertIn("hideXf86Keys: True", enable.stdout)
+
+        disable = self.run_cli(
+            "prefs",
+            "--hide-xf86",
+            "false",
+            "--prefs-file",
+            str(self.prefs_file),
+            "--config-file",
+            str(self.config_file),
+        )
+        self.assertEqual(disable.returncode, 0, disable.stderr)
+        prefs2 = json.loads(self.prefs_file.read_text(encoding="utf-8"))
+        self.assertIs(prefs2["hideXf86Keys"], False)
+        self.assertEqual(prefs2["railWidth"], 340)
+        self.assertEqual(prefs2["horizontalHeight"], 240)
+        self.assertIs(prefs2["keepSelectedTab"], False)
+        self.assertIn("hideXf86Keys: False", disable.stdout)
 
     def test_prefs_rejects_invalid_values(self):
         bad_width = self.run_cli(
@@ -439,6 +488,17 @@ class CheatsheetSetupTests(unittest.TestCase):
             str(self.config_file),
         )
         self.assertEqual(bad_agent.returncode, 2)
+
+        bad_hide_xf86 = self.run_cli(
+            "prefs",
+            "--hide-xf86",
+            "maybe",
+            "--prefs-file",
+            str(self.prefs_file),
+            "--config-file",
+            str(self.config_file),
+        )
+        self.assertEqual(bad_hide_xf86.returncode, 2)
 
     # ---- doctor tests -------------------------------------------------------
 
@@ -557,6 +617,15 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertEqual(doc_proc.returncode, 1)
         self.assertIn("[FAIL] Prefs:", doc_proc.stdout)
         self.assertIn("[FAIL] User overrides:", doc_proc.stdout)
+
+        # Non-boolean hideXf86Keys is also flagged
+        self.write_file(
+            self.prefs_file,
+            json.dumps({"hideXf86Keys": "yes"}) + "\n",
+        )
+        res = cheatsheet_setup.check_prefs_file(self.prefs_file)
+        self.assertEqual(res.status, "FAIL")
+        self.assertIn("hideXf86Keys", res.detail)
 
 
 if __name__ == "__main__":

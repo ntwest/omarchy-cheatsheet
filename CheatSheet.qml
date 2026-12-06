@@ -29,7 +29,7 @@ Item {
   property bool active: false
   property bool horizontal: false
   property string dockEdge: ""
-  // Tower display policy only. Laptop Fn/media keys need their own review.
+  // Opt-in preference (default false) to hide XF86 media/hardware keys.
   property bool hideXf86Keys: shortcutService.hideXf86Keys
   onHideXf86KeysChanged: rebuild()
 
@@ -42,6 +42,7 @@ Item {
   property bool helpVisible: true
   property bool pagingHintsVisible: true
   property bool keepSelectedTab: true
+  property string pinnedTabKey: ""
   signal toggleKeepTabRequested()
   // Search replaces the current tab with matches from every tab. It is the
   // only time the panel takes the keyboard; Panel.qml binds focus to this.
@@ -373,18 +374,18 @@ Item {
     hyprSections = Shortcuts.groupDesktopBindings(Array.isArray(data.hyprland) ? data.hyprland : []);
     toggleKeys = keysFor("Cheat sheet", "SUPER CTRL ALT + K");
     switchKeys = keysFor("Cheat sheet: next tab", "SUPER CTRL ALT + TAB");
-    previousTabKeys = keysFor("Cheat sheet: previous tab", "SUPER CTRL ALT SHIFT + TAB");
-    pageUpKeys = keysFor("Cheat sheet: page up", "SUPER CTRL ALT + PAGE_UP");
-    pageDownKeys = keysFor("Cheat sheet: page down", "SUPER CTRL ALT + PAGE_DOWN");
+    previousTabKeys = keysFor("Cheat sheet: previous tab", "");
+    pageUpKeys = keysFor("Cheat sheet: page up", "");
+    pageDownKeys = keysFor("Cheat sheet: page down", "");
     cycleEdgeKeys = keysFor("Cheat sheet: cycle edge", "SUPER CTRL ALT + L");
-    widenKeys = keysFor("Cheat sheet: widen", "SUPER CTRL ALT + EQUAL");
-    narrowKeys = keysFor("Cheat sheet: narrow", "SUPER CTRL ALT + MINUS");
+    widenKeys = keysFor("Cheat sheet: widen", "");
+    narrowKeys = keysFor("Cheat sheet: narrow", "");
     chordKeys = keysFor("Cheat sheet: all chords", "SUPER CTRL ALT + O");
     groupKeys = keysFor("Cheat sheet: group options", "SUPER CTRL ALT + G");
     highlightKeys = keysFor("Cheat sheet: highlight keys", "SUPER CTRL ALT + H");
-    pagingHintKeys = keysFor("Cheat sheet: toggle paging hints", "SUPER CTRL ALT + P");
+    pagingHintKeys = keysFor("Cheat sheet: toggle paging hints", "");
     helpKeys = keysFor("Cheat sheet: show or hide guide", "SUPER CTRL ALT + I");
-    searchKeys = keysFor("Cheat sheet: search", "SUPER CTRL ALT + SLASH");
+    searchKeys = keysFor("Cheat sheet: search", "");
     keepTabKeys = keysFor("Cheat sheet: keep tab", "");
     layers = Response.layers(data);
 
@@ -396,10 +397,13 @@ Item {
     var tabKeys = [];
     for (var j = 0; j < tabs.length; j++)
       tabKeys.push(tabKeyAt(j));
-    tab = TabMemory.resolveTabIndex(tabKeys, previousKey, remembered, defaultTab(), keepSelectedTab);
+    var keepKey = keepSelectedTab ? pinnedTabKey : "";
+    tab = TabMemory.resolveTabIndex(tabKeys, keepKey, remembered, defaultTab(), keepKey !== "");
+    if (pinnedTabKey !== "" && tabKeys.indexOf(pinnedTabKey) < 0)
+      pinnedTabKey = "";
 
     rebuild();
-    if (previousKey !== tabKeyAt(tab) || keepAtStart || (!keepSelectedTab && changedContext))
+    if (previousKey !== tabKeyAt(tab) || keepAtStart || (keepKey === "" && changedContext))
       scrollToStart();
   }
 
@@ -421,8 +425,10 @@ Item {
 
   function setTab(index) {
     tab = (index + tabs.length) % tabs.length;
-    if (displayedWindow === shortcutService.windowSource.activeToplevel && displayedGeneration === shortcutService.contextGeneration)
-      TabMemory.remember(displayedWindow, displayedPaneId, tabKeyAt(tab));
+    if (displayedWindow === shortcutService.windowSource.activeToplevel && displayedGeneration === shortcutService.contextGeneration) {
+      pinnedTabKey = tabKeyAt(tab);
+      TabMemory.remember(displayedWindow, displayedPaneId, pinnedTabKey);
+    }
     scrollToStart();
     rebuild();
   }
@@ -967,7 +973,8 @@ Item {
         var widest = 0;
         for (var name of root.tabs)
           widest = Math.max(widest, tabFont.advanceWidth(name));
-        return Math.min(Commons.Style.space(135), Math.ceil(widest + Commons.Style.space(16)));
+        var maxCap = root.horizontal ? Commons.Style.space(260) : Commons.Style.space(200);
+        return Math.min(maxCap, Math.ceil(widest + Commons.Style.space(16)));
       }
       readonly property int appRows: Math.ceil(root.layers.length / 3)
       readonly property int rowCount: appRows + Math.ceil(globalCount / globalPerRow)

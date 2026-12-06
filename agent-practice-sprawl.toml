@@ -2,7 +2,7 @@
 mode = "observe"
 base = "master"
 dup_min_lines = 8
-source = ["*.js", "*.lua", "*.qml", "*.sh", "shortcuts.py", "agent_lookup.py", "shortcut_extractor.py", "scripts/check-shortcuts.py", "scripts/cheatsheet-setup.py", "service/**", "scripts/clean-build-scratch", "integration/*.sh"]
+source = ["*.js", "*.lua", "*.qml", "*.sh", "shortcuts.py", "agent_lookup.py", "shortcut_extractor.py", "scripts/check-shortcuts.py", "scripts/cheatsheet-setup.py", "service/**", "scripts/clean-build-scratch"]
 tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
 generated = []
 vendor = []
@@ -16,15 +16,6 @@ name = "tests"
 paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
 budget_lines = 2718
 reason = "Set by sprawl init 2026-11-29: current size plus 15%. Owner to review."
-
-[[module]]
-name = "integration"
-paths = ["integration/**"]
-budget_lines = 34
-reason = "Set by sprawl init 2026-11-29: current size plus 15%. Owner to review."
-owns = "Exporting the panel changes for the downstream Omarchy configuration."
-capabilities = []
-consumers = []
 
 [[module]]
 name = "panel-ui"

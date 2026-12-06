@@ -865,11 +865,15 @@ def cmd_prefs(args: argparse.Namespace) -> int:
     if args.keep_tab is not None:
         prefs["keepSelectedTab"] = args.keep_tab
         prefs_changed = True
+    if args.hide_xf86 is not None:
+        prefs["hideXf86Keys"] = args.hide_xf86
+        prefs_changed = True
 
     if prefs_changed:
         prefs.setdefault("railWidth", None)
         prefs.setdefault("horizontalHeight", None)
         prefs.setdefault("keepSelectedTab", True)
+        prefs.setdefault("hideXf86Keys", False)
         atomic_write_text(
             prefs_file, json.dumps(prefs, indent=2, ensure_ascii=False) + "\n"
         )
@@ -891,12 +895,14 @@ def cmd_prefs(args: argparse.Namespace) -> int:
         "railWidth": prefs.get("railWidth"),
         "horizontalHeight": prefs.get("horizontalHeight"),
         "keepSelectedTab": prefs.get("keepSelectedTab", True),
+        "hideXf86Keys": prefs.get("hideXf86Keys", False),
     }
     effective_agent = config.get("agent", "auto")
     print(f"Prefs ({prefs_file}):")
     print(f"  railWidth: {effective_prefs['railWidth']}")
     print(f"  horizontalHeight: {effective_prefs['horizontalHeight']}")
     print(f"  keepSelectedTab: {effective_prefs['keepSelectedTab']}")
+    print(f"  hideXf86Keys: {effective_prefs['hideXf86Keys']}")
     print(f"Config ({config_file}):")
     print(f"  agent: {effective_agent}")
     return 0
@@ -1000,9 +1006,10 @@ def check_prefs_file(prefs_file: Path) -> CheckResult:
             or cast("int", prefs.get(key)) < 0
         )
     ]
-    keep = prefs.get("keepSelectedTab")
-    if keep is not None and not isinstance(keep, bool):
-        bad.append(f"keepSelectedTab={keep!r}")
+    for key in ("keepSelectedTab", "hideXf86Keys"):
+        val = prefs.get(key)
+        if val is not None and not isinstance(val, bool):
+            bad.append(f"{key}={val!r}")
     if bad:
         return CheckResult(
             "FAIL", "Prefs", f"Invalid field(s) in {prefs_file}: {', '.join(bad)}"
@@ -1242,6 +1249,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         metavar="true|false",
         help="Keep selected tab when switching windows",
+    )
+    p_prefs.add_argument(
+        "--hide-xf86",
+        type=parse_bool_flag,
+        default=None,
+        metavar="true|false",
+        help="Hide XF86 media/hardware keys in Desktop bindings",
     )
     p_prefs.add_argument(
         "--agent",

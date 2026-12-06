@@ -1,7 +1,10 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 
-const { groupDesktopBindings: group } = require('../ShortcutTransforms.js');
+const { buildSections, groupDesktopBindings: group } = require('../ShortcutTransforms.js');
+const { displaySections } = require('../DisplayLabels.js');
 const row = (action, keys = 'SUPER + TEST') => ({ keys, action });
 
 test('navigation comes first, followed by desktop workspaces and groups', () => {
@@ -77,4 +80,74 @@ test('window controls, window size, and general layout are separate ordered sect
     ['Window size', ['Resize window', 'Expand window left', 'Expand window left a lot', 'Expand window down']],
     ['Window layout', ['Toggle window split', 'Toggle window gaps', 'Close all windows']],
   ]);
+});
+
+test('stock Omarchy 4.6 default bindings group into standard tabs cleanly', () => {
+  const fixturePath = path.join(__dirname, 'fixtures', 'omarchy-default-bindings.json');
+  const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
+  assert.equal(fixture.bindings.length, 191);
+  assert.equal(fixture.bindings.filter(b => /^Cheat sheet\b/.test(b.action)).length, 0);
+
+  const grouped = group([{
+    shortcuts: fixture.bindings.map((binding, index) => row(binding.action, `SUPER + KEY_${index}`)),
+  }]);
+
+  const byTab = {};
+  for (const section of grouped) {
+    const tab = section.tab || 'Desktop';
+    if (!byTab[tab]) byTab[tab] = [];
+    byTab[tab].push(section);
+  }
+  assert.deepEqual(Object.keys(byTab).sort(), ['Apps', 'Desktop', 'System', 'Window']);
+
+  const displayedByTab = {};
+  for (const [tab, tabSections] of Object.entries(byTab)) {
+    const displayed = displaySections(buildSections(tabSections, { hideXf86Keys: false }));
+    assert.ok(displayed.length > 0, `expected non-empty displayed sections for ${tab}`);
+    for (const section of displayed) {
+      assert.ok(section.title.length > 0);
+      assert.ok(section.shortcuts.length > 0);
+      for (const entry of section.shortcuts) {
+        if (entry.subheader) assert.ok(entry.title.length > 0);
+        else assert.ok(entry.action.length > 0);
+      }
+    }
+    displayedByTab[tab] = new Set(
+      displayed.flatMap(section => section.shortcuts.filter(s => !s.subheader).map(s => s.action)),
+    );
+  }
+
+  for (const action of ['Focus window', 'Split direction', 'Window gaps', 'Close all windows']) {
+    assert.ok(displayedByTab.Desktop.has(action), `missing Desktop action: ${action}`);
+  }
+  for (const action of ['Close window', 'Full screen', 'Float / tile', 'Resize window']) {
+    assert.ok(displayedByTab.Window.has(action), `missing Window action: ${action}`);
+  }
+  for (const action of ['Terminal', 'Browser', 'File manager', 'Keybindings']) {
+    assert.ok(displayedByTab.Apps.has(action), `missing Apps action: ${action}`);
+  }
+  for (const action of ['Audio', 'Bluetooth', 'Theme menu', 'Copy / cut / paste', 'Select all']) {
+    assert.ok(displayedByTab.System.has(action), `missing System action: ${action}`);
+  }
+});
+
+test('dictation bindings appear in a Dictation section on System only when bound', () => {
+  const withDictation = group([{
+    shortcuts: [
+      row('Toggle dictation', 'ALT + SPACE'),
+      row('Start dictation (push-to-talk)', 'ALT + Alt_R'),
+      row('Stop dictation (push-to-talk)', 'ALT + Alt_R'),
+      row('Audio', 'SUPER + CTRL + A'),
+    ],
+  }]);
+  const dictation = withDictation.find(section => section.title === 'Dictation');
+  assert.ok(dictation, 'expected Dictation section when dictation bindings exist');
+  assert.equal(dictation.tab, 'System');
+  assert.deepEqual(
+    dictation.shortcuts.map(item => item.action),
+    ['Toggle dictation', 'Start dictation (push-to-talk)', 'Stop dictation (push-to-talk)'],
+  );
+
+  const withoutDictation = group([{ shortcuts: [row('Audio', 'SUPER + CTRL + A')] }]);
+  assert.equal(withoutDictation.find(section => section.title === 'Dictation'), undefined);
 });

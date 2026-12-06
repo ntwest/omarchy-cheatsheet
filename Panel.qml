@@ -39,6 +39,7 @@ Item {
   readonly property string prefsDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy"
   readonly property string prefsPath: prefsDir + "/cheatsheet-prefs.json"
   property bool keepSelectedTab: true
+  property bool hideXf86Keys: false
   property string pendingPrefsText: ""
   property bool prefsDirRetried: false
 
@@ -79,7 +80,7 @@ Item {
   }
 
   function savePrefs() {
-    var serialized = WindowChrome.serializePrefs(root.widthOverride, root.heightOverride, root.keepSelectedTab);
+    var serialized = WindowChrome.serializePrefs(root.widthOverride, root.heightOverride, root.keepSelectedTab, root.hideXf86Keys);
     root.pendingPrefsText = serialized;
     root.prefsDirRetried = false;
     prefsFile.setText(serialized);
@@ -122,10 +123,17 @@ Item {
     var explicitHeight = Number(payload.height);
     if (isFinite(explicitHeight) && explicitHeight > 0)
       root.heightOverride = WindowChrome.stepHeight(explicitHeight, 0, root.minHeight, root.maxHeight, root.activeScreenHeight());
+    var prefsChanged = false;
     if (typeof payload.keepSelectedTab === "boolean") {
       root.keepSelectedTab = payload.keepSelectedTab;
-      root.savePrefs();
+      prefsChanged = true;
     }
+    if (typeof payload.hideXf86Keys === "boolean") {
+      root.hideXf86Keys = payload.hideXf86Keys;
+      prefsChanged = true;
+    }
+    if (prefsChanged)
+      root.savePrefs();
     root.opened = true;
   }
 
@@ -309,6 +317,7 @@ Item {
       highlightPressedKeys: sheet.highlightPressedKeys,
       helpVisible: sheet.helpVisible,
       keepSelectedTab: root.keepSelectedTab,
+      hideXf86Keys: root.hideXf86Keys,
       searching: sheet.searching,
       keyboardFocus: root.keyboardFocusMode,
       pagingHintsVisible: sheet.pagingHintsVisible,
@@ -397,6 +406,7 @@ Item {
     horizontal: root.horizontal
     dockEdge: root.edge
     keepSelectedTab: root.keepSelectedTab
+    hideXf86Keys: root.hideXf86Keys
     onToggleKeepTabRequested: root.toggleKeepTab()
   }
 
@@ -452,6 +462,7 @@ Item {
       if (prefs.horizontalHeight > 0)
         root.heightOverride = prefs.horizontalHeight;
       root.keepSelectedTab = prefs.keepSelectedTab;
+      root.hideXf86Keys = prefs.hideXf86Keys;
     }
     onSaved: root.pendingPrefsText = ""
     onSaveFailed: {
@@ -477,7 +488,7 @@ Item {
   }
 
   FileView {
-    path: Quickshell.env("HOME") + "/.local/state/omarchy/toggles/hypr/window-no-gaps.lua"
+    path: root.prefsDir + "/toggles/hypr/window-no-gaps.lua"
     watchChanges: true
     printErrors: false
     onFileChanged: chromeTimer.restart()

@@ -26,7 +26,7 @@ The panel uses Qt Quick in Quickshell. Node tests cover the JavaScript layout lo
 
 ## Search
 
-Search is built. The README's [Search section](README.md#search) describes it, and the [search plan](docs/plans/2026-12-01-cheatsheet-search.md) records the design and the choices made while building it.
+Search is built. The README's [Search section](README.md#search) describes it, and the [search plan](docs/plans/2026-12-01-cheatsheet-search.md) records the design and the choices made while building it. Fresh-install readiness and verification are tracked in [Fresh Omarchy 4.6 / RC install plan](docs/plans/2026-12-05-fresh-omarchy-install-gaps.md).
 
 ## Global Constraints
 

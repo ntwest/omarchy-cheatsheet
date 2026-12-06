@@ -139,16 +139,19 @@ function parsePrefs(raw) {
   return {
     railWidth: railWidth > 0 ? Math.round(railWidth) : 0,
     horizontalHeight: horizontalHeight > 0 ? Math.round(horizontalHeight) : 0,
-    keepSelectedTab: typeof json.keepSelectedTab === "boolean" ? json.keepSelectedTab : true
+    keepSelectedTab: typeof json.keepSelectedTab === "boolean" ? json.keepSelectedTab : true,
+    hideXf86Keys: typeof json.hideXf86Keys === "boolean" ? json.hideXf86Keys : false
   };
 }
 
-function serializePrefs(railWidth, horizontalHeight, keepSelectedTab) {
+function serializePrefs(railWidth, horizontalHeight, keepSelectedTab, hideXf86Keys) {
   var w = isFinite(Number(railWidth)) && Number(railWidth) > 0 ? Math.round(Number(railWidth)) : null;
   var h = isFinite(Number(horizontalHeight)) && Number(horizontalHeight) > 0 ? Math.round(Number(horizontalHeight)) : null;
   var payload = { railWidth: w, horizontalHeight: h };
   if (typeof keepSelectedTab === "boolean")
     payload.keepSelectedTab = keepSelectedTab;
+  if (typeof hideXf86Keys === "boolean")
+    payload.hideXf86Keys = hideXf86Keys;
   return JSON.stringify(payload, null, 2) + "\n";
 }
 

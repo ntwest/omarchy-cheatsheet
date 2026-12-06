@@ -30,7 +30,7 @@ test('local words add to the shipped words', () => {
 });
 
 test('report app actions with no search words', t => {
-  const dir = path.join(root, 'shortcuts');
+  const dir = path.join(root, 'library');
   const missing = [];
   for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.json'))) {
     const data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));

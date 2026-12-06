@@ -37,4 +37,13 @@ backups=("$plugins"/ntw.cheatsheet.backup.*/plugin/sentinel)
   done
   [[ $(cat "$link") == original ]]
 )
+git clone --quiet "$repo" "$tmp/clean-clone"
+if command -v omarchy-plugin-validate >/dev/null; then
+  omarchy-plugin-validate "$tmp/clean-clone"
+fi
+[[ -z $(find "$tmp/clean-clone" -name .git -prune -o -type l -print -quit) ]]
+[[ -x $tmp/clean-clone/shortcuts.py ]]
+[[ -f $tmp/clean-clone/agent_lookup.py ]]
+[[ -f $tmp/clean-clone/shortcut_extractor.py ]]
+[[ -d $tmp/clean-clone/library ]]
 echo 'Installer checks passed'

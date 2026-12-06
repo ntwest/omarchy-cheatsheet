@@ -32,6 +32,7 @@ function groupDesktopBindings(sections) {
     { title: "Bar, menus and look", tab: "System", match: /^(Toggle top bar|Bar panel|Toggle menu$|Theme menu|Background switcher|Toggle full screen desktop)/ },
     { title: "Monitors and zoom", tab: "System", match: /^(?!Keyboard ).*(?:monitor|display|brightness|zoom|scaling)/i },
     { title: "Monitors and system", tab: "System", match: /bluetooth|hardware|network|wi-fi|system menu|input language|webcam|audio|volume|mute|track|play|pause|media|keyboard|touchpad|power|lock|idle|battery|nightlight/i },
+    { title: "Dictation", tab: "System", match: /\bdictation\b/i },
     { title: "Keys sent to the app", tab: "System", match: /^(Universal (?:copy|cut|paste)|Select all$|Direct input for the terminal prefix)/ },
     { title: "Other desktop actions", match: /.*/ }
   ];

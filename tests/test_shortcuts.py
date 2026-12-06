@@ -3,7 +3,10 @@ from __future__ import annotations
 import io
 import json
 import stat
+import subprocess
+import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from subprocess import CompletedProcess
@@ -78,14 +81,14 @@ class AppChainTest(TestCase):
                             {
                                 "argv": ["omarchy-launch-tui"],
                                 "cmdline": "omarchy-launch-tui",
-                                "cwd": "/mnt/work/projects/omarchy-main",
+                                "cwd": "/tmp/demo-project",
                                 "name": "omarchy-launch-",
                                 "pid": 179915,
                             },
                             {
                                 "argv": ["codex", "--yolo"],
                                 "cmdline": "codex --yolo",
-                                "cwd": "/mnt/work/projects/omarchy-main",
+                                "cwd": "/tmp/demo-project",
                                 "name": "codex",
                                 "pid": 3922673,
                             },
@@ -123,14 +126,14 @@ class AppChainTest(TestCase):
                             {
                                 "argv": ["nvim"],
                                 "cmdline": "nvim",
-                                "cwd": "/mnt/work/projects/omarchy-main",
+                                "cwd": "/tmp/demo-project",
                                 "name": "nvim",
                                 "pid": 3922674,
                             },
                             {
                                 "argv": ["codex", "--yolo"],
                                 "cmdline": "codex --yolo",
-                                "cwd": "/mnt/work/projects/omarchy-main",
+                                "cwd": "/tmp/demo-project",
                                 "name": "codex",
                                 "pid": 3922673,
                             },
@@ -164,7 +167,7 @@ class AppChainTest(TestCase):
                             {
                                 "argv": ["omarchy-launch-tui"],
                                 "cmdline": "omarchy-launch-tui",
-                                "cwd": "/mnt/work/projects/omarchy-main",
+                                "cwd": "/tmp/demo-project",
                                 "name": "omarchy-launch-",
                                 "pid": 179915,
                             }
@@ -629,9 +632,24 @@ class AgentResolutionTest(TestCase):
         with (
             patch.object(shortcuts, "default_system_agent", return_value=""),
             patch.object(shortcuts, "find_agent_binary", return_value=""),
-            self.assertRaisesRegex(RuntimeError, "omarchy default agent"),
+            self.assertRaises(RuntimeError) as ctx,
         ):
             shortcuts.resolve_agent({"agent": "auto"})
+        msg = str(ctx.exception)
+        self.assertIn("omarchy default agent", msg)
+        self.assertIn(", ".join(shortcuts.SUPPORTED_AGENTS), msg)
+
+    def test_resolve_agent_error_names_unsupported_default_agent(self) -> None:
+        with (
+            patch.object(shortcuts, "default_system_agent", return_value="ori"),
+            patch.object(shortcuts, "find_agent_binary", return_value=""),
+            self.assertRaises(RuntimeError) as ctx,
+        ):
+            shortcuts.resolve_agent({"agent": "auto"})
+        msg = str(ctx.exception)
+        self.assertIn("'ori'", msg)
+        self.assertIn("omarchy default agent", msg)
+        self.assertIn(", ".join(shortcuts.SUPPORTED_AGENTS), msg)
 
     def test_find_agent_binary_rejects_directory_and_scopes_agent_path(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1085,3 +1103,176 @@ class ResearchedLookupTest(TestCase):
             '<extracted-keybindings path="man:demo">\nCtrl+F\tFind\n</extracted-keybindings>',
             prompt,
         )
+
+
+class FreshInstallTest(TestCase):
+    def test_load_apps_auto_seeds_reverse_dns_entry_for_bundled_library(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            apps_dir = root / "applications"
+            apps_dir.mkdir(parents=True)
+            (apps_dir / "org.kde.kdenlive.desktop").write_text(
+                "[Desktop Entry]\n"
+                "Type=Application\n"
+                "Name=Kdenlive\n"
+                "Exec=kdenlive %U\n"
+                "StartupWMClass=org.kde.kdenlive\n",
+                encoding="utf-8",
+            )
+            with (
+                patch.object(shortcuts, "DATA", data_dir),
+                patch.object(shortcuts, "APPS_FILE", data_dir / "apps.json"),
+                patch.object(shortcuts, "CONFIG_FILE", data_dir / "config.json"),
+                patch.object(shortcuts, "SHORTCUTS_DIR", data_dir / "shortcuts"),
+                patch.object(
+                    shortcuts, "LEGACY_SHORTCUTS_DIR", root / "legacy/shortcuts"
+                ),
+                patch.object(shortcuts, "LOCKS_DIR", data_dir / "locks"),
+                patch.object(shortcuts, "APP_DIRS", [apps_dir]),
+                patch.object(shortcuts, "package_owner", return_value="kdenlive"),
+            ):
+                self.assertFalse((data_dir / "apps.json").exists())
+                apps = shortcuts.load_apps()
+                self.assertTrue((data_dir / "apps.json").is_file())
+                identified = shortcuts.identify(
+                    {"class": "kdenlive", "initialClass": "kdenlive", "pid": 0}, apps
+                )
+                self.assertEqual(identified["key"], "app:org.kde.kdenlive")
+                payload = shortcuts.payload_for(identified)
+                self.assertEqual(payload["status"], "ready")
+                self.assertEqual(payload["source"], "bundled")
+                self.assertGreater(len(payload["sections"]), 0)
+
+    def test_fresh_profile_subprocess_current_and_missing_agent(self) -> None:
+        script = Path(shortcuts.__file__).resolve()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            home = root / "home"
+            config_home = root / "config"
+            data_home = root / "data"
+            bin_dir = root / "bin"
+            apps_dir = home / ".local/share/applications"
+            apps_dir.mkdir(parents=True)
+            bin_dir.mkdir(parents=True)
+            config_home.mkdir(parents=True)
+            data_home.mkdir(parents=True)
+
+            (apps_dir / "org.kde.kdenlive.desktop").write_text(
+                "[Desktop Entry]\n"
+                "Type=Application\n"
+                "Name=Kdenlive\n"
+                "Exec=kdenlive %U\n"
+                "StartupWMClass=kdenlive\n",
+                encoding="utf-8",
+            )
+
+            window_json = root / "activewindow.json"
+            hyprctl = bin_dir / "hyprctl"
+            hyprctl.write_text(
+                f'#!/bin/sh\n/usr/bin/cat "{window_json}"\n',
+                encoding="utf-8",
+            )
+            hyprctl.chmod(0o755)
+
+            omarchy = bin_dir / "omarchy"
+            omarchy.write_text(
+                "#!/bin/sh\n"
+                'printf "SUPER + K → Cheat sheet\\n"\n'
+                'printf "SUPER + RETURN → Terminal\\n"\n',
+                encoding="utf-8",
+            )
+            omarchy.chmod(0o755)
+
+            env = {
+                "HOME": str(home),
+                "XDG_CONFIG_HOME": str(config_home),
+                "XDG_DATA_HOME": str(data_home),
+                "PATH": f"{bin_dir}:/usr/bin:/bin",
+            }
+
+            # 1. Reverse-DNS app resolves via auto-seeded apps.json to bundled library.
+            window_json.write_text(
+                json.dumps(
+                    {
+                        "class": "kdenlive",
+                        "initialClass": "kdenlive",
+                        "title": "Kdenlive",
+                        "pid": 0,
+                        "address": "0x1",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [sys.executable, "-B", str(script), "current"],
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["status"], "ready")
+            self.assertEqual(payload["source"], "bundled")
+            self.assertEqual(payload["app"]["key"], "app:org.kde.kdenlive")
+            self.assertTrue((data_home / "omarchy-cheatsheet/apps.json").is_file())
+            self.assertGreater(len(payload["hyprland"]), 0)
+
+            # 2. Unknown app with no agent CLI records an actionable error.
+            no_agent_env = {**env, "PATH": str(bin_dir)}
+            window_json.write_text(
+                json.dumps(
+                    {
+                        "class": "UnknownFreshApp",
+                        "initialClass": "UnknownFreshApp",
+                        "title": "Unknown",
+                        "pid": 0,
+                        "address": "0x2",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            proc_unknown = subprocess.run(
+                [sys.executable, "-B", str(script), "current"],
+                env=no_agent_env,
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            self.assertEqual(proc_unknown.returncode, 0, proc_unknown.stderr)
+            unknown_payload = json.loads(proc_unknown.stdout)
+            self.assertEqual(unknown_payload["app"]["key"], "app:unknownfreshapp")
+            self.assertEqual(unknown_payload["status"], "pending")
+
+            # Wait for the background lookup spawned by `current` to finish and record the failure.
+            failed_path = (
+                data_home / "omarchy-cheatsheet/shortcuts/app_unknownfreshapp.json"
+            )
+            deadline = time.monotonic() + 10.0
+            while not failed_path.is_file() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertTrue(
+                failed_path.is_file(), "background lookup did not write failure entry"
+            )
+            failed_entry = json.loads(failed_path.read_text(encoding="utf-8"))
+            self.assertEqual(failed_entry["status"], "failed")
+            self.assertIn("omarchy default agent", failed_entry["error"])
+            self.assertIn("claude", failed_entry["error"])
+
+            # 3. Missing Herdr / empty focused window exits cleanly with status none.
+            window_json.write_text("{}", encoding="utf-8")
+            proc_none = subprocess.run(
+                [sys.executable, "-B", str(script), "current"],
+                env=no_agent_env,
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            self.assertEqual(proc_none.returncode, 0, proc_none.stderr)
+            none_payload = json.loads(proc_none.stdout)
+            self.assertEqual(none_payload["status"], "none")
+            self.assertIsNone(none_payload["app"])

@@ -42,8 +42,6 @@ Right-click the title on an app tab that is not already pending. That asks the h
 
 Herdr is optional. If its socket is present, focus changes inside Herdr schedule another read, because they do not change the Wayland window. A snapshot of the focused pane is requested only when a returned layer is the Herdr program in a terminal. A missing socket does not block the panel.
 
-The JSON files in `shortcuts/` ship with this repo and are not what the panel reads.
-
 Stock Herdr can supply the server’s focused pane. When several TUI clients share that server, the sheet offers a link to [Seeing the wrong Herdr pane?](docs/herdr-pane.md). The guide includes an optional launcher for per-window selection.
 
 ## Install
@@ -148,6 +146,7 @@ For the next layout check, see the [panel roadmap](ROADMAP.md). For installation
 ## Architecture and decisions
 
 - [Architecture overview](docs/architecture.md) — module boundaries, runtime data flow, storage paths, external interfaces, and [C4 / sequence diagrams](docs/diagrams/README.md).
+- [Customizing hotkeys for Omarchy, Herdr, and agents](docs/customizing-hotkeys.md) — defaults-first behavior, `scripts/cheatsheet-setup.py`, and the layered `SUPER` / `Ctrl + Alt` / `Ctrl + Space` modifier pattern.
 - Architecture Decision Records:
   - [0001: Self-contained helper and library](docs/decisions/0001-self-contained-helper-and-library.md)
   - [0002: Omarchy default agent and grounded lookup](docs/decisions/0002-omarchy-default-agent-and-grounded-lookup.md)

@@ -250,7 +250,26 @@ def file_lock(name: str, blocking: bool = True) -> Generator[bool]:
             fcntl.flock(f, fcntl.LOCK_UN)
 
 
-def load_apps() -> dict[str, dict[str, Any]]:
+_seeding_apps = False
+
+
+def load_apps(*, seed: bool = True) -> dict[str, dict[str, Any]]:
+    global _seeding_apps
+    if not APPS_FILE.exists():
+        if not seed or _seeding_apps:
+            return {}
+        _seeding_apps = True
+        try:
+            try:
+                config = load_config()
+            except OSError:
+                config = dict(DEFAULT_CONFIG)
+            scanned = scan_desktop({}, config)
+            with contextlib.suppress(OSError):
+                save_apps(scanned)
+            return scanned
+        finally:
+            _seeding_apps = False
     raw = read_json(APPS_FILE, {})
     if isinstance(raw, dict):
         apps = cast("dict[str, Any]", raw).get("apps")
@@ -1159,7 +1178,7 @@ def identify(window: dict[str, Any], apps: dict[str, dict[str, Any]]) -> dict[st
 def remember(app: dict[str, Any], window: dict[str, Any]) -> dict[str, Any]:
     """Adds an app first met as a window to the inventory so sync keeps it."""
     with file_lock("apps"):
-        apps = load_apps()
+        apps = load_apps(seed=False)
         key = str(app["key"])
         if key in apps:
             return apps[key]
@@ -2352,7 +2371,7 @@ def cmd_sync(args: argparse.Namespace) -> None:
             emit({"status": "busy"})
             return
         with file_lock("apps"):
-            apps = load_apps()
+            apps = load_apps(seed=False)
             scanned = scan_desktop(apps, config)
             new = sorted(k for k in scanned if k not in apps)
             removed = sorted(

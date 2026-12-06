@@ -287,8 +287,14 @@ def resolve_agent(
         if binary:
             return candidate, binary
 
+    supported = ", ".join(SUPPORTED_AGENTS)
+    if sys_agent and sys_agent not in SUPPORTED_AGENTS:
+        raise RuntimeError(
+            f"Omarchy default agent '{sys_agent}' is not supported yet and no fallback headless agent CLI was found; "
+            f"run `omarchy default agent <name>` with one of: {supported}"
+        )
     raise RuntimeError(
-        "No supported headless agent CLI found; run `omarchy default agent <name>` to configure one"
+        f"No supported headless agent CLI found; run `omarchy default agent <name>` to configure one (supported: {supported})"
     )
 
 

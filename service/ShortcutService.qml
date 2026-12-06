@@ -11,7 +11,12 @@ Item {
   id: root
   property var clients: []
   readonly property bool active: clients.length > 0
-  property string helper: Paths.helper(Quickshell.env("HOME"), Quickshell.env("XDG_CONFIG_HOME"))
+  property string helper: Paths.helper(
+    Quickshell.env("HOME"),
+    Quickshell.env("XDG_CONFIG_HOME"),
+    Qt.resolvedUrl("../shortcuts.py"),
+    Quickshell.env("CHEATSHEET_HELPER")
+  )
   readonly property string herdrSocketPath: Paths.herdrSocket(Quickshell.env("HOME"), Quickshell.env("XDG_CONFIG_HOME"), Quickshell.env("HERDR_SOCKET_PATH"))
   property var windowSource: ToplevelManager
   property int helperTimeoutMs: 15000
@@ -270,17 +275,6 @@ Item {
         return;
       }
       root.refresh();
-    }
-  }
-
-  Process {
-    command: ["/usr/bin/cat", "/etc/hostname"]
-    running: true
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: {
-        root.hideXf86Keys = String(text).trim() === "omarchy-main";
-      }
     }
   }
 
