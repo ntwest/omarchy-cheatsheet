@@ -8,6 +8,7 @@ Item {
   property string fontFamily: "monospace"
   property color color: "white"
   property color pressedColor: root.color
+  property color chordPressedColor: root.pressedColor
   property var pressedKeys: ({})
   property int fontSize: 12
   property int symbolSize: 14
@@ -62,6 +63,37 @@ Item {
     var measured = fontMetrics.font.pixelSize > 0 ? fontMetrics.advanceWidth(token.label) : 0;
     return Math.ceil(measured) + (token.separator ? 0 : 4);
   }
+  function chordModifiersMatch(tokenIndex) {
+    const list = root.tokens;
+    if (tokenIndex < 0 || tokenIndex >= list.length)
+      return false;
+    let start = tokenIndex;
+    while (start > 0 && !list[start - 1].separator)
+      start--;
+    let end = tokenIndex;
+    while (end + 1 < list.length && !list[end + 1].separator)
+      end++;
+    const chordMods = {};
+    let modCount = 0;
+    for (let i = start; i <= end; i++) {
+      const tok = list[i];
+      if (!tok.gap && !tok.separator && /^[⌃⌥⇧❖]$/.test(tok.label)) {
+        chordMods[tok.label] = true;
+        modCount++;
+      }
+    }
+    if (modCount === 0)
+      return false;
+    const allMods = ["❖", "⌃", "⌥", "⇧"];
+    for (let j = 0; j < allMods.length; j++) {
+      const m = allMods[j];
+      const held = root.pressedKeys[m] === true;
+      const inChord = chordMods[m] === true;
+      if (held !== inChord)
+        return false;
+    }
+    return true;
+  }
   readonly property var tokens: keyTokens(text)
   readonly property real contentHeight: flow.implicitHeight
   implicitHeight: contentHeight
@@ -114,6 +146,7 @@ Item {
       model: root.tokens
       delegate: Item {
         id: fragment
+        required property int index
         required property var modelData
         readonly property bool gap: modelData.gap
         readonly property bool separator: modelData.separator
@@ -121,7 +154,10 @@ Item {
         readonly property bool grouping: separator && (modelData.label === "(" || modelData.label === ")")
         readonly property bool isReturn: modelData.label === "⏎"
         readonly property bool symbol: /^[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]$/.test(modelData.label)
+        readonly property bool modifier: /^[⌃⌥⇧❖]$/.test(modelData.label)
         readonly property bool pressed: !gap && !separator && root.pressedKeys[modelData.label.toUpperCase()] === true
+        readonly property bool chordMatched: modifier && pressed && root.chordModifiersMatch(index)
+        readonly property color highlightColor: chordMatched ? root.chordPressedColor : root.pressedColor
         implicitWidth: root.tokenWidth(modelData)
         width: Math.min(implicitWidth, flow.width)
         height: Math.max(metrics.height, label.implicitHeight) + (gap || (separator && !divider) ? 0 : 2)
@@ -129,10 +165,10 @@ Item {
           anchors.fill: parent
           visible: !fragment.gap && !fragment.separator
           radius: 3
-          color: fragment.pressed ? Qt.rgba(root.pressedColor.r, root.pressedColor.g, root.pressedColor.b, 0.35)
+          color: fragment.pressed ? Qt.rgba(fragment.highlightColor.r, fragment.highlightColor.g, fragment.highlightColor.b, 0.35)
             : Qt.rgba(root.color.r, root.color.g, root.color.b, 0.10)
           border.width: 1
-          border.color: fragment.pressed ? root.pressedColor : Qt.rgba(root.color.r, root.color.g, root.color.b, 0.35)
+          border.color: fragment.pressed ? fragment.highlightColor : Qt.rgba(root.color.r, root.color.g, root.color.b, 0.35)
         }
         Text {
           id: label

@@ -9,6 +9,7 @@ Item {
   property string action: ""
   property color foreground: "white"
   property color pressedColor: root.foreground
+  property color chordPressedColor: root.pressedColor
   property var pressedKeys: ({})
   property string fontFamily: "sans-serif"
   property string keyFontFamily: "monospace"
@@ -76,6 +77,7 @@ Item {
       text: Shortcuts.compactKeys(root.keys)
       color: root.foreground
       pressedColor: root.pressedColor
+      chordPressedColor: root.chordPressedColor
       pressedKeys: root.pressedKeys
       fontFamily: root.keyFontFamily
       fontSize: root.fontSize
@@ -129,6 +131,7 @@ Item {
             text: Shortcuts.compactKeys(choice.modelData)
             color: root.foreground
             pressedColor: root.pressedColor
+      chordPressedColor: root.chordPressedColor
             pressedKeys: root.pressedKeys
             fontFamily: root.keyFontFamily
             fontSize: root.fontSize

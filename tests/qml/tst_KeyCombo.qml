@@ -102,4 +102,22 @@ TestCase {
     verify(!combo.tokens[line - 1].gap);
     verify(!combo.tokens[line + 1].gap);
   }
+
+  function test_chord_pressed_uses_distinct_color() {
+    var combo = createTemporaryObject(comboComponent, this, {
+      text: Shortcuts.compactKeys("SUPER + CTRL + ALT + K"),
+      pressedColor: "#00ff00",
+      chordPressedColor: "#ff0000",
+      pressedKeys: { "❖": true }
+    });
+    verify(combo !== null);
+    // Only Super held: partial modifier match -> key pressed color, not chord color.
+    verify(!combo.chordModifiersMatch(0));
+    // All three modifiers held: exact modifier chord match -> chord pressed color.
+    combo.pressedKeys = { "❖": true, "⌃": true, "⌥": true };
+    verify(combo.chordModifiersMatch(0));
+    // Extra modifier held (Shift): no longer an exact chord match.
+    combo.pressedKeys = { "❖": true, "⌃": true, "⌥": true, "⇧": true };
+    verify(!combo.chordModifiersMatch(0));
+  }
 }

@@ -237,6 +237,7 @@ Item {
 
   property color foreground: Commons.Color.menu.text
   property color accent: Commons.Color.accent
+  property color chordAccent: Commons.Color.urgent
   property string fontFamily: Commons.Style.font.menuFamily
 
   // The rail's own keys, read back out of the Hyprland bindings it just
@@ -708,6 +709,7 @@ Item {
         visible: pagingHint.keys !== ""
         pressedKeys: heldKeys.keys
         pressedColor: root.accent
+        chordPressedColor: root.chordAccent
         text: Shortcuts.compactKeys(pagingHint.keys)
         color: root.foreground
         fontFamily: Commons.Style.font.monoFamily || root.fontFamily
@@ -808,6 +810,7 @@ Item {
               visible: text !== ""
               pressedKeys: heldKeys.keys
               pressedColor: root.accent
+              chordPressedColor: root.chordAccent
               anchors.verticalCenter: parent.verticalCenter
               text: Shortcuts.compactKeys(parent.modelData.keys)
               color: root.foreground
@@ -1200,6 +1203,7 @@ Item {
             id: rowColumn
             pressedKeys: heldKeys.keys
             pressedColor: root.accent
+            chordPressedColor: root.chordAccent
             visible: !parent.modelData.header && parent.modelData.subheader !== true
             anchors.left: parent.left
             anchors.right: parent.right
@@ -1413,6 +1417,7 @@ Item {
                       id: actionRow
                       pressedKeys: heldKeys.keys
                       pressedColor: root.accent
+                      chordPressedColor: root.chordAccent
                       visible: !cell.modelData.header && cell.modelData.subheader !== true
                       x: cell.inset
                       width: parent.width - 2 * cell.inset

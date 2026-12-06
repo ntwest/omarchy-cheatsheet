@@ -356,7 +356,7 @@ Item {
     implicitWidth: root.resolvedWidth(screen ? screen.width : 1920)
     color: "transparent"
     WlrLayershell.namespace: "ntw-cheatsheet"
-    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.layer: WlrLayer.Bottom
     // Take the keyboard only while searching: the rail exists to describe the
     // window you are already typing in. Every way search ends drops it again.
     WlrLayershell.keyboardFocus: root.keyboardFocusMode === "exclusive" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
