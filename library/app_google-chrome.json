@@ -1,0 +1,83 @@
+{
+  "key": "app:google-chrome",
+  "name": "Google Chrome",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Tabs & Windows",
+      "shortcuts": [
+        { "keys": "Ctrl + T", "action": "Open a new tab" },
+        { "keys": "Ctrl + N", "action": "Open a new window" },
+        { "keys": "Ctrl + Shift + N", "action": "Open a new Incognito window" },
+        { "keys": "Ctrl + W / Ctrl + F4", "action": "Close current tab" },
+        { "keys": "Ctrl + Shift + T", "action": "Reopen last closed tab" },
+        { "keys": "Ctrl + Tab / Ctrl + Page Down", "action": "Jump to next open tab" },
+        { "keys": "Ctrl + Shift + Tab / Ctrl + Page Up", "action": "Jump to previous open tab" },
+        { "keys": "Ctrl + 1-8", "action": "Jump to specific tab" },
+        { "keys": "Ctrl + 9", "action": "Jump to last tab" },
+        { "keys": "Ctrl + Shift + W / Alt + F4", "action": "Close current window" },
+        { "keys": "Ctrl + Shift + Q", "action": "Quit Google Chrome" }
+      ]
+    },
+    {
+      "title": "Navigation",
+      "shortcuts": [
+        { "keys": "Alt + Left / Alt + Right", "action": "Go back / forward in history" },
+        { "keys": "Ctrl + R / F5", "action": "Reload current page" },
+        { "keys": "Ctrl + Shift + R / Shift + F5", "action": "Reload page ignoring cache" },
+        { "keys": "Esc", "action": "Stop loading current page" },
+        { "keys": "Alt + Home", "action": "Open home page in current tab" }
+      ]
+    },
+    {
+      "title": "Address Bar & Search",
+      "shortcuts": [
+        { "keys": "Ctrl + L / Alt + D / F6", "action": "Focus address bar" },
+        { "keys": "Ctrl + K / Ctrl + E", "action": "Search from address bar" },
+        { "keys": "Alt + Enter", "action": "Open address bar entry in new tab" },
+        { "keys": "Ctrl + F", "action": "Open Find Bar to search page" },
+        { "keys": "Ctrl + G", "action": "Jump to next Find Bar match" },
+        { "keys": "Ctrl + Shift + G", "action": "Jump to previous Find Bar match" }
+      ]
+    },
+    {
+      "title": "Page Actions & Bookmarks",
+      "shortcuts": [
+        { "keys": "Ctrl + P", "action": "Print current page" },
+        { "keys": "Ctrl + S", "action": "Save current page" },
+        { "keys": "Ctrl + D", "action": "Bookmark current page" },
+        { "keys": "Ctrl + Shift + D", "action": "Bookmark all open tabs" },
+        { "keys": "Ctrl + U", "action": "View page source" },
+        { "keys": "Ctrl + Shift + B", "action": "Show or hide Bookmarks bar" },
+        { "keys": "Ctrl + Shift + O", "action": "Open Bookmarks manager" }
+      ]
+    },
+    {
+      "title": "History, Downloads & Chrome",
+      "shortcuts": [
+        { "keys": "Ctrl + H", "action": "Open History in a new tab" },
+        { "keys": "Ctrl + J", "action": "Open Downloads in a new tab" },
+        { "keys": "Ctrl + Shift + Delete", "action": "Open Clear Browsing Data options" },
+        { "keys": "Shift + Esc", "action": "Open Chrome Task Manager" },
+        { "keys": "Alt + F / Alt + E / F10", "action": "Open Chrome menu" }
+      ]
+    },
+    {
+      "title": "Zoom & Display",
+      "shortcuts": [
+        { "keys": "Ctrl + +", "action": "Zoom in" },
+        { "keys": "Ctrl + -", "action": "Zoom out" },
+        { "keys": "Ctrl + 0", "action": "Reset zoom to default" },
+        { "keys": "F11", "action": "Toggle full-screen mode" }
+      ]
+    },
+    {
+      "title": "Developer Tools",
+      "shortcuts": [
+        { "keys": "Ctrl + Shift + I / F12", "action": "Open Developer Tools" },
+        { "keys": "Ctrl + Shift + J", "action": "Open DevTools Console" },
+        { "keys": "Ctrl + Shift + C", "action": "Inspect element" }
+      ]
+    }
+  ]
+}

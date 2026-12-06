@@ -7,3 +7,5 @@ extraction.bundle
 /.agent-practice-docs/
 /.env.just
 /SearchWords.local.json
+__pycache__/
+*.pyc

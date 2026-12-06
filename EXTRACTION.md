@@ -2,14 +2,14 @@
 title: Standalone panel installation and extraction
 kind: runbook
 status: active
-last_verified: 2026-11-30
+last_verified: 2026-12-05
 ---
 
 # Standalone panel installation and extraction
 
 This checkout contains the ntw.cheatsheet panel and its tests. Six panel commits
 were extracted from machine-configuration-omarchy-main, followed by its then-uncommitted
-panel changes. Those changes are committed in this repository. The helper remains a separate dependency.
+panel changes. Those changes are committed in this repository. Originally the helper remained a separate dependency, though `ntw.cheatsheet` is now self-contained and bundles `shortcuts.py`, `shortcut_extractor.py`, and `library/`.
 
 ## Trigger
 
@@ -55,8 +55,8 @@ The [extraction record](provenance/source.json) identifies the original source a
 
 ## Preconditions
 
-The runtime requires Omarchy shell, Quickshell, QtQuick, Hyprland, Python for the
-helper, and the separate funcoder.app-shortcuts plugin. A helper that returns one app and desktop bindings is sufficient. Nested tabs require layer support.
+The runtime requires Omarchy shell, Quickshell, QtQuick, Hyprland, and Python for the
+bundled `shortcuts.py` helper and `library/`. A helper that returns one app and desktop bindings is sufficient. Nested tabs require layer support.
 The QML imports qs.Commons and qs.Ui from the Omarchy shell host. Node.js is
 needed for tests and the installer's shell registration check. Herdr events are
 optional; focus changes still refresh the panel without herdr.
@@ -78,8 +78,8 @@ add that entry and bind the panel toggle described in the [panel reference](READ
 The installer links this checkout to the plugin directory under
 `${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins`. It moves an existing panel
 into a uniquely named backup directory first. Keep this checkout at a stable
-path. The checked-in shortcuts directory is reference data; installation does
-not overwrite the helper's separate shortcut library.
+path. The checked-in `shortcuts/` directory is reference data; the bundled
+helper reads `library/` from this checkout and user overrides from `~/.local/share/omarchy-cheatsheet/shortcuts/` (falling back to `~/.local/share/funcoder-app-shortcuts/shortcuts/`).
 
 Restart the shell when ready to clear Qt's QML cache:
 
@@ -89,7 +89,7 @@ omarchy restart shell
 
 ## Verification
 
-Open the panel with the configured Cheat sheet binding (default hint Super+Shift+K). Check the tabs and paging.
+Open the panel with the configured Cheat sheet binding (default hint Super+Ctrl+Alt+K). Check the tabs and paging.
 
 Automated Node tests import the JavaScript modules directly. Qt tests
 instantiate the key, legend, and row components. Runtime tests execute the
@@ -116,9 +116,9 @@ is a compatibility symlink to this repository. Its README points at this source.
 The live ntw.cheatsheet plugin directory also links here. Both repositories must
 remain siblings for the relative compatibility symlink to resolve.
 
-The machine's Hyprland bindings and shell registration remain unchanged. Helper
-patches stay in the machine repository because the helper is a separate
-dependency. Its local changes were preserved.
+The machine's Hyprland bindings and shell registration remain unchanged. At the time of
+extraction, helper patches stayed in the machine repository because the helper was a separate
+dependency, and its local changes were preserved; the helper and `library/` are now bundled directly in this repository.
 
 The installer backed up the previous plugin at
 `/home/ntw/.config/omarchy/plugins/ntw.cheatsheet.backup.XhkbZVDB/plugin`.

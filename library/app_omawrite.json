@@ -1,0 +1,51 @@
+{
+  "key": "app:omawrite",
+  "name": "Omawrite",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "File",
+      "shortcuts": [
+        { "keys": "Ctrl + N", "action": "Open new window" },
+        { "keys": "Ctrl + O", "action": "Open Markdown file" },
+        { "keys": "Ctrl + S", "action": "Save document" },
+        { "keys": "Ctrl + Shift + S", "action": "Save document as" },
+        { "keys": "Ctrl + P", "action": "Print document" },
+        { "keys": "Ctrl + Shift + C", "action": "Copy rendered document as HTML" }
+      ]
+    },
+    {
+      "title": "Edit & Format",
+      "shortcuts": [
+        { "keys": "Ctrl + Z", "action": "Undo" },
+        { "keys": "Ctrl + Shift + Z / Ctrl + Y", "action": "Redo" },
+        { "keys": "Ctrl + B", "action": "Toggle bold Markdown" },
+        { "keys": "Ctrl + I", "action": "Toggle italic Markdown" },
+        { "keys": "Ctrl + Shift + X", "action": "Toggle strikethrough Markdown" },
+        { "keys": "Ctrl + K", "action": "Insert Markdown link" }
+      ]
+    },
+    {
+      "title": "Find & Replace",
+      "shortcuts": [
+        { "keys": "Ctrl + F", "action": "Find in document" },
+        { "keys": "Ctrl + H", "action": "Find and replace" },
+        { "keys": "Enter / Ctrl + G", "action": "Jump to next match in Find" },
+        { "keys": "Shift + Enter", "action": "Jump to previous match in Find" },
+        { "keys": "Esc", "action": "Close Find bar" }
+      ]
+    },
+    {
+      "title": "View & Help",
+      "shortcuts": [
+        { "keys": "F11 / Super + F", "action": "Toggle fullscreen" },
+        { "keys": "Ctrl + = / Ctrl + +", "action": "Increase text size" },
+        { "keys": "Ctrl + -", "action": "Decrease text size" },
+        { "keys": "Ctrl + 0", "action": "Reset text size" },
+        { "keys": "Ctrl + Scroll", "action": "Change text size" },
+        { "keys": "Ctrl + ? / F1", "action": "Show keyboard shortcuts" },
+        { "keys": "Ctrl + /", "action": "Show keyboard shortcuts" }
+      ]
+    }
+  ]
+}

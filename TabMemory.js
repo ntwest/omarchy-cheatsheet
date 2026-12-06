@@ -24,3 +24,17 @@ function prune(windows) {
     return windows.indexOf(choice.window) >= 0;
   });
 }
+
+function resolveTabIndex(tabKeys, previousKey, rememberedKey, defaultIndex, keepSelectedTab) {
+  if (keepSelectedTab && previousKey) {
+    var kept = tabKeys.indexOf(previousKey);
+    if (kept >= 0)
+      return kept;
+  }
+  if (rememberedKey) {
+    var recalled = tabKeys.indexOf(rememberedKey);
+    if (recalled >= 0)
+      return recalled;
+  }
+  return defaultIndex;
+}

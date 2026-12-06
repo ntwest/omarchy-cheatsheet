@@ -1,0 +1,20 @@
+{
+  "key": "app:lstopo",
+  "name": "Hardware Locality (lstopo)",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Window",
+      "shortcuts": [
+        {
+          "keys": "q",
+          "action": "Quit"
+        },
+        {
+          "keys": "Esc",
+          "action": "Quit"
+        }
+      ]
+    }
+  ]
+}

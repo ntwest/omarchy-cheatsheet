@@ -8,6 +8,7 @@ never records terminal content or client input.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import select
@@ -36,10 +37,7 @@ POLL_SECONDS = 0.1
 def runtime_directory() -> Path:
     """Return the private directory used for live observer records."""
     runtime = os.environ.get("XDG_RUNTIME_DIR")
-    if runtime:
-        base = Path(runtime)
-    else:
-        base = Path(f"/run/user/{os.getuid()}")
+    base = Path(runtime) if runtime else Path(f"/run/user/{os.getuid()}")
     directory = base / "omarchy-cheatsheet" / "herdr-observer"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     directory.chmod(0o700)
@@ -125,7 +123,7 @@ def snapshot_pane(payload: bytes) -> tuple[bool, str | None]:
     if data is None:
         return False, None
     try:
-        snapshot = cast(object, json.loads(data[0]))
+        snapshot = cast("object", json.loads(data[0]))
     except json.JSONDecodeError:
         return False, None
     if not is_json_object(snapshot):
@@ -171,7 +169,7 @@ def surface_interest(payload: bytes) -> bool | None:
     if request is None:
         return None
     try:
-        value = cast(object, json.loads(request[0]))
+        value = cast("object", json.loads(request[0]))
     except json.JSONDecodeError:
         return None
     if not is_json_object(value) or value.get("method") != "client_shell.surface.set":
@@ -231,7 +229,7 @@ def pane_for_process(pid: int, start_time: str) -> str | None:
         return None
     path = runtime_directory() / f"{pid}-{start_time}.json"
     try:
-        payload = cast(object, json.loads(path.read_text(encoding="utf-8")))
+        payload = cast("object", json.loads(path.read_text(encoding="utf-8")))
     except (OSError, json.JSONDecodeError):
         return None
     if not is_json_object(payload):
@@ -318,10 +316,8 @@ def relay_direction(
             except OSError:
                 break
             if not data:
-                try:
+                with contextlib.suppress(OSError):
                     destination.shutdown(socket.SHUT_WR)
-                except OSError:
-                    pass
                 break
             if observe:
                 for pane in snapshots.feed(data):
@@ -509,4 +505,4 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main(sys.argv[1:]))
     except KeyboardInterrupt:
-        raise SystemExit(signal.SIGINT)
+        raise SystemExit(signal.SIGINT) from None

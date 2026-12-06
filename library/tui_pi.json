@@ -1,0 +1,221 @@
+{
+  "key": "tui:pi",
+  "name": "Pi",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Prompt & Application",
+      "shortcuts": [
+        {
+          "keys": "Enter",
+          "action": "Submit prompt"
+        },
+        {
+          "keys": "Shift + Enter / Ctrl + J",
+          "action": "Insert new line"
+        },
+        {
+          "keys": "Tab",
+          "action": "Autocomplete or insert tab"
+        },
+        {
+          "keys": "Escape",
+          "action": "Cancel or abort current action"
+        },
+        {
+          "keys": "Ctrl + C",
+          "action": "Clear editor (first) or exit (second)"
+        },
+        {
+          "keys": "Ctrl + D",
+          "action": "Exit when editor is empty"
+        },
+        {
+          "keys": "Ctrl + Z",
+          "action": "Suspend to background"
+        },
+        {
+          "keys": "Ctrl + G",
+          "action": "Open prompt in external editor"
+        },
+        {
+          "keys": "Ctrl + V",
+          "action": "Paste image or text from clipboard"
+        }
+      ]
+    },
+    {
+      "title": "Models, Thinking & Queue",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + L",
+          "action": "Open model selector"
+        },
+        {
+          "keys": "Ctrl + P",
+          "action": "Cycle to next model"
+        },
+        {
+          "keys": "Ctrl + Shift + P",
+          "action": "Cycle to previous model"
+        },
+        {
+          "keys": "Shift + Tab",
+          "action": "Cycle thinking level"
+        },
+        {
+          "keys": "Ctrl + T",
+          "action": "Collapse or expand thinking blocks"
+        },
+        {
+          "keys": "Ctrl + O",
+          "action": "Collapse or expand tool output"
+        },
+        {
+          "keys": "Ctrl + S",
+          "action": "Save model or thinking level to settings"
+        },
+        {
+          "keys": "Ctrl + X",
+          "action": "Copy last assistant message or selection"
+        },
+        {
+          "keys": "Alt + Enter",
+          "action": "Queue follow-up message"
+        },
+        {
+          "keys": "Alt + Up",
+          "action": "Restore queued messages to editor"
+        }
+      ]
+    },
+    {
+      "title": "Editor Cursor",
+      "shortcuts": [
+        {
+          "keys": "Up / Down",
+          "action": "Move cursor or browse prompt history"
+        },
+        {
+          "keys": "Left / Right",
+          "action": "Move cursor left or right"
+        },
+        {
+          "keys": "Ctrl + Left / Ctrl + Right",
+          "action": "Move cursor left or right by word"
+        },
+        {
+          "keys": "Home / Ctrl + A",
+          "action": "Move cursor to line start"
+        },
+        {
+          "keys": "End / Ctrl + E",
+          "action": "Move cursor to line end"
+        },
+        {
+          "keys": "Ctrl + ]",
+          "action": "Jump forward to character"
+        },
+        {
+          "keys": "Ctrl + Alt + ]",
+          "action": "Jump backward to character"
+        }
+      ]
+    },
+    {
+      "title": "Editor Editing",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + W / Alt + Backspace",
+          "action": "Delete word backward"
+        },
+        {
+          "keys": "Alt + D / Alt + Delete",
+          "action": "Delete word forward"
+        },
+        {
+          "keys": "Ctrl + U",
+          "action": "Delete to line start"
+        },
+        {
+          "keys": "Ctrl + K",
+          "action": "Delete to line end"
+        },
+        {
+          "keys": "Ctrl + Y",
+          "action": "Paste most recently deleted text"
+        },
+        {
+          "keys": "Alt + Y",
+          "action": "Cycle through deleted text after yank"
+        },
+        {
+          "keys": "Ctrl + -",
+          "action": "Undo last edit"
+        }
+      ]
+    },
+    {
+      "title": "Fullscreen Transcript",
+      "shortcuts": [
+        {
+          "keys": "Page_Up / Page_Down",
+          "action": "Scroll transcript up or down by page"
+        },
+        {
+          "keys": "Ctrl + Home / Ctrl + End",
+          "action": "Scroll to transcript top or bottom"
+        },
+        {
+          "keys": "Ctrl + Up / Ctrl + Down",
+          "action": "Jump to previous or next marked prompt"
+        },
+        {
+          "keys": "Ctrl + Shift + F",
+          "action": "Search rendered transcript"
+        },
+        {
+          "keys": "Enter / Ctrl + G",
+          "action": "Next match during transcript search"
+        },
+        {
+          "keys": "Shift + Enter / Ctrl + Shift + G",
+          "action": "Previous match during transcript search"
+        }
+      ]
+    },
+    {
+      "title": "Session Tree & Picker",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Left / Alt + Left",
+          "action": "Fold branch or jump to previous segment"
+        },
+        {
+          "keys": "Ctrl + Right / Alt + Right",
+          "action": "Unfold branch or jump to next segment"
+        },
+        {
+          "keys": "Shift + L",
+          "action": "Edit label on selected tree node"
+        },
+        {
+          "keys": "Shift + T",
+          "action": "Toggle label timestamps in tree"
+        },
+        {
+          "keys": "Ctrl + O / Ctrl + Shift + O",
+          "action": "Cycle tree filter forward or backward"
+        },
+        {
+          "keys": "Ctrl + R",
+          "action": "Rename session in session picker"
+        },
+        {
+          "keys": "Ctrl + Backspace",
+          "action": "Delete session when query is empty"
+        }
+      ]
+    }
+  ]
+}

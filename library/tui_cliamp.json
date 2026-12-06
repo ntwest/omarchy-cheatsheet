@@ -1,0 +1,167 @@
+{
+  "key": "tui:cliamp",
+  "name": "Cliamp",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Playback",
+      "shortcuts": [
+        {
+          "keys": "Space",
+          "action": "Play or pause"
+        },
+        {
+          "keys": "s",
+          "action": "Stop playback"
+        },
+        {
+          "keys": "> / .",
+          "action": "Next track"
+        },
+        {
+          "keys": "< / ,",
+          "action": "Previous track"
+        },
+        {
+          "keys": "Left / Right",
+          "action": "Seek backward or forward 5 seconds"
+        },
+        {
+          "keys": "Shift + Left / Shift + Right",
+          "action": "Seek backward or forward 30 seconds"
+        },
+        {
+          "keys": "Ctrl + J",
+          "action": "Jump to timestamp"
+        },
+        {
+          "keys": "+ / -",
+          "action": "Increase or decrease volume"
+        },
+        {
+          "keys": "] / [",
+          "action": "Adjust playback speed by 0.25x"
+        },
+        {
+          "keys": "m",
+          "action": "Toggle mono audio output"
+        },
+        {
+          "keys": "z",
+          "action": "Toggle shuffle"
+        },
+        {
+          "keys": "r",
+          "action": "Cycle repeat mode (off, all, one)"
+        }
+      ]
+    },
+    {
+      "title": "Playlist & Queue",
+      "shortcuts": [
+        {
+          "keys": "j / k / Up / Down",
+          "action": "Scroll playlist or adjust EQ band"
+        },
+        {
+          "keys": "Page_Up / Page_Down",
+          "action": "Scroll playlist or browser by page"
+        },
+        {
+          "keys": "Ctrl + U / Ctrl + D",
+          "action": "Scroll playlist or browser by page"
+        },
+        {
+          "keys": "g / G / Home / End",
+          "action": "Jump to top or bottom of list"
+        },
+        {
+          "keys": "Enter",
+          "action": "Play selected track"
+        },
+        {
+          "keys": "q",
+          "action": "Quit player or queue track in playlist"
+        },
+        {
+          "keys": "Shift + Up / Shift + Down",
+          "action": "Move track up or down in playlist"
+        },
+        {
+          "keys": "/",
+          "action": "Search playlist"
+        },
+        {
+          "keys": "Ctrl + X",
+          "action": "Expand or collapse playlist view"
+        },
+        {
+          "keys": "Ctrl + Z",
+          "action": "Undo last playlist removal or queue clear"
+        }
+      ]
+    },
+    {
+      "title": "Views, EQ & Appearance",
+      "shortcuts": [
+        {
+          "keys": "Tab",
+          "action": "Cycle visible controls (playlist, EQ, source, speed)"
+        },
+        {
+          "keys": "h / l",
+          "action": "Move EQ band cursor left or right"
+        },
+        {
+          "keys": "e",
+          "action": "Cycle EQ presets"
+        },
+        {
+          "keys": "v",
+          "action": "Cycle visualizer modes"
+        },
+        {
+          "keys": "Ctrl + V",
+          "action": "Pick visualizer from list with preview"
+        },
+        {
+          "keys": "V",
+          "action": "Toggle full-screen visualizer mode"
+        },
+        {
+          "keys": "t",
+          "action": "Choose UI theme"
+        },
+        {
+          "keys": "Ctrl + H",
+          "action": "Toggle album headers"
+        },
+        {
+          "keys": "o",
+          "action": "Open file browser"
+        },
+        {
+          "keys": "b / Escape",
+          "action": "Back to provider"
+        }
+      ]
+    },
+    {
+      "title": "Help & Prompts",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + K / ?",
+          "action": "Open command palette and keybindings"
+        },
+        {
+          "keys": "Ctrl + W",
+          "action": "Delete previous word in text prompt"
+        },
+        {
+          "keys": "Ctrl + U",
+          "action": "Clear text before cursor in text prompt"
+        }
+      ]
+    }
+  ]
+}

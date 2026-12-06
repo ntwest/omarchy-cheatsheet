@@ -1,0 +1,83 @@
+{
+  "key": "app:folio",
+  "name": "Folio",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Navigation",
+      "shortcuts": [
+        { "keys": "Arrows", "action": "Move selection" },
+        { "keys": "Right / Left", "action": "Enter folder or go back out" },
+        { "keys": "Enter", "action": "Open selected file or folder" },
+        { "keys": "Backspace / Alt + Up", "action": "Go to parent folder" },
+        { "keys": "Alt + Left / Alt + Right", "action": "Go back or forward in history" },
+        { "keys": "Alt + Home", "action": "Go to home folder" },
+        { "keys": "Page Up / Page Down", "action": "Scroll a screenful up or down" },
+        { "keys": "Home / End", "action": "Jump to first or last item" },
+        { "keys": "Ctrl + L / Alt + D", "action": "Type a path or server address" },
+        { "keys": "/", "action": "Search this folder and below" },
+        { "keys": "Tab / Shift + Tab", "action": "Cycle sidebar, panes, and details" }
+      ]
+    },
+    {
+      "title": "Selecting",
+      "shortcuts": [
+        { "keys": "Shift + Up / Shift + Down", "action": "Extend selection range" },
+        { "keys": "Ctrl + Space", "action": "Add or remove item from selection" },
+        { "keys": "Ctrl + Up / Ctrl + Down", "action": "Move focus without changing selection" },
+        { "keys": "Ctrl + A", "action": "Select all items" }
+      ]
+    },
+    {
+      "title": "Files & Clipboard",
+      "shortcuts": [
+        { "keys": "Ctrl + C", "action": "Copy selected items" },
+        { "keys": "Ctrl + X", "action": "Cut selected items" },
+        { "keys": "Ctrl + V", "action": "Paste items" },
+        { "keys": "Ctrl + Shift + C", "action": "Copy selected path as text" },
+        { "keys": "F2", "action": "Rename selected item" },
+        { "keys": "Ctrl + Shift + D", "action": "Duplicate selected item" },
+        { "keys": "Ctrl + Shift + N", "action": "Create new folder" },
+        { "keys": "Delete", "action": "Move to Trash (or unpin in sidebar)" },
+        { "keys": "Shift + Delete", "action": "Delete permanently (asks first)" },
+        { "keys": "Ctrl + Z", "action": "Undo file operation" },
+        { "keys": "Ctrl + Shift + Z / Ctrl + Y", "action": "Redo file operation" },
+        { "keys": "Ctrl + P", "action": "Pin or unpin folder in sidebar" },
+        { "keys": "Alt + Enter / Shift + F10", "action": "Open context menu for selection" }
+      ]
+    },
+    {
+      "title": "Preview Window",
+      "shortcuts": [
+        { "keys": "Space", "action": "Open or close preview of selected file" },
+        { "keys": "Left / Right", "action": "Show previous or next file in preview" },
+        { "keys": "Page Up / Page Down", "action": "Go to previous or next page in preview" },
+        { "keys": "K", "action": "Play or pause media in preview" },
+        { "keys": "Shift + Left / Shift + Right", "action": "Seek back or forward 5s in preview" },
+        { "keys": "Ctrl + 0", "action": "Fit preview to window" }
+      ]
+    },
+    {
+      "title": "View & Sorting",
+      "shortcuts": [
+        { "keys": "Ctrl + 1 / Ctrl + 2 / Ctrl + 3", "action": "Switch to columns, list, or grid view" },
+        { "keys": "Ctrl + = / Ctrl + - / Ctrl + 0", "action": "Resize tiles and rows (bigger, smaller, reset)" },
+        { "keys": "Ctrl + S / Ctrl + Shift + S", "action": "Cycle next or previous sort order" },
+        { "keys": "Ctrl + Alt + S", "action": "Toggle folders first" },
+        { "keys": "Ctrl + H", "action": "Show or hide hidden files" },
+        { "keys": "F5", "action": "Reload folder, places, and plugins" }
+      ]
+    },
+    {
+      "title": "Window & Help",
+      "shortcuts": [
+        { "keys": "Ctrl + N", "action": "Open new window" },
+        { "keys": "Ctrl + Alt + N", "action": "Split into two panes" },
+        { "keys": "Ctrl + W", "action": "Close right split pane" },
+        { "keys": "Esc", "action": "Stop active operation or close overlay" },
+        { "keys": "Shift + Esc", "action": "Clear queued file operations" },
+        { "keys": "?", "action": "Show or hide keyboard shortcuts" }
+      ]
+    }
+  ]
+}

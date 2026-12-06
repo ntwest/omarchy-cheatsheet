@@ -1,0 +1,148 @@
+{
+  "key": "tui:fzf",
+  "name": "fzf",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Selection & Exit",
+      "shortcuts": [
+        {
+          "keys": "Enter",
+          "action": "Accept selected item"
+        },
+        {
+          "keys": "Escape / Ctrl + C / Ctrl + G / Ctrl + Q",
+          "action": "Abort without selection"
+        },
+        {
+          "keys": "Tab / Ctrl + I",
+          "action": "Toggle mark and move down (multi-select)"
+        },
+        {
+          "keys": "Shift + Tab",
+          "action": "Toggle mark and move up (multi-select)"
+        },
+        {
+          "keys": "Ctrl + L",
+          "action": "Clear and redraw screen"
+        }
+      ]
+    },
+    {
+      "title": "List & Preview Navigation",
+      "shortcuts": [
+        {
+          "keys": "Down / Ctrl + J",
+          "action": "Move cursor down"
+        },
+        {
+          "keys": "Up / Ctrl + K",
+          "action": "Move cursor up"
+        },
+        {
+          "keys": "Ctrl + N / Alt + Down",
+          "action": "Move to match below cursor"
+        },
+        {
+          "keys": "Ctrl + P / Alt + Up",
+          "action": "Move to match above cursor"
+        },
+        {
+          "keys": "Page_Down",
+          "action": "Scroll list down one page"
+        },
+        {
+          "keys": "Page_Up",
+          "action": "Scroll list up one page"
+        },
+        {
+          "keys": "Shift + Down",
+          "action": "Scroll preview window down"
+        },
+        {
+          "keys": "Shift + Up",
+          "action": "Scroll preview window up"
+        }
+      ]
+    },
+    {
+      "title": "Query Cursor",
+      "shortcuts": [
+        {
+          "keys": "Left / Ctrl + B",
+          "action": "Move cursor left one character"
+        },
+        {
+          "keys": "Right / Ctrl + F",
+          "action": "Move cursor right one character"
+        },
+        {
+          "keys": "Alt + Left / Shift + Left / Alt + B",
+          "action": "Move cursor backward one word"
+        },
+        {
+          "keys": "Alt + Right / Shift + Right / Alt + F",
+          "action": "Move cursor forward one word"
+        },
+        {
+          "keys": "Home / Ctrl + A",
+          "action": "Move cursor to start of query"
+        },
+        {
+          "keys": "End / Ctrl + E",
+          "action": "Move cursor to end of query"
+        }
+      ]
+    },
+    {
+      "title": "Query Editing",
+      "shortcuts": [
+        {
+          "keys": "Backspace / Ctrl + H",
+          "action": "Delete character before cursor"
+        },
+        {
+          "keys": "Delete",
+          "action": "Delete character under cursor"
+        },
+        {
+          "keys": "Ctrl + D",
+          "action": "Delete char under cursor, or abort if empty"
+        },
+        {
+          "keys": "Alt + Backspace",
+          "action": "Delete word before cursor"
+        },
+        {
+          "keys": "Ctrl + W",
+          "action": "Delete whitespace-delimited word backward"
+        },
+        {
+          "keys": "Alt + D",
+          "action": "Delete word after cursor"
+        },
+        {
+          "keys": "Ctrl + U",
+          "action": "Clear query from cursor to start"
+        },
+        {
+          "keys": "Ctrl + Y",
+          "action": "Yank (paste) last deleted text"
+        }
+      ]
+    },
+    {
+      "title": "Display",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + /",
+          "action": "Toggle word wrapping of list lines"
+        },
+        {
+          "keys": "Alt + /",
+          "action": "Toggle word wrapping of list lines"
+        }
+      ]
+    }
+  ]
+}

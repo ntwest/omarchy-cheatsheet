@@ -1,0 +1,104 @@
+{
+  "key": "app:foot",
+  "name": "Foot",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Clipboard",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + C",
+          "action": "Copy selected text"
+        },
+        {
+          "keys": "Ctrl + Shift + V",
+          "action": "Paste from clipboard"
+        },
+        {
+          "keys": "Shift + Insert",
+          "action": "Paste from primary selection"
+        }
+      ]
+    },
+    {
+      "title": "Font Size",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + +",
+          "action": "Increase font size"
+        },
+        {
+          "keys": "Ctrl + -",
+          "action": "Decrease font size"
+        },
+        {
+          "keys": "Ctrl + 0",
+          "action": "Reset font size"
+        }
+      ]
+    },
+    {
+      "title": "Scrollback & Prompts",
+      "shortcuts": [
+        {
+          "keys": "Shift + Page Up",
+          "action": "Scroll up one page"
+        },
+        {
+          "keys": "Shift + Page Down",
+          "action": "Scroll down one page"
+        },
+        {
+          "keys": "Ctrl + Shift + Z",
+          "action": "Jump to previous prompt"
+        },
+        {
+          "keys": "Ctrl + Shift + X",
+          "action": "Jump to next prompt"
+        }
+      ]
+    },
+    {
+      "title": "Search",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + R",
+          "action": "Start scrollback search"
+        },
+        {
+          "keys": "Ctrl + R",
+          "action": "Search backward (in search mode)"
+        },
+        {
+          "keys": "Ctrl + S",
+          "action": "Search forward (in search mode)"
+        },
+        {
+          "keys": "Enter",
+          "action": "Commit search and exit"
+        },
+        {
+          "keys": "Esc",
+          "action": "Cancel search"
+        }
+      ]
+    },
+    {
+      "title": "Window & Utilities",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + N",
+          "action": "Spawn a new terminal window"
+        },
+        {
+          "keys": "Ctrl + Shift + O",
+          "action": "Show and launch URLs on screen"
+        },
+        {
+          "keys": "Ctrl + Shift + U",
+          "action": "Enter Unicode codepoint"
+        }
+      ]
+    }
+  ]
+}

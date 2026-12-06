@@ -1,0 +1,192 @@
+{
+  "key": "tui:btop",
+  "name": "btop",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Menus & App",
+      "shortcuts": [
+        {
+          "keys": "F1 / ? / h",
+          "action": "Show help menu"
+        },
+        {
+          "keys": "F2 / o",
+          "action": "Open options menu"
+        },
+        {
+          "keys": "Escape / m",
+          "action": "Toggle main menu"
+        },
+        {
+          "keys": "q / Ctrl + C",
+          "action": "Quit btop"
+        },
+        {
+          "keys": "Ctrl + Z",
+          "action": "Suspend to background"
+        },
+        {
+          "keys": "Ctrl + R",
+          "action": "Reload config file from disk"
+        },
+        {
+          "keys": "+ / -",
+          "action": "Add or subtract 100ms on update timer"
+        }
+      ]
+    },
+    {
+      "title": "Panels & Presets",
+      "shortcuts": [
+        {
+          "keys": "p",
+          "action": "Cycle view presets forward"
+        },
+        {
+          "keys": "P",
+          "action": "Cycle view presets backward"
+        },
+        {
+          "keys": "1",
+          "action": "Toggle CPU box"
+        },
+        {
+          "keys": "2",
+          "action": "Toggle memory box"
+        },
+        {
+          "keys": "3",
+          "action": "Toggle network box"
+        },
+        {
+          "keys": "4",
+          "action": "Toggle processes box"
+        },
+        {
+          "keys": "5 / 6 / 7 / 0",
+          "action": "Toggle GPU boxes"
+        },
+        {
+          "keys": "d",
+          "action": "Toggle disks view in memory box"
+        }
+      ]
+    },
+    {
+      "title": "Process List",
+      "shortcuts": [
+        {
+          "keys": "Up / Down",
+          "action": "Select process in list"
+        },
+        {
+          "keys": "Page_Up / Page_Down",
+          "action": "Jump one page in process list"
+        },
+        {
+          "keys": "Home / End",
+          "action": "Jump to first or last page in process list"
+        },
+        {
+          "keys": "Enter",
+          "action": "Show detailed info for selected process"
+        },
+        {
+          "keys": "Left / Right",
+          "action": "Select previous or next sorting column"
+        },
+        {
+          "keys": "r",
+          "action": "Reverse process sorting order"
+        },
+        {
+          "keys": "f",
+          "action": "Filter processes (prefix ! for regex)"
+        },
+        {
+          "keys": "/",
+          "action": "Filter processes (prefix ! for regex)"
+        },
+        {
+          "keys": "Delete",
+          "action": "Clear active process filter"
+        },
+        {
+          "keys": "u",
+          "action": "Pause or resume process list"
+        },
+        {
+          "keys": "F",
+          "action": "Follow selected process"
+        }
+      ]
+    },
+    {
+      "title": "Tree View & Signals",
+      "shortcuts": [
+        {
+          "keys": "e",
+          "action": "Toggle processes tree view"
+        },
+        {
+          "keys": "Space",
+          "action": "Expand or collapse selected tree process"
+        },
+        {
+          "keys": "E",
+          "action": "Expand or collapse all processes in tree view"
+        },
+        {
+          "keys": "c",
+          "action": "Toggle per-core CPU usage in process list"
+        },
+        {
+          "keys": "%",
+          "action": "Toggle memory display mode in process list"
+        },
+        {
+          "keys": "t",
+          "action": "Terminate selected process (SIGTERM)"
+        },
+        {
+          "keys": "k",
+          "action": "Kill selected process (SIGKILL)"
+        },
+        {
+          "keys": "s",
+          "action": "Select signal to send to selected process"
+        },
+        {
+          "keys": "N",
+          "action": "Set nice value for selected process"
+        }
+      ]
+    },
+    {
+      "title": "Disks & Network",
+      "shortcuts": [
+        {
+          "keys": "i",
+          "action": "Toggle disk I/O mode with large graphs"
+        },
+        {
+          "keys": "b / n",
+          "action": "Select previous or next network device"
+        },
+        {
+          "keys": "z",
+          "action": "Toggle totals reset for network device"
+        },
+        {
+          "keys": "a",
+          "action": "Toggle auto scaling for network graphs"
+        },
+        {
+          "keys": "y",
+          "action": "Toggle synced scaling for network graphs"
+        }
+      ]
+    }
+  ]
+}

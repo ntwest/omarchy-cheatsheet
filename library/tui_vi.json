@@ -1,0 +1,213 @@
+{
+  "key": "tui:vi",
+  "name": "vi",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Modes & Files",
+      "shortcuts": [
+        {
+          "keys": "i",
+          "action": "Insert text before cursor"
+        },
+        {
+          "keys": "a",
+          "action": "Append text after cursor"
+        },
+        {
+          "keys": "I",
+          "action": "Insert at start of current line"
+        },
+        {
+          "keys": "A",
+          "action": "Append at end of current line"
+        },
+        {
+          "keys": "o / O",
+          "action": "Open new line below or above cursor"
+        },
+        {
+          "keys": "Escape",
+          "action": "End insert mode or cancel command"
+        },
+        {
+          "keys": ": w",
+          "action": "Write (save) current file"
+        },
+        {
+          "keys": ": q",
+          "action": "Quit vi (use :q! to discard changes)"
+        },
+        {
+          "keys": ": w q / Z Z",
+          "action": "Write file and exit vi"
+        },
+        {
+          "keys": "Ctrl + G",
+          "action": "Show filename, line number, and percent"
+        }
+      ]
+    },
+    {
+      "title": "Cursor Movement",
+      "shortcuts": [
+        {
+          "keys": "h/j/k/l",
+          "action": "Move left, down, up, right"
+        },
+        {
+          "keys": "w / b",
+          "action": "Move to next or previous word start"
+        },
+        {
+          "keys": "e",
+          "action": "Move to end of next word"
+        },
+        {
+          "keys": "0 / ^",
+          "action": "Move to line start or first non-blank"
+        },
+        {
+          "keys": "$",
+          "action": "Move to end of current line"
+        },
+        {
+          "keys": "G",
+          "action": "Go to last line (or line N with count)"
+        },
+        {
+          "keys": "H / M / L",
+          "action": "Move to top, middle, or bottom of screen"
+        },
+        {
+          "keys": "%",
+          "action": "Jump to matching bracket or parenthesis"
+        },
+        {
+          "keys": "{ / }",
+          "action": "Move to previous or next paragraph"
+        }
+      ]
+    },
+    {
+      "title": "Scrolling",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + F / Ctrl + B",
+          "action": "Scroll forward or backward one window"
+        },
+        {
+          "keys": "Ctrl + D / Ctrl + U",
+          "action": "Scroll down or up one half-window"
+        },
+        {
+          "keys": "Ctrl + E / Ctrl + Y",
+          "action": "Expose one more line below or above"
+        },
+        {
+          "keys": "Ctrl + L",
+          "action": "Clear and redraw screen"
+        }
+      ]
+    },
+    {
+      "title": "Editing, Delete & Undo",
+      "shortcuts": [
+        {
+          "keys": "x / X",
+          "action": "Delete char under or before cursor"
+        },
+        {
+          "keys": "d d",
+          "action": "Delete current line"
+        },
+        {
+          "keys": "D",
+          "action": "Delete from cursor to end of line"
+        },
+        {
+          "keys": "c",
+          "action": "Change motion object (cc for whole line)"
+        },
+        {
+          "keys": "C",
+          "action": "Change from cursor to end of line"
+        },
+        {
+          "keys": "r / R",
+          "action": "Replace single char or enter replace mode"
+        },
+        {
+          "keys": "s / S",
+          "action": "Substitute single char or whole line"
+        },
+        {
+          "keys": "J",
+          "action": "Join current line with next line"
+        },
+        {
+          "keys": "~",
+          "action": "Toggle case of character under cursor"
+        },
+        {
+          "keys": ".",
+          "action": "Repeat last buffer change"
+        },
+        {
+          "keys": "u / U",
+          "action": "Undo last change or restore current line"
+        }
+      ]
+    },
+    {
+      "title": "Yank, Put & Marks",
+      "shortcuts": [
+        {
+          "keys": "y y / Y",
+          "action": "Yank (copy) current line"
+        },
+        {
+          "keys": "p / P",
+          "action": "Put yanked or deleted text after or before"
+        },
+        {
+          "keys": "m",
+          "action": "Mark cursor position in register a-z"
+        },
+        {
+          "keys": "` / '",
+          "action": "Jump to mark (exact position or line start)"
+        }
+      ]
+    },
+    {
+      "title": "Search & Find",
+      "shortcuts": [
+        {
+          "keys": "/",
+          "action": "Search forward for pattern"
+        },
+        {
+          "keys": "?",
+          "action": "Search backward for pattern"
+        },
+        {
+          "keys": "n / N",
+          "action": "Repeat search forward or in reverse"
+        },
+        {
+          "keys": "f / F",
+          "action": "Find character forward or backward on line"
+        },
+        {
+          "keys": "t / T",
+          "action": "Move until char forward or backward on line"
+        },
+        {
+          "keys": "; / ,",
+          "action": "Repeat last f/F/t/T forward or in reverse"
+        }
+      ]
+    }
+  ]
+}

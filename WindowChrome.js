@@ -36,5 +36,134 @@ function parseBorder(raw) {
   return Math.round(Number(json.int));
 }
 
+function parsePayload(raw) {
+  var json = parseJson(raw);
+  return json && !Array.isArray(json) ? json : {};
+}
+
+function effectiveMaxExtent(screenExtent, minExtent, maxExtent, maxFraction, fallbackScreen) {
+  var screen = isFinite(Number(screenExtent)) && Number(screenExtent) > 0 ? Number(screenExtent) : fallbackScreen;
+  var minE = Math.max(1, Math.round(Number(minExtent) || 1));
+  var maxE = Math.max(minE, Math.round(Number(maxExtent) || minE));
+  var screenCap = Math.round(screen * maxFraction);
+  return Math.max(minE, Math.min(maxE, screenCap));
+}
+
+function effectiveMaxWidth(screenWidth, minWidth, maxWidth) {
+  return effectiveMaxExtent(screenWidth, Number(minWidth) || 210, Number(maxWidth) || 640, 0.45, 1920);
+}
+
+function effectiveMaxHeight(screenHeight, minHeight, maxHeight) {
+  return effectiveMaxExtent(screenHeight, Number(minHeight) || 180, Number(maxHeight) || 640, 0.50, 1080);
+}
+
+function finiteNumber(value) {
+  if (typeof value === "number")
+    return isFinite(value) ? value : NaN;
+  if (typeof value === "string" && value.trim() !== "") {
+    var n = Number(value);
+    return isFinite(n) ? n : NaN;
+  }
+  return NaN;
+}
+
+function resolveWidth(screenWidth, opts) {
+  var o = opts && typeof opts === "object" ? opts : {};
+  var rawScreen = finiteNumber(screenWidth);
+  var screen = rawScreen > 0 ? rawScreen : 1920;
+  var rawMin = finiteNumber(o.min);
+  var minW = Math.max(1, Math.round(rawMin > 0 ? rawMin : 210));
+  var hardMax = effectiveMaxWidth(screen, minW, finiteNumber(o.max));
+  var overrideW = finiteNumber(o.override);
+  if (overrideW > 0)
+    return Math.round(Math.max(minW, Math.min(hardMax, overrideW)));
+  var rawDefaultMax = finiteNumber(o.defaultMax);
+  var autoMax = o.defaultMax !== undefined && rawDefaultMax > 0
+    ? Math.max(minW, Math.min(hardMax, Math.round(rawDefaultMax)))
+    : hardMax;
+  var rawFraction = finiteNumber(o.fraction);
+  var fraction = rawFraction > 0 ? rawFraction : 0.10;
+  return Math.round(Math.max(minW, Math.min(autoMax, screen * fraction)));
+}
+
+function resolveHeight(screenHeight, opts) {
+  var o = opts && typeof opts === "object" ? opts : {};
+  var rawScreen = finiteNumber(screenHeight);
+  var screen = rawScreen > 0 ? rawScreen : 1080;
+  var rawMin = finiteNumber(o.min);
+  var minH = Math.max(1, Math.round(rawMin > 0 ? rawMin : 180));
+  var hardMax = effectiveMaxHeight(screen, minH, finiteNumber(o.max));
+  var overrideH = finiteNumber(o.override);
+  if (overrideH > 0)
+    return Math.round(Math.max(minH, Math.min(hardMax, overrideH)));
+  var rawDefaultMin = finiteNumber(o.defaultMin);
+  var autoMin = o.defaultMin !== undefined && rawDefaultMin > 0
+    ? Math.min(hardMax, Math.max(minH, Math.round(rawDefaultMin)))
+    : minH;
+  var rawFraction = finiteNumber(o.fraction);
+  var fraction = rawFraction > 0 ? rawFraction : 0.25;
+  return Math.round(Math.max(autoMin, Math.min(hardMax, screen * fraction)));
+}
+
+function stepWidth(currentWidth, delta, minWidth, maxWidth, screenWidth) {
+  var minW = Math.max(1, Math.round(Number(minWidth) || 210));
+  var hardMax = effectiveMaxWidth(screenWidth, minW, maxWidth);
+  var base = isFinite(Number(currentWidth)) ? Number(currentWidth) : minW;
+  var change = isFinite(Number(delta)) ? Number(delta) : 0;
+  return Math.round(Math.max(minW, Math.min(hardMax, base + change)));
+}
+
+function stepHeight(currentHeight, delta, minHeight, maxHeight, screenHeight) {
+  var minH = Math.max(1, Math.round(Number(minHeight) || 180));
+  var hardMax = effectiveMaxHeight(screenHeight, minH, maxHeight);
+  var base = isFinite(Number(currentHeight)) ? Number(currentHeight) : minH;
+  var change = isFinite(Number(delta)) ? Number(delta) : 0;
+  return Math.round(Math.max(minH, Math.min(hardMax, base + change)));
+}
+
+function parseStep(payload, defaultStep) {
+  var rawDefault = finiteNumber(defaultStep);
+  var fallback = Math.max(1, Math.round(rawDefault > 0 ? rawDefault : 40));
+  if (!payload || typeof payload !== "object")
+    return fallback;
+  var step = finiteNumber(payload.step);
+  if (step > 0)
+    return Math.round(step);
+  return fallback;
+}
+
+function parsePrefs(raw) {
+  var json = parsePayload(raw);
+  var railWidth = finiteNumber(json.railWidth);
+  var horizontalHeight = finiteNumber(json.horizontalHeight);
+  return {
+    railWidth: railWidth > 0 ? Math.round(railWidth) : 0,
+    horizontalHeight: horizontalHeight > 0 ? Math.round(horizontalHeight) : 0,
+    keepSelectedTab: typeof json.keepSelectedTab === "boolean" ? json.keepSelectedTab : true
+  };
+}
+
+function serializePrefs(railWidth, horizontalHeight, keepSelectedTab) {
+  var w = isFinite(Number(railWidth)) && Number(railWidth) > 0 ? Math.round(Number(railWidth)) : null;
+  var h = isFinite(Number(horizontalHeight)) && Number(horizontalHeight) > 0 ? Math.round(Number(horizontalHeight)) : null;
+  var payload = { railWidth: w, horizontalHeight: h };
+  if (typeof keepSelectedTab === "boolean")
+    payload.keepSelectedTab = keepSelectedTab;
+  return JSON.stringify(payload, null, 2) + "\n";
+}
+
 if (typeof module !== "undefined")
-  module.exports = { parseGaps, parseBorder };
+  module.exports = {
+    parseGaps,
+    parseBorder,
+    parsePayload,
+    effectiveMaxWidth,
+    effectiveMaxHeight,
+    resolveWidth,
+    resolveHeight,
+    stepWidth,
+    stepHeight,
+    parseStep,
+    parsePrefs,
+    serializePrefs
+  };

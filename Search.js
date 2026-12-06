@@ -193,11 +193,11 @@ function hasKeyWords(query, compact) {
 // words: the search-words table. compact: ShortcutTransforms.compactKeys.
 // Returns sections shaped like the sheet's own:
 //   { tab, title, appKey, related, keyMatch, shortcuts }
-// Sections and rows are ordered by their best tier, then by sheet order, and
-// the rows of one subgroup stay together. Tier 4 rows rank last in their
-// section. A section whose rows are all tier 4 is related and moves after the
-// rest. keyMatch says some row was found through one of its keys, so the
-// sheet should show every chord.
+// Sections are always ordered by tab order first, then by their best tier and
+// sheet order within each tab, and the rows of one subgroup stay together.
+// Tier 4 rows rank last in their section. A section whose rows are all tier 4
+// is related and moves after the rest of its tab. keyMatch says some row was
+// found through one of its keys, so the sheet should show every chord.
 function search(query, rows, words, compact) {
   compact = compact || function(text) { return text; };
   var list = queryWords(query);
@@ -206,13 +206,18 @@ function search(query, rows, words, compact) {
   var parts = classify(list, compact);
   var sections = [];
   var byKey = {};
+  var tabOrder = {};
+  var nextTab = 0;
   (rows || []).forEach(function(row, position) {
+    var tab = String(row.tab || "");
+    if (!Object.prototype.hasOwnProperty.call(tabOrder, tab))
+      tabOrder[tab] = nextTab++;
     var result = rowTier(row, parts, words || {}, compact);
     if (!result)
       return;
-    var key = String(row.tab) + "\u0000" + String(row.section);
+    var key = tab + "\u0000" + String(row.section);
     if (!Object.prototype.hasOwnProperty.call(byKey, key)) {
-      byKey[key] = { tab: String(row.tab || ""), title: String(row.section || ""), appKey: String(row.appKey || ""),
+      byKey[key] = { tab: tab, tabIndex: tabOrder[tab], title: String(row.section || ""), appKey: String(row.appKey || ""),
         hits: [], groups: {}, best: 4, position: position, keyMatch: false };
       sections.push(byKey[key]);
     }
@@ -226,7 +231,7 @@ function search(query, rows, words, compact) {
     section.hits.push({ tier: result.tier, position: position, group: group,
       shortcut: row.shortcut || { keys: row.keys, action: row.action } });
   });
-  sections.sort(function(a, b) { return a.best - b.best || a.position - b.position; });
+  sections.sort(function(a, b) { return a.tabIndex - b.tabIndex || a.best - b.best || a.position - b.position; });
   return sections.map(function(section) {
     var hits = section.hits.slice().sort(function(a, b) {
       var first = section.groups[a.group];

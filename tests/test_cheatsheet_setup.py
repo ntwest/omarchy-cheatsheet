@@ -1,0 +1,563 @@
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "scripts" / "cheatsheet-setup.py"
+
+SPEC = importlib.util.spec_from_file_location("cheatsheet_setup", SCRIPT)
+assert SPEC
+assert SPEC.loader
+cheatsheet_setup = importlib.util.module_from_spec(SPEC)
+sys.modules["cheatsheet_setup"] = cheatsheet_setup
+SPEC.loader.exec_module(cheatsheet_setup)
+
+
+class CheatsheetSetupTests(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.tmp = Path(self.tmpdir.name)
+        self.bindings_file = self.tmp / "hypr" / "bindings.lua"
+        self.default_bindings_dir = self.tmp / "default-bindings"
+        self.default_bindings_dir.mkdir(parents=True, exist_ok=True)
+        self.data_dir = self.tmp / "data"
+        self.prefs_file = self.tmp / "state" / "cheatsheet-prefs.json"
+        self.config_file = self.data_dir / "config.json"
+
+    def tearDown(self):
+        self.tmpdir.cleanup()
+
+    def run_cli(
+        self, *args: str, env_overrides: dict[str, str] | None = None
+    ) -> subprocess.CompletedProcess[str]:
+        env = dict(os.environ)
+        env["XDG_CONFIG_HOME"] = str(self.tmp / "xdg-config")
+        env["XDG_DATA_HOME"] = str(self.tmp / "xdg-data")
+        env["XDG_STATE_HOME"] = str(self.tmp / "xdg-state")
+        if env_overrides:
+            env.update(env_overrides)
+        return subprocess.run(
+            [sys.executable, "-B", str(SCRIPT), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+        )
+
+    def write_file(self, path: Path, content: str) -> Path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        return path
+
+    # ---- bindings tests -----------------------------------------------------
+
+    def test_bindings_dry_run_generates_all_fifteen_bindings(self):
+        proc = self.run_cli(
+            "bindings",
+            "--dry-run",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("-- >>> ntw.cheatsheet", proc.stdout)
+        self.assertIn("-- <<< ntw.cheatsheet", proc.stdout)
+        for token in (
+            "toggle ntw.cheatsheet",
+            "toggleSearch",
+            "switchTab",
+            "previousTab",
+            "pageUp",
+            "pageDown",
+            "cycleEdge",
+            "widen",
+            "narrow",
+            "toggleAllChords",
+            "toggleGrouping",
+            "toggleKeyHighlights",
+            "toggleHelp",
+            "togglePagingHints",
+            "toggleKeepTab",
+        ):
+            self.assertIn(token, proc.stdout)
+        self.assertFalse(self.bindings_file.exists())
+
+    def test_bindings_custom_prefix_and_shift_dedup(self):
+        entries = cheatsheet_setup.generate_bindings("SUPER + SHIFT + ALT")
+        chords = [chord for chord, _, _ in entries]
+        self.assertIn("SUPER + SHIFT + ALT + K", chords)
+        self.assertIn("SUPER + SHIFT + ALT + equal", chords)
+        self.assertIn("SUPER + SHIFT + ALT + minus", chords)
+        # SHIFT + TAB should not duplicate SHIFT when prefix already has SHIFT
+        self.assertIn("SUPER + SHIFT + ALT + TAB", chords)
+        for chord in chords:
+            self.assertEqual(chord.count("SHIFT"), 1)
+
+    def test_bindings_conflict_detection_user_and_default_and_unbind(self):
+        self.write_file(
+            self.default_bindings_dir / "utilities.lua",
+            'o.bind("SUPER + CTRL + ALT + K", "Default K", "cmd-k")\n'
+            'o.bind("SUPER + CTRL + ALT + G", "Default G", "cmd-g")\n',
+        )
+        # User unbinds G, adds custom binding on O, and comments out L
+        self.write_file(
+            self.bindings_file,
+            'hl.unbind("SUPER + CTRL + ALT + G")\n'
+            '-- o.bind("SUPER + CTRL + ALT + L", "Commented", "ignored")\n'
+            'o.bind("CTRL + SUPER + ALT + o", "Custom O", "my-cmd")\n',
+        )
+
+        # --apply should refuse due to K (default) and O (user, different mod order/case)
+        proc = self.run_cli(
+            "bindings",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("SUPER + CTRL + ALT + K", proc.stderr)
+        self.assertIn("SUPER + CTRL + ALT + O", proc.stderr)
+        # G was unbound, L was commented out
+        self.assertNotIn("SUPER + CTRL + ALT + G", proc.stderr)
+        self.assertNotIn("SUPER + CTRL + ALT + L", proc.stderr)
+        # File was not modified
+        self.assertNotIn(
+            "-- >>> ntw.cheatsheet", self.bindings_file.read_text(encoding="utf-8")
+        )
+
+        # --apply --force writes anyway
+        forced = self.run_cli(
+            "bindings",
+            "--apply",
+            "--force",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(forced.returncode, 0, forced.stderr)
+        self.assertIn(
+            "-- >>> ntw.cheatsheet", self.bindings_file.read_text(encoding="utf-8")
+        )
+
+        # --check reports conflict and exits 1
+        checked = self.run_cli(
+            "bindings",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(checked.returncode, 1)
+
+    def test_bindings_apply_check_and_remove_idempotent(self):
+        original = (
+            "-- Personal header\n"
+            'o.bind("SUPER + SHIFT + R", "SSH", "alacritty -e ssh box")\n'
+        )
+        self.write_file(self.bindings_file, original)
+
+        # Check fails before apply
+        pre_check = self.run_cli(
+            "bindings",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(pre_check.returncode, 1)
+
+        # First apply
+        apply1 = self.run_cli(
+            "bindings",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(apply1.returncode, 0, apply1.stderr)
+        text1 = self.bindings_file.read_text(encoding="utf-8")
+        self.assertEqual(text1.count("-- >>> ntw.cheatsheet"), 1)
+        self.assertIn('o.bind("SUPER + SHIFT + R"', text1)
+
+        # Second apply with a different prefix replaces in place cleanly
+        apply2 = self.run_cli(
+            "bindings",
+            "--apply",
+            "--prefix",
+            "SUPER + ALT",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(apply2.returncode, 0, apply2.stderr)
+        text2 = self.bindings_file.read_text(encoding="utf-8")
+        self.assertEqual(text2.count("-- >>> ntw.cheatsheet"), 1)
+        self.assertIn('o.bind("SUPER + ALT + K"', text2)
+        self.assertNotIn('o.bind("SUPER + CTRL + ALT + K"', text2)
+
+        # Check passes now
+        ok_check = self.run_cli(
+            "bindings",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(ok_check.returncode, 0, ok_check.stdout)
+
+        # Remove restores only user content
+        rem1 = self.run_cli(
+            "bindings",
+            "--remove",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(rem1.returncode, 0, rem1.stderr)
+        self.assertEqual(self.bindings_file.read_text(encoding="utf-8"), original)
+
+        # Second remove is idempotent
+        rem2 = self.run_cli(
+            "bindings",
+            "--remove",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(rem2.returncode, 0, rem2.stderr)
+
+        # Check fails after remove
+        post_check = self.run_cli(
+            "bindings",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(post_check.returncode, 1)
+
+    # ---- override tests -----------------------------------------------------
+
+    def test_override_copies_library_and_marks_checked(self):
+        # Scaffold from library using bare name "btop" -> resolves to tui_btop.json
+        proc = self.run_cli("override", "btop", "--data-dir", str(self.data_dir))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        dest = self.data_dir / "shortcuts" / "tui_btop.json"
+        self.assertTrue(dest.is_file())
+
+        # Mark checked with default date
+        mark_default = self.run_cli(
+            "override", "tui:btop", "--mark-checked", "--data-dir", str(self.data_dir)
+        )
+        self.assertEqual(mark_default.returncode, 0, mark_default.stderr)
+        doc = json.loads(dest.read_text(encoding="utf-8"))
+        self.assertEqual(doc["source"], "user")
+        self.assertEqual(doc["checked"], date.today().isoformat())
+
+        # Mark checked with explicit note
+        mark_note = self.run_cli(
+            "override",
+            "tui:btop",
+            "--mark-checked",
+            "verified custom btop bindings",
+            "--data-dir",
+            str(self.data_dir),
+        )
+        self.assertEqual(mark_note.returncode, 0, mark_note.stderr)
+        doc2 = json.loads(dest.read_text(encoding="utf-8"))
+        self.assertEqual(doc2["source"], "user")
+        self.assertEqual(doc2["checked"], "verified custom btop bindings")
+
+    def test_override_mark_checked_rejects_invalid_override(self):
+        dest = self.data_dir / "shortcuts" / "tui_yazi.json"
+        self.write_file(
+            dest,
+            json.dumps(
+                {
+                    "key": "tui:yazi",
+                    "name": "Yazi",
+                    "sections": [
+                        {
+                            "title": "Bad",
+                            "shortcuts": [{"keys": "--help", "action": "CLI flag"}],
+                        }
+                    ],
+                },
+                indent=2,
+            )
+            + "\n",
+        )
+        proc = self.run_cli(
+            "override",
+            "tui:yazi",
+            "--mark-checked",
+            "2026-12-06",
+            "--data-dir",
+            str(self.data_dir),
+        )
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("CLI flag", proc.stderr)
+        # File must NOT have been marked as source=user
+        unchanged = json.loads(dest.read_text(encoding="utf-8"))
+        self.assertNotIn("source", unchanged)
+        self.assertNotIn("checked", unchanged)
+
+    def test_override_extract_scaffolds_from_extractor(self):
+        fake_evidence = {
+            "command": "demo-app",
+            "bindings": [
+                {"keys": "Ctrl + S", "action": "Save file", "kind": "general"},
+                {"keys": "Ctrl + Q", "action": "Quit", "kind": "general"},
+            ],
+        }
+        with mock.patch.object(
+            cheatsheet_setup, "run_extractor", return_value=fake_evidence
+        ):
+            rc = cheatsheet_setup.main(
+                [
+                    "override",
+                    "app:demo-app",
+                    "--extract",
+                    "--data-dir",
+                    str(self.data_dir),
+                ]
+            )
+        self.assertEqual(rc, 0)
+        dest = self.data_dir / "shortcuts" / "app_demo-app.json"
+        self.assertTrue(dest.is_file())
+        doc = json.loads(dest.read_text(encoding="utf-8"))
+        self.assertEqual(doc["key"], "app:demo-app")
+        self.assertEqual(doc["name"], "Demo App")
+        self.assertEqual(len(doc["sections"]), 1)
+        self.assertEqual(len(doc["sections"][0]["shortcuts"]), 2)
+
+    # ---- prefs tests --------------------------------------------------------
+
+    def test_prefs_round_trip_and_reset(self):
+        # Seed config.json with an extra key to ensure preservation
+        self.write_file(
+            self.config_file, json.dumps({"agent": "auto", "concurrency": 5}) + "\n"
+        )
+
+        # Update all fields
+        upd = self.run_cli(
+            "prefs",
+            "--rail-width",
+            "320",
+            "--horizontal-height",
+            "260",
+            "--keep-tab",
+            "false",
+            "--agent",
+            "codex",
+            "--prefs-file",
+            str(self.prefs_file),
+            "--config-file",
+            str(self.config_file),
+        )
+        self.assertEqual(upd.returncode, 0, upd.stderr)
+        prefs = json.loads(self.prefs_file.read_text(encoding="utf-8"))
+        self.assertEqual(prefs["railWidth"], 320)
+        self.assertEqual(prefs["horizontalHeight"], 260)
+        self.assertIs(prefs["keepSelectedTab"], False)
+
+        cfg = json.loads(self.config_file.read_text(encoding="utf-8"))
+        self.assertEqual(cfg["agent"], "codex")
+        self.assertEqual(cfg["concurrency"], 5)
+
+        # Reset sizes to auto (0 -> null) and keep-tab back to true
+        reset = self.run_cli(
+            "prefs",
+            "--rail-width",
+            "0",
+            "--horizontal-height",
+            "0",
+            "--keep-tab",
+            "true",
+            "--prefs-file",
+            str(self.prefs_file),
+            "--config-file",
+            str(self.config_file),
+        )
+        self.assertEqual(reset.returncode, 0, reset.stderr)
+        prefs2 = json.loads(self.prefs_file.read_text(encoding="utf-8"))
+        self.assertIsNone(prefs2["railWidth"])
+        self.assertIsNone(prefs2["horizontalHeight"])
+        self.assertIs(prefs2["keepSelectedTab"], True)
+
+        # --show outputs current values
+        shown = self.run_cli(
+            "prefs",
+            "--show",
+            "--prefs-file",
+            str(self.prefs_file),
+            "--config-file",
+            str(self.config_file),
+        )
+        self.assertEqual(shown.returncode, 0, shown.stderr)
+        self.assertIn("agent: codex", shown.stdout)
+        self.assertIn("keepSelectedTab: True", shown.stdout)
+
+    def test_prefs_rejects_invalid_values(self):
+        bad_width = self.run_cli(
+            "prefs",
+            "--rail-width",
+            "-10",
+            "--prefs-file",
+            str(self.prefs_file),
+            "--config-file",
+            str(self.config_file),
+        )
+        self.assertEqual(bad_width.returncode, 2)
+
+        bad_agent = self.run_cli(
+            "prefs",
+            "--agent",
+            "nonexistent-agent",
+            "--prefs-file",
+            str(self.prefs_file),
+            "--config-file",
+            str(self.config_file),
+        )
+        self.assertEqual(bad_agent.returncode, 2)
+
+    # ---- doctor tests -------------------------------------------------------
+
+    def test_doctor_healthy_setup_passes(self):
+        # Apply managed bindings
+        apply_proc = self.run_cli(
+            "bindings",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(apply_proc.returncode, 0, apply_proc.stderr)
+
+        # Valid prefs + config + shell.json + plugin link
+        self.write_file(
+            self.prefs_file,
+            json.dumps(
+                {"railWidth": 300, "horizontalHeight": None, "keepSelectedTab": True}
+            )
+            + "\n",
+        )
+        self.write_file(self.config_file, json.dumps({"agent": "auto"}) + "\n")
+        shell_config = self.tmp / "shell.json"
+        self.write_file(
+            shell_config, json.dumps({"plugins": ["ntw.cheatsheet"]}) + "\n"
+        )
+        plugin_link = self.tmp / "plugins" / "ntw.cheatsheet"
+        plugin_link.parent.mkdir(parents=True, exist_ok=True)
+        plugin_link.symlink_to(ROOT)
+
+        # One valid user override and one cached agent lookup
+        self.write_file(
+            self.data_dir / "shortcuts" / "tui_yazi.json",
+            json.dumps(
+                {
+                    "key": "tui:yazi",
+                    "name": "Yazi",
+                    "source": "user",
+                    "checked": "2026-12-06",
+                    "sections": [
+                        {
+                            "title": "Nav",
+                            "shortcuts": [{"keys": "q", "action": "Quit"}],
+                        }
+                    ],
+                }
+            )
+            + "\n",
+        )
+        self.write_file(
+            self.data_dir / "shortcuts" / "app_cached.json",
+            json.dumps(
+                {
+                    "key": "app:cached",
+                    "name": "Cached",
+                    "source": "claude",
+                    "sections": [],
+                }
+            )
+            + "\n",
+        )
+
+        doc_proc = self.run_cli(
+            "doctor",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+            "--data-dir",
+            str(self.data_dir),
+            "--prefs-file",
+            str(self.prefs_file),
+            "--config-file",
+            str(self.config_file),
+            "--shell-config",
+            str(shell_config),
+            "--plugin-link",
+            str(plugin_link),
+        )
+        self.assertEqual(doc_proc.returncode, 0, doc_proc.stdout + doc_proc.stderr)
+        self.assertIn("[OK  ] Plugin files:", doc_proc.stdout)
+        self.assertIn("[OK  ] Library:", doc_proc.stdout)
+        self.assertIn("[OK  ] Hyprland bindings:", doc_proc.stdout)
+        self.assertIn("[OK  ] User overrides:", doc_proc.stdout)
+        self.assertIn("0 FAIL", doc_proc.stdout)
+
+    def test_doctor_flags_invalid_override_and_prefs(self):
+        self.write_file(self.prefs_file, "{not valid json")
+        self.write_file(
+            self.data_dir / "shortcuts" / "tui_yazi.json",
+            json.dumps(
+                {
+                    "key": "tui:yazi",
+                    "name": "Yazi",
+                    "source": "user",
+                    "sections": [],
+                }
+            )
+            + "\n",
+        )
+        doc_proc = self.run_cli(
+            "doctor",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+            "--data-dir",
+            str(self.data_dir),
+            "--prefs-file",
+            str(self.prefs_file),
+            "--config-file",
+            str(self.config_file),
+        )
+        self.assertEqual(doc_proc.returncode, 1)
+        self.assertIn("[FAIL] Prefs:", doc_proc.stdout)
+        self.assertIn("[FAIL] User overrides:", doc_proc.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,15 @@
+{
+  "key": "app:localsend",
+  "name": "LocalSend",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "General",
+      "shortcuts": [
+        { "keys": "Ctrl + V", "action": "Paste clipboard content and open Send tab" },
+        { "keys": "Esc", "action": "Go back or close current screen" },
+        { "keys": "Ctrl + Q", "action": "Quit LocalSend" }
+      ]
+    }
+  ]
+}

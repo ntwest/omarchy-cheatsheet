@@ -1,0 +1,42 @@
+{
+  "key": "app:omacut",
+  "name": "Omacut",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Playback & Seek",
+      "shortcuts": [
+        { "keys": "Space", "action": "Start or stop video playback" },
+        { "keys": "0–9", "action": "Jump to 0%–90% of the edit" },
+        { "keys": "Left / Right", "action": "Move playhead by 1 second" },
+        { "keys": "Shift + Left / Shift + Right", "action": "Move playhead by 5 seconds" },
+        { "keys": "Alt + Left / Alt + Right", "action": "Pause and step 1 frame (hold for 0.2 s)" },
+        { "keys": "[ / ]", "action": "Jump to previous / next clip edge" },
+        { "keys": "Z", "action": "Toggle zoom to clip under playhead" }
+      ]
+    },
+    {
+      "title": "Edit Clips",
+      "shortcuts": [
+        { "keys": "S", "action": "Split clip at playhead" },
+        { "keys": "X / Delete", "action": "Remove clip under playhead" },
+        { "keys": "Alt + [ / Alt + ]", "action": "Move clip under playhead earlier / later" },
+        { "keys": "Ctrl + Space", "action": "Trim clip start to playhead" },
+        { "keys": "Ctrl + Shift + Space", "action": "Trim clip end to playhead" },
+        { "keys": "Ctrl + Z", "action": "Undo" },
+        { "keys": "Ctrl + Shift + Z / Ctrl + Y", "action": "Redo" }
+      ]
+    },
+    {
+      "title": "File & App",
+      "shortcuts": [
+        { "keys": "Ctrl + O", "action": "Open a new video to edit" },
+        { "keys": "Ctrl + Shift + O", "action": "Add video after clip under playhead" },
+        { "keys": "Ctrl + S", "action": "Export current edit as MP4" },
+        { "keys": "F", "action": "Save frame under playhead as PNG" },
+        { "keys": "?", "action": "Show hotkeys in app" },
+        { "keys": "Q", "action": "Quit (prompts if unexported)" }
+      ]
+    }
+  ]
+}

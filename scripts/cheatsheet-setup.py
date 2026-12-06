@@ -1,0 +1,1293 @@
+#!/usr/bin/env python3
+"""User-friendly setup, customization, and health check CLI for omarchy-cheatsheet."""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+LIBRARY_DIR = REPO_ROOT / "library"
+CHECK_SHORTCUTS_SCRIPT = REPO_ROOT / "scripts" / "check-shortcuts.py"
+EXTRACTOR_SCRIPT = REPO_ROOT / "shortcut_extractor.py"
+DEFAULT_OMARCHY_BINDINGS_DIR = Path("/usr/share/omarchy/default/hypr/bindings")
+
+DEFAULT_PREFIX = "SUPER + CTRL + ALT"
+BLOCK_START = "-- >>> ntw.cheatsheet"
+BLOCK_END = "-- <<< ntw.cheatsheet"
+
+MODIFIER_ALIASES: dict[str, str] = {
+    "SUPER": "SUPER",
+    "MOD4": "SUPER",
+    "META": "SUPER",
+    "WIN": "SUPER",
+    "CTRL": "CTRL",
+    "CONTROL": "CTRL",
+    "ALT": "ALT",
+    "MOD1": "ALT",
+    "SHIFT": "SHIFT",
+}
+
+BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
+    ("K", "Cheat sheet", "omarchy-shell shell toggle ntw.cheatsheet '{}'"),
+    (
+        "SLASH",
+        "Cheat sheet: search",
+        "omarchy-shell shell call ntw.cheatsheet toggleSearch '{}'",
+    ),
+    (
+        "TAB",
+        "Cheat sheet: next tab",
+        "omarchy-shell shell call ntw.cheatsheet switchTab '{}'",
+    ),
+    (
+        "SHIFT + TAB",
+        "Cheat sheet: previous tab",
+        "omarchy-shell shell call ntw.cheatsheet previousTab '{}'",
+    ),
+    (
+        "PAGE_UP",
+        "Cheat sheet: page up",
+        "omarchy-shell shell call ntw.cheatsheet pageUp '{}'",
+    ),
+    (
+        "PAGE_DOWN",
+        "Cheat sheet: page down",
+        "omarchy-shell shell call ntw.cheatsheet pageDown '{}'",
+    ),
+    (
+        "L",
+        "Cheat sheet: cycle edge",
+        "omarchy-shell shell call ntw.cheatsheet cycleEdge '{}'",
+    ),
+    (
+        "equal",
+        "Cheat sheet: widen",
+        "omarchy-shell shell call ntw.cheatsheet widen '{}'",
+    ),
+    (
+        "minus",
+        "Cheat sheet: narrow",
+        "omarchy-shell shell call ntw.cheatsheet narrow '{}'",
+    ),
+    (
+        "O",
+        "Cheat sheet: all chords",
+        "omarchy-shell shell call ntw.cheatsheet toggleAllChords '{}'",
+    ),
+    (
+        "G",
+        "Cheat sheet: group options",
+        "omarchy-shell shell call ntw.cheatsheet toggleGrouping '{}'",
+    ),
+    (
+        "H",
+        "Cheat sheet: highlight keys",
+        "omarchy-shell shell call ntw.cheatsheet toggleKeyHighlights '{}'",
+    ),
+    (
+        "I",
+        "Cheat sheet: show or hide guide",
+        "omarchy-shell shell call ntw.cheatsheet toggleHelp '{}'",
+    ),
+    (
+        "P",
+        "Cheat sheet: toggle paging hints",
+        "omarchy-shell shell call ntw.cheatsheet togglePagingHints '{}'",
+    ),
+    (
+        "T",
+        "Cheat sheet: keep selected tab",
+        "omarchy-shell shell call ntw.cheatsheet toggleKeepTab '{}'",
+    ),
+)
+
+REQUIRED_PLUGIN_FILES: tuple[str, ...] = (
+    "manifest.json",
+    "Panel.qml",
+    "CheatSheet.qml",
+    "KeyCombo.qml",
+    "KeyLegend.qml",
+    "HeldKeys.qml",
+    "HeldKeys.lua",
+    "TabMemory.js",
+    "ShortcutTransforms.js",
+    "DisplayLabels.js",
+    "ColumnPages.js",
+    "WindowChrome.js",
+    "HelperResponse.js",
+    "RuntimePaths.js",
+    "ViewportPaging.js",
+    "Search.js",
+    "SearchWords.json",
+    "ShortcutRow.qml",
+    "shortcuts.py",
+    "agent_lookup.py",
+    "shortcut_extractor.py",
+    "service/qmldir",
+    "service/ShortcutService.qml",
+    "service/HelperRequest.qml",
+)
+
+VALID_AGENTS: frozenset[str] = frozenset(
+    {
+        "auto",
+        "claude",
+        "claude-code",
+        "codex",
+        "grok",
+        "agy",
+        "antigravity",
+        "antigravity-cli",
+        "gemini",
+        "gemini-cli",
+        "opencode",
+        "open-code",
+        "pi",
+        "omp",
+        "oh-my-pi",
+        "copilot",
+        "github-copilot",
+        "cursor-agent",
+        "cursor",
+        "qwen",
+        "qwen-code",
+        "kimi",
+        "kimi-code",
+    }
+)
+
+LUA_BIND_RE = re.compile(r"""\bo\.bind(?:_[A-Za-z0-9_]+)?\s*\(\s*(["'])([^"']+)\1""")
+LUA_UNBIND_RE = re.compile(r"""\bhl\.unbind\s*\(\s*(["'])([^"']+)\1""")
+SANITIZE_KEY_RE = re.compile(r"[^A-Za-z0-9._-]+")
+MAX_EXTRACTED_SECTIONS = 8
+MAX_EXTRACTED_SHORTCUTS = 60
+MAX_ACTION_LENGTH = 60
+
+
+@dataclass(frozen=True)
+class LuaBinding:
+    chord: str
+    normalized: tuple[frozenset[str], str]
+    source: Path
+    line_no: int
+    line: str
+
+
+@dataclass(frozen=True)
+class BindingConflict:
+    chord: str
+    existing: LuaBinding
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    status: str  # "OK", "WARN", "FAIL"
+    label: str
+    detail: str
+
+
+@dataclass(frozen=True)
+class DefaultPaths:
+    config_home: Path
+    data_home: Path
+    state_home: Path
+
+    @property
+    def bindings_file(self) -> Path:
+        return self.config_home / "hypr" / "bindings.lua"
+
+    @property
+    def data_dir(self) -> Path:
+        return self.data_home / "omarchy-cheatsheet"
+
+    @property
+    def prefs_file(self) -> Path:
+        return self.state_home / "omarchy" / "cheatsheet-prefs.json"
+
+    @property
+    def config_file(self) -> Path:
+        return self.data_dir / "config.json"
+
+    @property
+    def shell_config(self) -> Path:
+        return self.config_home / "omarchy" / "shell.json"
+
+    @property
+    def plugin_link(self) -> Path:
+        return self.config_home / "omarchy" / "plugins" / "ntw.cheatsheet"
+
+
+def default_paths() -> DefaultPaths:
+    home = Path.home()
+    config_env = os.environ.get("XDG_CONFIG_HOME", "").strip()
+    data_env = os.environ.get("XDG_DATA_HOME", "").strip()
+    state_env = os.environ.get("XDG_STATE_HOME", "").strip()
+    return DefaultPaths(
+        config_home=Path(config_env) if config_env else home / ".config",
+        data_home=Path(data_env) if data_env else home / ".local" / "share",
+        state_home=Path(state_env) if state_env else home / ".local" / "state",
+    )
+
+
+def atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            handle.write(text)
+            tmp_path = Path(handle.name)
+        tmp_path.replace(path)
+    except BaseException:
+        if tmp_path is not None:
+            with contextlib.suppress(OSError):
+                tmp_path.unlink()
+        raise
+
+
+def load_validator() -> Callable[[Path], list[str]]:
+    spec = importlib.util.spec_from_file_location(
+        "omarchy_check_shortcuts", CHECK_SHORTCUTS_SCRIPT
+    )
+    if spec is None or spec.loader is None:
+        msg = f"Unable to load validator from {CHECK_SHORTCUTS_SCRIPT}"
+        raise RuntimeError(msg)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    validate_fn = getattr(module, "validate_file", None)
+    if not callable(validate_fn):
+        msg = f"{CHECK_SHORTCUTS_SCRIPT} does not expose validate_file"
+        raise RuntimeError(msg)
+    return cast("Callable[[Path], list[str]]", validate_fn)
+
+
+def sanitize_key(key: str) -> str:
+    return SANITIZE_KEY_RE.sub("_", key)
+
+
+# ---- Bindings helpers -------------------------------------------------------
+
+
+def split_chord_tokens(chord: str) -> list[str]:
+    return [part.strip() for part in chord.split("+") if part.strip()]
+
+
+def normalize_chord(chord: str) -> tuple[frozenset[str], str]:
+    tokens = split_chord_tokens(chord)
+    if not tokens:
+        return (frozenset(), "")
+    mods: set[str] = set()
+    for token in tokens[:-1]:
+        upper = token.upper()
+        mods.add(MODIFIER_ALIASES.get(upper, upper))
+    key = tokens[-1].lower()
+    return (frozenset(mods), key)
+
+
+def combine_prefix_and_key(prefix: str, key_spec: str) -> str:
+    prefix_tokens = split_chord_tokens(prefix)
+    if not prefix_tokens:
+        msg = "Prefix must contain at least one modifier"
+        raise ValueError(msg)
+    suffix_tokens = split_chord_tokens(key_spec)
+    if not suffix_tokens:
+        msg = "Key spec must not be empty"
+        raise ValueError(msg)
+
+    seen_mods: set[str] = set()
+    ordered_mods: list[str] = []
+    for token in [*prefix_tokens, *suffix_tokens[:-1]]:
+        canonical = MODIFIER_ALIASES.get(token.upper(), token.upper())
+        if canonical not in seen_mods:
+            seen_mods.add(canonical)
+            ordered_mods.append(canonical)
+    return " + ".join([*ordered_mods, suffix_tokens[-1]])
+
+
+def generate_bindings(prefix: str) -> list[tuple[str, str, str]]:
+    return [
+        (combine_prefix_and_key(prefix, key_spec), desc, cmd)
+        for key_spec, desc, cmd in BINDING_SPECS
+    ]
+
+
+def render_managed_block(prefix: str) -> str:
+    entries = generate_bindings(prefix)
+    lines = [
+        BLOCK_START,
+        f"-- Managed by scripts/cheatsheet-setup.py (prefix: {prefix.strip()})",
+    ]
+    lines.extend(
+        f'o.bind("{chord}", "{desc}", "{cmd}")' for chord, desc, cmd in entries
+    )
+    lines.append(BLOCK_END)
+    return "\n".join(lines)
+
+
+def find_managed_block_span(lines: Sequence[str]) -> tuple[int, int] | None:
+    start_idx: int | None = None
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped == BLOCK_START:
+            start_idx = idx
+        elif stripped == BLOCK_END and start_idx is not None:
+            return (start_idx, idx)
+    return None
+
+
+def scan_lua_file(
+    path: Path, *, skip_span: tuple[int, int] | None = None
+) -> tuple[list[LuaBinding], set[tuple[frozenset[str], str]]]:
+    bindings: list[LuaBinding] = []
+    unbound: set[tuple[frozenset[str], str]] = set()
+    if not path.is_file():
+        return bindings, unbound
+
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for idx, line in enumerate(lines):
+        if skip_span is not None and skip_span[0] <= idx <= skip_span[1]:
+            continue
+        stripped = line.lstrip()
+        if stripped.startswith("--"):
+            continue
+        for match in LUA_UNBIND_RE.finditer(line):
+            unbound.add(normalize_chord(match.group(2)))
+        for match in LUA_BIND_RE.finditer(line):
+            chord = match.group(2)
+            bindings.append(
+                LuaBinding(
+                    chord=chord,
+                    normalized=normalize_chord(chord),
+                    source=path,
+                    line_no=idx + 1,
+                    line=line.strip(),
+                )
+            )
+    return bindings, unbound
+
+
+def collect_default_bindings(
+    default_bindings_dir: Path, unbound: set[tuple[frozenset[str], str]]
+) -> list[LuaBinding]:
+    if not default_bindings_dir.is_dir():
+        return []
+    result: list[LuaBinding] = []
+    for lua_path in sorted(default_bindings_dir.glob("*.lua")):
+        found, _ = scan_lua_file(lua_path)
+        result.extend(b for b in found if b.normalized not in unbound)
+    return result
+
+
+def collect_existing_bindings(
+    bindings_file: Path, default_bindings_dir: Path
+) -> list[LuaBinding]:
+    user_lines = (
+        bindings_file.read_text(encoding="utf-8").splitlines()
+        if bindings_file.is_file()
+        else []
+    )
+    span = find_managed_block_span(user_lines)
+    user_bindings, unbound = scan_lua_file(bindings_file, skip_span=span)
+    default_bindings = collect_default_bindings(default_bindings_dir, unbound)
+    return [*user_bindings, *default_bindings]
+
+
+def find_conflicts(
+    chords: Sequence[str], existing: Sequence[LuaBinding]
+) -> list[BindingConflict]:
+    by_norm: dict[tuple[frozenset[str], str], list[LuaBinding]] = {}
+    for entry in existing:
+        by_norm.setdefault(entry.normalized, []).append(entry)
+
+    conflicts: list[BindingConflict] = []
+    for chord in chords:
+        norm = normalize_chord(chord)
+        conflicts.extend(
+            BindingConflict(chord=chord, existing=match)
+            for match in by_norm.get(norm, ())
+        )
+    return conflicts
+
+
+def apply_managed_block(existing_text: str, block: str) -> str:
+    lines = existing_text.splitlines()
+    span = find_managed_block_span(lines)
+    block_lines = block.splitlines()
+    if span is not None:
+        updated = [*lines[: span[0]], *block_lines, *lines[span[1] + 1 :]]
+    else:
+        trimmed = list(lines)
+        while trimmed and not trimmed[-1].strip():
+            trimmed.pop()
+        updated = [*trimmed, "", *block_lines] if trimmed else block_lines
+    return "\n".join(updated) + "\n"
+
+
+def remove_managed_block(existing_text: str) -> tuple[str, bool]:
+    lines = existing_text.splitlines()
+    span = find_managed_block_span(lines)
+    if span is None:
+        return existing_text, False
+
+    before = list(lines[: span[0]])
+    after = list(lines[span[1] + 1 :])
+    while before and not before[-1].strip():
+        before.pop()
+    while after and not after[0].strip():
+        after.pop(0)
+
+    merged = [*before, "", *after] if before and after else [*before, *after]
+    return ("\n".join(merged) + "\n") if merged else "", True
+
+
+def format_conflicts(conflicts: Sequence[BindingConflict]) -> str:
+    lines = [f"Found {len(conflicts)} binding conflict(s):"]
+    for conflict in conflicts:
+        ex = conflict.existing
+        lines.append(
+            f"  {conflict.chord} conflicts with {ex.source}:{ex.line_no} ({ex.chord})"
+        )
+    return "\n".join(lines)
+
+
+def _scan_managed_block(
+    lines: Sequence[str], span: tuple[int, int], source: Path
+) -> list[LuaBinding]:
+    found: list[LuaBinding] = []
+    for idx in range(span[0], span[1] + 1):
+        if lines[idx].lstrip().startswith("--"):
+            continue
+        found.extend(
+            LuaBinding(
+                chord=match.group(2),
+                normalized=normalize_chord(match.group(2)),
+                source=source,
+                line_no=idx + 1,
+                line=lines[idx].strip(),
+            )
+            for match in LUA_BIND_RE.finditer(lines[idx])
+        )
+    return found
+
+
+def check_bindings_state(
+    bindings_file: Path, default_bindings_dir: Path
+) -> tuple[bool, str, list[BindingConflict]]:
+    if not bindings_file.is_file():
+        return False, f"Bindings file not found: {bindings_file}", []
+
+    lines = bindings_file.read_text(encoding="utf-8").splitlines()
+    span = find_managed_block_span(lines)
+    if span is not None:
+        block_bindings = _scan_managed_block(lines, span, bindings_file)
+        if not block_bindings:
+            return False, "Managed block is present but contains no bindings", []
+        existing = collect_existing_bindings(bindings_file, default_bindings_dir)
+        conflicts = find_conflicts([b.chord for b in block_bindings], existing)
+        if conflicts:
+            return False, format_conflicts(conflicts), conflicts
+        return (
+            True,
+            f"Managed block present ({len(block_bindings)} bindings, 0 conflicts)",
+            [],
+        )
+
+    all_user, unbound = scan_lua_file(bindings_file)
+    cheatsheet_user = [b for b in all_user if "ntw.cheatsheet" in b.line]
+    if not cheatsheet_user:
+        return False, f"No ntw.cheatsheet bindings found in {bindings_file}", []
+
+    other_user = [b for b in all_user if "ntw.cheatsheet" not in b.line]
+    default_bindings = collect_default_bindings(default_bindings_dir, unbound)
+    conflicts = find_conflicts(
+        [b.chord for b in cheatsheet_user], [*other_user, *default_bindings]
+    )
+    if conflicts:
+        return False, format_conflicts(conflicts), conflicts
+    return (
+        True,
+        f"Unmanaged ntw.cheatsheet bindings present ({len(cheatsheet_user)} bindings, 0 conflicts)",
+        [],
+    )
+
+
+def _remove_bindings(bindings_file: Path) -> int:
+    if not bindings_file.is_file():
+        print(f"No bindings file at {bindings_file}; nothing to remove.")
+        return 0
+    current = bindings_file.read_text(encoding="utf-8")
+    updated, removed = remove_managed_block(current)
+    if not removed:
+        print(f"No managed ntw.cheatsheet block found in {bindings_file}.")
+        return 0
+    atomic_write_text(bindings_file, updated)
+    print(f"Removed managed ntw.cheatsheet block from {bindings_file}.")
+    return 0
+
+
+def _apply_bindings(
+    bindings_file: Path,
+    block: str,
+    chords: Sequence[str],
+    conflicts: Sequence[BindingConflict],
+    force: bool,
+) -> int:
+    if conflicts and not force:
+        print(format_conflicts(conflicts), file=sys.stderr)
+        print(
+            "Refusing to write; re-run with --force or pick another --prefix.",
+            file=sys.stderr,
+        )
+        return 1
+    current = (
+        bindings_file.read_text(encoding="utf-8") if bindings_file.is_file() else ""
+    )
+    atomic_write_text(bindings_file, apply_managed_block(current, block))
+    print(f"Wrote {len(chords)} bindings to {bindings_file}.")
+    if conflicts:
+        print(format_conflicts(conflicts))
+    return 0
+
+
+def cmd_bindings(args: argparse.Namespace) -> int:
+    paths = default_paths()
+    bindings_file = (
+        Path(args.bindings_file) if args.bindings_file else paths.bindings_file
+    )
+    default_dir = (
+        Path(args.default_bindings_dir)
+        if args.default_bindings_dir
+        else DEFAULT_OMARCHY_BINDINGS_DIR
+    )
+
+    if args.remove:
+        return _remove_bindings(bindings_file)
+
+    if args.check:
+        ok, message, _ = check_bindings_state(bindings_file, default_dir)
+        print(message)
+        return 0 if ok else 1
+
+    try:
+        block = render_managed_block(args.prefix)
+        chords = [chord for chord, _, _ in generate_bindings(args.prefix)]
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    existing = collect_existing_bindings(bindings_file, default_dir)
+    conflicts = find_conflicts(chords, existing)
+
+    if args.apply:
+        return _apply_bindings(bindings_file, block, chords, conflicts, args.force)
+
+    print(block)
+    print()
+    if conflicts:
+        print(format_conflicts(conflicts))
+    else:
+        print(f"No conflicts detected against {bindings_file} and {default_dir}.")
+    return 0
+
+
+# ---- Override helpers -------------------------------------------------------
+
+
+def resolve_library_entry(key: str, library_dir: Path) -> Path | None:
+    candidates: list[Path] = []
+    if key.endswith(".json"):
+        candidates.append(library_dir / Path(key).name)
+    sanitized = sanitize_key(key)
+    candidates.append(library_dir / f"{sanitized}.json")
+    if ":" not in key:
+        candidates.extend(
+            library_dir / f"{prefix}{sanitized}.json"
+            for prefix in ("app_", "tui_", "web_", "shell_")
+        )
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def canonical_key_for(raw_key: str, library_entry: Path | None) -> str:
+    if library_entry is not None:
+        try:
+            loaded: object = json.loads(library_entry.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            loaded = None
+        if isinstance(loaded, dict):
+            key_val = cast("dict[str, object]", loaded).get("key")
+            if isinstance(key_val, str) and key_val.strip():
+                return key_val.strip()
+    cleaned = raw_key.removesuffix(".json")
+    if ":" in cleaned:
+        return cleaned
+    for prefix in ("app_", "tui_", "web_", "shell_"):
+        if cleaned.startswith(prefix):
+            return f"{prefix[:-1]}:{cleaned[len(prefix) :]}"
+    return f"app:{cleaned}"
+
+
+def _parse_evidence_row(item: object) -> tuple[str, str, str] | None:
+    if not isinstance(item, dict):
+        return None
+    entry = cast("dict[str, object]", item)
+    keys_val = entry.get("keys")
+    action_val = entry.get("action")
+    kind_val = entry.get("kind")
+    if not isinstance(keys_val, str) or not isinstance(action_val, str):
+        return None
+    keys_s = keys_val.strip()
+    action_s = action_val.strip()[:MAX_ACTION_LENGTH]
+    if not keys_s or not action_s:
+        return None
+    title = (
+        kind_val.strip().replace("_", " ").title()
+        if isinstance(kind_val, str) and kind_val.strip()
+        else "Extracted"
+    )
+    return title, keys_s, action_s
+
+
+def build_doc_from_evidence(key: str, evidence: dict[str, object]) -> dict[str, object]:
+    raw_name = evidence.get("command") or key.split(":", 1)[-1]
+    name = str(raw_name).strip() or key
+    if name.islower():
+        name = name.replace("-", " ").replace("_", " ").title()
+
+    raw_bindings = evidence.get("bindings")
+    items = cast("list[object]", raw_bindings) if isinstance(raw_bindings, list) else []
+    grouped: dict[str, list[dict[str, str]]] = {}
+    seen: set[tuple[str, str]] = set()
+    total = 0
+
+    for item in items:
+        if total >= MAX_EXTRACTED_SHORTCUTS:
+            break
+        parsed = _parse_evidence_row(item)
+        if parsed is None:
+            continue
+        title, keys_s, action_s = parsed
+        pair = (keys_s, action_s)
+        if pair in seen or (
+            title not in grouped and len(grouped) >= MAX_EXTRACTED_SECTIONS
+        ):
+            continue
+        seen.add(pair)
+        grouped.setdefault(title, []).append({"keys": keys_s, "action": action_s})
+        total += 1
+
+    sections = [
+        {"title": title, "shortcuts": rows} for title, rows in grouped.items() if rows
+    ]
+    return {"key": key, "name": name, "sections": sections}
+
+
+def run_extractor(key: str) -> dict[str, object]:
+    proc = subprocess.run(
+        [sys.executable, "-B", str(EXTRACTOR_SCRIPT), key, "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        msg = (
+            proc.stderr.strip()
+            or f"shortcut_extractor.py exited with {proc.returncode}"
+        )
+        raise RuntimeError(msg)
+    raw: object = json.loads(proc.stdout)
+    if not isinstance(raw, dict):
+        msg = "Unexpected non-object output from shortcut_extractor.py"
+        raise RuntimeError(msg)
+    return cast("dict[str, object]", raw)
+
+
+def validate_doc_via_temp(
+    doc: dict[str, object], filename: str, validate_file: Callable[[Path], list[str]]
+) -> list[str]:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir) / filename
+        tmp_path.write_text(
+            json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        return validate_file(tmp_path)
+
+
+def mark_override_checked(
+    dest: Path, note: str, validate_file: Callable[[Path], list[str]]
+) -> list[str]:
+    try:
+        raw: object = json.loads(dest.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"{dest}: unable to parse JSON: {exc}"]
+    if not isinstance(raw, dict):
+        return [f"{dest}: root value must be a JSON object"]
+
+    updated = dict(cast("dict[str, object]", raw))
+    updated["source"] = "user"
+    updated["checked"] = note
+    findings = validate_doc_via_temp(updated, dest.name, validate_file)
+    if findings:
+        return findings
+
+    atomic_write_text(dest, json.dumps(updated, indent=2, ensure_ascii=False) + "\n")
+    return []
+
+
+def cmd_override(args: argparse.Namespace) -> int:
+    paths = default_paths()
+    data_dir = Path(args.data_dir) if args.data_dir else paths.data_dir
+    shortcuts_dir = data_dir / "shortcuts"
+    validate_file = load_validator()
+
+    library_entry = resolve_library_entry(args.key, LIBRARY_DIR)
+    key = canonical_key_for(args.key, library_entry)
+    dest = shortcuts_dir / f"{sanitize_key(key)}.json"
+
+    should_scaffold = args.extract or args.force or not dest.exists()
+    if should_scaffold:
+        if not args.extract and library_entry is not None:
+            text = library_entry.read_text(encoding="utf-8")
+            atomic_write_text(dest, text)
+            print(f"Copied {library_entry} -> {dest}")
+        else:
+            try:
+                evidence = run_extractor(key)
+            except (OSError, RuntimeError, json.JSONDecodeError) as exc:
+                print(f"error: extraction failed: {exc}", file=sys.stderr)
+                return 1
+            doc = build_doc_from_evidence(key, evidence)
+            atomic_write_text(
+                dest, json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
+            )
+            print(f"Extracted {key} -> {dest}")
+    else:
+        print(f"Using existing override: {dest}")
+
+    if args.mark_checked is not None:
+        note = args.mark_checked.strip() or date.today().isoformat()
+        findings = mark_override_checked(dest, note, validate_file)
+        if findings:
+            for finding in findings:
+                print(finding, file=sys.stderr)
+            return 1
+        print(f"Validated and marked {dest} as user-checked ({note}).")
+        return 0
+
+    findings = validate_file(dest)
+    if findings:
+        for finding in findings:
+            print(finding, file=sys.stderr)
+        return 1
+    print(f"Validated {dest} (OK).")
+    return 0
+
+
+# ---- Prefs helpers ----------------------------------------------------------
+
+
+def parse_bool_flag(raw: str) -> bool:
+    lowered = raw.strip().lower()
+    if lowered in {"true", "1", "yes", "on"}:
+        return True
+    if lowered in {"false", "0", "no", "off"}:
+        return False
+    msg = f"Expected true or false, got {raw!r}"
+    raise argparse.ArgumentTypeError(msg)
+
+
+def read_json_object(path: Path) -> tuple[dict[str, object], str | None]:
+    if not path.is_file():
+        return {}, None
+    try:
+        loaded: object = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {}, str(exc)
+    if not isinstance(loaded, dict):
+        return {}, "root value must be a JSON object"
+    return dict(cast("dict[str, object]", loaded)), None
+
+
+def cmd_prefs(args: argparse.Namespace) -> int:
+    paths = default_paths()
+    prefs_file = Path(args.prefs_file) if args.prefs_file else paths.prefs_file
+    config_file = Path(args.config_file) if args.config_file else paths.config_file
+
+    prefs, prefs_err = read_json_object(prefs_file)
+    if prefs_err is not None:
+        print(f"error: {prefs_file}: {prefs_err}", file=sys.stderr)
+        return 1
+
+    config, config_err = read_json_object(config_file)
+    if config_err is not None:
+        print(f"error: {config_file}: {config_err}", file=sys.stderr)
+        return 1
+
+    prefs_changed = False
+    if args.rail_width is not None:
+        if args.rail_width < 0:
+            print("error: --rail-width must be >= 0", file=sys.stderr)
+            return 2
+        prefs["railWidth"] = args.rail_width if args.rail_width > 0 else None
+        prefs_changed = True
+    if args.horizontal_height is not None:
+        if args.horizontal_height < 0:
+            print("error: --horizontal-height must be >= 0", file=sys.stderr)
+            return 2
+        prefs["horizontalHeight"] = (
+            args.horizontal_height if args.horizontal_height > 0 else None
+        )
+        prefs_changed = True
+    if args.keep_tab is not None:
+        prefs["keepSelectedTab"] = args.keep_tab
+        prefs_changed = True
+
+    if prefs_changed:
+        prefs.setdefault("railWidth", None)
+        prefs.setdefault("horizontalHeight", None)
+        prefs.setdefault("keepSelectedTab", True)
+        atomic_write_text(
+            prefs_file, json.dumps(prefs, indent=2, ensure_ascii=False) + "\n"
+        )
+
+    if args.agent is not None:
+        agent_name = args.agent.strip().lower()
+        if agent_name not in VALID_AGENTS:
+            print(
+                f"error: unknown agent {args.agent!r}; valid: {', '.join(sorted(VALID_AGENTS))}",
+                file=sys.stderr,
+            )
+            return 2
+        config["agent"] = agent_name
+        atomic_write_text(
+            config_file, json.dumps(config, indent=2, ensure_ascii=False) + "\n"
+        )
+
+    effective_prefs = {
+        "railWidth": prefs.get("railWidth"),
+        "horizontalHeight": prefs.get("horizontalHeight"),
+        "keepSelectedTab": prefs.get("keepSelectedTab", True),
+    }
+    effective_agent = config.get("agent", "auto")
+    print(f"Prefs ({prefs_file}):")
+    print(f"  railWidth: {effective_prefs['railWidth']}")
+    print(f"  horizontalHeight: {effective_prefs['horizontalHeight']}")
+    print(f"  keepSelectedTab: {effective_prefs['keepSelectedTab']}")
+    print(f"Config ({config_file}):")
+    print(f"  agent: {effective_agent}")
+    return 0
+
+
+# ---- Doctor helpers ---------------------------------------------------------
+
+
+def check_plugin_files(
+    repo_root: Path, plugin_link: Path, shell_config: Path
+) -> list[CheckResult]:
+    results: list[CheckResult] = []
+    missing = [f for f in REQUIRED_PLUGIN_FILES if not (repo_root / f).is_file()]
+    if missing:
+        results.append(
+            CheckResult("FAIL", "Plugin files", f"Missing: {', '.join(missing)}")
+        )
+    else:
+        results.append(
+            CheckResult(
+                "OK",
+                "Plugin files",
+                f"All {len(REQUIRED_PLUGIN_FILES)} required files present in {repo_root}",
+            )
+        )
+
+    if plugin_link.is_symlink() and plugin_link.resolve() == repo_root.resolve():
+        results.append(
+            CheckResult("OK", "Plugin link", f"{plugin_link} -> {repo_root}")
+        )
+    else:
+        results.append(
+            CheckResult(
+                "WARN",
+                "Plugin link",
+                f"{plugin_link} is not linked to {repo_root} (run ./install.sh)",
+            )
+        )
+
+    if shell_config.is_file():
+        shell_obj, err = read_json_object(shell_config)
+        plugins = shell_obj.get("plugins") if err is None else None
+        registered = False
+        if isinstance(plugins, list):
+            for entry in cast("list[object]", plugins):
+                if entry == "ntw.cheatsheet" or (
+                    isinstance(entry, dict)
+                    and cast("dict[str, object]", entry).get("id") == "ntw.cheatsheet"
+                ):
+                    registered = True
+                    break
+        if err is not None:
+            results.append(
+                CheckResult("FAIL", "Shell config", f"{shell_config}: {err}")
+            )
+        elif registered:
+            results.append(
+                CheckResult(
+                    "OK", "Shell config", f"ntw.cheatsheet registered in {shell_config}"
+                )
+            )
+        else:
+            results.append(
+                CheckResult(
+                    "WARN",
+                    "Shell config",
+                    f"ntw.cheatsheet not registered in {shell_config}",
+                )
+            )
+    else:
+        results.append(
+            CheckResult("WARN", "Shell config", f"Not found: {shell_config}")
+        )
+    return results
+
+
+def check_library_dir(library_dir: Path) -> CheckResult:
+    if not library_dir.is_dir():
+        return CheckResult("FAIL", "Library", f"Missing directory: {library_dir}")
+    count = sum(1 for p in library_dir.glob("*.json") if p.is_file())
+    if count == 0:
+        return CheckResult("FAIL", "Library", f"No JSON files in {library_dir}")
+    return CheckResult(
+        "OK", "Library", f"{count} bundled shortcut files in {library_dir}"
+    )
+
+
+def check_prefs_file(prefs_file: Path) -> CheckResult:
+    if not prefs_file.is_file():
+        return CheckResult("OK", "Prefs", f"Using defaults ({prefs_file} not set)")
+    prefs, err = read_json_object(prefs_file)
+    if err is not None:
+        return CheckResult("FAIL", "Prefs", f"{prefs_file}: {err}")
+    bad = [
+        f"{key}={prefs.get(key)!r}"
+        for key in ("railWidth", "horizontalHeight")
+        if prefs.get(key) is not None
+        and (
+            isinstance(prefs.get(key), bool)
+            or not isinstance(prefs.get(key), int)
+            or cast("int", prefs.get(key)) < 0
+        )
+    ]
+    keep = prefs.get("keepSelectedTab")
+    if keep is not None and not isinstance(keep, bool):
+        bad.append(f"keepSelectedTab={keep!r}")
+    if bad:
+        return CheckResult(
+            "FAIL", "Prefs", f"Invalid field(s) in {prefs_file}: {', '.join(bad)}"
+        )
+    return CheckResult("OK", "Prefs", f"Valid ({prefs_file})")
+
+
+def check_config_file(config_file: Path) -> CheckResult:
+    if not config_file.is_file():
+        return CheckResult("OK", "Config", f"Using defaults ({config_file} not set)")
+    config, err = read_json_object(config_file)
+    if err is not None:
+        return CheckResult("FAIL", "Config", f"{config_file}: {err}")
+    agent = config.get("agent")
+    if agent is not None and (not isinstance(agent, str) or not agent.strip()):
+        return CheckResult(
+            "FAIL", "Config", f"Invalid agent in {config_file}: {agent!r}"
+        )
+    return CheckResult(
+        "OK", "Config", f"Valid ({config_file}, agent={agent or 'auto'})"
+    )
+
+
+def check_prefs_and_config(prefs_file: Path, config_file: Path) -> list[CheckResult]:
+    return [check_prefs_file(prefs_file), check_config_file(config_file)]
+
+
+CACHED_AGENT_SOURCES: frozenset[str] = (VALID_AGENTS - {"auto"}) | {"agent"}
+
+
+def is_cached_agent_lookup(path: Path) -> bool:
+    obj, err = read_json_object(path)
+    if err is not None:
+        return False
+    source = obj.get("source")
+    return isinstance(source, str) and source.strip().lower() in CACHED_AGENT_SOURCES
+
+
+def check_user_overrides(data_dir: Path) -> CheckResult:
+    shortcuts_dir = data_dir / "shortcuts"
+    if not shortcuts_dir.is_dir():
+        return CheckResult(
+            "OK", "User overrides", f"None ({shortcuts_dir} not created)"
+        )
+    files = sorted(p for p in shortcuts_dir.glob("*.json") if p.is_file())
+    if not files:
+        return CheckResult("OK", "User overrides", f"0 files in {shortcuts_dir}")
+
+    user_files = [p for p in files if not is_cached_agent_lookup(p)]
+    cached_count = len(files) - len(user_files)
+    cached_note = f" ({cached_count} cached agent lookup(s))" if cached_count else ""
+    if not user_files:
+        return CheckResult(
+            "OK",
+            "User overrides",
+            f"0 user override(s) in {shortcuts_dir}{cached_note}",
+        )
+
+    validate_file = load_validator()
+    findings: list[str] = []
+    for file_path in user_files:
+        findings.extend(validate_file(file_path))
+    if findings:
+        summary = "; ".join(findings[:3])
+        extra = f" (+{len(findings) - 3} more)" if len(findings) > 3 else ""
+        return CheckResult(
+            "FAIL",
+            "User overrides",
+            f"{len(findings)} validation error(s) across {len(user_files)} user override(s): {summary}{extra}",
+        )
+    return CheckResult(
+        "OK",
+        "User overrides",
+        f"{len(user_files)} user override(s) validated cleanly in {shortcuts_dir}{cached_note}",
+    )
+
+
+def _check_tool_on_path(binary: str, label: str, missing_note: str) -> CheckResult:
+    found = shutil.which(binary)
+    return (
+        CheckResult("OK", label, found)
+        if found
+        else CheckResult("WARN", label, missing_note)
+    )
+
+
+def _check_bindings_result(bindings_file: Path, default_dir: Path) -> CheckResult:
+    ok_bindings, bindings_msg, conflicts = check_bindings_state(
+        bindings_file, default_dir
+    )
+    if ok_bindings:
+        return CheckResult("OK", "Hyprland bindings", bindings_msg)
+    status = "FAIL" if conflicts else "WARN"
+    return CheckResult(status, "Hyprland bindings", bindings_msg)
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    paths = default_paths()
+    bindings_file = (
+        Path(args.bindings_file) if args.bindings_file else paths.bindings_file
+    )
+    default_dir = (
+        Path(args.default_bindings_dir)
+        if args.default_bindings_dir
+        else DEFAULT_OMARCHY_BINDINGS_DIR
+    )
+    data_dir = Path(args.data_dir) if args.data_dir else paths.data_dir
+    prefs_file = Path(args.prefs_file) if args.prefs_file else paths.prefs_file
+    config_file = (
+        Path(args.config_file) if args.config_file else data_dir / "config.json"
+    )
+    shell_config = Path(args.shell_config) if args.shell_config else paths.shell_config
+    plugin_link = Path(args.plugin_link) if args.plugin_link else paths.plugin_link
+
+    results: list[CheckResult] = [
+        *check_plugin_files(REPO_ROOT, plugin_link, shell_config),
+        check_library_dir(LIBRARY_DIR),
+        _check_tool_on_path(
+            "omarchy-default-agent",
+            "Default agent",
+            "omarchy-default-agent not found on PATH (bundled library still works)",
+        ),
+        _check_bindings_result(bindings_file, default_dir),
+        _check_tool_on_path("herdr", "Herdr", "herdr not found on PATH (optional)"),
+        *check_prefs_and_config(prefs_file, config_file),
+        check_user_overrides(data_dir),
+    ]
+
+    for res in results:
+        print(f"[{res.status:<4}] {res.label}: {res.detail}")
+
+    failed = sum(1 for r in results if r.status == "FAIL")
+    warned = sum(1 for r in results if r.status == "WARN")
+    print(
+        f"\nSummary: {len(results) - failed - warned} OK, {warned} WARN, {failed} FAIL"
+    )
+    return 1 if failed else 0
+
+
+# ---- CLI parser -------------------------------------------------------------
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="cheatsheet-setup.py",
+        description="Customize omarchy-cheatsheet Hyprland bindings, overrides, preferences, and verify install health.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_bind = sub.add_parser(
+        "bindings", help="Generate, check, apply, or remove Hyprland bindings."
+    )
+    p_bind.add_argument(
+        "--prefix",
+        default=DEFAULT_PREFIX,
+        help=f'Modifier prefix (default: "{DEFAULT_PREFIX}")',
+    )
+    p_bind.add_argument(
+        "--bindings-file", default="", help="Path to Hyprland bindings.lua"
+    )
+    p_bind.add_argument(
+        "--default-bindings-dir",
+        default="",
+        help="Path to Omarchy default bindings directory",
+    )
+    mode = p_bind.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--check",
+        action="store_true",
+        help="Exit 0 if cheatsheet bindings are present and conflict-free, 1 otherwise",
+    )
+    mode.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print generated block and conflict report without writing (default)",
+    )
+    mode.add_argument(
+        "--apply",
+        action="store_true",
+        help="Write or update the managed block atomically",
+    )
+    mode.add_argument(
+        "--remove", action="store_true", help="Remove only the managed block"
+    )
+    p_bind.add_argument(
+        "--force",
+        action="store_true",
+        help="Write even when binding conflicts are detected",
+    )
+    p_bind.set_defaults(func=cmd_bindings)
+
+    p_ovr = sub.add_parser(
+        "override", help="Scaffold, validate, and mark per-app shortcut overrides."
+    )
+    p_ovr.add_argument("key", help="App key or name (e.g. tui:yazi, app:firefox, yazi)")
+    p_ovr.add_argument(
+        "--extract",
+        action="store_true",
+        help="Run shortcut_extractor.py instead of copying from library/",
+    )
+    p_ovr.add_argument(
+        "--mark-checked",
+        nargs="?",
+        const="",
+        default=None,
+        metavar="NOTE",
+        help='Validate and set "source": "user" and "checked": NOTE (defaults to today)',
+    )
+    p_ovr.add_argument(
+        "--data-dir", default="", help="Override ~/.local/share/omarchy-cheatsheet"
+    )
+    p_ovr.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite an existing override file when scaffolding",
+    )
+    p_ovr.set_defaults(func=cmd_override)
+
+    p_prefs = sub.add_parser(
+        "prefs", help="Inspect or update panel preferences and agent config."
+    )
+    p_prefs.add_argument(
+        "--rail-width",
+        type=int,
+        default=None,
+        help="Vertical rail width in px (0 = auto)",
+    )
+    p_prefs.add_argument(
+        "--horizontal-height",
+        type=int,
+        default=None,
+        help="Horizontal dock height in px (0 = auto)",
+    )
+    p_prefs.add_argument(
+        "--keep-tab",
+        type=parse_bool_flag,
+        default=None,
+        metavar="true|false",
+        help="Keep selected tab when switching windows",
+    )
+    p_prefs.add_argument(
+        "--agent",
+        default=None,
+        help='Preferred lookup agent (e.g. "auto", "claude", "codex")',
+    )
+    p_prefs.add_argument(
+        "--show", action="store_true", help="Show current preferences and config"
+    )
+    p_prefs.add_argument(
+        "--prefs-file", default="", help="Path to cheatsheet-prefs.json"
+    )
+    p_prefs.add_argument(
+        "--config-file", default="", help="Path to omarchy-cheatsheet config.json"
+    )
+    p_prefs.set_defaults(func=cmd_prefs)
+
+    p_doc = sub.add_parser(
+        "doctor", help="Run a fresh-install and customization health check."
+    )
+    p_doc.add_argument("--bindings-file", default="", help="Path to bindings.lua")
+    p_doc.add_argument(
+        "--default-bindings-dir",
+        default="",
+        help="Path to Omarchy default bindings directory",
+    )
+    p_doc.add_argument(
+        "--data-dir", default="", help="Override ~/.local/share/omarchy-cheatsheet"
+    )
+    p_doc.add_argument("--prefs-file", default="", help="Path to cheatsheet-prefs.json")
+    p_doc.add_argument("--config-file", default="", help="Path to config.json")
+    p_doc.add_argument("--shell-config", default="", help="Path to shell.json")
+    p_doc.add_argument(
+        "--plugin-link", default="", help="Path to installed plugin symlink"
+    )
+    p_doc.set_defaults(func=cmd_doctor)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    func = cast("Callable[[argparse.Namespace], int]", args.func)
+    return func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

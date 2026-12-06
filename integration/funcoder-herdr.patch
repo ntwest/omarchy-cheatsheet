@@ -452,10 +452,10 @@ index 43dff1c..7c498c1 100755
 
 diff --git a/tests/test_herdr_selection.py b/tests/test_herdr_selection.py
 new file mode 100644
-index 0000000..6cbf159
+index 0000000..f812270
 --- /dev/null
 +++ b/tests/test_herdr_selection.py
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,53 @@
 +from __future__ import annotations
 +
 +from subprocess import CompletedProcess
@@ -467,7 +467,10 @@ index 0000000..6cbf159
 +
 +class HerdrSelectionTest(TestCase):
 +    def test_server_fallback_marks_multiple_clients(self) -> None:
-+        client = {"pid": 7, "session": "work", "start": "100", "config_home": "/config", "observer": False}
++        client: shortcuts.HerdrClient = {
++            "pid": 7, "session": "work", "start": "100", "config_home": "/config",
++            "observer": False, "executable": "herdr",
++        }
 +        with (
 +            patch.object(shortcuts.subprocess, "run", side_effect=FileNotFoundError("helper")),
 +            patch.object(shortcuts, "herdr_client_in_window", return_value=client),
@@ -482,7 +485,10 @@ index 0000000..6cbf159
 +        self.assertTrue(shortcuts.herdr_multiple_clients)
 +
 +    def test_observer_pane_is_exact(self) -> None:
-+        client = {"pid": 7, "session": "work", "start": "100", "config_home": "/config", "observer": True}
++        client: shortcuts.HerdrClient = {
++            "pid": 7, "session": "work", "start": "100", "config_home": "/config",
++            "observer": True, "executable": "herdr",
++        }
 +        with (
 +            patch.object(shortcuts.subprocess, "run", side_effect=FileNotFoundError("helper")),
 +            patch.object(shortcuts, "herdr_client_in_window", return_value=client),
@@ -493,7 +499,10 @@ index 0000000..6cbf159
 +        self.assertEqual(shortcuts.herdr_pane_source, "exact")
 +
 +    def test_connection_count_accepts_spaces_and_rejects_a_suffix(self) -> None:
-+        client = {"pid": 7, "session": "work", "start": "100", "config_home": "/config space", "observer": False}
++        client: shortcuts.HerdrClient = {
++            "pid": 7, "session": "work", "start": "100", "config_home": "/config space",
++            "observer": False, "executable": "herdr",
++        }
 +        socket = "/config space/herdr/sessions/work/herdr-client.sock"
 +        output = "\n".join((f"u_str 0 0 {socket} 101 * 102",
 +                            "u_str 0 0 /config space/herdr/sessions/work/herdr-client.sock-old 103 * 104",

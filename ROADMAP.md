@@ -1,7 +1,7 @@
 ---
 kind: plan
 status: active
-last_verified: 2026-12-01
+last_verified: 2026-12-05
 ---
 
 # Panel roadmap
@@ -30,4 +30,4 @@ Search is built. The README's [Search section](README.md#search) describes it, a
 
 ## Global Constraints
 
-Keep the panel and its helper separate. Since December 1 this repository is the shareable plugin, installed with `omarchy plugin add`; the omarchy-shortcuts-sheet repository keeps the shortcut-file checker and its skills. Making the GitHub repository public remains the owner's decision. Run desktop checks in the sandbox and leave the owner's shell running.
+This repository is a self-contained shareable plugin installed with `omarchy plugin add`, bundling `shortcuts.py`, `shortcut_extractor.py`, `library/`, `scripts/check-shortcuts.py`, and `skills/`. Making the GitHub repository public remains the owner's decision. Run desktop checks in the sandbox and leave the owner's shell running.

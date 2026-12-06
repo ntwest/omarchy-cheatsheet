@@ -2,7 +2,7 @@
 mode = "observe"
 base = "master"
 dup_min_lines = 8
-source = ["*.js", "*.lua", "*.qml", "*.sh", "service/**", "scripts/clean-build-scratch", "integration/*.sh"]
+source = ["*.js", "*.lua", "*.qml", "*.sh", "shortcuts.py", "agent_lookup.py", "shortcut_extractor.py", "scripts/check-shortcuts.py", "scripts/cheatsheet-setup.py", "service/**", "scripts/clean-build-scratch", "integration/*.sh"]
 tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
 generated = []
 vendor = []
@@ -27,11 +27,18 @@ capabilities = []
 consumers = []
 
 [[module]]
-name = "panel"
-paths = ["*.qml", "*.js", "*.lua"]
-budget_lines = 2597
-owns = "Panel rendering, shortcut display and held-key highlighting."
-reason = "Current source size plus 15 percent at first adoption."
+name = "panel-ui"
+paths = ["*.qml", "*.lua"]
+budget_lines = 2643
+owns = "QML rendering, docking/window chrome, IPC surface, and held-key highlighting."
+reason = "Current source size plus 15 percent after splitting panel into UI and logic."
+
+[[module]]
+name = "panel-logic"
+paths = ["*.js"]
+budget_lines = 1371
+owns = "Pure JS shortcut transforms, search, display labels, column paging, and sizing math."
+reason = "Current source size plus 15 percent after splitting panel into UI and logic."
 
 [[module]]
 name = "service"
@@ -42,10 +49,24 @@ reason = "Current source size plus 15 percent at first adoption."
 
 [[module]]
 name = "tooling"
-paths = ["install.sh", "verify.sh", "scripts/clean-build-scratch"]
-budget_lines = 168
-owns = "Local installation, verification and scratch cleanup."
-reason = "Current source size plus 15 percent at first adoption."
+paths = ["install.sh", "verify.sh", "scripts/clean-build-scratch", "scripts/cheatsheet-setup.py"]
+budget_lines = 1650
+owns = "Local installation, setup/customization CLI, verification and scratch cleanup."
+reason = "Current source size plus 15 percent after adding scripts/cheatsheet-setup.py."
+
+[[module]]
+name = "helper"
+paths = ["shortcuts.py", "agent_lookup.py"]
+budget_lines = 2360
+owns = "Focused-window/layer resolution, cache/library reads, and Omarchy default-agent lookup orchestration."
+reason = "Current source size plus 15 percent after splitting helper and extractor."
+
+[[module]]
+name = "extractor"
+paths = ["shortcut_extractor.py", "scripts/check-shortcuts.py"]
+budget_lines = 2149
+owns = "Deterministic local shortcut extraction and shortcut library validation."
+reason = "Current source size plus 15 percent after splitting helper and extractor."
 
 [[module]]
 name = "unassigned"

@@ -3,7 +3,7 @@ function configRoot(home, configured) {
 }
 
 function helper(home, configured) {
-  return configRoot(home, configured) + "/omarchy/plugins/funcoder.app-shortcuts/shortcuts.py";
+  return configRoot(home, configured) + "/omarchy/plugins/ntw.cheatsheet/shortcuts.py";
 }
 
 function herdrSocket(home, configured, socket) {

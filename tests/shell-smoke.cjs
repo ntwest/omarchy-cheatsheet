@@ -29,7 +29,7 @@ test('two real QML views share one helper pipeline and release it independently'
     server.listen(socketPath);
     await once(server, 'listening');
     const config = path.join(tmp, 'custom config');
-    const helperDir = path.join(config, 'omarchy/plugins/funcoder.app-shortcuts');
+    const helperDir = path.join(config, 'omarchy/plugins/ntw.cheatsheet');
     fs.mkdirSync(helperDir, { recursive: true });
     const fixture = { layers: [{ app: { key: 'app:test', name: 'Test', kind: 'app' }, status: 'ready',
       sections: [{ title: 'Test actions', shortcuts: [{ keys: 'Ctrl + PageDown', action: 'Next page' }] }] }],

@@ -1,0 +1,27 @@
+@startuml
+' Source-checked against: manifest.json, Panel.qml, service/ShortcutService.qml,
+' shortcuts.py, agent_lookup.py, shortcut_extractor.py, HeldKeys.qml
+!include <C4/C4_Context>
+!include names.puml
+
+title System Context — Omarchy Cheat Sheet (ntw.cheatsheet)
+
+Person(user, $userLabel, "Toggles, searches, resizes, and reads shortcuts while keeping app focus")
+
+System(cheatsheet, $cheatsheetLabel, "Self-contained Quickshell panel displaying focused-window and desktop shortcuts", $link="container.svg")
+
+System_Ext(omarchy_shell, $omarchyShellLabel, "Loads Panel.qml, routes IPC calls, and prints stock/user Hyprland bindings")
+System_Ext(hyprland, $hyprlandLabel, "Reports active window, gaps/borders, and held XKB keycodes; tiles around layer-shell panel")
+System_Ext(herdr, $herdrLabel, "Optional terminal multiplexer streaming focus events and pane state over Unix socket")
+System_Ext(system_agent, $systemAgentLabel, "Selected via omarchy-default-agent; organizes grounded shortcuts for unknown apps")
+System_Ext(local_apps, $localAppsLabel, "Installed .desktop files, Arch packages, UI resources, configs, man pages, and /proc")
+
+Rel(user, cheatsheet, "Views, searches, and resizes", "Hotkeys & pointer")
+Rel(omarchy_shell, cheatsheet, "Hosts panel and dispatches commands", "QML / IPC")
+Rel(cheatsheet, hyprland, "Queries active window, chrome, and held keys", "hyprctl / layer-shell")
+Rel(cheatsheet, omarchy_shell, "Reads Hyprland keybindings", "omarchy menu keybindings --print")
+Rel(cheatsheet, herdr, "Subscribes to focus events and reads pane", "Unix socket JSON / CLI")
+Rel(cheatsheet, local_apps, "Inspects foreground processes and local shortcut evidence", "/proc, pacman, files")
+Rel(cheatsheet, system_agent, "Requests grounded shortcut organization (2-pass)", "Headless CLI subprocess")
+
+@enduml

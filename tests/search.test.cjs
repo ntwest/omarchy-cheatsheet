@@ -96,6 +96,16 @@ test('results keep tab and section order', () => {
   assert.deepEqual(sections.map(section => [section.tab, section.title, section.shortcuts.length]), [['Desktop', 'First', 2], ['System', 'Second', 1]]);
 });
 
+test('results always order by tab order even when a later tab has a stronger tier match', () => {
+  const rows = [
+    row('Toggle sidebar panel', 'Ctrl + B', { tab: 'Antigravity', section: 'View' }),
+    row('Sidebar', 'SUPER + B', { tab: 'Desktop', section: 'Window' }),
+    row('Sidebar settings', 'SUPER + S', { tab: 'System', section: 'System' }),
+  ];
+  const sections = find('sidebar', rows, {});
+  assert.deepEqual(sections.map(section => section.tab), ['Antigravity', 'Desktop', 'System']);
+});
+
 test('an empty query finds nothing, and key words are reported', () => {
   assert.deepEqual(find('   ', desktopRows, {}), []);
   assert.equal(Search.hasKeyWords('super f'), true);

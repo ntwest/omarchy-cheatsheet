@@ -1,0 +1,15 @@
+{
+  "key": "app:gliff",
+  "name": "Gliff",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Remote & Connection",
+      "shortcuts": [
+        { "keys": "Shift + Esc", "action": "Release captured keyboard back to local desktop" },
+        { "keys": "Enter", "action": "Connect to typed host in address bar" },
+        { "keys": "Esc", "action": "Cancel and fold address bar" }
+      ]
+    }
+  ]
+}

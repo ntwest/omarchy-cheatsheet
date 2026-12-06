@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-11-30
+last_verified: 2026-12-05
 ---
 
 # Cheat sheet
@@ -12,13 +12,13 @@ The plugin id is `ntw.cheatsheet`. The shell loads `Panel.qml` as a panel.
 
 ## What the panel shows
 
-The panel is its own layer. It starts on the right edge. The position shortcut cycles through right, top, left, and bottom. The side rails run the full height and take about a tenth of the screen width, clamped to a readable range. Top and bottom are full width and take about a quarter of the screen height. Hyprland retiles around the strip.
+The panel is its own layer. It starts on the right edge. The position shortcut cycles through right, top, left, and bottom. The side rails run the full height and take about a tenth of the screen width, clamped to a readable range. Top and bottom are full width and take about a quarter of the screen height. The widen and narrow shortcuts (`=` and `-`) resize width on the left and right edges, and resize height on the top and bottom edges. Separate size preferences for left/right and top/bottom are saved in `$XDG_STATE_HOME/omarchy/cheatsheet-prefs.json` (defaulting to `~/.local/state/omarchy/cheatsheet-prefs.json`). Hyprland retiles around the strip.
 
 The card follows Hyprland's outer gaps and border width. A border of zero hides the line. Until those values are read, the card uses 10 px gaps and a 2 px border.
 
 Nested app tabs follow the shortcut helper’s order and wrap three per row. Desktop, Window, Apps, and System share a row below them, or two rows when the names do not fit. Tab positions stay put when you select a tab. Left-click the title to move to the next tab. Click a tab to select it. The choice is remembered for that window, and for each pane id the helper reports, until the shell exits.
 
-On Desktop, the line under the title is the hotkey that switches those nested layers, labeled "nested apps". An app tab says whether the helper called it a web app or a program in a terminal. A lookup still in progress says "Looking up with Claude…". A layer with nothing stored says "No shortcuts stored yet".
+On Desktop, the line under the title is the hotkey that switches those nested layers, labeled "nested apps". An app tab says whether the helper called it a web app or a program in a terminal. A lookup still in progress says "Looking up shortcuts…". A layer with nothing stored says "No shortcuts stored yet".
 
 The rail lists each section down the page. Top and bottom start a new column at each section, flow left to right, and start another page when the next column does not fit. Section titles and actions stay whole. They wrap only when the column is narrower than the text.
 
@@ -30,7 +30,11 @@ The standalone panel highlights held keys by default while the app keeps keyboar
 
 ## Where the rows come from
 
-Install [funcoder.app-shortcuts](https://github.com/funcoder/omarchy-app-shortcuts) first. While the sheet is on screen it runs that plugin's `shortcuts.py current`. The helper identifies the focused window, including a web app by site or the program in the foreground of a terminal, and prints the stored shortcuts plus the Hyprland bindings.
+This plugin is self-contained and bundles its own `shortcuts.py` helper, deterministic Linux shortcut extractor (`shortcut_extractor.py`), and `library/` of verified shortcuts for Omarchy's default GUI, TUI, and web apps (derived from [funcoder/omarchy-app-shortcuts](https://github.com/funcoder/omarchy-app-shortcuts); see [Third-Party Notices](THIRD_PARTY_NOTICES.md)). While the sheet is on screen it runs `shortcuts.py current`, which identifies the focused window—including web apps by site or programs inside a terminal/multiplexer—and returns stored shortcuts plus Hyprland bindings.
+
+For apps not in `library/`, `shortcuts.py` extracts local evidence deterministically (Qt/QML, GTK `.ui`/`.gresource`, KXMLGUI, config files, package docs, man pages, `--help`) and uses your selected Omarchy system agent (`omarchy-default-agent`, overridable via `config.json`) to organize grounded shortcuts without guessing. Existing user-checked overrides in `~/.local/share/funcoder-app-shortcuts/shortcuts/` are still read automatically if not yet migrated to `~/.local/share/omarchy-cheatsheet/shortcuts/`.
+
+Validate any custom or bundled shortcut file with `python3 scripts/check-shortcuts.py <path>`. Agent skills for researching unknown apps and resolving nested layers live in `skills/`.
 
 One app plus those bindings is enough. The sheet then shows that app above the four global tabs. If the helper returns several layers, each layer becomes a tab, in the order given. This plugin does not reorder them, and it does not invent a terminal or multiplexer tab.
 
@@ -44,20 +48,13 @@ Stock Herdr can supply the server’s focused pane. When several TUI clients sha
 
 ## Install
 
-Install the helper first, then this plugin, then add key bindings.
+Install this plugin, then add key bindings.
 
 ```bash
-omarchy plugin add https://github.com/funcoder/omarchy-app-shortcuts.git --enable
 omarchy plugin add https://github.com/ntwest/omarchy-cheatsheet.git --enable
 ```
 
-Without the helper, the sheet says it could not start the shortcut helper and asks whether funcoder.app-shortcuts is installed. Upstream's helper reports one app for the focused window, so the sheet shows one app tab beside Desktop, Window, Apps, and System.
-
-For Herdr pane detection with the upstream helper, run the following once after installation. This enables the server fallback. The [Herdr guide](docs/herdr-pane.md) covers the optional per-window launcher.
-
-```sh
-"${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/ntw.cheatsheet/install.sh" --enable-herdr-helper
-```
+The bundled `shortcuts.py` already includes multi-layer terminal, multiplexer, and Herdr pane detection. The [Herdr guide](docs/herdr-pane.md) covers the optional per-window launcher.
 
 The optional launcher finds `herdr` on your command path. If you keep multiple builds, you can select the packaged binary for a window with `foot -e env CHEATSHEET_HERDR_BIN=/usr/bin/herdr "$HOME/.local/bin/cheatsheet-herdr"`.
 
@@ -70,6 +67,8 @@ o.bind("SUPER + CTRL + ALT + SHIFT + TAB", "Cheat sheet: previous tab", "omarchy
 o.bind("SUPER + CTRL + ALT + PAGE_UP", "Cheat sheet: page up", "omarchy-shell shell call ntw.cheatsheet pageUp '{}'")
 o.bind("SUPER + CTRL + ALT + PAGE_DOWN", "Cheat sheet: page down", "omarchy-shell shell call ntw.cheatsheet pageDown '{}'")
 o.bind("SUPER + CTRL + ALT + L", "Cheat sheet: cycle edge", "omarchy-shell shell call ntw.cheatsheet cycleEdge '{}'")
+o.bind("SUPER + CTRL + ALT + equal", "Cheat sheet: widen", "omarchy-shell shell call ntw.cheatsheet widen '{}'")
+o.bind("SUPER + CTRL + ALT + minus", "Cheat sheet: narrow", "omarchy-shell shell call ntw.cheatsheet narrow '{}'")
 o.bind("SUPER + CTRL + ALT + O", "Cheat sheet: all chords", "omarchy-shell shell call ntw.cheatsheet toggleAllChords '{}'")
 o.bind("SUPER + CTRL + ALT + G", "Cheat sheet: group options", "omarchy-shell shell call ntw.cheatsheet toggleGrouping '{}'")
 o.bind("SUPER + CTRL + ALT + H", "Cheat sheet: highlight keys", "omarchy-shell shell call ntw.cheatsheet toggleKeyHighlights '{}'")
@@ -82,7 +81,7 @@ Update with `omarchy plugin update ntw.cheatsheet`. The plugin folder must pass 
 
 ### Install from a checkout for development
 
-`./install.sh` links a checkout to `ntw.cheatsheet` in the plugins directory instead of cloning it. It refuses to link when the helper's `shortcuts.py` is missing, and when the shell config does not already list the plugin id `ntw.cheatsheet`. Run it again with `--check` to confirm the link. Then run `omarchy restart shell` to reload the QML. The script does not restart the shell itself, and a restart closes the open panel.
+`./install.sh` links a checkout to `ntw.cheatsheet` in the plugins directory instead of cloning it. It refuses to link when the bundled `shortcuts.py` or `library/` is missing, and when the shell config does not already list the plugin id `ntw.cheatsheet`. Run it again with `--check` to confirm the link. Then run `omarchy restart shell` to reload the QML. The script does not restart the shell itself, and a restart closes the open panel.
 
 ## Search
 
@@ -112,6 +111,8 @@ This plugin does not create Hyprland bindings. The hints look up these action de
 | Cheat sheet: page down | `SUPER CTRL ALT + PAGE_DOWN` |
 | Cheat sheet: page up | `SUPER CTRL ALT + PAGE_UP` |
 | Cheat sheet: cycle edge | `SUPER CTRL ALT + L` |
+| Cheat sheet: widen | `SUPER CTRL ALT + EQUAL` |
+| Cheat sheet: narrow | `SUPER CTRL ALT + MINUS` |
 | Cheat sheet: all chords | `SUPER CTRL ALT + O` |
 | Cheat sheet: group options | `SUPER CTRL ALT + G` |
 | Cheat sheet: toggle paging hints | `SUPER CTRL ALT + P` |
@@ -131,7 +132,7 @@ The list starts collapsed. A complete family that shares one modifier prefix bec
 
 ## Check
 
-`just ci` and `just check` run the native tests, Agent Practice Docs and Sprawl. The full gate needs both `agent-practice-docs` and `agent-practice-sprawl` on PATH. `just test` runs `./verify.sh` for the logic, offscreen QML, installer and whitespace checks. `just test-desktop` adds the Quickshell tests, which need `qs`, the Omarchy shell, and a desktop session. Run them inside `gui-sandbox` as [EXTRACTION.md](EXTRACTION.md#work-in-this-checkout) describes, not in your own session.
+`just ci` and `just check` run the native tests, Agent Practice Docs and Sprawl. The full gate needs both `agent-practice-docs` and `agent-practice-sprawl` on PATH. `just test` runs `./verify.sh` for the Node logic tests, Python unit tests (`tests/cheatsheet-herdr.test.py`, `tests/test_*.py`), bundled library validation (`scripts/check-shortcuts.py library`), offscreen QML, installer, and whitespace checks. `just test-desktop` adds the Quickshell tests, which need `qs`, the Omarchy shell, and a desktop session. Run them inside `gui-sandbox` as [EXTRACTION.md](EXTRACTION.md#work-in-this-checkout) describes, not in your own session.
 
 Use `just test-node tests/key-labels.test.cjs` for a focused Node test run. A test checks that every stock Omarchy binding has search words. After an Omarchy update, run `scripts/stock-bindings > tests/fixtures/omarchy-default-bindings.json` and add words for any new binding it lists. `just install` runs the installer and `just install --check` verifies the installed link.
 
@@ -143,3 +144,11 @@ With `BUILD_SCRATCH_ROOT` unset, tests use the usual temporary directory.
 `just clean` removes this project's unlocked scratch runs.
 
 For the next layout check, see the [panel roadmap](ROADMAP.md). For installation history and rollback, see the [extraction and recovery guide](EXTRACTION.md).
+
+## Architecture and decisions
+
+- [Architecture overview](docs/architecture.md) — module boundaries, runtime data flow, storage paths, external interfaces, and [C4 / sequence diagrams](docs/diagrams/README.md).
+- Architecture Decision Records:
+  - [0001: Self-contained helper and library](docs/decisions/0001-self-contained-helper-and-library.md)
+  - [0002: Omarchy default agent and grounded lookup](docs/decisions/0002-omarchy-default-agent-and-grounded-lookup.md)
+  - [0003: Orientation-aware sizing and sticky tabs](docs/decisions/0003-orientation-aware-sizing-and-sticky-tabs.md)

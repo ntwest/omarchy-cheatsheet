@@ -1,0 +1,200 @@
+{
+  "key": "tui:tmux",
+  "name": "tmux",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Sessions & Client",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + B",
+          "action": "Prefix key (press twice to send to app)"
+        },
+        {
+          "keys": "Ctrl + B then ?",
+          "action": "List all key bindings"
+        },
+        {
+          "keys": "Ctrl + B then :",
+          "action": "Enter tmux command prompt"
+        },
+        {
+          "keys": "Ctrl + B then d",
+          "action": "Detach current client"
+        },
+        {
+          "keys": "Ctrl + B then s",
+          "action": "Choose session interactively"
+        },
+        {
+          "keys": "Ctrl + B then $",
+          "action": "Rename current session"
+        },
+        {
+          "keys": "Ctrl + B then (",
+          "action": "Switch to previous session"
+        },
+        {
+          "keys": "Ctrl + B then )",
+          "action": "Switch to next session"
+        },
+        {
+          "keys": "Ctrl + B then L",
+          "action": "Switch to last session"
+        },
+        {
+          "keys": "Ctrl + B then Ctrl + Z",
+          "action": "Suspend tmux client"
+        }
+      ]
+    },
+    {
+      "title": "Windows",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + B then c",
+          "action": "Create new window"
+        },
+        {
+          "keys": "Ctrl + B then ,",
+          "action": "Rename current window"
+        },
+        {
+          "keys": "Ctrl + B then &",
+          "action": "Kill current window"
+        },
+        {
+          "keys": "Ctrl + B then n",
+          "action": "Switch to next window"
+        },
+        {
+          "keys": "Ctrl + B then p",
+          "action": "Switch to previous window"
+        },
+        {
+          "keys": "Ctrl + B then l",
+          "action": "Switch to previously selected window"
+        },
+        {
+          "keys": "Ctrl + B then 0..9",
+          "action": "Select window 0 to 9"
+        },
+        {
+          "keys": "Ctrl + B then w",
+          "action": "Choose window interactively"
+        },
+        {
+          "keys": "Ctrl + B then f",
+          "action": "Search for text in open windows"
+        },
+        {
+          "keys": "Ctrl + B then .",
+          "action": "Prompt for index to move current window"
+        }
+      ]
+    },
+    {
+      "title": "Panes & Splits",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + B then %",
+          "action": "Split pane left and right"
+        },
+        {
+          "keys": "Ctrl + B then \"",
+          "action": "Split pane top and bottom"
+        },
+        {
+          "keys": "Ctrl + B then x",
+          "action": "Kill current pane"
+        },
+        {
+          "keys": "Ctrl + B then z",
+          "action": "Toggle zoom state of current pane"
+        },
+        {
+          "keys": "Ctrl + B then !",
+          "action": "Break current pane out into a window"
+        },
+        {
+          "keys": "Ctrl + B then Arrows",
+          "action": "Move focus to pane in arrow direction"
+        },
+        {
+          "keys": "Ctrl + B then o",
+          "action": "Select next pane in current window"
+        },
+        {
+          "keys": "Ctrl + B then ;",
+          "action": "Move to previously active pane"
+        },
+        {
+          "keys": "Ctrl + B then q",
+          "action": "Briefly display pane indexes"
+        },
+        {
+          "keys": "Ctrl + B then { / Ctrl + B then }",
+          "action": "Swap current pane with previous or next"
+        }
+      ]
+    },
+    {
+      "title": "Resize & Layout",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + B then Ctrl + Arrows",
+          "action": "Resize current pane in steps of 1 cell"
+        },
+        {
+          "keys": "Ctrl + B then Alt + Arrows",
+          "action": "Resize current pane in steps of 5 cells"
+        },
+        {
+          "keys": "Ctrl + B then Space",
+          "action": "Cycle through preset pane layouts"
+        },
+        {
+          "keys": "Ctrl + B then Alt + 1..7",
+          "action": "Apply preset layout 1 to 7"
+        },
+        {
+          "keys": "Ctrl + B then Ctrl + O",
+          "action": "Rotate panes forward"
+        },
+        {
+          "keys": "Ctrl + B then Alt + O",
+          "action": "Rotate panes backward"
+        }
+      ]
+    },
+    {
+      "title": "Copy Mode & Buffers",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + B then [",
+          "action": "Enter copy mode to scroll or copy text"
+        },
+        {
+          "keys": "Ctrl + B then Page_Up",
+          "action": "Enter copy mode and scroll one page up"
+        },
+        {
+          "keys": "Ctrl + B then ]",
+          "action": "Paste most recently copied buffer"
+        },
+        {
+          "keys": "Ctrl + B then =",
+          "action": "Choose buffer to paste interactively"
+        },
+        {
+          "keys": "Ctrl + B then #",
+          "action": "List all paste buffers"
+        },
+        {
+          "keys": "Ctrl + B then -",
+          "action": "Delete most recently copied buffer"
+        }
+      ]
+    }
+  ]
+}

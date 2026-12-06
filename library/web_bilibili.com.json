@@ -1,0 +1,82 @@
+{
+  "key": "web:bilibili.com",
+  "name": "Bilibili",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Playback",
+      "shortcuts": [
+        {
+          "keys": "Space",
+          "action": "Play / pause"
+        },
+        {
+          "keys": "Left",
+          "action": "Rewind 5 seconds"
+        },
+        {
+          "keys": "Right",
+          "action": "Fast forward 5 seconds (hold to speed up)"
+        },
+        {
+          "keys": "[",
+          "action": "Previous episode or part"
+        },
+        {
+          "keys": "]",
+          "action": "Next episode or part"
+        }
+      ]
+    },
+    {
+      "title": "Volume & Display",
+      "shortcuts": [
+        {
+          "keys": "Up",
+          "action": "Increase volume"
+        },
+        {
+          "keys": "Down",
+          "action": "Decrease volume"
+        },
+        {
+          "keys": "m",
+          "action": "Mute / unmute"
+        },
+        {
+          "keys": "f",
+          "action": "Toggle full screen"
+        },
+        {
+          "keys": "Esc",
+          "action": "Exit full screen"
+        },
+        {
+          "keys": "w",
+          "action": "Toggle web full screen"
+        }
+      ]
+    },
+    {
+      "title": "Danmaku & Actions",
+      "shortcuts": [
+        {
+          "keys": "d",
+          "action": "Toggle danmaku"
+        },
+        {
+          "keys": "Enter",
+          "action": "Focus danmaku input"
+        },
+        {
+          "keys": "q",
+          "action": "Like video (hold for triple combo)"
+        },
+        {
+          "keys": "e",
+          "action": "Favorite video"
+        }
+      ]
+    }
+  ]
+}

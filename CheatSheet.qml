@@ -12,11 +12,12 @@ import "service" as Service
 
 // Shared renderer for the cheat sheet rail.
 //
-// The content engine is funcoder.app-shortcuts: `shortcuts.py current` works
-// out what the focused window actually is (a web app by site, the program in
-// the foreground of a terminal, or the window's own app), returns its stored
-// shortcuts, and hands back the Hyprland bindings alongside. Nothing here
-// duplicates that logic — this is a narrow-column view over the same helper.
+// The content engine is the bundled `shortcuts.py`: `shortcuts.py current`
+// works out what the focused window actually is (a web app by site, the
+// program in the foreground of a terminal, or the window's own app), returns
+// its stored shortcuts, and hands back the Hyprland bindings alongside.
+// Nothing here duplicates that logic — this is a narrow-column view over the
+// helper.
 //
 // Panel.qml mounts this on a docked layer surface of its own.
 Item {
@@ -40,6 +41,8 @@ Item {
   property bool highlightPressedKeys: false
   property bool helpVisible: true
   property bool pagingHintsVisible: true
+  property bool keepSelectedTab: true
+  signal toggleKeepTabRequested()
   // Search replaces the current tab with matches from every tab. It is the
   // only time the panel takes the keyboard; Panel.qml binds focus to this.
   property bool searching: false
@@ -121,11 +124,24 @@ Item {
   }
 
   function searchRows() {
-    var rows = Search.rows(hyprSections, "Desktop", "", Labels.displayAction, Labels.subgroupFor);
+    var rows = [];
     for (var i = 0; i < layers.length; i++) {
       var layer = layers[i] || {};
       rows = rows.concat(Search.rows(layer.sections || [], tabs[i], layer.app ? String(layer.app.key || "") : "",
         Labels.displayAction, Labels.subgroupFor));
+    }
+    var globalByTab = {};
+    for (var j = 0; j < hyprSections.length; j++) {
+      var group = hyprSections[j];
+      var name = String(group.tab || "Desktop");
+      if (!globalByTab[name])
+        globalByTab[name] = [];
+      globalByTab[name].push(group);
+    }
+    for (var k = 0; k < globalTabs.length; k++) {
+      var globalName = globalTabs[k];
+      if (globalByTab[globalName])
+        rows = rows.concat(Search.rows(globalByTab[globalName], globalName, "", Labels.displayAction, Labels.subgroupFor));
     }
     return rows;
   }
@@ -238,21 +254,27 @@ Item {
   property string pageUpKeys: ""
   property string pageDownKeys: ""
   property string cycleEdgeKeys: ""
+  property string widenKeys: ""
+  property string narrowKeys: ""
   property string chordKeys: ""
   property string groupKeys: ""
   property string highlightKeys: ""
   property string pagingHintKeys: ""
   property string helpKeys: ""
   property string searchKeys: ""
+  property string keepTabKeys: ""
   readonly property var sheetHints: [
     { "keys": toggleKeys, "label": "Toggle Cheatsheet" },
     { "keys": searchKeys, "label": "Search Cheatsheet", "search": true },
     { "keys": dockEdge !== "" ? cycleEdgeKeys : "", "label": "Position" },
+    { "keys": dockEdge !== "" ? widenKeys : "", "label": horizontal ? "Taller Cheatsheet" : "Widen Cheatsheet" },
+    { "keys": dockEdge !== "" ? narrowKeys : "", "label": horizontal ? "Shorter Cheatsheet" : "Narrow Cheatsheet" },
     { "keys": tabs.length > 1 ? switchKeys : "", "label": "Next Cheatsheet Tab", "nextTab": true },
     { "keys": tabs.length > 1 ? previousTabKeys : "", "label": "Prev Cheatsheet Tab", "previousTab": true },
     { "keys": pageDownKeys, "label": "Page Down" },
     { "keys": pageUpKeys, "label": "Page Up" },
     { "keys": dockEdge !== "" ? pagingHintKeys : "", "pagingHints": true },
+    { "keys": keepTabKeys, "label": keepSelectedTab ? "Follow App Focus" : "Keep Tab on Switch", "keepTab": true },
     { "keys": chordKeys, "label": allChords ? "Show Most Common Chord" : "Show All Chords", "chords": true },
     { "keys": groupKeys, "label": ungroupedOptions ? "Group Options" : "Ungroup Options", "grouping": true },
     { "keys": dockEdge !== "" ? highlightKeys : "", "label": highlightPressedKeys ? "Stop Highlighting" : "Highlight Keys", "highlight": dockEdge !== "" },
@@ -265,6 +287,13 @@ Item {
 
   function toggleGrouping() {
     root.ungroupedOptions = !root.ungroupedOptions;
+  }
+
+  function toggleKeepTab() {
+    if (dockEdge !== "")
+      root.toggleKeepTabRequested();
+    else
+      root.keepSelectedTab = !root.keepSelectedTab;
   }
 
   // Each of these reads tab and layers directly rather than chaining off one
@@ -348,12 +377,15 @@ Item {
     pageUpKeys = keysFor("Cheat sheet: page up", "SUPER CTRL ALT + PAGE_UP");
     pageDownKeys = keysFor("Cheat sheet: page down", "SUPER CTRL ALT + PAGE_DOWN");
     cycleEdgeKeys = keysFor("Cheat sheet: cycle edge", "SUPER CTRL ALT + L");
+    widenKeys = keysFor("Cheat sheet: widen", "SUPER CTRL ALT + EQUAL");
+    narrowKeys = keysFor("Cheat sheet: narrow", "SUPER CTRL ALT + MINUS");
     chordKeys = keysFor("Cheat sheet: all chords", "SUPER CTRL ALT + O");
     groupKeys = keysFor("Cheat sheet: group options", "SUPER CTRL ALT + G");
     highlightKeys = keysFor("Cheat sheet: highlight keys", "SUPER CTRL ALT + H");
     pagingHintKeys = keysFor("Cheat sheet: toggle paging hints", "SUPER CTRL ALT + P");
     helpKeys = keysFor("Cheat sheet: show or hide guide", "SUPER CTRL ALT + I");
     searchKeys = keysFor("Cheat sheet: search", "SUPER CTRL ALT + SLASH");
+    keepTabKeys = keysFor("Cheat sheet: keep tab", "");
     layers = Response.layers(data);
 
     TabMemory.prune(shortcutService.windowSource.toplevels.values);
@@ -361,18 +393,13 @@ Item {
     displayedPaneId = paneId;
     displayedGeneration = generation;
     var remembered = TabMemory.recall(window, paneId);
-    tab = defaultTab();
-    if (remembered !== "") {
-      for (var j = 0; j < tabs.length; j++) {
-        if (tabKeyAt(j) === remembered) {
-          tab = j;
-          break;
-        }
-      }
-    }
+    var tabKeys = [];
+    for (var j = 0; j < tabs.length; j++)
+      tabKeys.push(tabKeyAt(j));
+    tab = TabMemory.resolveTabIndex(tabKeys, previousKey, remembered, defaultTab(), keepSelectedTab);
 
     rebuild();
-    if (changedContext || previousKey !== tabKeyAt(tab) || keepAtStart)
+    if (previousKey !== tabKeyAt(tab) || keepAtStart || (!keepSelectedTab && changedContext))
       scrollToStart();
   }
 
@@ -522,7 +549,7 @@ Item {
     if (loading)
       return "Reading…";
     if (status === "pending")
-      return "Looking up with Claude…";
+      return "Looking up shortcuts…";
     if (status === "failed")
       return errorText !== "" ? errorText : "Lookup failed";
     if (!showingApp)
@@ -759,10 +786,11 @@ Item {
             readonly property bool nextTab: modelData.nextTab === true
             readonly property bool previousTab: modelData.previousTab === true
             readonly property bool pagingHints: modelData.pagingHints === true
+            readonly property bool keepTab: modelData.keepTab === true
             readonly property bool searchEntry: modelData.search === true
             readonly property bool hasKeys: hintKeys.text !== ""
             readonly property real naturalWidth: hintLabel.implicitWidth + (hasKeys ? hintKeys.implicitWidth + labelGap : 0)
-            visible: options || highlight || pagingHints || searchEntry || hasKeys
+            visible: options || highlight || pagingHints || keepTab || searchEntry || hasKeys
             width: root.horizontal
               ? Math.min(parent.availableWidth, naturalWidth)
               : parent.availableWidth
@@ -805,7 +833,7 @@ Item {
             MouseArea {
               objectName: parent.pagingHints ? "pagingHintToggle" : ""
               anchors.fill: parent
-              enabled: parent.options || parent.highlight || parent.pagingHints || parent.nextTab || parent.previousTab || parent.searchEntry
+              enabled: parent.options || parent.highlight || parent.pagingHints || parent.keepTab || parent.nextTab || parent.previousTab || parent.searchEntry
               cursorShape: Qt.PointingHandCursor
               onClicked: {
                 if (parent.searchEntry)
@@ -816,6 +844,8 @@ Item {
                   root.previousTab();
                 else if (parent.pagingHints)
                   root.togglePagingHints();
+                else if (parent.keepTab)
+                  root.toggleKeepTab();
                 else if (parent.highlight)
                   root.toggleKeyHighlights();
                 else if (parent.grouping)
@@ -952,6 +982,9 @@ Item {
       }
       readonly property int globalPerRow: (width - (globalCount - 1) * gap) / globalCount >= globalNameWidth ? globalCount : 2
       readonly property real globalTabWidth: Math.max(0, Math.min(preferredWidth, (width - (globalPerRow - 1) * gap) / globalPerRow))
+      readonly property int firstRowCount: appRows > 0 ? Math.min(3, root.layers.length) : Math.min(globalPerRow, globalCount)
+      readonly property real firstRowTabWidth: appRows > 0 ? tabWidth : globalTabWidth
+      readonly property real firstRowRight: firstRowCount > 0 ? firstRowCount * firstRowTabWidth + (firstRowCount - 1) * gap : 0
 
       Repeater {
         model: root.tabs
@@ -995,7 +1028,22 @@ Item {
     }
 
     Item {
-      width: Math.min(parent.width, statusLabel.implicitWidth)
+      id: appContextSlot
+      visible: !root.horizontal || root.searching
+      width: parent.width
+      height: visible ? appContextBox.height : 0
+    }
+
+    Item {
+      id: appContextBox
+      readonly property bool besideTabs: root.horizontal && !root.searching
+      readonly property real availableWidth: besideTabs
+        ? Math.max(0, appTabs.width - appTabs.firstRowRight - appTabs.gap)
+        : appContextSlot.width
+      parent: besideTabs ? appTabs : appContextSlot
+      x: besideTabs ? Math.max(appTabs.firstRowRight + appTabs.gap, appTabs.width - width) : 0
+      y: besideTabs ? Math.max(0, (appTabs.tabHeight - height) / 2) : 0
+      width: Math.min(availableWidth, statusLabel.implicitWidth)
       height: appDetails.implicitHeight
       Flow {
         id: appDetails

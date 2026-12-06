@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-11-29
+last_verified: 2026-12-05
 ---
 
 # Omarchy cheat sheet agent instructions
@@ -9,7 +9,7 @@ last_verified: 2026-11-29
 <!-- >>> repo-setup:repo-facts sha256:d0edb04ec64b4555cee7ba3f603c9afaf3e192386506432b0d1e9ad08fb8cd6d -->
 ## Repository
 
-The Omarchy shell loads the Qt Quick panel from `Panel.qml`. `service/` gets shortcut data from the installed `funcoder.app-shortcuts` helper. `HeldKeys.lua` runs in Hyprland when key highlighting is enabled.
+The Omarchy shell loads the Qt Quick panel from `Panel.qml`. `service/` gets shortcut data from the bundled `shortcuts.py` helper (using `shortcut_extractor.py`, `library/`, and `omarchy-default-agent`). `HeldKeys.lua` runs in Hyprland when key highlighting is enabled.
 
 `./install.sh` links the checkout into the Omarchy plugin directory. The integration branch is `master`.
 <!-- <<< repo-setup:repo-facts -->
@@ -18,7 +18,7 @@ The Omarchy shell loads the Qt Quick panel from `Panel.qml`. `service/` gets sho
 ## Checks and installation
 
 - `just ci` or `just check` runs the full local gate.
-- `just test` or `./verify.sh` runs Node, offscreen Qt, and installer checks.
+- `just test` or `./verify.sh` runs Node, Python unit tests, `library/` shortcut validation, offscreen Qt, and installer checks.
 - `just test-desktop` adds Quickshell integration checks in a desktop session.
 - `./install.sh` installs the plugin. `./install.sh --check` checks the installed link.
 - `just clean` removes this project's unlocked scratch runs. The ignored `.env.just` can set `BUILD_SCRATCH_ROOT`.

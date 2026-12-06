@@ -1,0 +1,172 @@
+{
+  "key": "tui:less",
+  "name": "less",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Moving & Scrolling",
+      "shortcuts": [
+        {
+          "keys": "j / Down / Enter / Ctrl + E",
+          "action": "Forward one line"
+        },
+        {
+          "keys": "k / Up / y / Ctrl + Y",
+          "action": "Backward one line"
+        },
+        {
+          "keys": "Space / f / Ctrl + F",
+          "action": "Forward one window (page)"
+        },
+        {
+          "keys": "b / Ctrl + B",
+          "action": "Backward one window (page)"
+        },
+        {
+          "keys": "d / Ctrl + D",
+          "action": "Forward one half-window"
+        },
+        {
+          "keys": "u / Ctrl + U",
+          "action": "Backward one half-window"
+        },
+        {
+          "keys": "Left / Right",
+          "action": "Scroll left or right one half-screen"
+        },
+        {
+          "keys": "F",
+          "action": "Follow output forever (like tail -f)"
+        },
+        {
+          "keys": "r / Ctrl + R / Ctrl + L",
+          "action": "Repaint screen"
+        }
+      ]
+    },
+    {
+      "title": "Jumping & Marks",
+      "shortcuts": [
+        {
+          "keys": "g / < / Home",
+          "action": "Go to first line (or line N)"
+        },
+        {
+          "keys": "G / > / End",
+          "action": "Go to last line (or line N)"
+        },
+        {
+          "keys": "p / %",
+          "action": "Go to beginning or N percent into file"
+        },
+        {
+          "keys": "{ / ( / [",
+          "action": "Find matching closing bracket"
+        },
+        {
+          "keys": "} / ) / ]",
+          "action": "Find matching opening bracket"
+        },
+        {
+          "keys": "m",
+          "action": "Mark top line with a letter"
+        },
+        {
+          "keys": "'",
+          "action": "Jump to mark ('' for previous position)"
+        }
+      ]
+    },
+    {
+      "title": "Searching & Filtering",
+      "shortcuts": [
+        {
+          "keys": "/",
+          "action": "Search forward for pattern"
+        },
+        {
+          "keys": "?",
+          "action": "Search backward for pattern"
+        },
+        {
+          "keys": "n",
+          "action": "Repeat previous search forward"
+        },
+        {
+          "keys": "N",
+          "action": "Repeat previous search in reverse"
+        },
+        {
+          "keys": "Escape then u",
+          "action": "Toggle search highlighting"
+        },
+        {
+          "keys": "Escape then U",
+          "action": "Clear search highlighting"
+        },
+        {
+          "keys": "&",
+          "action": "Display only lines matching pattern"
+        }
+      ]
+    },
+    {
+      "title": "Files & Help",
+      "shortcuts": [
+        {
+          "keys": ": e",
+          "action": "Examine a new file"
+        },
+        {
+          "keys": ": n",
+          "action": "Examine next file from command line"
+        },
+        {
+          "keys": ": p",
+          "action": "Examine previous file from command line"
+        },
+        {
+          "keys": "= / Ctrl + G / : f",
+          "action": "Print current filename and position"
+        },
+        {
+          "keys": "h / H",
+          "action": "Display built-in help"
+        },
+        {
+          "keys": "q / Q / : q / Z Z",
+          "action": "Quit less"
+        }
+      ]
+    },
+    {
+      "title": "Command-Line Editing",
+      "shortcuts": [
+        {
+          "keys": "Left / Right",
+          "action": "Move cursor left or right"
+        },
+        {
+          "keys": "Ctrl + Left / Ctrl + Right",
+          "action": "Move cursor left or right one word"
+        },
+        {
+          "keys": "Home / End",
+          "action": "Move cursor to start or end of line"
+        },
+        {
+          "keys": "Ctrl + U",
+          "action": "Delete entire command line"
+        },
+        {
+          "keys": "Up / Down",
+          "action": "Retrieve previous or next command line"
+        },
+        {
+          "keys": "Tab / Shift + Tab",
+          "action": "Complete filename forward or backward"
+        }
+      ]
+    }
+  ]
+}

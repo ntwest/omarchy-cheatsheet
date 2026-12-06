@@ -176,9 +176,9 @@ Item {
     if (message && message.error)
       console.warn("ntw.cheatsheet: herdr refused the event subscription: " + JSON.stringify(message.error));
     if (message && message.event && root.active) {
-      var event = String(message.event);
-      var paneId = String((message.data || {}).pane_id || "");
-      var changesDisplayedPane = root.snapshot && root.snapshot.paneId !== "" &&
+      const event = String(message.event);
+      const paneId = String((message.data || {}).pane_id || "");
+      const changesDisplayedPane = root.snapshot && root.snapshot.paneId !== "" &&
         root.snapshot.paneId === paneId && /^pane\.(agent_detected|exited)$/.test(event);
       if (/^(workspace|tab|pane)\.focused$/.test(event) || changesDisplayedPane)
         root.contextChanged();

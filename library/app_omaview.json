@@ -1,0 +1,64 @@
+{
+  "key": "app:omaview",
+  "name": "Omaview",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Navigation & Files",
+      "shortcuts": [
+        { "keys": "N / P", "action": "Go to next or previous file" },
+        { "keys": "Ctrl + M", "action": "Toggle folder grid view" },
+        { "keys": "Ctrl + + / Ctrl + -", "action": "Make grid tiles bigger or smaller" },
+        { "keys": "Enter", "action": "Open grid item or play next at end" },
+        { "keys": "Ctrl + O", "action": "Open files" },
+        { "keys": "Ctrl + C / Ctrl + Shift + C", "action": "Copy picture or current video frame" },
+        { "keys": "Delete", "action": "Move file to Trash" },
+        { "keys": "Ctrl + Z", "action": "Undo move to Trash" },
+        { "keys": "I", "action": "Show file info (streams, chapters, EXIF)" },
+        { "keys": "E", "action": "Edit picture in Omasnap or trim in Omacut" }
+      ]
+    },
+    {
+      "title": "Pictures",
+      "shortcuts": [
+        { "keys": "Left / Right", "action": "Go to previous or next file" },
+        { "keys": "Page Up / Page Down", "action": "Go to previous or next file" },
+        { "keys": "Home / End", "action": "Jump to first or last file" },
+        { "keys": "+ / -", "action": "Zoom in or out" },
+        { "keys": "0 / 1", "action": "Fit to window or show actual size" },
+        { "keys": "Arrows", "action": "Pan image when zoomed in" },
+        { "keys": "R / Shift + R", "action": "Rotate right or left" },
+        { "keys": "Ctrl + P", "action": "Print picture to default printer" }
+      ]
+    },
+    {
+      "title": "Videos & Music",
+      "shortcuts": [
+        { "keys": "Space", "action": "Play or pause (also animations)" },
+        { "keys": "Left / Right", "action": "Seek back or forward 5 seconds" },
+        { "keys": "Shift + Left / Shift + Right", "action": "Seek back or forward 1 second" },
+        { "keys": "0-9", "action": "Jump to that tenth of the file" },
+        { "keys": "Home", "action": "Jump back to start" },
+        { "keys": ", / .", "action": "Step one frame back or forward" },
+        { "keys": "Page Up / Page Down", "action": "Jump to previous or next chapter" },
+        { "keys": "[ / ]", "action": "Decrease or increase playback speed" },
+        { "keys": "Backspace", "action": "Reset playback speed to normal" },
+        { "keys": "Up / Down", "action": "Raise or lower volume (up to 150%)" },
+        { "keys": "M", "action": "Toggle mute" },
+        { "keys": "R", "action": "Toggle loop" },
+        { "keys": "C / A", "action": "Cycle subtitles / cycle audio track" },
+        { "keys": "Ctrl + S", "action": "Save current frame as PNG" }
+      ]
+    },
+    {
+      "title": "View & Window",
+      "shortcuts": [
+        { "keys": "Tab", "action": "Show or hide controls overlay" },
+        { "keys": "F", "action": "Toggle fullscreen" },
+        { "keys": "Esc", "action": "Leave fullscreen, hide controls, or close grid" },
+        { "keys": "? / F1", "action": "Show or hide shortcuts" },
+        { "keys": "Q / Ctrl + Q", "action": "Quit Omaview" }
+      ]
+    }
+  ]
+}

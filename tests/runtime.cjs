@@ -22,7 +22,7 @@ test('real QML service and view contracts', async () => {
     server.listen(socketPath);
     await once(server, 'listening');
     const config = path.join(tmp, 'custom config');
-    const helper = path.join(config, 'omarchy/plugins/funcoder.app-shortcuts/shortcuts.py');
+    const helper = path.join(config, 'omarchy/plugins/ntw.cheatsheet/shortcuts.py');
     fs.mkdirSync(path.dirname(helper), { recursive: true });
     fs.mkdirSync(path.join(tmp, 'bin'));
     // Shell wrappers preserve arguments and execute a controlled real child process.

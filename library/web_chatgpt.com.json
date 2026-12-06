@@ -1,0 +1,49 @@
+{
+  "key": "web:chatgpt.com",
+  "name": "ChatGPT",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Chat & Navigation",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + O",
+          "action": "Open new chat"
+        },
+        {
+          "keys": "Ctrl + K",
+          "action": "Search chats"
+        },
+        {
+          "keys": "Ctrl + Shift + S",
+          "action": "Toggle sidebar"
+        },
+        {
+          "keys": "Shift + Esc",
+          "action": "Focus chat input"
+        },
+        {
+          "keys": "Ctrl + Shift + Backspace",
+          "action": "Delete chat"
+        }
+      ]
+    },
+    {
+      "title": "Messages & Help",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + C",
+          "action": "Copy last response"
+        },
+        {
+          "keys": "Ctrl + Shift + ;",
+          "action": "Copy last code block"
+        },
+        {
+          "keys": "Ctrl + /",
+          "action": "Show keyboard shortcuts"
+        }
+      ]
+    }
+  ]
+}

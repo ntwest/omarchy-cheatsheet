@@ -71,6 +71,8 @@ qml)
 esac
 node --test tests/*.test.cjs
 python3 -B tests/cheatsheet-herdr.test.py
+python3 -B -m unittest discover -s tests -p 'test_*.py'
+python3 -B scripts/check-shortcuts.py library
 QT_QPA_PLATFORM=offscreen "${QMLTESTRUNNER:-/usr/lib/qt6/bin/qmltestrunner}" -input tests/qml
 bash tests/install.test.bash
 if "$desktop"; then

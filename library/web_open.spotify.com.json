@@ -1,0 +1,69 @@
+{
+  "key": "web:open.spotify.com",
+  "name": "Spotify",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Playback",
+      "shortcuts": [
+        {
+          "keys": "Space",
+          "action": "Play / pause"
+        },
+        {
+          "keys": "Ctrl + Right",
+          "action": "Next track"
+        },
+        {
+          "keys": "Ctrl + Left",
+          "action": "Previous track"
+        },
+        {
+          "keys": "Ctrl + Up",
+          "action": "Increase volume"
+        },
+        {
+          "keys": "Ctrl + Down",
+          "action": "Decrease volume"
+        },
+        {
+          "keys": "m",
+          "action": "Mute / unmute"
+        },
+        {
+          "keys": "Alt + Shift + B",
+          "action": "Like or unlike current song"
+        }
+      ]
+    },
+    {
+      "title": "Navigation & Help",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + K",
+          "action": "Open search"
+        },
+        {
+          "keys": "Alt + Shift + H",
+          "action": "Go to Home"
+        },
+        {
+          "keys": "Alt + Shift + 0",
+          "action": "Go to Your Library"
+        },
+        {
+          "keys": "Alt + Shift + S",
+          "action": "Go to Liked Songs"
+        },
+        {
+          "keys": "Alt + Shift + Q",
+          "action": "Go to Queue"
+        },
+        {
+          "keys": "Ctrl + /",
+          "action": "Show keyboard shortcuts"
+        }
+      ]
+    }
+  ]
+}

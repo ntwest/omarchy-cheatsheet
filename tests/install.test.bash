@@ -5,12 +5,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 export XDG_CONFIG_HOME=$tmp/config
 plugins=$XDG_CONFIG_HOME/omarchy/plugins
-mkdir -p "$plugins"
-if "$repo/install.sh" >"$tmp/log" 2>&1; then
-  echo 'Missing helper must fail' >&2; exit 1
-fi
-mkdir -p "$plugins/funcoder.app-shortcuts" "$plugins/ntw.cheatsheet"
-touch "$plugins/funcoder.app-shortcuts/shortcuts.py"
+mkdir -p "$plugins/ntw.cheatsheet"
 echo original > "$plugins/ntw.cheatsheet/sentinel"
 echo '{"plugins":[]}' > "$XDG_CONFIG_HOME/omarchy/shell.json"
 if "$repo/install.sh" >"$tmp/log" 2>&1; then

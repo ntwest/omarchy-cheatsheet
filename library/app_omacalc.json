@@ -1,0 +1,30 @@
+{
+  "key": "app:omacalc",
+  "name": "Omacalc",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Calculate",
+      "shortcuts": [
+        { "keys": "0–9 / . / ,", "action": "Enter digits and decimal point" },
+        { "keys": "+ / -", "action": "Add / subtract" },
+        { "keys": "* / x", "action": "Multiply" },
+        { "keys": "/", "action": "Divide" },
+        { "keys": "^", "action": "Raise to a power" },
+        { "keys": "%", "action": "Apply percent" },
+        { "keys": "S", "action": "Toggle positive or negative sign" },
+        { "keys": "Enter / =", "action": "Calculate result" }
+      ]
+    },
+    {
+      "title": "Edit & Clipboard",
+      "shortcuts": [
+        { "keys": "Backspace", "action": "Delete last digit" },
+        { "keys": "C / Esc / Delete", "action": "Clear calculation" },
+        { "keys": "Ctrl + C / Super + C", "action": "Copy result without separators" },
+        { "keys": "Ctrl + V / Super + V", "action": "Paste number" },
+        { "keys": "Ctrl + Q", "action": "Quit" }
+      ]
+    }
+  ]
+}

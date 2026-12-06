@@ -24,10 +24,66 @@ Item {
   readonly property var dockEdges: ["right", "top", "left", "bottom"]
   readonly property bool horizontal: edge === "top" || edge === "bottom"
   property real heightFraction: 0.25
+  property int heightOverride: 0
+  readonly property int minHeight: Commons.Style.space(180)
+  readonly property int defaultMinHeight: Commons.Style.space(220)
+  readonly property int maxHeight: Commons.Style.space(640)
+  readonly property int heightStep: Commons.Style.space(40)
   // Fraction of the screen the rail takes, clamped to something readable.
   property real widthFraction: 0.10
+  property int widthOverride: 0
   readonly property int minWidth: Commons.Style.space(210)
-  readonly property int maxWidth: Commons.Style.space(420)
+  readonly property int defaultMaxWidth: Commons.Style.space(420)
+  readonly property int maxWidth: Commons.Style.space(640)
+  readonly property int widthStep: Commons.Style.space(40)
+  readonly property string prefsDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy"
+  readonly property string prefsPath: prefsDir + "/cheatsheet-prefs.json"
+  property bool keepSelectedTab: true
+  property string pendingPrefsText: ""
+  property bool prefsDirRetried: false
+
+  function activeDock() {
+    return root.edge === "top" ? topDock
+      : root.edge === "left" ? leftDock
+      : root.edge === "bottom" ? bottomDock : rightDock;
+  }
+
+  function activeScreenWidth() {
+    var dock = activeDock();
+    return dock && dock.screen && dock.screen.width > 0 ? dock.screen.width : 1920;
+  }
+
+  function activeScreenHeight() {
+    var dock = activeDock();
+    return dock && dock.screen && dock.screen.height > 0 ? dock.screen.height : 1080;
+  }
+
+  function resolvedWidth(screenWidth) {
+    return WindowChrome.resolveWidth(screenWidth, {
+      fraction: root.widthFraction,
+      override: root.widthOverride,
+      min: root.minWidth,
+      max: root.maxWidth,
+      defaultMax: root.defaultMaxWidth
+    });
+  }
+
+  function resolvedHeight(screenHeight) {
+    return WindowChrome.resolveHeight(screenHeight, {
+      fraction: root.heightFraction,
+      override: root.heightOverride,
+      min: root.minHeight,
+      max: root.maxHeight,
+      defaultMin: root.defaultMinHeight
+    });
+  }
+
+  function savePrefs() {
+    var serialized = WindowChrome.serializePrefs(root.widthOverride, root.heightOverride, root.keepSelectedTab);
+    root.pendingPrefsText = serialized;
+    root.prefsDirRetried = false;
+    prefsFile.setText(serialized);
+  }
   // Hyprland's general:gaps_out, so the card lines up with the windows.
   // Commons.Style.gapsOut is only half of it.
   property var windowGaps: ({
@@ -47,20 +103,29 @@ Item {
   }
 
   function open(payloadJson) {
-    var payload = ({});
-    try {
-      payload = JSON.parse(payloadJson || "{}") || ({});
-    } catch (e) {
-      payload = ({});
-    }
-    var fraction = Number(payload.widthFraction);
-    if (isFinite(fraction) && fraction > 0.02 && fraction < 0.5)
-      root.widthFraction = fraction;
+    var payload = WindowChrome.parsePayload(payloadJson);
     if (dockEdges.indexOf(payload.edge) >= 0)
       root.edge = payload.edge;
+    var fraction = Number(payload.widthFraction);
+    if (isFinite(fraction) && fraction > 0.02 && fraction < 0.5) {
+      root.widthFraction = fraction;
+      root.widthOverride = 0;
+    }
+    var explicitWidth = Number(payload.width);
+    if (isFinite(explicitWidth) && explicitWidth > 0)
+      root.widthOverride = WindowChrome.stepWidth(explicitWidth, 0, root.minWidth, root.maxWidth, root.activeScreenWidth());
     var height = Number(payload.heightFraction);
-    if (isFinite(height) && height >= 0.15 && height <= 0.5)
+    if (isFinite(height) && height >= 0.15 && height <= 0.5) {
       root.heightFraction = height;
+      root.heightOverride = 0;
+    }
+    var explicitHeight = Number(payload.height);
+    if (isFinite(explicitHeight) && explicitHeight > 0)
+      root.heightOverride = WindowChrome.stepHeight(explicitHeight, 0, root.minHeight, root.maxHeight, root.activeScreenHeight());
+    if (typeof payload.keepSelectedTab === "boolean") {
+      root.keepSelectedTab = payload.keepSelectedTab;
+      root.savePrefs();
+    }
     root.opened = true;
   }
 
@@ -110,6 +175,93 @@ Item {
     root.edge = dockEdges[(dockEdges.indexOf(root.edge) + 1) % dockEdges.length];
   }
 
+  function resetSizeAxis(axis) {
+    if (axis === "all") {
+      root.widthOverride = 0;
+      root.heightOverride = 0;
+    } else if (axis === "width" || (axis !== "height" && !root.horizontal)) {
+      root.widthOverride = 0;
+    } else {
+      root.heightOverride = 0;
+    }
+    root.savePrefs();
+  }
+
+  function stepAxis(axis, delta) {
+    var useHeight = axis === "height" || (axis !== "width" && root.horizontal);
+    if (useHeight) {
+      const screenHeight = root.activeScreenHeight();
+      root.heightOverride = WindowChrome.stepHeight(root.resolvedHeight(screenHeight), delta, root.minHeight, root.maxHeight, screenHeight);
+    } else {
+      const screenWidth = root.activeScreenWidth();
+      root.widthOverride = WindowChrome.stepWidth(root.resolvedWidth(screenWidth), delta, root.minWidth, root.maxWidth, screenWidth);
+    }
+    root.savePrefs();
+  }
+
+  function stepActiveAxis(delta) {
+    root.stepAxis("", delta);
+  }
+
+  function widen(payloadJson) {
+    var payload = WindowChrome.parsePayload(payloadJson);
+    var step = WindowChrome.parseStep(payload, root.horizontal ? root.heightStep : root.widthStep);
+    root.stepActiveAxis(step);
+  }
+
+  function narrow(payloadJson) {
+    var payload = WindowChrome.parsePayload(payloadJson);
+    var step = WindowChrome.parseStep(payload, root.horizontal ? root.heightStep : root.widthStep);
+    root.stepActiveAxis(-step);
+  }
+
+  function adjustSize(payloadJson) {
+    var payload = WindowChrome.parsePayload(payloadJson);
+    if (payload.reset === true) {
+      root.resetSizeAxis(payload.axis);
+      return;
+    }
+    var changed = false;
+    var explicitWidth = Number(payload.width);
+    if (isFinite(explicitWidth) && explicitWidth > 0) {
+      root.widthOverride = WindowChrome.stepWidth(explicitWidth, 0, root.minWidth, root.maxWidth, root.activeScreenWidth());
+      changed = true;
+    }
+    var explicitHeight = Number(payload.height);
+    if (isFinite(explicitHeight) && explicitHeight > 0) {
+      root.heightOverride = WindowChrome.stepHeight(explicitHeight, 0, root.minHeight, root.maxHeight, root.activeScreenHeight());
+      changed = true;
+    }
+    if (changed) {
+      root.savePrefs();
+      return;
+    }
+    var delta = Number(payload.delta);
+    if (!isFinite(delta))
+      delta = Number(payload.step);
+    if (isFinite(delta) && delta !== 0)
+      root.stepAxis(payload.axis, delta);
+  }
+
+  function adjustWidth(payloadJson) {
+    var payload = WindowChrome.parsePayload(payloadJson);
+    if (payload.reset === true) {
+      root.resetSizeAxis("width");
+      return;
+    }
+    var explicitWidth = Number(payload.width);
+    if (isFinite(explicitWidth) && explicitWidth > 0) {
+      root.widthOverride = WindowChrome.stepWidth(explicitWidth, 0, root.minWidth, root.maxWidth, root.activeScreenWidth());
+      root.savePrefs();
+      return;
+    }
+    var delta = Number(payload.delta);
+    if (!isFinite(delta))
+      delta = Number(payload.step);
+    if (isFinite(delta) && delta !== 0)
+      root.stepAxis("width", delta);
+  }
+
   function toggleAllChords() {
     sheet.toggleAllChords();
   }
@@ -130,17 +282,33 @@ Item {
     sheet.toggleHelp();
   }
 
+  function toggleKeepTab() {
+    root.keepSelectedTab = !root.keepSelectedTab;
+    root.savePrefs();
+  }
+
   // Read-only diagnostics for shell IPC and live verification.
   function status() {
+    var screenWidth = root.activeScreenWidth();
+    var screenHeight = root.activeScreenHeight();
     return JSON.stringify({
       version: root.manifest ? String(root.manifest.version || "") : "",
       opened: root.opened,
       edge: root.edge,
+      width: root.resolvedWidth(screenWidth),
+      widthOverride: root.widthOverride > 0 ? root.widthOverride : null,
+      minWidth: root.minWidth,
+      maxWidth: WindowChrome.effectiveMaxWidth(screenWidth, root.minWidth, root.maxWidth),
+      height: root.resolvedHeight(screenHeight),
+      heightOverride: root.heightOverride > 0 ? root.heightOverride : null,
+      minHeight: root.minHeight,
+      maxHeight: WindowChrome.effectiveMaxHeight(screenHeight, root.minHeight, root.maxHeight),
       tab: sheet.tab,
       tabName: sheet.currentTabName,
       rowCount: sheet.rows.length,
       highlightPressedKeys: sheet.highlightPressedKeys,
       helpVisible: sheet.helpVisible,
+      keepSelectedTab: root.keepSelectedTab,
       searching: sheet.searching,
       keyboardFocus: root.keyboardFocusMode,
       pagingHintsVisible: sheet.pagingHintsVisible,
@@ -175,8 +343,8 @@ Item {
       left: panel.dockEdge !== "right"
       right: panel.dockEdge !== "left"
     }
-    implicitHeight: panel.wide ? Math.round(Math.max(Commons.Style.space(220), (screen ? screen.height : 1080) * root.heightFraction)) : 0
-    implicitWidth: Math.round(Math.max(root.minWidth, Math.min(root.maxWidth, (screen ? screen.width : 1920) * root.widthFraction)))
+    implicitHeight: panel.wide ? root.resolvedHeight(screen ? screen.height : 1080) : 0
+    implicitWidth: root.resolvedWidth(screen ? screen.width : 1920)
     color: "transparent"
     WlrLayershell.namespace: "ntw-cheatsheet"
     WlrLayershell.layer: WlrLayer.Top
@@ -228,6 +396,8 @@ Item {
     highlightPressedKeys: true
     horizontal: root.horizontal
     dockEdge: root.edge
+    keepSelectedTab: root.keepSelectedTab
+    onToggleKeepTabRequested: root.toggleKeepTab()
   }
 
   // general:gaps_out as CSS-style "top right bottom left", and
@@ -267,6 +437,43 @@ Item {
     interval: 200
     repeat: false
     onTriggered: root.refreshWindowChrome()
+  }
+
+  FileView {
+    id: prefsFile
+    path: root.prefsPath
+    blockLoading: true
+    atomicWrites: true
+    printErrors: false
+    onLoaded: {
+      var prefs = WindowChrome.parsePrefs(text());
+      if (prefs.railWidth > 0)
+        root.widthOverride = prefs.railWidth;
+      if (prefs.horizontalHeight > 0)
+        root.heightOverride = prefs.horizontalHeight;
+      root.keepSelectedTab = prefs.keepSelectedTab;
+    }
+    onSaved: root.pendingPrefsText = ""
+    onSaveFailed: {
+      if (root.pendingPrefsText !== "" && !root.prefsDirRetried && !prefsDirProc.running) {
+        root.prefsDirRetried = true;
+        prefsDirProc.running = true;
+      } else {
+        root.pendingPrefsText = "";
+      }
+    }
+  }
+
+  Process {
+    id: prefsDirProc
+    command: ["mkdir", "-p", root.prefsDir]
+    running: false
+    onExited: (code) => {
+      if (code === 0 && root.pendingPrefsText !== "")
+        prefsFile.setText(root.pendingPrefsText);
+      else
+        root.pendingPrefsText = "";
+    }
   }
 
   FileView {

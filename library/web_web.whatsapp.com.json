@@ -1,0 +1,82 @@
+{
+  "key": "web:web.whatsapp.com",
+  "name": "WhatsApp",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Navigation & Search",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Alt + N",
+          "action": "Start a new chat"
+        },
+        {
+          "keys": "Ctrl + Alt + Shift + N",
+          "action": "Start a new group"
+        },
+        {
+          "keys": "Ctrl + Shift + ]",
+          "action": "Go to next chat"
+        },
+        {
+          "keys": "Ctrl + Shift + [",
+          "action": "Go to previous chat"
+        },
+        {
+          "keys": "Ctrl + Alt + /",
+          "action": "Search chats"
+        },
+        {
+          "keys": "Ctrl + Alt + Shift + F",
+          "action": "Search in current chat"
+        },
+        {
+          "keys": "Esc",
+          "action": "Close current chat, search, or dialog"
+        }
+      ]
+    },
+    {
+      "title": "Chat Management",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Alt + Shift + M",
+          "action": "Mute chat"
+        },
+        {
+          "keys": "Ctrl + Alt + Shift + E",
+          "action": "Archive chat"
+        },
+        {
+          "keys": "Ctrl + Alt + Shift + U",
+          "action": "Mark chat as unread"
+        },
+        {
+          "keys": "Ctrl + Alt + Backspace",
+          "action": "Delete chat"
+        },
+        {
+          "keys": "Ctrl + Alt + P",
+          "action": "Open profile & about"
+        }
+      ]
+    },
+    {
+      "title": "Messaging & Help",
+      "shortcuts": [
+        {
+          "keys": "Enter",
+          "action": "Send message"
+        },
+        {
+          "keys": "Shift + Enter",
+          "action": "Insert a line break"
+        },
+        {
+          "keys": "Ctrl + Shift + ?",
+          "action": "Show keyboard shortcuts list"
+        }
+      ]
+    }
+  ]
+}

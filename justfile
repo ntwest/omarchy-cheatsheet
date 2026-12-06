@@ -9,7 +9,7 @@ default:
     @just --list --unsorted
 
 # Run the full CI gate
-ci: test agent-practice-docs agent-practice-sprawl
+ci: lint typecheck test agent-practice-docs agent-practice-sprawl
 
 # Run the full local gate
 check: ci
@@ -33,6 +33,27 @@ test-qml *ARGS:
 # Run the Hyprland key timing tests
 test-lua:
     lua tests/held-keys.test.lua
+
+# Format Python and shell sources in place
+format:
+    uvx ruff format shortcuts.py agent_lookup.py shortcut_extractor.py scripts/check-shortcuts.py scripts/cheatsheet-setup.py scripts/cheatsheet-herdr tests/
+    shfmt -w install.sh verify.sh
+
+# Check Python and shell formatting
+format-check:
+    uvx ruff format --check shortcuts.py agent_lookup.py shortcut_extractor.py scripts/check-shortcuts.py scripts/cheatsheet-setup.py scripts/cheatsheet-herdr tests/
+    shfmt -d install.sh verify.sh
+
+# Lint Python, shell, JavaScript, and QML sources
+lint: format-check
+    uvx ruff check shortcuts.py agent_lookup.py shortcut_extractor.py scripts/check-shortcuts.py scripts/cheatsheet-setup.py scripts/cheatsheet-herdr tests/
+    shellcheck install.sh verify.sh
+    just eslint --no-warn-ignored *.js tests/*.cjs
+    just qmllint Panel.qml CheatSheet.qml KeyCombo.qml KeyLegend.qml HeldKeys.qml ShortcutRow.qml service/ShortcutService.qml service/HelperRequest.qml
+
+# Type-check Python sources with basedpyright
+typecheck:
+    uvx basedpyright
 
 # Lint JavaScript with the supplied ESLint options
 eslint *ARGS:

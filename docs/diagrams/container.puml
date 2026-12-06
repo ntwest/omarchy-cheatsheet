@@ -1,0 +1,46 @@
+@startuml
+' Source-checked against: Panel.qml, CheatSheet.qml, HeldKeys.qml, HeldKeys.lua,
+' WindowChrome.js, Search.js, TabMemory.js, ShortcutTransforms.js,
+' service/ShortcutService.qml, service/HelperRequest.qml,
+' shortcuts.py, agent_lookup.py, shortcut_extractor.py
+!include <C4/C4_Container>
+!include names.puml
+
+title Container View — Omarchy Cheat Sheet (ntw.cheatsheet)
+
+Person(user, $userLabel, "Uses hotkeys and pointer to browse or search shortcuts")
+
+System_Ext(omarchy_shell, $omarchyShellLabel, "Loads Panel.qml; routes omarchy-shell IPC; prints keybindings")
+System_Ext(hyprland, $hyprlandLabel, "Active window, gaps/borders, layer-shell tiling, Lua held keys")
+System_Ext(herdr, $herdrLabel, "Optional Unix socket event stream and pane snapshot")
+System_Ext(system_agent, $systemAgentLabel, "Headless CLI selected via omarchy-default-agent")
+System_Ext(local_apps, $localAppsLabel, "Installed apps, /proc, configs, Qt/GTK/KDE resources, docs")
+
+System_Boundary(cheatsheet, $cheatsheetLabel, $link="context.svg") {
+  Container(panel_ui, $panelUiLabel, "Qt Quick / QML + JS + Lua", "UI — Docked layer-shell card, pure JS transforms/search/paging, held-key highlights")
+  Container(service, $serviceLabel, "Quickshell Singleton QML", "API — Debounced refresh pipeline, 15s bounded subprocesses, Herdr socket client")
+  Container(helper, $helperLabel, "Python 3 CLI", "API — Window/layer resolution, precedence reads, background lookup orchestration")
+  Container(extractor, $extractorLabel, "Python 3", "API — Deterministic local shortcut extractor (Qt, GTK, KDE, configs, docs)")
+  ContainerDb(storage, $storageLabel, "JSON files", "Bundled library/, XDG data/state prefs, legacy funcoder user overrides")
+}
+
+Rel(user, panel_ui, "Reads, searches, switches tabs, resizes", "Hotkeys & pointer")
+Rel(omarchy_shell, panel_ui, "Loads and invokes IPC methods", "QML / IPC")
+Rel(panel_ui, hyprland, "Queries gaps/borders & polls held keys", "hyprctl / HeldKeys.lua")
+Rel(panel_ui, storage, "Reads/writes orientation-aware size & keepSelectedTab", "cheatsheet-prefs.json")
+Rel(panel_ui, service, "Subscribes to snapshots and triggers relookup", "QML properties / calls")
+
+Rel(service, hyprland, "Tracks active Wayland toplevel", "ToplevelManager")
+Rel(service, herdr, "Streams focus/pane events; fallback snapshot", "Unix socket / CLI")
+Rel(service, helper, "Runs current and detached lookup --force", "Subprocess JSON (15s timeout)")
+
+Rel(helper, hyprland, "Queries active window", "hyprctl activewindow -j")
+Rel(helper, omarchy_shell, "Reads desktop keybindings", "omarchy menu keybindings --print")
+Rel(helper, herdr, "Resolves per-window or session pane", "Unix socket / CLI")
+Rel(helper, local_apps, "Walks /proc tree and .desktop inventory", "Filesystem / procfs")
+Rel(helper, storage, "Reads user/legacy/bundled/cached entries; writes cache & locks", "Atomic JSON + flock")
+Rel(helper, extractor, "Collects local evidence for unknown apps", "Python import")
+Rel(extractor, local_apps, "Inspects packages, binaries, UI XML, configs, man/--help", "Read-only FS / CLI")
+Rel(helper, system_agent, "Pass 1 (local evidence, no tools) & Pass 2 (web-only, identity)", "Headless CLI subprocess")
+
+@enduml

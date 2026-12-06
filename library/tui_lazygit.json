@@ -1,0 +1,269 @@
+{
+  "key": "tui:lazygit",
+  "name": "Lazygit",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Global & Navigation",
+      "shortcuts": [
+        {
+          "keys": "?",
+          "action": "Open keybindings menu"
+        },
+        {
+          "keys": "q / Ctrl + C",
+          "action": "Quit Lazygit"
+        },
+        {
+          "keys": "Escape",
+          "action": "Cancel or return to previous panel"
+        },
+        {
+          "keys": "R",
+          "action": "Refresh git state"
+        },
+        {
+          "keys": "Ctrl + R",
+          "action": "Switch to a recent repository"
+        },
+        {
+          "keys": "z",
+          "action": "Undo last git command (reflog)"
+        },
+        {
+          "keys": "Z",
+          "action": "Redo last undone git command"
+        },
+        {
+          "keys": "+ / _",
+          "action": "Cycle screen mode (normal, half, fullscreen)"
+        },
+        {
+          "keys": "1..5",
+          "action": "Jump to side panel 1 to 5"
+        },
+        {
+          "keys": "h / l / Left / Right",
+          "action": "Switch to previous or next panel"
+        },
+        {
+          "keys": "[ / ]",
+          "action": "Previous or next tab in panel"
+        },
+        {
+          "keys": "/",
+          "action": "Search or filter current view"
+        },
+        {
+          "keys": ":",
+          "action": "Execute shell command"
+        },
+        {
+          "keys": "Page_Up / Page_Down",
+          "action": "Scroll main diff window up or down"
+        }
+      ]
+    },
+    {
+      "title": "Files & Staging",
+      "shortcuts": [
+        {
+          "keys": "Space",
+          "action": "Stage or unstage selected file"
+        },
+        {
+          "keys": "a",
+          "action": "Stage or unstage all files"
+        },
+        {
+          "keys": "Enter",
+          "action": "Focus file diff or toggle directory"
+        },
+        {
+          "keys": "d",
+          "action": "Discard changes to selected file"
+        },
+        {
+          "keys": "c",
+          "action": "Commit staged changes"
+        },
+        {
+          "keys": "C",
+          "action": "Commit changes using git editor"
+        },
+        {
+          "keys": "A",
+          "action": "Amend last commit with staged changes"
+        },
+        {
+          "keys": "e",
+          "action": "Edit file in external editor"
+        },
+        {
+          "keys": "s",
+          "action": "Stash all changes"
+        },
+        {
+          "keys": "S",
+          "action": "View stash options"
+        },
+        {
+          "keys": "i",
+          "action": "Ignore or exclude selected file"
+        },
+        {
+          "keys": "`",
+          "action": "Toggle file tree view"
+        }
+      ]
+    },
+    {
+      "title": "Sync & Remotes",
+      "shortcuts": [
+        {
+          "keys": "p",
+          "action": "Pull from upstream remote"
+        },
+        {
+          "keys": "P",
+          "action": "Push to upstream remote"
+        },
+        {
+          "keys": "f",
+          "action": "Fetch changes from remote (Files panel)"
+        },
+        {
+          "keys": "m",
+          "action": "View merge or rebase options"
+        }
+      ]
+    },
+    {
+      "title": "Branches",
+      "shortcuts": [
+        {
+          "keys": "Space",
+          "action": "Checkout selected branch"
+        },
+        {
+          "keys": "n",
+          "action": "Create new branch"
+        },
+        {
+          "keys": "c",
+          "action": "Checkout branch by name"
+        },
+        {
+          "keys": "-",
+          "action": "Checkout previous branch"
+        },
+        {
+          "keys": "d",
+          "action": "Delete selected branch"
+        },
+        {
+          "keys": "r",
+          "action": "Rebase current branch onto selected branch"
+        },
+        {
+          "keys": "M",
+          "action": "Merge selected branch into current branch"
+        },
+        {
+          "keys": "R",
+          "action": "Rename selected branch"
+        },
+        {
+          "keys": "u",
+          "action": "View upstream branch options"
+        }
+      ]
+    },
+    {
+      "title": "Commits & Rebase",
+      "shortcuts": [
+        {
+          "keys": "s",
+          "action": "Squash commit into commit below"
+        },
+        {
+          "keys": "f",
+          "action": "Fixup commit into commit below"
+        },
+        {
+          "keys": "r",
+          "action": "Reword commit message"
+        },
+        {
+          "keys": "d",
+          "action": "Drop selected commit"
+        },
+        {
+          "keys": "e",
+          "action": "Edit commit (start interactive rebase)"
+        },
+        {
+          "keys": "i",
+          "action": "Start interactive rebase"
+        },
+        {
+          "keys": "Ctrl + J / Ctrl + K",
+          "action": "Move commit down or up"
+        },
+        {
+          "keys": "C",
+          "action": "Copy commit for cherry-pick"
+        },
+        {
+          "keys": "V",
+          "action": "Paste cherry-picked commits"
+        },
+        {
+          "keys": "t",
+          "action": "Revert selected commit"
+        },
+        {
+          "keys": "g",
+          "action": "Reset branch to selected commit"
+        }
+      ]
+    },
+    {
+      "title": "Diff & Merge Panel",
+      "shortcuts": [
+        {
+          "keys": "Space",
+          "action": "Stage selection or pick conflict hunk"
+        },
+        {
+          "keys": "a",
+          "action": "Toggle line vs hunk selection"
+        },
+        {
+          "keys": "v",
+          "action": "Toggle range select"
+        },
+        {
+          "keys": "Left / Right",
+          "action": "Previous or next hunk or conflict"
+        },
+        {
+          "keys": "Tab",
+          "action": "Switch between staged and unstaged diff pane"
+        },
+        {
+          "keys": "b",
+          "action": "Pick both conflict hunks (merging)"
+        },
+        {
+          "keys": "Ctrl + W",
+          "action": "Toggle whitespace in diff view"
+        },
+        {
+          "keys": "{ / }",
+          "action": "Decrease or increase diff context lines"
+        }
+      ]
+    }
+  ]
+}

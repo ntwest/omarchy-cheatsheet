@@ -1,0 +1,176 @@
+{
+  "key": "tui:herdr",
+  "name": "Herdr",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Global & Prefix",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + B",
+          "action": "Enter prefix mode"
+        },
+        {
+          "keys": "Ctrl + B then ?",
+          "action": "Open keybindings help"
+        },
+        {
+          "keys": "Ctrl + B then s",
+          "action": "Open settings"
+        },
+        {
+          "keys": "Ctrl + B then q",
+          "action": "Detach from session"
+        },
+        {
+          "keys": "Ctrl + B then Shift + R",
+          "action": "Reload configuration"
+        },
+        {
+          "keys": "Ctrl + B then b",
+          "action": "Toggle sidebar"
+        },
+        {
+          "keys": "Ctrl + B then o",
+          "action": "Open notification target"
+        }
+      ]
+    },
+    {
+      "title": "Workspaces & Pickers",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + B then w",
+          "action": "Open workspace navigation picker"
+        },
+        {
+          "keys": "Ctrl + B then g",
+          "action": "Open session navigator"
+        },
+        {
+          "keys": "Ctrl + B then Shift + N",
+          "action": "Create new workspace"
+        },
+        {
+          "keys": "Ctrl + B then Shift + G",
+          "action": "Create new git worktree"
+        },
+        {
+          "keys": "Ctrl + B then Shift + W",
+          "action": "Rename workspace"
+        },
+        {
+          "keys": "Ctrl + B then Shift + D",
+          "action": "Close workspace"
+        }
+      ]
+    },
+    {
+      "title": "Tabs",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + B then c",
+          "action": "Create new tab"
+        },
+        {
+          "keys": "Ctrl + B then Shift + T",
+          "action": "Rename tab"
+        },
+        {
+          "keys": "Ctrl + B then p",
+          "action": "Switch to previous tab"
+        },
+        {
+          "keys": "Ctrl + B then n",
+          "action": "Switch to next tab"
+        },
+        {
+          "keys": "Ctrl + B then 1..9",
+          "action": "Switch to tab 1 to 9"
+        },
+        {
+          "keys": "Ctrl + B then Shift + X",
+          "action": "Close tab"
+        }
+      ]
+    },
+    {
+      "title": "Panes & Layout",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + B then v",
+          "action": "Split pane vertically (side by side)"
+        },
+        {
+          "keys": "Ctrl + B then -",
+          "action": "Split pane horizontally (stacked)"
+        },
+        {
+          "keys": "Ctrl + B then x",
+          "action": "Close focused pane"
+        },
+        {
+          "keys": "Ctrl + B then z",
+          "action": "Toggle zoom on focused pane"
+        },
+        {
+          "keys": "Ctrl + B then r",
+          "action": "Enter pane resize mode"
+        },
+        {
+          "keys": "Ctrl + B then Shift + P",
+          "action": "Rename focused pane"
+        },
+        {
+          "keys": "Ctrl + B then h/j/k/l",
+          "action": "Focus pane left, down, up, right"
+        },
+        {
+          "keys": "Ctrl + B then Shift + H/J/K/L",
+          "action": "Swap pane left, down, up, right"
+        },
+        {
+          "keys": "Ctrl + B then Tab",
+          "action": "Cycle to next pane"
+        },
+        {
+          "keys": "Ctrl + B then Shift + Tab",
+          "action": "Cycle to previous pane"
+        }
+      ]
+    },
+    {
+      "title": "Scrollback & Navigation Mode",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + B then [",
+          "action": "Enter copy mode"
+        },
+        {
+          "keys": "Ctrl + B then e",
+          "action": "Edit scrollback in external editor"
+        },
+        {
+          "keys": "Up / Down",
+          "action": "Move in workspace list (navigation mode)"
+        },
+        {
+          "keys": "h/j/k/l",
+          "action": "Move pane focus (navigation mode)"
+        },
+        {
+          "keys": "1..9",
+          "action": "Switch workspace (navigation mode)"
+        },
+        {
+          "keys": "Enter",
+          "action": "Open selected workspace (navigation mode)"
+        },
+        {
+          "keys": "Escape",
+          "action": "Go back or close overlay"
+        }
+      ]
+    }
+  ]
+}

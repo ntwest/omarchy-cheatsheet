@@ -1,7 +1,7 @@
 ---
 kind: guide
 status: active
-last_verified: 2026-12-03
+last_verified: 2026-12-05
 ---
 
 # Seeing the wrong Herdr pane?
@@ -10,18 +10,7 @@ The sheet can show another pane's shortcuts when two terminal clients share a He
 
 The “Seeing the wrong pane?” link means the sheet used the server’s focused pane and detected at least two terminal clients connected to that server. Two terminals can show different panes at the same time. Collie uses the API socket, so its connection does not count toward this link.
 
-## Enable Herdr shortcuts on a fresh install
-
-If you reached this page from the panel link, your shortcut helper already supports Herdr. Go to the launcher instructions below.
-
-If you installed the standard `funcoder.app-shortcuts` helper, run this command once to enable Herdr support.
-
-```sh
-plugin="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/ntw.cheatsheet"
-"$plugin/install.sh" --enable-herdr-helper
-```
-
-This applies the bundled patch to the installed helper. It checks that the patch fits before changing files. The patch fits [upstream helper revision 80fec26](https://github.com/funcoder/omarchy-app-shortcuts/commit/80fec26516bb8ef3d36dbe2c56740bfae4f837ef). If the check fails, keep your current helper. Check its revision before changing it. A helper update may require the patch again.
+`ntw.cheatsheet` bundles `shortcuts.py` with stock Herdr support built in, so no separate helper patch is needed. This guide covers the optional per-window launcher.
 
 ## Open a window with per-window shortcuts
 
