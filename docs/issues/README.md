@@ -68,7 +68,7 @@ Lead with the **smallest decisive evidence**, separate **observation** from
 
 ## Open issues
 
-- _None yet._
+- [Held-key highlighting runs hyprctl 20 times a second](2026-12-06-held-keys-poll-rate.md)
 
 ## Resolved issues
 
