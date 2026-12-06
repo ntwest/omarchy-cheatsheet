@@ -90,6 +90,20 @@ Update with `omarchy plugin update ntw.cheatsheet`. The plugin folder must pass 
 - **Required:** `omarchy-shell` (Quickshell), `python3`, and `hyprctl` / Hyprland 0.56+ (for desktop bindings, window gaps/borders, and held-key highlighting).
 - **Optional:** `herdr` (for live terminal multiplexer pane focus) and `omarchy-default-agent` (for grounded shortcut lookups on apps outside the bundled `library/`).
 
+## Dock and notifications
+
+Because `ntw.cheatsheet` reserves a tiled strip (`ExclusionMode.Auto`) so Hyprland tiles windows around it:
+
+- **Auto-hidden dock:** If `omarchy-dock` is set to `visibility: hidden` on the same edge as the cheat sheet, Hyprland pushes the dock inward above the sheet. Move the dock to another edge (`omarchy dock position left`), keep it pinned (`omarchy dock visibility always`), or cycle the cheat sheet to another edge (`Super+Ctrl+Alt+L`).
+- **Notifications:** `omarchy-notifications` overlays the top-right corner, so docking the cheat sheet on `left`, `top`, or `bottom` avoids overlap.
+
+Optional `~/.config/hypr/bindings.lua` additions to toggle or move the Omarchy dock on the fly:
+
+```lua
+o.bind("SUPER + CTRL + ALT + V", "Dock: toggle visibility", "bash -c 'case $(omarchy dock visibility) in hidden) omarchy dock visibility always ;; *) omarchy dock visibility hidden ;; esac'")
+o.bind("SUPER + CTRL + ALT + J", "Dock: cycle position", "bash -c 'case $(omarchy dock position) in bottom) omarchy dock position left ;; left) omarchy dock position top ;; top) omarchy dock position right ;; *) omarchy dock position bottom ;; esac'")
+```
+
 ## Remove
 
 ```bash
