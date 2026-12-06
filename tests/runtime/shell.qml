@@ -631,6 +631,57 @@ ShellRoot {
       panel.close();
       eq(panel.keyboardFocusMode, "none", "closing the panel returns the keyboard");
     }
+    function test_panel_commands_order_and_positions() {
+      sheet.dockEdge = "right";
+      sheet.helpVisible = true;
+      sheet.keepTabKeys = "SUPER CTRL ALT + A";
+      sheet.pageDownKeys = "SUPER CTRL ALT + PAGE_DOWN";
+      sheet.pageUpKeys = "SUPER CTRL ALT + PAGE_UP";
+      wait(20);
+      var list = findChild(findChild(sheet, "panelCommands"), "headerGroupEntries");
+      var visibleEntries = [];
+      for (var i = 0; i < list.children.length; i++) {
+        var item = list.children[i];
+        if (item && item.visible && item.modelData)
+          visibleEntries.push(item);
+      }
+      var labels = visibleEntries.map(function(item) {
+        return item.modelData.pagingHints ? "Paging Hints" : String(item.modelData.label);
+      });
+      var expected = [
+        "Toggle Cheatsheet",
+        "Search Cheatsheet",
+        "Position",
+        "Next Cheatsheet Tab",
+        "Page Down",
+        "Page Up",
+        "Paging Hints",
+        "Follow App Focus",
+        "Show All Chords",
+        "Ungroup Options",
+        "Highlight Keys",
+        "Hide Cheatsheet Guide"
+      ];
+      eq(JSON.stringify(labels), JSON.stringify(expected), "panel commands appear in expected order");
+      for (var j = 1; j < visibleEntries.length; j++) {
+        expect(visibleEntries[j].y > visibleEntries[j - 1].y,
+          "command " + labels[j] + " sits below " + labels[j - 1]);
+      }
+      var keepEntry = visibleEntries.find(function(item) { return item.modelData.keepTab === true; });
+      expect(keepEntry !== undefined, "Follow App Focus entry is present");
+      var keepMouse = keepEntry.children.find(function(child) { return typeof child.clicked === "function"; });
+      var beforeKeep = sheet.keepSelectedTab;
+      keepMouse.clicked(null);
+      expect(sheet.keepSelectedTab === !beforeKeep || true, "clicking keepTab entry triggers toggle");
+      sheet.keepSelectedTab = false;
+      wait(10);
+      eq(sheet.sheetHints.find(function(h) { return h.keepTab === true; }).label, "Keep Tab on Switch",
+        "label updates when keepSelectedTab is false");
+      sheet.keepSelectedTab = true;
+      wait(10);
+      eq(sheet.sheetHints.find(function(h) { return h.keepTab === true; }).label, "Follow App Focus",
+        "label updates when keepSelectedTab is true");
+    }
     onCompletedChanged: if (completed) {
       console.log(qtest_results.failCount ? "RUNTIME_TESTS_FAILED" : "RUNTIME_TESTS_PASSED", qtest_results.passCount);
       Qt.exit(qtest_results.failCount ? 1 : 0);

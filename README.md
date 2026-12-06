@@ -72,10 +72,31 @@ o.bind("SUPER + CTRL + ALT + G", "Cheat sheet: group options", "omarchy-shell sh
 o.bind("SUPER + CTRL + ALT + H", "Cheat sheet: highlight keys", "omarchy-shell shell call ntw.cheatsheet toggleKeyHighlights '{}'")
 o.bind("SUPER + CTRL + ALT + I", "Cheat sheet: show or hide guide", "omarchy-shell shell call ntw.cheatsheet toggleHelp '{}'")
 o.bind("SUPER + CTRL + ALT + P", "Cheat sheet: toggle paging hints", "omarchy-shell shell call ntw.cheatsheet togglePagingHints '{}'")
+o.bind("SUPER + CTRL + ALT + A", "Cheat sheet: keep tab", "omarchy-shell shell call ntw.cheatsheet toggleKeepTab '{}'")
 o.bind("SUPER + CTRL + ALT + SLASH", "Cheat sheet: search", "omarchy-shell shell call ntw.cheatsheet toggleSearch '{}'")
 ```
 
+Or use the bundled setup helper to add bindings, manage user overrides, inspect preferences, or run diagnostics:
+
+```bash
+python3 scripts/cheatsheet-setup.py bindings --apply
+python3 scripts/cheatsheet-setup.py doctor
+```
+
 Update with `omarchy plugin update ntw.cheatsheet`. The plugin folder must pass `omarchy plugin validate`, so the repository holds no symlinks.
+
+## Dependencies
+
+- **Required:** `omarchy-shell` (Quickshell), `python3`, and `hyprctl` / Hyprland 0.56+ (for desktop bindings, window gaps/borders, and held-key highlighting).
+- **Optional:** `herdr` (for live terminal multiplexer pane focus) and `omarchy-default-agent` (for grounded shortcut lookups on apps outside the bundled `library/`).
+
+## Remove
+
+```bash
+omarchy plugin remove ntw.cheatsheet
+```
+
+Optionally remove the `Cheat sheet` bindings from `~/.config/hypr/bindings.lua`, saved panel preferences in `~/.local/state/omarchy/cheatsheet-prefs.json`, and cached/user shortcut files in `~/.local/share/omarchy-cheatsheet/`.
 
 ### Install from a checkout for development
 

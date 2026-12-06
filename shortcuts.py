@@ -824,11 +824,10 @@ def herdr_observer_pane(client: HerdrClient) -> str | None:
     if not client["observer"]:
         return None
     configured = os.environ.get("CHEATSHEET_HERDR_OBSERVER")
-    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
     observer = (
         Path(configured)
         if configured
-        else config_home / "omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-herdr"
+        else Path(__file__).resolve().parent / "scripts" / "cheatsheet-herdr"
     )
     if not observer.is_file():
         return None

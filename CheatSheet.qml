@@ -459,7 +459,8 @@ Item {
   }
 
   function relookup() {
-    if (app && status !== "pending")
+    const source = app ? String(app.source || "") : "";
+    if (app && status !== "pending" && source !== "bundled" && source !== "user")
       shortcutService.relookup(String(app.key || ""));
   }
 
@@ -703,14 +704,6 @@ Item {
         font.pixelSize: root.horizontalFontSize
       }
 
-      Text {
-        text: pagingHint.above ? "more above" : "more below"
-        textFormat: Text.PlainText
-        color: root.foreground
-        font.family: root.fontFamily
-        font.pixelSize: root.horizontalFontSize
-      }
-
       KeyCombo {
         visible: pagingHint.keys !== ""
         pressedKeys: heldKeys.keys
@@ -721,6 +714,14 @@ Item {
         fontSize: root.horizontalFontSize
         symbolSize: root.horizontalSymbolSize
         returnSize: root.horizontalReturnSize
+      }
+
+      Text {
+        text: pagingHint.above ? "more above" : "more below"
+        textFormat: Text.PlainText
+        color: root.foreground
+        font.family: root.fontFamily
+        font.pixelSize: root.horizontalFontSize
       }
     }
 

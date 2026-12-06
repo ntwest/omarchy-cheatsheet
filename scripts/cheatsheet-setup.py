@@ -111,8 +111,8 @@ BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
         "omarchy-shell shell call ntw.cheatsheet togglePagingHints '{}'",
     ),
     (
-        "T",
-        "Cheat sheet: keep selected tab",
+        "A",
+        "Cheat sheet: keep tab",
         "omarchy-shell shell call ntw.cheatsheet toggleKeepTab '{}'",
     ),
 )
