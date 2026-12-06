@@ -41,7 +41,7 @@ fi
 	echo "Missing shortcut library: $repo/library" >&2
 	exit 1
 }
-for file in manifest.json Panel.qml CheatSheet.qml KeyCombo.qml KeyLegend.qml HeldKeys.qml HeldKeys.lua TabMemory.js ShortcutTransforms.js DisplayLabels.js ColumnPages.js WindowChrome.js HelperResponse.js RuntimePaths.js ViewportPaging.js Search.js SearchWords.json ShortcutRow.qml shortcuts.py agent_lookup.py shortcut_extractor.py service/qmldir service/ShortcutService.qml service/HelperRequest.qml; do
+for file in manifest.json Panel.qml CheatSheet.qml KeyCombo.qml KeyLegend.qml HeldKeys.qml HeldKeys.lua HyprctlLua.js TabMemory.js ShortcutTransforms.js DisplayLabels.js ColumnPages.js WindowChrome.js HelperResponse.js RuntimePaths.js ViewportPaging.js Search.js SearchWords.json ShortcutRow.qml shortcuts.py agent_lookup.py shortcut_extractor.py service/qmldir service/ShortcutService.qml service/HelperRequest.qml; do
 	[[ -f $repo/$file ]] || {
 		echo "Missing panel file: $file" >&2
 		exit 1

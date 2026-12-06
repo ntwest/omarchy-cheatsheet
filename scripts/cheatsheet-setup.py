@@ -125,6 +125,7 @@ REQUIRED_PLUGIN_FILES: tuple[str, ...] = (
     "KeyLegend.qml",
     "HeldKeys.qml",
     "HeldKeys.lua",
+    "HyprctlLua.js",
     "TabMemory.js",
     "ShortcutTransforms.js",
     "DisplayLabels.js",

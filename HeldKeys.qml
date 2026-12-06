@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "HyprctlLua.js" as HyprctlLua
 
 Item {
   id: root
@@ -15,9 +16,7 @@ Item {
   readonly property int maxConsecutiveFailures: 5
   property bool backedOff: false
   readonly property string sourcePath: decodeURIComponent(String(Qt.resolvedUrl("HeldKeys.lua")).replace(/^file:\/\//, ""))
-  readonly property string pollExpression: "(hl._ntwCheatSheetHeld and hl._ntwCheatSheetHeld.holdDelayMs " +
-    "and hl._ntwCheatSheetHeld or dofile(" +
-    JSON.stringify(sourcePath).replace(/;/g, "\\059") + ")).poll()"
+  readonly property string pollExpression: HyprctlLua.pollExpression(sourcePath)
   readonly property string stopExpression: "hl._ntwCheatSheetHeld and hl._ntwCheatSheetHeld.stop()"
 
   // XKB keycodes for the English (US) layout. Modifier and navigation
