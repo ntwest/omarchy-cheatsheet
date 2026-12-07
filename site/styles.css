@@ -585,6 +585,8 @@ kbd {
   margin: 0;
   padding: 14px 16px;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.55;
