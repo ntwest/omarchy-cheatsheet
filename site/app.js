@@ -343,6 +343,10 @@
     const match = currentMatches[index];
     if (!match) return;
     closeSearch();
+    if (match.href) {
+      window.location.href = match.href;
+      return;
+    }
     const target = document.getElementById(match.id);
     if (target) {
       window.history.replaceState(null, "", "#" + match.id);
@@ -475,6 +479,43 @@
     { file: "herdr.html", title: "Custom Herdr & Patches" },
   ];
 
+  // Index all manual pages so Ctrl+K / "/" jumps across pages as well as headings on this page
+  PAGE_ORDER.forEach((p) => {
+    if (p.file === (window.location.pathname.endsWith("/") ? "index.html" : window.location.pathname.split("/").pop() || "index.html")) {
+      return;
+    }
+    searchEntries.push({
+      id: "",
+      href: p.file,
+      title: p.title,
+      section: "Manual Page",
+      snippet: "Open " + p.title + " (" + p.file + ")",
+      haystack: (p.title + " " + p.file + " manual page").toLowerCase(),
+    });
+  });
+
+  // Left-sidebar arrow navigation (matches Omarchy Manual left-rail navigation)
+  if (sidebar) {
+    sidebar.addEventListener("keydown", (ev) => {
+      const links = Array.from(sidebar.querySelectorAll("a[href]"));
+      const idx = links.indexOf(document.activeElement);
+      if (idx < 0) return;
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        links[(idx + 1) % links.length].focus();
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        links[(idx - 1 + links.length) % links.length].focus();
+      } else if (ev.key === "Home") {
+        ev.preventDefault();
+        links[0].focus();
+      } else if (ev.key === "End") {
+        ev.preventDefault();
+        links[links.length - 1].focus();
+      }
+    });
+  }
+
   function currentPageIndex() {
     const path = window.location.pathname;
     const file = path.endsWith("/") ? "index.html" : path.split("/").pop() || "index.html";
@@ -564,12 +605,12 @@
     '    <kbd>Esc</kbd>',
     '  </div>',
     '  <div class="kbd-list">',
-    '    <div class="kbd-row"><span class="kbd-row-label">Search headings &amp; shortcuts</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd> / <kbd>/</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next major section</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Pg↑</kbd> / <kbd>Pg↓</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next heading</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>[</kbd> / <kbd>]</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Search pages, headings &amp; shortcuts</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd> / <kbd>/</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page (left sidebar)</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Pg↑</kbd> / <kbd>Pg↓</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page (alternate)</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>[</kbd> / <kbd>]</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next heading on page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Focus left sidebar (↑↓ move, ⏎ open)</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>S</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Next / prev content button or link</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>C</kbd> / <kbd>Shift</kbd><span class="chord-sep">+</span><kbd>C</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Focus sidebar navigation</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>S</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Choose manual theme</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>T</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Show these keyboard shortcuts</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Close modal or drawer</span><span class="chord"><kbd>Esc</kbd></span></div>',
@@ -639,12 +680,12 @@
     if (ev.altKey && !ev.ctrlKey && !ev.metaKey && !inInput) {
       if (ev.key === "PageDown") {
         ev.preventDefault();
-        stepHeading(1, true);
+        stepPage(1);
         return;
       }
       if (ev.key === "PageUp") {
         ev.preventDefault();
-        stepHeading(-1, true);
+        stepPage(-1);
         return;
       }
       if (ev.key === "ArrowDown") {
