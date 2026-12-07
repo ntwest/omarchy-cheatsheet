@@ -539,8 +539,9 @@ kbd {
 .chord {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 3px;
   vertical-align: middle;
 }
 
