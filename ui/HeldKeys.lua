@@ -6,7 +6,7 @@ local pending = {}
 local deadline = 0
 local lastEmitted = ""
 local eventPrefix = "ntw.cheatsheet:held:"
-local source = { holdDelayMs = 150, leaseSeconds = 15, pushEvents = true }
+local source = { version = 2, holdDelayMs = 150, leaseSeconds = 15, pushEvents = true }
 
 if hl._ntwCheatSheetHeld then
   hl._ntwCheatSheetHeld.stop()

@@ -49,6 +49,10 @@ Item {
   function refreshLayout() {
     if (!layoutReader.running) {
       layoutRequestEpoch = layoutEpoch;
+      layoutReader.output = "";
+      layoutReader.exited = false;
+      layoutReader.streamDone = false;
+      layoutReader.lastExitCode = -1;
       layoutReader.exec(["hyprctl", "devices", "-j"]);
     }
   }
@@ -58,6 +62,9 @@ Item {
       return;
     sample = "";
     requestEpoch = epoch;
+    reader.exited = false;
+    reader.streamDone = false;
+    reader.lastExitCode = -1;
     var args = !listening ? ["repl", stopExpression]
       : pausedForLock ? ["locked"] : ["--batch", "locked ; repl " + pollExpression];
     reader.exec(["hyprctl"].concat(args));
@@ -131,6 +138,7 @@ Item {
       lastExitCode = -1;
     }
     stdout: StdioCollector {
+      waitForEnd: true
       onStreamFinished: {
         layoutReader.output = text;
         layoutReader.streamDone = true;
@@ -190,6 +198,7 @@ Item {
       lastExitCode = -1;
     }
     stdout: StdioCollector {
+      waitForEnd: true
       onStreamFinished: {
         root.sample = text.trim();
         reader.streamDone = true;

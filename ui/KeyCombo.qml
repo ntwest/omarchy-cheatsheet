@@ -15,6 +15,7 @@ Item {
   property int returnSize: 16
   property real returnOffset: 2
   property real dividerOverhang: 0
+  property string sharedPrefix: ""
   function keyTokens(value) {
     var groups = String(value || "").split(/(\([^()]*\/[^()]*\))/);
     if (groups.length > 1) {
@@ -109,18 +110,28 @@ Item {
     const chordMods = {};
     const sidedMods = {};
     let modCount = 0;
+    function collectMod(label) {
+      if (/^[⌃⌥⇧❖⇨]$/.test(label)) {
+        chordMods[label] = true;
+        modCount++;
+      } else if (/^[LR][⌃⌥⇧❖]$/.test(label)) {
+        chordMods[label.charAt(1)] = true;
+        sidedMods[label] = true;
+        modCount++;
+      }
+    }
+    if (root.sharedPrefix !== "") {
+      const prefixTokens = keyTokens(root.sharedPrefix);
+      for (let p = 0; p < prefixTokens.length; p++) {
+        if (!prefixTokens[p].gap && !prefixTokens[p].separator)
+          collectMod(prefixTokens[p].label);
+      }
+    }
     for (let i = start; i <= end; i++) {
       const tok = list[i];
       if (tok.gap || tok.separator)
         continue;
-      if (/^[⌃⌥⇧❖⇨]$/.test(tok.label)) {
-        chordMods[tok.label] = true;
-        modCount++;
-      } else if (/^[LR][⌃⌥⇧❖]$/.test(tok.label)) {
-        chordMods[tok.label.charAt(1)] = true;
-        sidedMods[tok.label] = true;
-        modCount++;
-      }
+      collectMod(tok.label);
     }
     if (modCount === 0)
       return false;
@@ -201,7 +212,7 @@ Item {
         readonly property bool symbol: /^[⌃⌥⇧❖⇨⇥⏎⌫⎋←↑↓→\ue000-\uf8ff]$/.test(modelData.label)
         readonly property bool modifier: /^(?:[LR]?[⌃⌥⇧❖]|⇨)$/.test(modelData.label)
         readonly property bool pressed: !gap && !separator && root.pressedKeys[modelData.label.toUpperCase()] === true
-        readonly property bool chordMatched: modifier && pressed && root.chordModifiersMatch(index)
+        readonly property bool chordMatched: pressed && root.chordModifiersMatch(index)
         readonly property color highlightColor: chordMatched ? root.chordPressedColor : root.pressedColor
         implicitWidth: root.tokenWidth(modelData)
         width: Math.min(implicitWidth, flow.width)

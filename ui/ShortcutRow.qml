@@ -142,6 +142,7 @@ Item {
             returnSize: root.returnSize
             returnOffset: root.returnOffset
             dividerOverhang: choice.outlined ? 2 : 0
+            sharedPrefix: (root.sharedChoices && choice.index > 0) ? Shortcuts.compactKeys(root.alternatives[0], root.layoutFamily) : ""
           }
         }
       }

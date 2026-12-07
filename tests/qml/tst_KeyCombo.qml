@@ -119,6 +119,22 @@ TestCase {
     // Extra modifier held (Shift): no longer an exact chord match.
     combo.pressedKeys = { "❖": true, "⌃": true, "⌥": true, "⇧": true };
     verify(!combo.chordModifiersMatch(0));
+    // Shift + Up: both Shift and the final key Up match the chord and use chordPressedColor.
+    var shiftUp = createTemporaryObject(comboComponent, this, {
+      text: Shortcuts.compactKeys("Shift + Up"),
+      pressedColor: "#00ff00",
+      chordPressedColor: "#ffaa00",
+      pressedKeys: { "⇧": true, "↑": true }
+    });
+    verify(shiftUp !== null);
+    var flowChildren = shiftUp.children[0].children;
+    var upCap = null;
+    for (var i = 0; i < flowChildren.length; i++) {
+      if (flowChildren[i].modelData && flowChildren[i].modelData.label === "↑")
+        upCap = flowChildren[i];
+    }
+    verify(upCap !== null && upCap.chordMatched === true);
+    compare(String(upCap.highlightColor), "#ffaa00");
   }
 
   function test_altgr_and_sided_modifiers_and_nerd_font_spacing() {
