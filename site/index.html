@@ -150,6 +150,21 @@
           <img src="assets/panel-bottom-switch.png" alt="Omawrite focused on the right next to Omarchy Manual, with the docked bottom cheat sheet switched automatically to Omawrite shortcuts" loading="lazy">
           <figcaption><strong>2. Switch focus to Omawrite (right):</strong> the active window border moves right and the cheat sheet immediately switches to Omawrite's File, Edit &amp; Format, Find &amp; Replace, and View &amp; Help shortcuts.</figcaption>
         </figure>
+
+        <h3>Nested Pass-Through Inside Herdr</h3>
+        <p>
+          Focus switching does not stop at the window boundary. Inside a terminal multiplexer like <a href="herdr.html">Herdr</a> (or tmux), the cheat sheet sees straight into the active pane—giving you tabs for <strong>both</strong> the foreground program and Herdr itself, and switching automatically as you move between panes in the same window:
+        </p>
+
+        <figure class="shot">
+          <img src="assets/panel-herdr-nvim.png" alt="Herdr terminal workspace manager with Neovim focused in the left pane and Lazygit in the right pane, while the docked bottom cheat sheet shows Neovim and Herdr tabs" loading="lazy">
+          <figcaption><strong>3. Neovim pane focused inside Herdr (left pane):</strong> the panel detects the foreground TUI through Herdr and opens <strong>Neovim</strong> right beside the <strong>Herdr</strong> multiplexer tab.</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/panel-herdr-lazygit.png" alt="Same Herdr window with focus moved to the Lazygit pane on the right, while the docked bottom cheat sheet automatically switches from Neovim to Lazygit alongside the Herdr tab" loading="lazy">
+          <figcaption><strong>4. Move focus to the Lazygit pane (right pane, same window):</strong> the active pane border shifts right and the cheat sheet switches from <strong>Neovim</strong> to <strong>Lazygit</strong> automatically while keeping the <strong>Herdr</strong> tab one chord away.</figcaption>
+        </figure>
       </section>
 
       <section id="cheatsheet-guide" class="manual-section">
