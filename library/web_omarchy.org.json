@@ -14,6 +14,27 @@
         { "keys": "Backspace / Left", "action": "Return to previous search menu" },
         { "keys": "Esc", "action": "Clear query or close search palette" }
       ]
+    },
+    {
+      "title": "Theme Picker",
+      "shortcuts": [
+        { "keys": "t", "action": "Toggle site theme picker" },
+        { "keys": "Left / Right", "action": "Preview previous or next theme" },
+        { "keys": "Enter", "action": "Apply selected theme" },
+        { "keys": "Esc", "action": "Close theme picker" }
+      ]
+    },
+    {
+      "title": "Page & Webview",
+      "shortcuts": [
+        { "keys": "Ctrl + F", "action": "Find text on current page" },
+        { "keys": "Alt + Left / Alt + Right", "action": "Back / forward in manual history" },
+        { "keys": "Space / Shift + Space", "action": "Scroll down / up one screen" },
+        { "keys": "Home / End", "action": "Jump to top / bottom of page" },
+        { "keys": "Ctrl + = / Ctrl + -", "action": "Zoom in / out" },
+        { "keys": "Ctrl + 0", "action": "Reset zoom" },
+        { "keys": "Ctrl + R", "action": "Reload page" }
+      ]
     }
   ]
 }

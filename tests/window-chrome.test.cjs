@@ -157,8 +157,8 @@ test('parsePrefs and serializePrefs keep separate L/R, T/B, keepSelectedTab, hid
 
 test('CheatSheet.qml shows resize hints for both vertical and horizontal edges', () => {
   const sheet = fs.readFileSync(path.join(__dirname, '..', 'ui', 'CheatSheet.qml'), 'utf8');
-  assert.match(sheet, /horizontal \? "Taller Cheatsheet" : "Widen Cheatsheet"/);
-  assert.match(sheet, /horizontal \? "Shorter Cheatsheet" : "Narrow Cheatsheet"/);
+  assert.match(sheet, /horizontal \? "Taller Cheatsheet" : "Wider Cheatsheet"/);
+  assert.match(sheet, /horizontal \? "Shorter Cheatsheet" : "Narrower Cheatsheet"/);
 });
 
 test('layoutAppTabs lets wider main app tabs expand while keeping short siblings on one row', () => {
