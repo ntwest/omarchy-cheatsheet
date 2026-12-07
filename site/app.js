@@ -434,7 +434,7 @@
   }
 
   function stepContentAction(delta) {
-    const controls = Array.from(document.querySelectorAll(".content button, .content a[href]")).filter((el) => {
+    const controls = Array.from(document.querySelectorAll(".content button, .content a[href], .content figure.shot img")).filter((el) => {
       if (el.classList.contains("anchor-link")) return false;
       const rect = el.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0;
@@ -484,7 +484,8 @@
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page (alternate)</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>[</kbd> / <kbd>]</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next heading on page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Focus left sidebar (↑↓ move, ⏎ open)</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>S</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Next / prev content button or link</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>C</kbd> / <kbd>Shift</kbd><span class="chord-sep">+</span><kbd>C</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Next / prev content button, link, or image</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>C</kbd> / <kbd>Shift</kbd><span class="chord-sep">+</span><kbd>C</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Zoom focused screenshot (←→ prev/next)</span><span class="chord"><kbd>Enter</kbd> / <kbd>Esc</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Show these keyboard shortcuts</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Close modal or drawer</span><span class="chord"><kbd>Esc</kbd></span></div>',
     '    <div class="kbd-divider">Browser &amp; Page</div>',
@@ -516,6 +517,63 @@
 
   document.querySelectorAll("[data-open-kbd-modal]").forEach((btn) => {
     btn.addEventListener("click", openKbdModal);
+  });
+
+  // Keyboard-accessible screenshot pop-out lightbox (Enter/Space/Click to zoom, Left/Right to step, Esc to close)
+  const shotImgs = Array.from(document.querySelectorAll(".content figure.shot img"));
+  const lightbox = document.createElement("div");
+  lightbox.id = "lightbox-modal";
+  lightbox.className = "lightbox-backdrop";
+  lightbox.setAttribute("role", "dialog");
+  lightbox.setAttribute("aria-modal", "true");
+  lightbox.setAttribute("aria-label", "Zoomed screenshot");
+  lightbox.innerHTML =
+    '<img class="lightbox-img" alt="">' +
+    '<div class="lightbox-caption"></div>' +
+    '<div class="lightbox-hint"><kbd>←</kbd> <kbd>→</kbd> prev/next image · <kbd>Esc</kbd> or click to close</div>';
+  document.body.appendChild(lightbox);
+
+  const lightboxImg = lightbox.querySelector(".lightbox-img");
+  const lightboxCaption = lightbox.querySelector(".lightbox-caption");
+  let lightboxIndex = -1;
+
+  function showLightboxAt(index) {
+    if (!shotImgs.length) return;
+    lightboxIndex = (index + shotImgs.length) % shotImgs.length;
+    const img = shotImgs[lightboxIndex];
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt || "";
+    const cap = img.closest("figure")?.querySelector("figcaption");
+    lightboxCaption.textContent = cap ? cap.textContent.trim() : (img.alt || "");
+  }
+
+  function openLightbox(index) {
+    rememberFocus();
+    closeSearch();
+    closeKbdModal();
+    showLightboxAt(index);
+    lightbox.classList.add("open");
+  }
+
+  function closeLightbox() {
+    if (!lightbox.classList.contains("open")) return;
+    lightbox.classList.remove("open");
+    restoreFocus();
+  }
+
+  lightbox.addEventListener("click", closeLightbox);
+
+  shotImgs.forEach((img, idx) => {
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.setAttribute("aria-label", "Zoom image: " + (img.alt || "screenshot"));
+    img.addEventListener("click", () => openLightbox(idx));
+    img.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        openLightbox(idx);
+      }
+    });
   });
 
   // Global keyboard shortcuts (arrows move, Ctrl/Alt act — no bare-letter hijacks)
@@ -592,9 +650,28 @@
       }
     }
 
+    if (lightbox.classList.contains("open")) {
+      if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        showLightboxAt(lightboxIndex + 1);
+        return;
+      }
+      if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        showLightboxAt(lightboxIndex - 1);
+        return;
+      }
+      if (ev.key === "Escape" || ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        closeLightbox();
+        return;
+      }
+    }
+
     if (ev.key === "Escape") {
       closeSearch();
       closeKbdModal();
+      closeLightbox();
       if (sidebar) sidebar.classList.remove("open");
     }
   });

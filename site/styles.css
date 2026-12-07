@@ -1151,6 +1151,54 @@ button:focus-visible {
   width: 100%;
   height: auto;
   border: 1px solid var(--border-strong);
+  cursor: zoom-in;
+}
+
+.shot img:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* Full-screen image lightbox */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: rgba(8, 10, 12, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.lightbox-backdrop.open {
+  display: flex;
+}
+
+.lightbox-img {
+  max-width: 94vw;
+  max-height: 84vh;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-code);
+  box-shadow: var(--shadow);
+  cursor: zoom-out;
+}
+
+.lightbox-caption {
+  max-width: min(900px, 92vw);
+  color: var(--fg);
+  font-size: 13px;
+  text-align: center;
+}
+
+.lightbox-hint {
+  color: var(--fg-muted);
+  font-size: 11px;
 }
 
 .shot.shot-narrow img {
