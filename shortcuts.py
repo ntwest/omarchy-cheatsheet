@@ -94,7 +94,6 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "agent": "auto",
     "agentPath": "",
     "model": "",
-    "autoLookup": False,
     "concurrency": 3,
     "timeoutSeconds": 180,
     "retryFailedHours": 24,
@@ -2328,26 +2327,14 @@ def resolve(
     app: dict[str, Any],
     window: dict[str, Any],
     apps: dict[str, dict[str, Any]],
-    config: dict[str, Any],
+    _config: dict[str, Any],
 ) -> dict[str, Any]:
-    """One layer's shortcuts, starting a background lookup when there are none."""
+    """Return one layer's stored shortcuts without spawning background lookups."""
     if app["key"] not in apps:
         app = remember(app, window)
     if app["key"] in NATIVE and native_stale(app["key"]):
         refresh_native(app["key"])
-    payload = payload_for(app)
-    if bool(config.get("autoLookup", False)) and (
-        payload["status"] == "missing"
-        or (
-            payload["status"] != "pending"
-            and app["key"] not in NATIVE
-            and needs_lookup(app["key"], config, app)
-        )
-    ):
-        start_background_lookup(app["key"])
-        payload["status"] = "pending"
-        payload["sections"] = []
-    return payload
+    return payload_for(app)
 
 
 def cmd_current(_args: argparse.Namespace) -> None:
@@ -2493,8 +2480,14 @@ def cmd_interactive_update(args: argparse.Namespace) -> None:
         )
         emit({"status": "launched", "key": key, "launcher": "omarchy-agent-prompt"})
         return
-    start_background_lookup(key, force=True)
-    emit({"status": "pending", "key": key, "launcher": "headless"})
+    emit(
+        {
+            "status": "failed",
+            "key": key,
+            "launcher": "omarchy-agent-prompt",
+            "error": "omarchy-agent-prompt not found in PATH",
+        }
+    )
 
 
 def cmd_list(_args: argparse.Namespace) -> None:

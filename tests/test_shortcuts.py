@@ -6,7 +6,6 @@ import stat
 import subprocess
 import sys
 import tempfile
-import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from subprocess import CompletedProcess
@@ -1239,28 +1238,7 @@ class FreshInstallTest(TestCase):
                 ),
                 encoding="utf-8",
             )
-            # 2a. Unknown app stays missing by default (autoLookup is off by default).
-            proc_unknown_default = subprocess.run(
-                [sys.executable, "-B", str(script), "current"],
-                env=no_agent_env,
-                capture_output=True,
-                text=True,
-                timeout=20,
-                check=False,
-            )
-            self.assertEqual(
-                proc_unknown_default.returncode, 0, proc_unknown_default.stderr
-            )
-            unknown_default = json.loads(proc_unknown_default.stdout)
-            self.assertEqual(unknown_default["app"]["key"], "app:unknownfreshapp")
-            self.assertEqual(unknown_default["status"], "missing")
-
-            # 2b. When autoLookup is opted in, unknown app spawns background lookup and records failure.
-            cfg_path = data_home / "omarchy-cheatsheet/config.json"
-            cfg_data = json.loads(cfg_path.read_text(encoding="utf-8"))
-            cfg_data["autoLookup"] = True
-            cfg_path.write_text(json.dumps(cfg_data), encoding="utf-8")
-
+            # 2. Unknown app stays missing — current never spawns background agent lookups.
             proc_unknown = subprocess.run(
                 [sys.executable, "-B", str(script), "current"],
                 env=no_agent_env,
@@ -1272,22 +1250,14 @@ class FreshInstallTest(TestCase):
             self.assertEqual(proc_unknown.returncode, 0, proc_unknown.stderr)
             unknown_payload = json.loads(proc_unknown.stdout)
             self.assertEqual(unknown_payload["app"]["key"], "app:unknownfreshapp")
-            self.assertEqual(unknown_payload["status"], "pending")
-
-            # Wait for the background lookup spawned by `current` to finish and record the failure.
+            self.assertEqual(unknown_payload["status"], "missing")
             failed_path = (
                 data_home / "omarchy-cheatsheet/shortcuts/app_unknownfreshapp.json"
             )
-            deadline = time.monotonic() + 10.0
-            while not failed_path.is_file() and time.monotonic() < deadline:
-                time.sleep(0.05)
-            self.assertTrue(
-                failed_path.is_file(), "background lookup did not write failure entry"
+            self.assertFalse(
+                failed_path.is_file(),
+                "current must not spawn a background lookup for unknown apps",
             )
-            failed_entry = json.loads(failed_path.read_text(encoding="utf-8"))
-            self.assertEqual(failed_entry["status"], "failed")
-            self.assertIn("omarchy default agent", failed_entry["error"])
-            self.assertIn("claude", failed_entry["error"])
 
             # 3. Missing Herdr / empty focused window exits cleanly with status none.
             window_json.write_text("{}", encoding="utf-8")
