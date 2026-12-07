@@ -80,6 +80,7 @@ o.bind("SUPER + CTRL + ALT + I", "Cheat sheet: show or hide guide", "omarchy-she
 o.bind("SUPER + CTRL + ALT + SHIFT + I", "Cheat sheet: show or hide key reference", "omarchy-shell shell call ntw.cheatsheet toggleKeyReference '{}'")
 o.bind("SUPER + CTRL + ALT + P", "Cheat sheet: toggle paging hints", "omarchy-shell shell call ntw.cheatsheet togglePagingHints '{}'")
 o.bind("SUPER + CTRL + ALT + A", "Cheat sheet: keep tab", "omarchy-shell shell call ntw.cheatsheet toggleKeepTab '{}'")
+o.bind("SUPER + CTRL + ALT + U", "Cheat sheet: update app keys", "omarchy-shell shell call ntw.cheatsheet updateAppKeys '{}'")
 o.bind("SUPER + CTRL + ALT + SLASH", "Cheat sheet: search", "omarchy-shell shell call ntw.cheatsheet toggleSearch '{}'")
 ```
 

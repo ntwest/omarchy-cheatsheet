@@ -282,6 +282,7 @@ Item {
   property string keyReferenceKeys: ""
   property string searchKeys: ""
   property string keepTabKeys: ""
+  property string updateAppKeysKeys: ""
   property var boundRightModifiers: ({})
   property var boundRightModifierActions: ({})
   readonly property var sheetHints: [
@@ -302,7 +303,7 @@ Item {
     { "keys": dockEdge !== "" ? highlightKeys : "", "label": highlightPressedKeys ? "Stop Highlighting" : "Highlight Keys", "highlight": dockEdge !== "", "action": dockEdge !== "" ? "highlight" : "" },
     { "keys": dockEdge !== "" ? keyReferenceKeys : "", "label": keyReferenceVisible ? "Hide Key Reference" : "Show Key Reference", "keyReference": true, "action": "keyReference" },
     { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide", "action": "help" },
-    { "keys": "", "label": status === "pending" ? "Updating " + (app ? String(app.name || "App") : "App") + "…" : "Update " + (app ? String(app.name || "App") : "App") + " Keys with Agent", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" }
+    { "keys": app ? updateAppKeysKeys : "", "label": status === "pending" ? "Updating " + (app ? String(app.name || "App") : "App") + "…" : "Update " + (app ? String(app.name || "App") : "App") + " Keys with Agent", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" }
   ]
   readonly property var filteredSheetHints: {
     if (!searching || searchQuery.trim() === "")
@@ -483,6 +484,7 @@ Item {
     keyReferenceKeys = keysFor(rawHyprland, "Cheat sheet: show or hide key reference", "");
     searchKeys = keysFor(rawHyprland, "Cheat sheet: search", "");
     keepTabKeys = keysFor(rawHyprland, "Cheat sheet: keep tab", "");
+    updateAppKeysKeys = keysFor(rawHyprland, "Cheat sheet: update app keys", "");
     var claimedRight = {};
     var claimedActions = {};
     for (var r = 0; r < rawHyprland.length; r++) {
