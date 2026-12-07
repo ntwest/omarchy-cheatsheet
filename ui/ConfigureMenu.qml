@@ -49,7 +49,7 @@ PanelWindow {
       id: "rebinds",
       kind: "Terminal",
       label: "Apply Layered Chord Rebinds",
-      detail: "Adds collision-free layered chords (SUPER desktop, Ctrl+Alt Herdr) to ~/.config/hypr/cheatsheet-keyboard.lua.",
+      detail: "Optional — changes some Omarchy defaults (moves Alt+Tab, workspaces & resize onto SUPER) in cheatsheet-keyboard.lua.",
       cmd: "rebinds --apply && hyprctl reload"
     },
     {

@@ -1,17 +1,7 @@
-/* Omarchy Cheatsheet Manual — search palette, TOC, anchor links, copy buttons, theme picker */
+/* Omarchy Cheatsheet Manual — search palette, TOC, anchor links, copy buttons, keyboard nav */
 (function () {
   "use strict";
 
-  const THEMES = [
-    { id: "solitude", name: "Solitude (Default)", colors: ["#101315", "#798186", "#cacccc", "#4b4e55"] },
-    { id: "tokyo-night", name: "Tokyo Night", colors: ["#1a1b26", "#9ece6a", "#7aa2f7", "#e0af68"] },
-    { id: "catppuccin", name: "Catppuccin Mocha", colors: ["#1e1e2e", "#89b4fa", "#a6e3a1", "#f9e2af"] },
-    { id: "gruvbox", name: "Gruvbox Dark", colors: ["#282828", "#83a598", "#b8bb26", "#fabd2f"] },
-    { id: "nord", name: "Nord", colors: ["#2e3440", "#88c0d0", "#a3be8c", "#ebcb8b"] },
-    { id: "light", name: "Paper Light", colors: ["#f8f9fc", "#2c62d6", "#2b7a3d", "#996515"] },
-  ];
-
-  const storageKey = "omarchy-cheatsheet-manual-theme-v2";
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
 
@@ -24,32 +14,6 @@
       toastEl.classList.remove("visible");
     }, 1800);
   }
-
-  function applyTheme(themeId) {
-    const valid = THEMES.some((t) => t.id === themeId) ? themeId : "solitude";
-    if (valid === "solitude") {
-      document.documentElement.removeAttribute("data-theme");
-    } else {
-      document.documentElement.setAttribute("data-theme", valid);
-    }
-    try {
-      window.localStorage.setItem(storageKey, valid);
-    } catch {
-      // Ignore storage failures in restricted browsing modes.
-    }
-    document.querySelectorAll(".theme-option").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.theme === valid);
-    });
-  }
-
-  // Initialize saved theme
-  let savedTheme = "solitude";
-  try {
-    savedTheme = window.localStorage.getItem(storageKey) || "solitude";
-  } catch {
-    savedTheme = "solitude";
-  }
-  applyTheme(savedTheme);
 
   // Mobile sidebar toggle
   const sidebar = document.getElementById("sidebar");
@@ -271,7 +235,6 @@
   function openSearch() {
     if (!searchModal || !searchInput) return;
     rememberFocus();
-    closeThemeModal();
     closeKbdModal();
     searchModal.classList.add("open");
     searchInput.value = "";
@@ -379,92 +342,6 @@
     });
   }
 
-  // Theme modal
-  const themeModal = document.getElementById("theme-modal");
-  const themeGrid = document.getElementById("theme-grid");
-  const themeTrigger = document.getElementById("theme-trigger");
-  let activeThemeIndex = Math.max(0, THEMES.findIndex((t) => t.id === savedTheme));
-
-  function openThemeModal() {
-    if (!themeModal) return;
-    rememberFocus();
-    closeSearch();
-    closeKbdModal();
-    themeModal.classList.add("open");
-    activeThemeIndex = Math.max(0, THEMES.findIndex((t) => t.id === (document.documentElement.getAttribute("data-theme") || "solitude")));
-    highlightThemeOption(activeThemeIndex);
-  }
-
-  function closeThemeModal() {
-    if (!themeModal?.classList.contains("open")) return;
-    themeModal.classList.remove("open");
-    restoreFocus();
-  }
-
-  function highlightThemeOption(idx) {
-    const options = Array.from(themeGrid ? themeGrid.querySelectorAll(".theme-option") : []);
-    if (!options.length) return;
-    activeThemeIndex = (idx + options.length) % options.length;
-    options.forEach((el, i) => {
-      el.classList.toggle("active", i === activeThemeIndex);
-      if (i === activeThemeIndex) el.focus();
-    });
-  }
-
-  if (themeGrid) {
-    THEMES.forEach((theme, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "theme-option" + (theme.id === savedTheme ? " active" : "");
-      btn.dataset.theme = theme.id;
-
-      const swatches = document.createElement("div");
-      swatches.className = "theme-swatches";
-      theme.colors.forEach((c) => {
-        const dot = document.createElement("span");
-        dot.className = "theme-swatch";
-        dot.style.background = c;
-        swatches.appendChild(dot);
-      });
-
-      const label = document.createElement("span");
-      label.textContent = theme.name;
-      btn.appendChild(swatches);
-      btn.appendChild(label);
-      btn.addEventListener("click", () => {
-        activeThemeIndex = idx;
-        applyTheme(theme.id);
-        closeThemeModal();
-        showToast("Theme: " + theme.name);
-      });
-      themeGrid.appendChild(btn);
-    });
-  }
-
-  if (themeTrigger) themeTrigger.addEventListener("click", openThemeModal);
-  if (themeModal) {
-    themeModal.addEventListener("click", (ev) => {
-      if (ev.target === themeModal) closeThemeModal();
-    });
-    themeModal.addEventListener("keydown", (ev) => {
-      if (ev.key === "ArrowRight" || ev.key === "ArrowDown") {
-        ev.preventDefault();
-        highlightThemeOption(activeThemeIndex + 1);
-      } else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") {
-        ev.preventDefault();
-        highlightThemeOption(activeThemeIndex - 1);
-      } else if (ev.key === "Enter") {
-        ev.preventDefault();
-        const chosen = THEMES[activeThemeIndex];
-        if (chosen) {
-          applyTheme(chosen.id);
-          closeThemeModal();
-          showToast("Theme: " + chosen.name);
-        }
-      }
-    });
-  }
-
   // Keyboard navigation modal ("Navigate this manual with the keyboard!") + sidebar trigger
   const PAGE_ORDER = [
     { file: "index.html", title: "Getting Started" },
@@ -472,9 +349,7 @@
     { file: "configure.html", title: "Configure" },
     { file: "use.html", title: "Using the Panel" },
     { file: "apps.html", title: "App Shortcuts & Updates" },
-    { file: "chords.html", title: "What's a Chord?" },
     { file: "symbols.html", title: "Key Symbols" },
-    { file: "advanced.html", title: "Advanced" },
     { file: "keyboard.html", title: "Even Better Omarchy Keyboard" },
     { file: "herdr.html", title: "Custom Herdr & Patches" },
   ];
@@ -611,7 +486,6 @@
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next heading on page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Focus left sidebar (↑↓ move, ⏎ open)</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>S</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Next / prev content button or link</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>C</kbd> / <kbd>Shift</kbd><span class="chord-sep">+</span><kbd>C</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Choose manual theme</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>T</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Show these keyboard shortcuts</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Close modal or drawer</span><span class="chord"><kbd>Esc</kbd></span></div>',
     '    <div class="kbd-divider">Browser &amp; Page</div>',
@@ -628,7 +502,6 @@
   function openKbdModal() {
     rememberFocus();
     closeSearch();
-    closeThemeModal();
     kbdModal.classList.add("open");
   }
 
@@ -718,20 +591,10 @@
         focusSidebarNav();
         return;
       }
-      if (ev.key.toLowerCase() === "t") {
-        ev.preventDefault();
-        if (themeModal?.classList.contains("open")) {
-          closeThemeModal();
-        } else {
-          openThemeModal();
-        }
-        return;
-      }
     }
 
     if (ev.key === "Escape") {
       closeSearch();
-      closeThemeModal();
       closeKbdModal();
       if (sidebar) sidebar.classList.remove("open");
     }
