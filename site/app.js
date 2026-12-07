@@ -444,19 +444,20 @@
     return idx >= 0 ? idx : 0;
   }
 
-  function stepHeading(delta) {
-    if (!headings.length) return;
+  function stepHeading(delta, majorOnly) {
+    const list = majorOnly ? headings.filter((h) => h.tagName === "H2") : headings;
+    if (!list.length) return;
     const offset = 130;
     let idx = 0;
-    for (let i = 0; i < headings.length; i++) {
-      if (headings[i].getBoundingClientRect().top <= offset) {
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].getBoundingClientRect().top <= offset) {
         idx = i;
       } else {
         break;
       }
     }
-    const nextIdx = Math.max(0, Math.min(headings.length - 1, idx + delta));
-    const targetHeading = headings[nextIdx];
+    const nextIdx = Math.max(0, Math.min(list.length - 1, idx + delta));
+    const targetHeading = list[nextIdx];
     const id = headingIdFor(targetHeading);
     if (!id) return;
     lockedTargetId = id;
@@ -526,7 +527,8 @@
     '  </div>',
     '  <div class="kbd-list">',
     '    <div class="kbd-row"><span class="kbd-row-label">Search headings &amp; shortcuts</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd> / <kbd>/</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next section</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next major section</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Pg↑</kbd> / <kbd>Pg↓</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next heading</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>[</kbd> / <kbd>]</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Next / prev content button or link</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>C</kbd> / <kbd>Shift</kbd><span class="chord-sep">+</span><kbd>C</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Focus sidebar navigation</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>S</kbd></span></div>',
@@ -605,14 +607,24 @@
     }
 
     if (ev.altKey && !ev.ctrlKey && !ev.metaKey && !inInput) {
+      if (ev.key === "PageDown") {
+        ev.preventDefault();
+        stepHeading(1, true);
+        return;
+      }
+      if (ev.key === "PageUp") {
+        ev.preventDefault();
+        stepHeading(-1, true);
+        return;
+      }
       if (ev.key === "ArrowDown") {
         ev.preventDefault();
-        stepHeading(1);
+        stepHeading(1, false);
         return;
       }
       if (ev.key === "ArrowUp") {
         ev.preventDefault();
-        stepHeading(-1);
+        stepHeading(-1, false);
         return;
       }
       if (ev.key === "]") {
