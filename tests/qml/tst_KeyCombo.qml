@@ -161,4 +161,41 @@ TestCase {
     // Nerd Font icon + trailing sign gets a separating space.
     compare(combo.displayLabel("\uf185+"), "\uf185 +");
   }
+
+  function test_grouped_plain_shared_suffix_and_range_keys_highlight() {
+    // Plain grouped choice (Up / Down) matches chordPressedColor when no modifiers are held.
+    var arrows = createTemporaryObject(comboComponent, this, {
+      text: Shortcuts.compactKeys("Up / Down"),
+      pressedColor: "#00ff00",
+      chordPressedColor: "#ffaa00",
+      pressedKeys: { "↓": true }
+    });
+    verify(arrows !== null);
+    verify(arrows.chordModifiersMatch(2));
+    // With Shift held, plain Down is no longer an exact chord match.
+    arrows.pressedKeys = { "⇧": true, "↓": true };
+    verify(!arrows.chordModifiersMatch(2));
+
+    // Shared prefix with mixed-modifier choices: SUPER + (Tab / SHIFT + Tab).
+    var prefix = createTemporaryObject(comboComponent, this, {
+      text: Shortcuts.compactKeys("SUPER"),
+      sharedSuffix: Shortcuts.compactKeys("(Tab/SHIFT + Tab)"),
+      pressedKeys: { "❖": true, "⇧": true }
+    });
+    verify(prefix !== null);
+    verify(prefix.chordModifiersMatch(0));
+    prefix.pressedKeys = { "❖": true, "⌥": true };
+    verify(!prefix.chordModifiersMatch(0));
+
+    // Range and group tokens (Arrows, 1-0) highlight when any member key is held.
+    var range = createTemporaryObject(comboComponent, this, {
+      text: Shortcuts.compactKeys("SUPER + 1-0"),
+      pressedKeys: { "❖": true, "3": true }
+    });
+    verify(range !== null);
+    verify(range.isTokenPressed("1-0"));
+    verify(!range.isTokenPressed("Arrows"));
+    range.pressedKeys = { "❖": true, "↓": true };
+    verify(range.isTokenPressed("Arrows"));
+  }
 }

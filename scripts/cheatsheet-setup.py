@@ -185,6 +185,11 @@ BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
         "Cheat sheet: update app keys",
         "omarchy-shell shell call ntw.cheatsheet updateAppKeys '{}'",
     ),
+    (
+        "BACKSPACE",
+        "Cheat sheet: toggle transparency",
+        "omarchy-shell shell call ntw.cheatsheet toggleTransparency '{}'",
+    ),
 )
 
 ISO_KEY_OVERRIDES: dict[str, str] = {

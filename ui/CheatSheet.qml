@@ -44,8 +44,10 @@ Item {
   property bool keyReferenceVisible: true
   property bool pagingHintsVisible: true
   property bool keepSelectedTab: true
+  property bool transparent: false
   property string pinnedTabKey: ""
   signal toggleKeepTabRequested()
+  signal toggleTransparencyRequested()
   signal closeRequested()
   signal cycleEdgeRequested()
   signal widenRequested()
@@ -283,6 +285,7 @@ Item {
   property string searchKeys: ""
   property string keepTabKeys: ""
   property string updateAppKeysKeys: ""
+  property string transparencyKeys: ""
   property var boundRightModifiers: ({})
   property var boundRightModifierActions: ({})
   readonly property var sheetHints: [
@@ -303,6 +306,7 @@ Item {
     { "keys": dockEdge !== "" ? highlightKeys : "", "label": highlightPressedKeys ? "Stop Highlighting" : "Highlight Keys", "highlight": dockEdge !== "", "action": dockEdge !== "" ? "highlight" : "" },
     { "keys": dockEdge !== "" ? keyReferenceKeys : "", "label": keyReferenceVisible ? "Hide Key Reference" : "Show Key Reference", "keyReference": true, "action": "keyReference" },
     { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide", "action": "help" },
+    { "keys": dockEdge !== "" ? transparencyKeys : "", "label": "Toggle Transparency", "transparency": dockEdge !== "", "action": dockEdge !== "" ? "transparency" : "" },
     { "keys": app ? updateAppKeysKeys : "", "label": status === "pending" ? "Updating Keys…" : "Update App Keys", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" }
   ]
   readonly property var filteredSheetHints: {
@@ -370,6 +374,8 @@ Item {
       root.toggleKeyReference();
     else if (action === "help")
       root.toggleHelp();
+    else if (action === "transparency")
+      root.toggleTransparency();
     else if (action === "updateAppKeys")
       root.updateAppKeysWithAgent();
   }
@@ -387,6 +393,13 @@ Item {
       root.toggleKeepTabRequested();
     else
       root.keepSelectedTab = !root.keepSelectedTab;
+  }
+
+  function toggleTransparency() {
+    if (dockEdge !== "")
+      root.toggleTransparencyRequested();
+    else
+      root.transparent = !root.transparent;
   }
 
   // Each of these reads tab and layers directly rather than chaining off one
@@ -485,6 +498,7 @@ Item {
     searchKeys = keysFor(rawHyprland, "Cheat sheet: search", "");
     keepTabKeys = keysFor(rawHyprland, "Cheat sheet: keep tab", "");
     updateAppKeysKeys = keysFor(rawHyprland, "Cheat sheet: update app keys", "");
+    transparencyKeys = keysFor(rawHyprland, "Cheat sheet: toggle transparency", "");
     var claimedRight = {};
     var claimedActions = {};
     for (var r = 0; r < rawHyprland.length; r++) {
@@ -796,12 +810,16 @@ Item {
     required property string title
     property real maxWidth: 0
     property bool gridColumns: false
+    readonly property real horizontalPadding: Commons.Style.space(8)
+    readonly property real verticalPadding: Commons.Style.space(2)
+    readonly property real titleGap: Commons.Style.space(10)
+    readonly property real titleReserved: root.horizontal ? Math.ceil(groupTitle.implicitWidth + titleGap) : 0
+    readonly property real contentMaxWidth: Math.max(0, group.maxWidth - 2 * horizontalPadding - titleReserved)
     readonly property bool overflows: {
-      var pad = entries.leftPadding + entries.rightPadding;
-      if (!gridColumns || !root.horizontal || group.maxWidth <= pad)
+      if (!gridColumns || !root.horizontal || contentMaxWidth <= 0)
         return false;
       var naturalSpacing = Commons.Style.space(10);
-      var total = pad;
+      var total = 0;
       var count = 0;
       for (var child of entries.children) {
         if (child.visible && child.naturalWidth > 0) {
@@ -809,32 +827,35 @@ Item {
           count++;
         }
       }
-      return total > group.maxWidth;
+      return total > contentMaxWidth;
     }
     readonly property real cellWidth: {
       if (!overflows)
         return 0;
-      var widest = groupTitle.implicitWidth;
+      var widest = 0;
       for (var child of entries.children) {
-        if (child !== groupTitle && child.visible && child.naturalWidth > widest)
+        if (child.visible && child.naturalWidth > widest)
           widest = child.naturalWidth;
       }
-      return Math.ceil(widest + Commons.Style.space(8));
+      return widest > 0 ? Math.ceil(widest + Commons.Style.space(8)) : 0;
     }
 
     implicitWidth: {
-      var pad = entries.leftPadding + entries.rightPadding;
-      if (root.horizontal && group.gridColumns && group.cellWidth > 0 && group.maxWidth > pad) {
-        var count = 1; // include groupTitle in column 1
+      var chrome = 2 * horizontalPadding + titleReserved;
+      if (root.horizontal && group.gridColumns && group.cellWidth > 0 && contentMaxWidth > 0) {
+        var count = 0;
         for (var c of entries.children) {
-          if (c !== groupTitle && c.visible && c.naturalWidth > 0)
+          if (c.visible && c.naturalWidth > 0)
             count++;
         }
-        var avail = group.maxWidth - pad;
-        var cols = Math.max(1, Math.floor((avail + entries.spacing) / (group.cellWidth + entries.spacing)));
-        var usedCols = Math.min(count, cols);
-        var gridW = usedCols * group.cellWidth + Math.max(0, usedCols - 1) * entries.spacing;
-        return Math.ceil(pad + gridW);
+        if (count === 0)
+          return Math.ceil(chrome);
+        var gridSpacing = Commons.Style.space(3);
+        var maxCols = Math.max(1, Math.floor((contentMaxWidth + gridSpacing) / (group.cellWidth + gridSpacing)));
+        var rowCount = Math.ceil(count / maxCols);
+        var balancedCols = Math.min(count, Math.ceil(count / rowCount));
+        var gridW = balancedCols * group.cellWidth + Math.max(0, balancedCols - 1) * gridSpacing;
+        return Math.ceil(chrome + gridW);
       }
       var widths = [];
       for (var child of entries.children) {
@@ -842,46 +863,48 @@ Item {
           widths.push(child.naturalWidth);
       }
       if (widths.length === 0)
-        return Math.ceil(pad);
-      if (root.horizontal && group.maxWidth > pad)
-        return Math.ceil(pad + WindowChrome.balancedFlowWidth(widths, group.maxWidth - pad, entries.spacing));
-      var total = pad;
+        return Math.ceil(chrome);
+      if (root.horizontal && contentMaxWidth > 0)
+        return Math.ceil(chrome + WindowChrome.balancedFlowWidth(widths, contentMaxWidth, entries.spacing));
+      var total = chrome;
       for (var i = 0; i < widths.length; i++)
         total += widths[i];
       return Math.ceil(total + Math.max(0, widths.length - 1) * entries.spacing);
     }
-    implicitHeight: entries.implicitHeight
+    implicitHeight: Math.max(groupTitle.y + groupTitle.height + verticalPadding, entries.y + entries.implicitHeight)
     radius: Math.min(Commons.Style.cornerRadius, Commons.Style.space(5))
     color: "transparent"
     border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.24)
     border.width: 1
 
+    Text {
+      id: groupTitle
+      objectName: "headerGroupTitle"
+      x: group.horizontalPadding
+      y: group.verticalPadding
+      width: root.horizontal ? implicitWidth : Math.max(0, group.width - 2 * group.horizontalPadding)
+      height: root.horizontal ? Math.max(implicitHeight, Commons.Style.font.caption + Commons.Style.space(10)) : implicitHeight
+      verticalAlignment: Text.AlignVCenter
+      textFormat: Text.PlainText
+      text: group.title.toUpperCase()
+      color: root.accent
+      font.family: root.fontFamily
+      font.pixelSize: Commons.Style.font.caption
+      font.bold: true
+    }
+
     Flow {
       id: entries
       objectName: "headerGroupEntries"
       readonly property real availableWidth: Math.max(0, width - leftPadding - rightPadding)
-      width: group.width
-      leftPadding: Commons.Style.space(8)
-      rightPadding: leftPadding
-      topPadding: Commons.Style.space(2)
-      bottomPadding: topPadding
+      x: group.horizontalPadding + group.titleReserved
+      y: root.horizontal ? 0 : groupTitle.y + groupTitle.height + Commons.Style.space(3)
+      width: Math.max(0, group.width - x - group.horizontalPadding)
+      leftPadding: 0
+      rightPadding: 0
+      topPadding: root.horizontal ? group.verticalPadding : 0
+      bottomPadding: group.verticalPadding
       spacing: Commons.Style.space(root.horizontal ? (group.overflows ? 3 : 10) : 3)
-
-      Text {
-        id: groupTitle
-        readonly property real naturalWidth: implicitWidth
-        width: root.horizontal
-          ? (group.gridColumns && group.cellWidth > 0 ? Math.min(parent.availableWidth, group.cellWidth) : implicitWidth)
-          : parent.availableWidth
-        height: root.horizontal ? Math.max(implicitHeight, Commons.Style.font.caption + Commons.Style.space(10)) : implicitHeight
-        verticalAlignment: Text.AlignVCenter
-        textFormat: Text.PlainText
-        text: group.title.toUpperCase()
-        color: root.accent
-        font.family: root.fontFamily
-        font.pixelSize: Commons.Style.font.caption
-        font.bold: true
-      }
     }
   }
 
@@ -1046,11 +1069,12 @@ Item {
             readonly property bool keepTab: modelData.keepTab === true
             readonly property bool searchEntry: modelData.search === true
             readonly property bool keyReferenceEntry: modelData.keyReference === true
+            readonly property bool transparencyEntry: modelData.transparency === true
             readonly property bool agentUpdate: modelData.agentUpdate === true
             readonly property bool hasKeys: hintKeys.text !== ""
             readonly property real naturalWidth: hintLabel.implicitWidth + (hasKeys ? hintKeys.implicitWidth + labelGap : 0)
             objectName: agentUpdate ? "agentUpdateEntry" : ""
-            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || agentUpdate || hasKeys
+            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || transparencyEntry || agentUpdate || hasKeys
             width: root.horizontal
               ? Math.min(parent.availableWidth, panelCommandsGroup.cellWidth > 0 ? panelCommandsGroup.cellWidth : naturalWidth)
               : parent.availableWidth

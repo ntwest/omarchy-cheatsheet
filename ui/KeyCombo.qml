@@ -16,6 +16,7 @@ Item {
   property real returnOffset: 2
   property real dividerOverhang: 0
   property string sharedPrefix: ""
+  property string sharedSuffix: ""
   function keyTokens(value) {
     var groups = String(value || "").split(/(\([^()]*\/[^()]*\))/);
     if (groups.length > 1) {
@@ -97,44 +98,47 @@ Item {
       return 0;
     return -Math.round((tbr.x + tbr.width / 2) - (adv / 2));
   }
-  function chordModifiersMatch(tokenIndex) {
-    const list = root.tokens;
-    if (tokenIndex < 0 || tokenIndex >= list.length)
-      return false;
-    let start = tokenIndex;
-    while (start > 0 && !list[start - 1].separator)
-      start--;
-    let end = tokenIndex;
-    while (end + 1 < list.length && !list[end + 1].separator)
-      end++;
-    const chordMods = {};
-    const sidedMods = {};
-    let modCount = 0;
-    function collectMod(label) {
-      if (/^[⌃⌥⇧❖⇨]$/.test(label)) {
-        chordMods[label] = true;
-        modCount++;
-      } else if (/^[LR][⌃⌥⇧❖]$/.test(label)) {
-        chordMods[label.charAt(1)] = true;
-        sidedMods[label] = true;
-        modCount++;
+  function isTokenPressed(label) {
+    const raw = String(label || "");
+    const upper = raw.toUpperCase();
+    if (root.pressedKeys[upper] === true)
+      return true;
+    if (upper === "ARROWS") {
+      return root.pressedKeys["←"] === true || root.pressedKeys["→"] === true ||
+        root.pressedKeys["↑"] === true || root.pressedKeys["↓"] === true;
+    }
+    const digitRange = raw.match(/^([0-9])(?:\.\.|[–-])([0-9])$/);
+    if (digitRange) {
+      const start = Number(digitRange[1]);
+      const end = Number(digitRange[2]);
+      if (end === 0 && start > 0) {
+        for (let d = start; d <= 9; d++) {
+          if (root.pressedKeys[String(d)] === true)
+            return true;
+        }
+        return root.pressedKeys["0"] === true;
+      }
+      if (start <= end) {
+        for (let d = start; d <= end; d++) {
+          if (root.pressedKeys[String(d)] === true)
+            return true;
+        }
       }
     }
-    if (root.sharedPrefix !== "") {
-      const prefixTokens = keyTokens(root.sharedPrefix);
-      for (let p = 0; p < prefixTokens.length; p++) {
-        if (!prefixTokens[p].gap && !prefixTokens[p].separator)
-          collectMod(prefixTokens[p].label);
+    const fnRange = upper.match(/^F(\d+)(?:\.\.|[–-])F?(\d+)$/);
+    if (fnRange) {
+      const startF = Number(fnRange[1]);
+      const endF = Number(fnRange[2]);
+      if (startF <= endF) {
+        for (let f = startF; f <= endF; f++) {
+          if (root.pressedKeys["F" + f] === true)
+            return true;
+        }
       }
     }
-    for (let i = start; i <= end; i++) {
-      const tok = list[i];
-      if (tok.gap || tok.separator)
-        continue;
-      collectMod(tok.label);
-    }
-    if (modCount === 0)
-      return false;
+    return false;
+  }
+  function modifiersMatchSet(chordMods, sidedMods) {
     const allMods = ["❖", "⌃", "⌥", "⇧", "⇨"];
     for (let j = 0; j < allMods.length; j++) {
       const m = allMods[j];
@@ -148,6 +152,57 @@ Item {
         return false;
     }
     return true;
+  }
+  function chordModifiersMatch(tokenIndex) {
+    const list = root.tokens;
+    if (tokenIndex < 0 || tokenIndex >= list.length)
+      return false;
+    let start = tokenIndex;
+    while (start > 0 && !list[start - 1].separator)
+      start--;
+    let end = tokenIndex;
+    while (end + 1 < list.length && !list[end + 1].separator)
+      end++;
+    function collectMod(label, chordMods, sidedMods) {
+      if (/^[⌃⌥⇧❖⇨]$/.test(label)) {
+        chordMods[label] = true;
+      } else if (/^[LR][⌃⌥⇧❖]$/.test(label)) {
+        chordMods[label.charAt(1)] = true;
+        sidedMods[label] = true;
+      }
+    }
+    const baseMods = {};
+    const baseSided = {};
+    if (root.sharedPrefix !== "") {
+      const prefixTokens = keyTokens(root.sharedPrefix);
+      for (let p = 0; p < prefixTokens.length; p++) {
+        if (!prefixTokens[p].gap && !prefixTokens[p].separator)
+          collectMod(prefixTokens[p].label, baseMods, baseSided);
+      }
+    }
+    for (let i = start; i <= end; i++) {
+      const tok = list[i];
+      if (tok.gap || tok.separator)
+        continue;
+      collectMod(tok.label, baseMods, baseSided);
+    }
+    if (root.sharedSuffix !== "") {
+      const inner = root.sharedSuffix.replace(/^\(/, "").replace(/\)$/, "");
+      const choices = inner.split("/");
+      for (let c = 0; c < choices.length; c++) {
+        const mods = Object.assign({}, baseMods);
+        const sided = Object.assign({}, baseSided);
+        const choiceTokens = keyTokens(choices[c].trim());
+        for (let k = 0; k < choiceTokens.length; k++) {
+          if (!choiceTokens[k].gap && !choiceTokens[k].separator)
+            collectMod(choiceTokens[k].label, mods, sided);
+        }
+        if (modifiersMatchSet(mods, sided))
+          return true;
+      }
+      return false;
+    }
+    return modifiersMatchSet(baseMods, baseSided);
   }
   readonly property var tokens: keyTokens(text)
   readonly property real contentHeight: flow.implicitHeight
@@ -211,7 +266,7 @@ Item {
         readonly property bool hasNerdIcon: /[\ue000-\uf8ff]/.test(modelData.label)
         readonly property bool symbol: /^[⌃⌥⇧❖⇨⇥⏎⌫⎋←↑↓→\ue000-\uf8ff]$/.test(modelData.label)
         readonly property bool modifier: /^(?:[LR]?[⌃⌥⇧❖]|⇨)$/.test(modelData.label)
-        readonly property bool pressed: !gap && !separator && root.pressedKeys[modelData.label.toUpperCase()] === true
+        readonly property bool pressed: !gap && !separator && root.isTokenPressed(modelData.label)
         readonly property bool chordMatched: pressed && root.chordModifiersMatch(index)
         readonly property color highlightColor: chordMatched ? root.chordPressedColor : root.pressedColor
         implicitWidth: root.tokenWidth(modelData)

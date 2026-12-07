@@ -130,3 +130,32 @@ test('height-aware splitColumns wraps tall choice-box subgroups before they over
   assert.equal(columns[1].entries[0].subheader, true);
   assert.equal(columns[1].entries[0].title, 'Adjust Height');
 });
+
+test('splitColumns moves a whole subgroup to the next column instead of splitting it when it fits', () => {
+  const section = {
+    title: 'Window',
+    shortcuts: [
+      { keys: 'SUPER + J', action: 'Split direction' },
+      { keys: 'SUPER + T', action: 'Float / tile' },
+      { subheader: true, subgroup: 'Move to Workspace', title: 'Move to Workspace', keys: '', action: '' },
+      { subgroup: 'Move to Workspace', keys: 'SUPER + SHIFT + (1-9/0)', action: 'Follow: 1-9, 0 (10)' },
+      { subgroup: 'Move to Workspace', keys: 'SUPER + ALT + SHIFT + (1-9/0)', action: 'Stay: 1-9, 0 (10)' },
+    ],
+  };
+  // Column 1 fits header (20) + 2 rows (40) + subheader (30) + 1 choice row (28) = 126,
+  // NOT the second choice row (156). Because the whole Move to Workspace subgroup (90)
+  // fits in column 2 (budget 140), it moves over intact instead of splitting.
+  const cols = splitColumns([section], 10, {
+    budget: 140,
+    rowHeight: 20,
+    choiceRowHeight: 28,
+    rowSpacing: 2,
+    subgroupPadding: 10,
+  });
+  assert.equal(cols.length, 2);
+  assert.deepEqual(cols[0].entries.map(e => e.header ? e.title : e.action), ['Window', 'Split direction', 'Float / tile']);
+  assert.equal(cols[1].entries.length, 3);
+  assert.equal(cols[1].entries[0].title, 'Move to Workspace');
+  assert.equal(cols[1].entries[1].action, 'Follow: 1-9, 0 (10)');
+  assert.equal(cols[1].entries[2].action, 'Stay: 1-9, 0 (10)');
+});

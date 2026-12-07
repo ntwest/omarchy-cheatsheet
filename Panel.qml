@@ -43,6 +43,7 @@ Item {
   readonly property string prefsPath: prefsDir + "/cheatsheet-prefs.json"
   property bool keepSelectedTab: true
   property bool hideXf86Keys: false
+  property bool transparent: false
   property string pendingPrefsText: ""
   property bool prefsDirRetried: false
 
@@ -84,7 +85,7 @@ Item {
   }
 
   function savePrefs() {
-    var serialized = WindowChrome.serializePrefs(root.widthOverride, root.heightOverride, root.keepSelectedTab, root.hideXf86Keys);
+    var serialized = WindowChrome.serializePrefs(root.widthOverride, root.heightOverride, root.keepSelectedTab, root.hideXf86Keys, root.transparent);
     root.pendingPrefsText = serialized;
     root.prefsDirRetried = false;
     prefsFile.setText(serialized);
@@ -307,6 +308,11 @@ Item {
     root.savePrefs();
   }
 
+  function toggleTransparency() {
+    root.transparent = !root.transparent;
+    root.savePrefs();
+  }
+
   function updateAppKeys() {
     sheet.updateAppKeysWithAgent();
   }
@@ -335,6 +341,7 @@ Item {
       keyReferenceVisible: sheet.keyReferenceVisible,
       keepSelectedTab: root.keepSelectedTab,
       hideXf86Keys: root.hideXf86Keys,
+      transparent: root.transparent,
       searching: sheet.searching,
       keyboardFocus: root.keyboardFocusMode,
       pagingHintsVisible: sheet.pagingHintsVisible,
@@ -389,7 +396,7 @@ Item {
       anchors.bottomMargin: root.windowGaps.bottom
       anchors.leftMargin: panel.dockEdge === "right" ? 0 : root.windowGaps.left
       radius: Commons.Style.cornerRadius
-      color: Commons.Util.alpha(Commons.Color.background, 1.0)
+      color: Commons.Util.alpha(Commons.Color.background, root.transparent ? 0.78 : 1.0)
       borderSpec: Commons.Border.withWidth(Commons.Border.surfaceSpec("popups", "border", Commons.Color.popups.border, root.windowBorder), root.windowBorder)
       padding: Commons.Style.spacing.panelPadding
 
@@ -436,7 +443,9 @@ Item {
     dockEdge: root.edge
     keepSelectedTab: root.keepSelectedTab
     hideXf86Keys: root.hideXf86Keys
+    transparent: root.transparent
     onToggleKeepTabRequested: root.toggleKeepTab()
+    onToggleTransparencyRequested: root.toggleTransparency()
     onCloseRequested: root.dismiss()
     onCycleEdgeRequested: root.cycleEdge()
     onWidenRequested: root.widen("{}")
@@ -497,6 +506,7 @@ Item {
         root.heightOverride = prefs.horizontalHeight;
       root.keepSelectedTab = prefs.keepSelectedTab;
       root.hideXf86Keys = prefs.hideXf86Keys;
+      root.transparent = prefs.transparent;
     }
     onSaved: root.pendingPrefsText = ""
     onSaveFailed: {
