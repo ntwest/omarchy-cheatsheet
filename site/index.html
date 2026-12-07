@@ -61,32 +61,32 @@
       </section>
 
       <section id="getting-started" class="manual-section">
-        <h2>What It Does</h2>
-
-        <p>
-          <code>ntw.cheatsheet</code> renders a live, docked shortcut strip around your Hyprland workspace without stealing keyboard focus. Out of the box it reflects your own Omarchy defaults and ships zero personal overrides:
-        </p>
+        <h2>What's Inside</h2>
 
         <div class="card-grid">
           <div class="card">
             <h4 class="card-title">Live Desktop Bindings</h4>
-            <p>Desktop, Window, Apps, and System tabs read directly from <code>omarchy menu keybindings --print</code>, so any rebind in <code>bindings.lua</code> shows up automatically.</p>
+            <p>Reads your live Hyprland config automatically.</p>
           </div>
           <div class="card">
             <h4 class="card-title">85 Bundled Apps</h4>
-            <p>Ships stock shortcuts for Omarchy GUI, TUI, and web apps in <code>library/</code>, with verified upstream documentation links.</p>
+            <p>GUI, TUI, and web apps with verified docs links.</p>
           </div>
           <div class="card">
             <h4 class="card-title">Nested Layer Detection</h4>
-            <p>Sees through terminals, tmux, and Herdr panes so you get tabs for both the multiplexer and the foreground TUI or coding agent.</p>
+            <p>Sees inside terminals, tmux, and Herdr panes.</p>
           </div>
           <div class="card">
             <h4 class="card-title">Keypress Highlighting</h4>
-            <p>Lights up matching keycaps in real time as you hold modifiers and complete chords, with clear visual states for partial holds and full matches.</p>
+            <p>Lights up held keys and ready chords in real time.</p>
           </div>
           <div class="card">
-            <h4 class="card-title">Opinionated Optional Keybinds</h4>
-            <p>Opt in from <strong>Cheatsheet Configuration</strong> to add collision-free layered modifier bindings (<a href="keyboard.html">Even Better Omarchy Keyboard</a>) and custom Herdr keyboard control.</p>
+            <h4 class="card-title">Agent-Powered Customization</h4>
+            <p>Refresh app keys or customize overrides with your AI agent.</p>
+          </div>
+          <div class="card">
+            <h4 class="card-title">Optional Layered Keybinds</h4>
+            <p>Collision-free <a href="keyboard.html">desktop</a> &amp; <a href="herdr.html">Herdr</a> rebinds when you opt in.</p>
           </div>
         </div>
 
@@ -98,16 +98,34 @@
 
       <section id="keypress-highlighting" class="manual-section">
         <h2>Keypress Highlighting</h2>
+        <p>
+          The panel highlights matching keycaps live as you press keys—and <strong>this manual page works the exact same way</strong>. Try holding <kbd>⌥</kbd>, <kbd>⌃</kbd>, or <kbd>⌃</kbd>+<kbd>⇧</kbd> right now and watch the chords below (and the Key Reference under the left menu) respond:
+        </p>
+        <div class="callout callout-tip">
+          <p class="callout-title">Try it live right here</p>
+          <p>
+            Hold <kbd>⌃</kbd> alone for a partial match (white highlight), then add <kbd>⇧</kbd> or <kbd>⌥</kbd> to see the matching chord turn green when every required modifier is down:
+          </p>
+          <p style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px;">
+            <span class="chord"><kbd>⌥</kbd><kbd>⇥</kbd></span>
+            <span class="chord"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>C</kbd></span>
+            <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>
+            <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>
+          </p>
+        </div>
+        <p>
+          In the real panel, a lightweight Hyprland Lua hook tracks keys system-wide (including <kbd>❖</kbd> Super combos that browsers cannot capture). Partial modifier holds light up in foreground white; the moment <strong>every modifier for a chord is held</strong>, those keycaps switch to the green accent color so every ready-to-fire shortcut jumps out before you even tap the final key.
+        </p>
         <figure class="shot">
           <img src="assets/held-key-states.png" alt="Close-up comparing four held-key states: key not down, partial modifiers held, all chord modifiers held ready for the final key, and full chord pressed" loading="lazy">
-          <figcaption><strong>Live keypress highlighting:</strong> partial modifiers light up in foreground white, and the accent highlight activates as soon as <strong>all modifier keys for a chord are held</strong> (even before pressing the final key), so every shortcut ready to fire stands out immediately.</figcaption>
+          <figcaption><strong>Four panel states:</strong> resting key, partial modifiers held (white), all chord modifiers held ready for the final key (green accent), and full chord pressed.</figcaption>
         </figure>
       </section>
 
       <section id="global-tabs-gallery" class="manual-section">
         <h2>Desktop, Window, Apps &amp; System Tabs</h2>
         <p>
-          Global tabs read your live Hyprland bindings automatically. Compare <strong>stock Omarchy</strong> defaults against the optional <a href="keyboard.html">layered rebinds</a> below—every change appears automatically in the panel:
+          Desktop, Window, Apps, and System tabs read directly from <code>omarchy menu keybindings --print</code> with zero personal overrides shipped out of the box—so any binding you change in <code>bindings.lua</code> appears automatically. Compare <strong>stock Omarchy</strong> defaults against the optional <a href="keyboard.html">layered rebinds</a> below:
         </p>
 
         <h3>Desktop Tab — Stock vs. Layered Rebinds</h3>
@@ -145,9 +163,9 @@
       </section>
 
       <section id="live-focus-switching" class="manual-section">
-        <h2>Live Focus Switching</h2>
+        <h2>Live Focus Switching &amp; Bundled Apps</h2>
         <p>
-          As you move focus between tiled windows, the cheat sheet updates automatically to match the active web app, desktop app, or terminal program:
+          The plugin ships <strong>85 bundled app libraries</strong> covering Omarchy GUI apps, terminal TUIs, and web apps with verified upstream docs links. It also sees through terminals, tmux, and Herdr panes so you get tabs for both the multiplexer and the foreground program or coding agent—updating automatically as you move focus without ever stealing it:
         </p>
 
         <figure class="shot">
