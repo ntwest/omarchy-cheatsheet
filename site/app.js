@@ -3,14 +3,15 @@
   "use strict";
 
   const THEMES = [
-    { id: "tokyo-night", name: "Omarchy Default", colors: ["#1a1b26", "#9ece6a", "#7aa2f7", "#e0af68"] },
+    { id: "solitude", name: "Solitude (Default)", colors: ["#101315", "#798186", "#cacccc", "#4b4e55"] },
+    { id: "tokyo-night", name: "Tokyo Night", colors: ["#1a1b26", "#9ece6a", "#7aa2f7", "#e0af68"] },
     { id: "catppuccin", name: "Catppuccin Mocha", colors: ["#1e1e2e", "#89b4fa", "#a6e3a1", "#f9e2af"] },
     { id: "gruvbox", name: "Gruvbox Dark", colors: ["#282828", "#83a598", "#b8bb26", "#fabd2f"] },
     { id: "nord", name: "Nord", colors: ["#2e3440", "#88c0d0", "#a3be8c", "#ebcb8b"] },
     { id: "light", name: "Paper Light", colors: ["#f8f9fc", "#2c62d6", "#2b7a3d", "#996515"] },
   ];
 
-  const storageKey = "omarchy-cheatsheet-manual-theme";
+  const storageKey = "omarchy-cheatsheet-manual-theme-v2";
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
 
@@ -25,8 +26,8 @@
   }
 
   function applyTheme(themeId) {
-    const valid = THEMES.some((t) => t.id === themeId) ? themeId : "tokyo-night";
-    if (valid === "tokyo-night") {
+    const valid = THEMES.some((t) => t.id === themeId) ? themeId : "solitude";
+    if (valid === "solitude") {
       document.documentElement.removeAttribute("data-theme");
     } else {
       document.documentElement.setAttribute("data-theme", valid);
@@ -42,11 +43,11 @@
   }
 
   // Initialize saved theme
-  let savedTheme = "tokyo-night";
+  let savedTheme = "solitude";
   try {
-    savedTheme = window.localStorage.getItem(storageKey) || "tokyo-night";
+    savedTheme = window.localStorage.getItem(storageKey) || "solitude";
   } catch {
-    savedTheme = "tokyo-night";
+    savedTheme = "solitude";
   }
   applyTheme(savedTheme);
 

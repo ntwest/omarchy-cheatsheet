@@ -1,6 +1,34 @@
 /* Omarchy Cheatsheet Manual — static editorial theme inspired by omarchy.org/manual */
 
 :root {
+  --bg: #101315;
+  --bg-elev: #101315;
+  --bg-card: #15191c;
+  --bg-code: #0c0e10;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: #4b4e55;
+  --fg: #cacccc;
+  --fg-strong: #e6e8e9;
+  --fg-muted: #8a8d90;
+  --accent: #a5aeb4;
+  --accent-soft: rgba(121, 129, 134, 0.16);
+  --accent-ink: #0c0e10;
+  --green: #9ece6a;
+  --yellow: #e0af68;
+  --red: #f7768e;
+  --cyan: #a5aeb4;
+  --kbd-bg: #181d20;
+  --kbd-border: #3a4046;
+  --radius: 0px;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --font-sans: "JetBrains Mono Variable", "JetBrains Mono", "CaskaydiaMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "CaskaydiaMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sidebar-w: 268px;
+  --toc-w: 224px;
+  --topbar-h: 56px;
+}
+
+:root[data-theme="tokyo-night"] {
   --bg: #1a1b26;
   --bg-elev: #13141c;
   --bg-card: #1f2230;
@@ -13,19 +41,9 @@
   --accent: #9ece6a;
   --accent-soft: rgba(158, 206, 106, 0.12);
   --accent-ink: #0c0e10;
-  --green: #9ece6a;
-  --yellow: #e0af68;
-  --red: #f7768e;
   --cyan: #7dcfff;
   --kbd-bg: #24283b;
   --kbd-border: #414868;
-  --radius: 0px;
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --font-sans: "Geist Variable", "Geist", "Inter", "Cantarell", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "CaskaydiaMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --sidebar-w: 268px;
-  --toc-w: 224px;
-  --topbar-h: 58px;
 }
 
 :root[data-theme="catppuccin"] {
@@ -125,18 +143,21 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  font-size: 15.5px;
-  line-height: 1.65;
+  font-size: 14px;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
 
 a {
-  color: var(--accent);
-  text-decoration: none;
+  color: var(--fg-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
 }
 
 a:hover {
-  text-decoration: underline;
+  color: var(--fg-strong);
+  text-decoration-color: var(--fg-strong);
 }
 
 /* Top bar */
@@ -185,6 +206,7 @@ a:hover {
   font-size: 15px;
   letter-spacing: -0.01em;
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .brand:hover {
@@ -256,6 +278,7 @@ a:hover {
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 13px;
+  text-decoration: none;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
@@ -306,24 +329,25 @@ a:hover {
 
 .nav-list a {
   display: block;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: var(--radius);
-  color: var(--fg);
-  font-size: 13.8px;
-  line-height: 1.35;
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
   border-left: 2px solid transparent;
   transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
 .nav-list a:hover {
-  background: var(--accent-soft);
+  background: transparent;
   color: var(--fg-strong);
   text-decoration: none;
 }
 
 .nav-list a.active {
   background: transparent;
-  color: var(--accent);
+  color: var(--fg-strong);
   border-left-color: var(--accent);
   font-weight: 600;
 }
@@ -383,6 +407,7 @@ a:hover {
   border-radius: var(--radius);
   font-size: 14px;
   font-weight: 600;
+  text-decoration: none;
   border: 1px solid transparent;
 }
 
@@ -712,6 +737,7 @@ tr:last-child td {
   color: var(--fg-muted);
   display: block;
   line-height: 1.35;
+  text-decoration: none;
 }
 
 .toc a:hover,
