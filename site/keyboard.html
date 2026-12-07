@@ -87,45 +87,6 @@
           <strong>We can fix everything.</strong> Those old keys are legacy habits, and muscle memory does not take long to relearn. Moving the last few desktop holdouts onto <kbd>❖</kbd> takes a day or two—and in exchange, every layer of your system gets a clean, predictable modifier rule that never fights another layer.
         </p>
 
-        <h3 id="modifier-namespaces">Layered Modifier Namespaces</h3>
-        <p>
-          Assigning each layer its own non-overlapping modifier namespace removes every collision at once:
-        </p>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Layer</th>
-                <th>Modifier Namespace</th>
-                <th>Responsibilities</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Desktop (Hyprland)</strong></td>
-                <td><span class="chord"><kbd>❖</kbd></span> (+ <kbd>⇧</kbd> / <kbd>⌃</kbd> / <kbd>⌥</kbd>)</td>
-                <td>Window cycling, workspace &amp; monitor switching, group ordering, tiling layout, window resize, close all</td>
-              </tr>
-              <tr>
-                <td><strong>Cheat sheet</strong></td>
-                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd></span></td>
-                <td>Toggle, search, tabs, paging, edge cycling, resize, transparency, guide toggles, manual</td>
-              </tr>
-              <tr>
-                <td><strong>Multiplexer / Container</strong></td>
-                <td><span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> (direct) &amp; <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> (prefix)</td>
-                <td>Herdr workspaces, tabs, pane focus/swap/split/zoom/close, browser container tabs</td>
-              </tr>
-              <tr>
-                <td><strong>Terminal, editor &amp; agent</strong></td>
-                <td><kbd>⌃</kbd>, <kbd>⌥</kbd>, bare keys</td>
-                <td>Shell readline, Neovim, Codex/Claude/Grok/Pi—completely unblocked by Hyprland or Herdr</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
         <h3 id="replaced-binds">Replaced Stock Bindings</h3>
         <p>
           These four stock Omarchy bindings move onto <kbd>❖</kbd> so <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> are freed for Herdr, browsers, and terminal apps:
@@ -199,9 +160,52 @@
           </table>
         </div>
 
+      <section id="modifier-namespaces" class="manual-section">
+        <h2>Suggested Layering: Tying Omarchy's Layers to Custom Herdr</h2>
+        <p>
+          Omarchy already separates your keyboard into clean natural layers: Hyprland owns <kbd>❖</kbd> for desktop and window management, while your shell, editors, and coding agents own <kbd>⌃</kbd>, <kbd>⌥</kbd>, and bare keys. The four rebinds above finish that separation by moving the last <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> holdouts onto <kbd>❖</kbd>.
+        </p>
+        <p>
+          That opens up an entire collision-free middle layer—<span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span>—for a terminal multiplexer or container app. That is the exact foundation <a href="herdr.html">Custom Herdr</a> builds on: Herdr claims <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> (plus a <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> tmux-style prefix) for workspaces, tabs, and panes, while Hyprland stays on <kbd>❖</kbd>, the cheat sheet stays on <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd></span>, and everything inside your terminal stays completely unblocked:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Modifier Namespace</th>
+                <th>Responsibilities</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Desktop (Omarchy / Hyprland)</strong></td>
+                <td><span class="chord"><kbd>❖</kbd></span> (+ <kbd>⇧</kbd> / <kbd>⌃</kbd> / <kbd>⌥</kbd>)</td>
+                <td>Window cycling, workspace &amp; monitor switching, group ordering, tiling layout, window resize, close all</td>
+              </tr>
+              <tr>
+                <td><strong>Cheat sheet (<code>ntw.cheatsheet</code>)</strong></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd></span></td>
+                <td>Toggle, search, tabs, paging, edge cycling, resize, transparency, guide toggles, manual</td>
+              </tr>
+              <tr>
+                <td><strong>Multiplexer / Container (<a href="herdr.html">Custom Herdr</a>)</strong></td>
+                <td><span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> (direct) &amp; <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> (prefix)</td>
+                <td>Herdr workspaces, tabs, pane focus/swap/split/zoom/close, browser container tabs</td>
+              </tr>
+              <tr>
+                <td><strong>Terminal, editor &amp; agent</strong></td>
+                <td><kbd>⌃</kbd>, <kbd>⌥</kbd>, bare keys</td>
+                <td>Shell readline, Neovim, Codex/Claude/Grok/Pi—completely unblocked by Hyprland or Herdr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <div class="callout">
           <span class="callout-title">Continue to Custom Herdr</span>
-          With <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> freed from Hyprland, head to <a href="herdr.html">Custom Herdr &amp; Patches</a> to wire Herdr's keyboard-first config, 10-step workspace jumps, and shell helpers.
+          With <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> freed from Hyprland, head to <a href="herdr.html">Custom Herdr &amp; Patches</a> to set up Herdr's keyboard-first <code>config.toml</code> and optional patches.
         </div>
       </section>
 
