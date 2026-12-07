@@ -111,9 +111,9 @@
           </table>
         </div>
 
-        <h3 id="exact-rebinds">What Moves and Why</h3>
+        <h3 id="replaced-binds">Replaced Stock Bindings</h3>
         <p>
-          Here is every chord that <strong>Apply Layered Chord Rebinds</strong> changes compared to stock Omarchy:
+          These four stock Omarchy bindings move onto <kbd>SUPER</kbd> so <kbd>Alt</kbd> and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> are freed for Herdr, browsers, and terminal apps:
         </p>
 
         <div class="table-wrap">
@@ -122,7 +122,7 @@
               <tr>
                 <th>Action</th>
                 <th>Stock Omarchy</th>
-                <th>Layered Rebind</th>
+                <th>New Binding</th>
                 <th>Why</th>
               </tr>
             </thead>
@@ -151,17 +151,34 @@
                 <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Del</kbd></span></td>
                 <td>Keeps destructive desktop actions on <code>SUPER</code> and frees <code>Ctrl+Alt+Del</code>.</td>
               </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="new-binds">New Additive Bindings</h3>
+        <p>
+          These bindings are added without removing or changing any stock Omarchy defaults (for example, stock <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>-</kbd></span> / <kbd>=</kbd> tap-step resizing keeps working as usual):
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>New Binding</th>
+                <th>Why</th>
+              </tr>
+            </thead>
+            <tbody>
               <tr>
                 <td>Move window within group</td>
-                <td>—</td>
                 <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>[</kbd></span> / <kbd>]</kbd></td>
                 <td>Reorders grouped windows cleanly (uses physical <code>code:34</code>/<code>code:35</code> on ISO layouts).</td>
               </tr>
               <tr>
                 <td>Direct window resize (20&nbsp;px)</td>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>-</kbd></span> / <kbd>=</kbd> <em>(kept)</em></td>
                 <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span></td>
-                <td><strong>Additive:</strong> keeps stock <code>SUPER+-/=</code> tap-step resizing and adds smooth hold-to-repeat arrow resizing on <code>SUPER</code> (while pane resize stays in Herdr).</td>
+                <td>Adds smooth hold-to-repeat directional arrow resizing on <code>SUPER</code> alongside stock <code>SUPER+-/=</code> (while pane resize stays inside Herdr).</td>
               </tr>
             </tbody>
           </table>
