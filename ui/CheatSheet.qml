@@ -185,13 +185,13 @@ Item {
   property double lastManualOpenMs: 0
 
   function webappPatternForUrl(url) {
-    var stripped = String(url || "").replace(/^https?:\/\//i, "").split("#")[0].split("?")[0];
+    var stripped = String(url || "").replace(/^https?:\/\//i, "").split("#")[0].split("?")[0].replace(/\/+$/, "");
     var slash = stripped.indexOf("/");
     if (slash < 0)
-      return stripped;
-    var host = stripped.slice(0, slash);
-    var pathPart = stripped.slice(slash + 1).replace(/\//g, "_");
-    return pathPart ? host + "__" + pathPart : host;
+      return stripped.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var host = stripped.slice(0, slash).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var pathPart = stripped.slice(slash + 1).replace(/\//g, "_").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return pathPart ? host + "__" + pathPart + "_?" : host;
   }
 
   function openManualUrl(url) {
