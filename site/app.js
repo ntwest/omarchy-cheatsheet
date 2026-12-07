@@ -67,9 +67,15 @@
   }
 
   // Build anchor copy links, right-hand TOC, and search index from DOM headings
-  const headings = Array.from(document.querySelectorAll(".content h2[id], .content h3[id]"));
+  const headings = Array.from(document.querySelectorAll(".content h2, .content h3[id]")).filter((h) => {
+    return Boolean(h.id || h.closest(".manual-section")?.id);
+  });
   const tocList = document.getElementById("toc-list");
   const searchEntries = [];
+
+  function headingIdFor(el) {
+    return el.id || el.closest(".manual-section")?.id || "";
+  }
 
   function sectionTitleFor(el) {
     const sec = el.closest(".manual-section");
@@ -91,7 +97,7 @@
   }
 
   headings.forEach((heading) => {
-    const id = heading.id;
+    const id = headingIdFor(heading);
     const rawTitle = heading.textContent.trim();
     const anchor = document.createElement("a");
     anchor.className = "anchor-link";
@@ -102,7 +108,7 @@
       ev.preventDefault();
       const url = window.location.origin + window.location.pathname + "#" + id;
       window.history.replaceState(null, "", "#" + id);
-      heading.scrollIntoView({ behavior: "smooth" });
+      (document.getElementById(id) || heading).scrollIntoView({ behavior: "smooth" });
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(() => showToast("Link copied")).catch(() => {});
       }
@@ -178,26 +184,51 @@
   // Active nav & TOC tracking on scroll
   const sidebarLinks = Array.from(document.querySelectorAll(".sidebar a[href^='#']"));
   const tocLinks = Array.from(document.querySelectorAll(".toc a[href^='#']"));
+  let lockedTargetId = "";
+  let lockTimer = null;
 
-  function updateActiveNav() {
-    let currentId = headings[0]?.id || "";
-    const offset = 110;
-    for (const h of headings) {
-      if (h.getBoundingClientRect().top <= offset) {
-        currentId = h.id;
-      } else {
-        break;
-      }
-    }
+  function setActiveId(currentId) {
+    const hasExactSidebar = sidebarLinks.some((a) => a.getAttribute("href").slice(1) === currentId);
     const activeSection = document.getElementById(currentId)?.closest(".manual-section")?.id || currentId;
+    const sidebarTarget = hasExactSidebar ? currentId : activeSection;
+
     sidebarLinks.forEach((a) => {
-      const hrefId = a.getAttribute("href").slice(1);
-      a.classList.toggle("active", hrefId === currentId || hrefId === activeSection);
+      a.classList.toggle("active", a.getAttribute("href").slice(1) === sidebarTarget);
     });
     tocLinks.forEach((a) => {
       a.classList.toggle("active", a.dataset.targetId === currentId);
     });
   }
+
+  function updateActiveNav() {
+    if (lockedTargetId) {
+      setActiveId(lockedTargetId);
+      return;
+    }
+    let currentId = headings[0] ? headingIdFor(headings[0]) : "";
+    const offset = 120;
+    for (const h of headings) {
+      if (h.getBoundingClientRect().top <= offset) {
+        currentId = headingIdFor(h);
+      } else {
+        break;
+      }
+    }
+    setActiveId(currentId);
+  }
+
+  sidebarLinks.concat(tocLinks).forEach((link) => {
+    link.addEventListener("click", () => {
+      const targetId = link.getAttribute("href").slice(1);
+      if (!targetId) return;
+      lockedTargetId = targetId;
+      setActiveId(targetId);
+      window.clearTimeout(lockTimer);
+      lockTimer = window.setTimeout(() => {
+        lockedTargetId = "";
+      }, 650);
+    });
+  });
 
   window.addEventListener("scroll", updateActiveNav, { passive: true });
   updateActiveNav();

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Herdr &amp; Keyboard Control — Omarchy Cheatsheet Manual</title>
+  <meta name="description" content="Omarchy Herdr keyboard-control and per-client selected-pane patches, easy install instructions, config.toml profile, and helper scripts.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-btn" class="menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Omarchy Cheatsheet</span>
+        <span class="brand-tag">Custom Herdr</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <button id="search-trigger" class="search-trigger" type="button" aria-label="Search manual">
+        <span class="search-label">Search this page…</span>
+        <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd></span>
+      </button>
+      <button id="theme-trigger" class="icon-btn" type="button" aria-label="Choose theme">Theme</button>
+      <a class="icon-btn" href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav id="sidebar" class="sidebar" aria-label="Custom Herdr sections">
+      <div class="nav-group">
+        <p class="nav-group-title">Manual</p>
+        <ul class="nav-list">
+          <li><a href="index.html">← Back to Main Manual</a></li>
+          <li><a href="index.html#rebinding-chords">Rebinding Chords</a></li>
+          <li><a href="index.html#herdr-multi-window">Multi-Window Tracking</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <p class="nav-group-title">Custom Herdr</p>
+        <ul class="nav-list">
+          <li><a href="#herdr-patches">Patches Included</a></li>
+          <li><a href="#install-patches">Install the Patches</a></li>
+          <li><a href="#herdr-config">Keyboard-First config.toml</a></li>
+          <li><a href="#herdr-shell-helpers">Shell Command Helpers</a></li>
+          <li><a href="#herdr-cheatsheet-sync">Mirroring in Cheat Sheet</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="content">
+      <section class="hero">
+        <span class="hero-eyebrow">ntwest/omarchy-herdr-patches</span>
+        <h1>Custom Herdr &amp; Keyboard Control</h1>
+        <p class="hero-lead">
+          Standalone keyboard-control and per-client selected-pane patches, helper scripts, and a <code>Ctrl + Space</code> / <code>Ctrl + Alt</code> keybinding profile for upstream <a href="https://github.com/herdrdev/herdr" target="_blank" rel="noopener">Herdr</a> on Omarchy.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#install-patches">Install Patches</a>
+          <a class="btn-secondary" href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches Repo</a>
+          <a class="btn-secondary" href="index.html#rebinding-chords">Rebinding Chords</a>
+        </div>
+      </section>
+
+      <section id="herdr-patches" class="manual-section">
+        <h2>Patches Included</h2>
+        <p>
+          Once <a href="index.html#rebinding-chords">Hyprland chords are moved onto <code>SUPER</code></a>, the entire <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> namespace is free for Herdr while <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> serves as a tmux-style prefix. These five patches in <a href="https://github.com/ntwest/omarchy-herdr-patches/tree/master/patches" target="_blank" rel="noopener">omarchy-herdr-patches/patches</a> close the remaining keyboard-control and multi-window gaps:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patch</th>
+                <th>Summary</th>
+                <th>What It Enables</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="patch-badge">0001</span></td>
+                <td><strong>Home &amp; Page keys in keybindings</strong></td>
+                <td>Adds <code>home</code>, <code>end</code>, <code>pageup</code>, and <code>pagedown</code> parsing so workspace cycling and jumps can live on <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>PgUp</kbd>/<kbd>PgDn</kbd>/<kbd>Home</kbd>/<kbd>End</kbd>.</td>
+              </tr>
+              <tr>
+                <td><span class="patch-badge">0002</span></td>
+                <td><strong>Keep moved workspace visible in sidebar</strong></td>
+                <td>Scrolls the sidebar to reveal the focused workspace after <code>workspace.move</code> so keyboard reordering never loses sight of the active row.</td>
+              </tr>
+              <tr>
+                <td><span class="patch-badge">0003</span></td>
+                <td><strong>10-step workspace jump &amp; reorder</strong></td>
+                <td>Adds <code>previous_workspace_10</code>, <code>next_workspace_10</code>, <code>move_workspace_up_10</code>, and <code>move_workspace_down_10</code> for fast keyboard traversal of large workspace lists.</td>
+              </tr>
+              <tr>
+                <td><span class="patch-badge">0004</span></td>
+                <td><strong>Client selected-pane lookup API</strong></td>
+                <td>Exposes per-client selected pane lookup over the Herdr socket API for multi-window setups.</td>
+              </tr>
+              <tr>
+                <td><span class="patch-badge">0005</span></td>
+                <td><strong>Guard pane input with client selection</strong></td>
+                <td>Guards pane input using per-client selection so multiple Herdr windows sharing one server never misroute input.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="install-patches" class="manual-section">
+        <h2>Install the Patches</h2>
+        <p>Clone the patch repo:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — clone omarchy-herdr-patches</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>git clone https://github.com/ntwest/omarchy-herdr-patches.git</code></pre>
+        </div>
+
+        <p>Apply all five patches to an upstream <a href="https://github.com/herdrdev/herdr" target="_blank" rel="noopener">herdrdev/herdr</a> checkout (preview with <code>--dry-run</code> first if desired):</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — apply patches to a Herdr checkout</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>./omarchy-herdr-patches/install.sh --apply-to /path/to/herdr</code></pre>
+        </div>
+
+        <p>Build and install the patched binary into <code>/usr/local/bin/herdr</code> (leaving packaged <code>/usr/bin/herdr</code> untouched):</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — build and install patched binary (run inside your Herdr checkout)</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>cargo build --release &amp;&amp; install -Dm755 target/release/herdr /usr/local/bin/herdr</code></pre>
+        </div>
+
+        <div class="callout">
+          <span class="callout-title">Point cheatsheet-herdr at your patched build</span>
+          Set <code>CHEATSHEET_HERDR_BIN=/usr/local/bin/herdr</code> so <a href="index.html#herdr-multi-window">multi-window tracking</a> always wraps your patched binary.
+        </div>
+      </section>
+
+      <section id="herdr-config" class="manual-section">
+        <h2>Keyboard-First config.toml</h2>
+        <p>
+          The complete <code>[keys]</code> section (dual <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> prefix + direct <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> bindings, pane focus/swap, 1-step &amp; 10-step workspace jumps, and helper commands) lives in <a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/config/config.toml" target="_blank" rel="noopener"><code>config/config.toml</code></a>. Merge it into your Herdr config file:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Herdr config path</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>~/.config/herdr/config.toml</code></pre>
+        </div>
+      </section>
+
+      <section id="herdr-shell-helpers" class="manual-section">
+        <h2>Shell Command Helpers</h2>
+        <p>
+          Two small scripts in <a href="https://github.com/ntwest/omarchy-herdr-patches/tree/master/bin" target="_blank" rel="noopener"><code>omarchy-herdr-patches/bin</code></a> (requiring <code>jq</code> and <code>socat</code>) fill out the remaining keyboard shortcuts:
+        </p>
+        <ul>
+          <li><a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/bin/herdr-last-tab" target="_blank" rel="noopener"><code>bin/herdr-last-tab</code></a> — jumps straight to the final tab in the active workspace (<span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>0</kbd></span>).</li>
+          <li><a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/bin/herdr-workspace-shift" target="_blank" rel="noopener"><code>bin/herdr-workspace-shift</code></a> — moves the active workspace up or down one slot without wrapping (<span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>PgUp</kbd></span> / <kbd>PgDn</kbd>).</li>
+        </ul>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — install both helper scripts into ~/.local/bin</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>./omarchy-herdr-patches/install.sh --helpers</code></pre>
+        </div>
+      </section>
+
+      <section id="herdr-cheatsheet-sync" class="manual-section">
+        <h2>Mirroring in the Cheat Sheet</h2>
+        <p>
+          Keep <code>library/tui_herdr.json</code> stock for upstream users and store your custom Herdr chords as a personal override:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — scaffold personal Herdr override</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py override tui:herdr</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Override file path</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>~/.local/share/omarchy-cheatsheet/shortcuts/tui_herdr.json</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — mark override checked after editing</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py override tui:herdr --mark-checked</code></pre>
+        </div>
+      </section>
+
+      <footer class="manual-footer">
+        <span><a href="index.html">← Back to Omarchy Cheatsheet Manual</a></span>
+        <span>
+          <a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches</a> ·
+          <a href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener">omarchy-cheatsheet</a>
+        </span>
+      </footer>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul id="toc-list"></ul>
+    </aside>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search custom Herdr guide">
+    <div class="modal">
+      <div class="modal-head">
+        <input id="search-input" class="search-input" type="search" placeholder="Search Herdr patches, keys, or helpers…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="search-results" class="search-results"></div>
+      <div class="modal-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> jump</span>
+        <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Picker Modal -->
+  <div id="theme-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Choose theme">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Choose Manual Theme</strong>
+        <kbd>Esc</kbd>
+      </div>
+      <div id="theme-grid" class="theme-grid"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

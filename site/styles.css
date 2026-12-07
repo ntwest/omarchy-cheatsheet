@@ -305,12 +305,12 @@ a:hover {
 .nav-list a {
   display: block;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: 0 6px 6px 0;
   color: var(--fg);
   font-size: 13.8px;
   line-height: 1.35;
   border-left: 2px solid transparent;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
 .nav-list a:hover {
@@ -320,7 +320,7 @@ a:hover {
 }
 
 .nav-list a.active {
-  background: var(--accent-soft);
+  background: transparent;
   color: var(--accent);
   border-left-color: var(--accent);
   font-weight: 600;

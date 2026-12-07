@@ -58,20 +58,19 @@
       </div>
 
       <div class="nav-group">
-        <p class="nav-group-title">Custom Herdr</p>
+        <p class="nav-group-title">Herdr</p>
         <ul class="nav-list">
-          <li><a href="#custom-herdr">Custom Herdr &amp; Keyboard Control</a></li>
-          <li><a href="#herdr-patches">Custom Herdr Patches</a></li>
-          <li><a href="#herdr-config">Keyboard-First config.toml</a></li>
-          <li><a href="#herdr-shell-helpers">Shell Command Helpers</a></li>
+          <li><a href="#custom-herdr">Herdr Basics</a></li>
           <li><a href="#herdr-multi-window">Multi-Window Pane Tracking</a></li>
+          <li><a href="herdr.html">Custom Herdr Guide →</a></li>
         </ul>
       </div>
 
       <div class="nav-group">
-        <p class="nav-group-title">App Shortcuts</p>
+        <p class="nav-group-title">Personalization &amp; Apps</p>
         <ul class="nav-list">
           <li><a href="#app-shortcuts">App Shortcuts &amp; Maintenance</a></li>
+          <li><a href="#personalization">Panel Preferences</a></li>
           <li><a href="#personal-overrides">Personal Overrides</a></li>
           <li><a href="#update-app-keys">Updating App Keys</a></li>
           <li><a href="#validation-and-ci">Validation &amp; CI</a></li>
@@ -89,7 +88,7 @@
         <div class="hero-actions">
           <a class="btn-primary" href="#install">Install Plugin</a>
           <a class="btn-secondary" href="#rebinding-chords">Rebinding Chords</a>
-          <a class="btn-secondary" href="#custom-herdr">Custom Herdr Patches</a>
+          <a class="btn-secondary" href="herdr.html">Custom Herdr Guide</a>
         </div>
       </section>
 
@@ -116,22 +115,28 @@
         </div>
 
         <h3 id="install">Install &amp; Bindings</h3>
-        <p>Install the plugin through Omarchy, then wire the Hyprland bindings with the bundled setup script:</p>
+        <p>
+          Install the plugin through Omarchy, then wire the Hyprland bindings with the bundled setup script. Because Omarchy plugins cannot modify <code>~/.config/hypr/bindings.lua</code> on their own, adding hotkeys is an explicit opt-in step (only <strong>Toggle Cheatsheet</strong> is required; every other command is also clickable inside the panel):
+        </p>
 
         <div class="code-block">
           <div class="code-header">
-            <span>bash — install plugin and add bindings</span>
+            <span>bash — install plugin</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>omarchy plugin add https://github.com/ntwest/omarchy-cheatsheet.git --enable
+          <pre><code>omarchy plugin add https://github.com/ntwest/omarchy-cheatsheet.git --enable</code></pre>
+        </div>
 
-plugin="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/ntw.cheatsheet"
-python3 "$plugin/scripts/cheatsheet-setup.py" bindings --apply
-python3 "$plugin/scripts/cheatsheet-setup.py" doctor</code></pre>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — apply default Hyprland bindings and verify</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --apply &amp;&amp; python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py doctor</code></pre>
         </div>
 
         <p>
-          To choose a different modifier prefix (instead of <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd></span>) or include optional Omarchy dock toggle/cycle bindings, pass flags to <code>cheatsheet-setup.py</code>:
+          To choose a different modifier prefix (instead of <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd></span>) or include optional Omarchy dock toggle/cycle bindings, preview first with <code>--dry-run</code>:
         </p>
 
         <div class="code-block">
@@ -139,10 +144,7 @@ python3 "$plugin/scripts/cheatsheet-setup.py" doctor</code></pre>
             <span>bash — preview custom prefix + optional dock bindings</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>python3 "$plugin/scripts/cheatsheet-setup.py" bindings \
-  --prefix "SUPER + CTRL + ALT" \
-  --include-dock \
-  --dry-run</code></pre>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --prefix "SUPER + CTRL + ALT" --include-dock --dry-run</code></pre>
         </div>
 
         <h3 id="dock-and-notifications">Dock &amp; Notifications</h3>
@@ -319,72 +321,35 @@ python3 "$plugin/scripts/cheatsheet-setup.py" doctor</code></pre>
 
         <h3 id="shared-keyboard-lua">shared-keyboard.lua Overlay</h3>
         <p>
-          Apply the Hyprland rebind overlay in one command with <code>cheatsheet-setup.py</code>:
+          Preview or apply the Hyprland rebind overlay with <code>cheatsheet-setup.py</code>:
         </p>
 
         <div class="code-block">
           <div class="code-header">
-            <span>bash — preview and apply Hyprland chord rebinds</span>
+            <span>bash — preview Hyprland chord rebinds</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>plugin="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/ntw.cheatsheet"
-python3 "$plugin/scripts/cheatsheet-setup.py" rebinds --dry-run
-python3 "$plugin/scripts/cheatsheet-setup.py" rebinds --apply
-hyprctl reload</code></pre>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --dry-run</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — apply Hyprland chord rebinds and reload</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --apply &amp;&amp; hyprctl reload</code></pre>
         </div>
 
         <p>
-          This writes <code>~/.config/hypr/shared-keyboard.lua</code> and loads it at the end of <code>~/.config/hypr/bindings.lua</code>. Here is the complete overlay so you can inspect or customize every chord:
+          This creates the overlay file below and loads it at the end of <code>~/.config/hypr/bindings.lua</code>—releasing <span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Del</kbd></span> for apps and Herdr, and moving window cycling, workspace/monitor <kbd>PgUp</kbd>/<kbd>PgDn</kbd>, group reorder, and 20&nbsp;px repeating resize onto <kbd>SUPER</kbd>. Open it directly to inspect or customize any chord:
         </p>
 
         <div class="code-block">
           <div class="code-header">
-            <span>lua — ~/.config/hypr/shared-keyboard.lua</span>
+            <span>Overlay file path</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>local function bind(keys, description, action, options)
-  hl.unbind(keys)
-  o.bind(keys, description, action, options)
-end
-
--- Release chords owned by apps and multiplexers.
-for _, keys in ipairs({
-  "ALT + TAB", "ALT + SHIFT + TAB",
-  "CTRL + ALT + TAB", "CTRL + ALT + SHIFT + TAB",
-  "CTRL + ALT + DELETE",
-}) do
-  hl.unbind(keys)
-end
-
--- Move window, workspace, monitor, group, and resize controls onto SUPER.
-local function cycle(next_window)
-  return function()
-    hl.dispatch(hl.dsp.window.cycle_next({ next = next_window }))
-    hl.dispatch(hl.dsp.window.bring_to_top())
-  end
-end
-
-bind("SUPER + TAB", "Next window in current workspace", cycle(true))
-bind("SUPER + SHIFT + TAB", "Previous window in current workspace", cycle(false))
-bind("SUPER + Page_Up", "Previous workspace", hl.dsp.focus({ workspace = "e-1" }))
-bind("SUPER + Page_Down", "Next workspace", hl.dsp.focus({ workspace = "e+1" }))
-bind("SUPER + CTRL + Page_Up", "Previous monitor", hl.dsp.focus({ monitor = "-1" }))
-bind("SUPER + CTRL + Page_Down", "Next monitor", hl.dsp.focus({ monitor = "+1" }))
-bind("SUPER + ALT + DELETE", "Close all windows", "omarchy-hyprland-window-close-all")
-
-bind("SUPER + bracketleft", "Move window earlier within group",
-  hl.dsp.group.move_window({ forward = false }))
-bind("SUPER + bracketright", "Move window later within group",
-  hl.dsp.group.move_window({ forward = true }))
-
-bind("SUPER + CTRL + SHIFT + LEFT", "Resize window left by 20 pixels",
-  hl.dsp.window.resize({ x = -20, y = 0, relative = true }), { repeating = true })
-bind("SUPER + CTRL + SHIFT + RIGHT", "Resize window right by 20 pixels",
-  hl.dsp.window.resize({ x = 20, y = 0, relative = true }), { repeating = true })
-bind("SUPER + CTRL + SHIFT + UP", "Resize window up by 20 pixels",
-  hl.dsp.window.resize({ x = 0, y = -20, relative = true }), { repeating = true })
-bind("SUPER + CTRL + SHIFT + DOWN", "Resize window down by 20 pixels",
-  hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { repeating = true })</code></pre>
+          <pre><code>~/.config/hypr/shared-keyboard.lua</code></pre>
         </div>
 
         <div class="callout tip">
@@ -398,207 +363,20 @@ bind("SUPER + CTRL + SHIFT + DOWN", "Resize window down by 20 pixels",
             <span>bash — check bindings and health</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>python3 "$plugin/scripts/cheatsheet-setup.py" bindings --check
-python3 "$plugin/scripts/cheatsheet-setup.py" doctor</code></pre>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --check &amp;&amp; python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py doctor</code></pre>
         </div>
       </section>
 
-      <!-- SECTION 4: CUSTOM HERDR & KEYBOARD CONTROL -->
+      <!-- SECTION 4: HERDR BASICS & CUSTOM HERDR LINK -->
       <section id="custom-herdr" class="manual-section">
-        <h2>Custom Herdr &amp; Keyboard Control</h2>
+        <h2>Herdr Basics &amp; Custom Patches</h2>
         <p>
-          With <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> freed from Hyprland, Herdr becomes a fast, mouse-optional workspace manager for parallel coding agents. On top of upstream Herdr, a small set of local patches (on branch <code>local/integration</code> of <a href="https://github.com/ntwest/herdr" target="_blank" rel="noopener">ntwest/herdr</a>) adds missing navigation keys, 10-step workspace jumps, sidebar follow-on-move, and per-client pane selection.
+          <code>ntw.cheatsheet</code> detects Herdr panes automatically when a single Herdr terminal window is open, showing tabs for both Herdr and the foreground program running inside the focused pane. Once <a href="#rebinding-chords">Hyprland chords are moved onto <code>SUPER</code></a>, Herdr can own <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> (direct) and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> (prefix) without colliding with editors or coding agents.
         </p>
 
-        <h3 id="herdr-patches">Custom Herdr Patches</h3>
-        <p>
-          Each patch solves a specific keyboard-control or multi-window gap in stock Herdr:
-        </p>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Commit</th>
-                <th>Patch</th>
-                <th>What It Enables</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="patch-badge">5965965e</span></td>
-                <td><strong>Home &amp; Page keys in keybindings</strong></td>
-                <td>Adds <code>home</code>, <code>end</code>, <code>pageup</code>, and <code>pagedown</code> parsing to <code>src/config/keybinds.rs</code> and <code>src/input/parse.rs</code> so workspace cycling and jumps can live on <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>PgUp</kbd>/<kbd>PgDn</kbd>/<kbd>Home</kbd>/<kbd>End</kbd>.</td>
-              </tr>
-              <tr>
-                <td><span class="patch-badge">49660fc7</span></td>
-                <td><strong>10-step workspace jump &amp; reorder</strong></td>
-                <td>Adds <code>previous_workspace_10</code>, <code>next_workspace_10</code>, <code>move_workspace_up_10</code>, and <code>move_workspace_down_10</code> actions so large agent workspace lists stay fast to traverse and reorganize from the keyboard.</td>
-              </tr>
-              <tr>
-                <td><span class="patch-badge">a1f9cc8f</span></td>
-                <td><strong>Keep moved workspace visible in sidebar</strong></td>
-                <td>Fixes <code>src/client/shell/state.rs</code> so <code>workspace.move</code> reveals the focused workspace when its index changes, instead of letting it scroll off-screen while reordering.</td>
-              </tr>
-              <tr>
-                <td><span class="patch-badge">371c2716</span><br><span class="patch-badge">14c821d2</span></td>
-                <td><strong>Client selected-pane API &amp; input guard</strong></td>
-                <td>Exposes per-client selected pane lookup over the Herdr socket API and guards pane input with client selection, eliminating wrong-pane ambiguity when multiple Herdr windows share one server.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 id="herdr-config">Keyboard-First config.toml</h3>
-        <p>
-          Mirroring Omarchy's tmux mental model (session → workspace, window → tab, pane → pane), this <code>~/.config/herdr/config.toml</code> gives every common action both a <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> prefix chord and a direct <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> chord:
-        </p>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>toml — ~/.config/herdr/config.toml (keys section)</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>[keys]
-prefix = "ctrl+space"
-
-# Config, help, and copy mode
-reload_config = "prefix+q"
-help = "prefix+?"
-detach = "prefix+d"
-copy_mode = "prefix+["
-
-# Panes
-split_horizontal = ["prefix+h", "ctrl+alt+shift+enter"]
-split_vertical = ["prefix+v", "ctrl+alt+enter"]
-close_pane = ["prefix+x", "ctrl+alt+x"]
-zoom = ["prefix+z", "ctrl+alt+z"]
-last_pane = ["prefix+;", "ctrl+alt+;"]
-
-focus_pane_left = "ctrl+alt+left"
-focus_pane_down = "ctrl+alt+down"
-focus_pane_up = "ctrl+alt+up"
-focus_pane_right = "ctrl+alt+right"
-
-# Move panes without changing their process identity or focus
-swap_pane_left = "ctrl+alt+shift+left"
-swap_pane_down = "ctrl+alt+shift+down"
-swap_pane_up = "ctrl+alt+shift+up"
-swap_pane_right = "ctrl+alt+shift+right"
-
-resize_mode = ["prefix+ctrl+left", "prefix+ctrl+down", "prefix+ctrl+up", "prefix+ctrl+right"]
-rename_pane = "prefix+shift+o"
-
-# Tabs
-new_tab = ["prefix+c", "ctrl+alt+t"]
-rename_tab = ["prefix+r", "ctrl+alt+r"]
-close_tab = ["prefix+k", "ctrl+alt+w"]
-switch_tab = ["prefix+1..9", "ctrl+alt+1..9"]
-previous_tab = ["prefix+p", "ctrl+alt+shift+tab"]
-next_tab = ["prefix+n", "ctrl+alt+tab"]
-move_tab_previous = "ctrl+alt+["
-move_tab_next = "ctrl+alt+]"
-
-# Workspaces (1-step + patched 10-step jump &amp; reorder)
-new_workspace = ["prefix+shift+c", "ctrl+alt+shift+t", "ctrl+alt+n"]
-rename_workspace = ["prefix+shift+r", "ctrl+alt+shift+r"]
-close_workspace = ["prefix+shift+k", "ctrl+alt+shift+w"]
-previous_workspace = ["prefix+shift+p", "ctrl+alt+pageup"]
-next_workspace = ["prefix+shift+n", "ctrl+alt+pagedown"]
-previous_workspace_10 = "ctrl+alt+home"
-next_workspace_10 = "ctrl+alt+end"
-move_workspace_up_10 = "ctrl+alt+shift+home"
-move_workspace_down_10 = "ctrl+alt+shift+end"
-
-# Custom shell command bindings
-[[keys.command]]
-key = "ctrl+alt+0"
-type = "shell"
-command = "~/.local/bin/herdr-last-tab"
-
-[[keys.command]]
-key = "ctrl+alt+shift+pageup"
-type = "shell"
-command = "~/.local/bin/herdr-workspace-shift up"
-
-[[keys.command]]
-key = "ctrl+alt+shift+pagedown"
-type = "shell"
-command = "~/.local/bin/herdr-workspace-shift down"</code></pre>
-        </div>
-
-        <h3 id="herdr-shell-helpers">Shell Command Helpers</h3>
-        <p>
-          Two small scripts wired via <code>[[keys.command]]</code> fill out the last two keyboard navigation gaps—jumping straight to the final tab (<span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>0</kbd></span>) and shifting the active workspace up or down one slot (<span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>PgUp</kbd></span> / <kbd>PgDn</kbd>):
-        </p>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — ~/.local/bin/herdr-last-tab</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>#!/usr/bin/env bash
-# Focus the final tab in the UI-active workspace.
-set -euo pipefail
-
-workspace_id=${HERDR_ACTIVE_WORKSPACE_ID:-}
-if [[ -z "$workspace_id" ]]; then
-  echo 'HERDR_ACTIVE_WORKSPACE_ID is required' &gt;&amp;2
-  exit 2
-fi
-
-tabs=$(herdr tab list --workspace "$workspace_id")
-tab_id=$(jq -er '
-  .result.tabs
-  | if type != "array" then error("Expected result.tabs array") else . end
-  | if length == 0 then error("Workspace has no tabs") else .[-1] end
-  | .tab_id // error("Final tab has no tab_id")
-' &lt;&lt;&lt; "$tabs")
-
-exec herdr tab focus "$tab_id"</code></pre>
-        </div>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — ~/.local/bin/herdr-workspace-shift</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>#!/usr/bin/env bash
-# Move the UI-focused workspace up or down one slot without wrapping.
-set -euo pipefail
-
-case "${1:-}" in
-  up) delta=-1 ;;
-  down) delta=1 ;;
-  *) echo 'Usage: herdr-workspace-shift up|down' &gt;&amp;2; exit 2 ;;
-esac
-
-socket_path=${HERDR_SOCKET_PATH:?Run this command inside herdr}
-[[ -S "$socket_path" ]] || { echo 'Herdr socket is unavailable' &gt;&amp;2; exit 1; }
-
-# Serialize rapid keypresses so each move reads the latest order.
-exec 9&gt;"${socket_path}.workspace-shift.lock"
-flock -w 5 9
-
-workspaces=$(herdr workspace list)
-params=$(jq -c --argjson delta "$delta" --arg active "${HERDR_ACTIVE_WORKSPACE_ID:-}" '
-  .result.workspaces as $rows
-  | [$rows | to_entries[]
-      | select(if $active == "" then .value.focused
-               else .value.workspace_id == $active end)]
-  | if length != 1 then error("Expected one focused workspace") else .[0] end
-  | (.key + $delta) as $target
-  | if $target &lt; 0 or $target &gt;= ($rows | length) then null
-    else {workspace_id: .value.workspace_id,
-          insert_index: ($target + (if $delta &gt; 0 then 1 else 0 end))} end
-' &lt;&lt;&lt; "$workspaces")
-[[ "$params" != null ]] || exit 0
-
-request=$(jq -cn --argjson params "$params" \
-  '{id: "workspace-shift", method: "workspace.move", params: $params}')
-response=$(printf '%s\n' "$request" | socat -t 0.2 -T 5 - "UNIX-CONNECT:$socket_path")
-jq -e 'if .error then error(.error.message) else .id == "workspace-shift" and has("result") end' \
-  &lt;&lt;&lt; "$response" &gt;/dev/null</code></pre>
+        <div class="callout tip">
+          <span class="callout-title">Custom Herdr Patches &amp; Keyboard-Control Guide</span>
+          For deeper keyboard control—including Home/End/PageUp/PageDown keybinding support, 10-step workspace jumps and reordering, sidebar follow-on-move, per-client pane selection, a keyboard-first <code>config.toml</code>, and helper scripts—see the dedicated <a href="herdr.html">Custom Herdr &amp; Keyboard Control Guide</a> and <a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">github.com/ntwest/omarchy-herdr-patches</a>.
         </div>
 
         <h3 id="herdr-multi-window">Multi-Window Pane Tracking</h3>
@@ -608,22 +386,39 @@ jq -e 'if .error then error(.error.message) else .id == "workspace-shift" and ha
 
         <div class="code-block">
           <div class="code-header">
-            <span>bash — enable or restore per-window Herdr tracking</span>
+            <span>bash — preview per-window Herdr tracking</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>plugin="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/ntw.cheatsheet"
-python3 "$plugin/scripts/cheatsheet-setup.py" herdr --dry-run
-python3 "$plugin/scripts/cheatsheet-setup.py" herdr --apply
-hyprctl reload
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --dry-run</code></pre>
+        </div>
 
-# Verify status or restore stock Omarchy Herdr at any time:
-python3 "$plugin/scripts/cheatsheet-setup.py" herdr --check
-python3 "$plugin/scripts/cheatsheet-setup.py" herdr --restore</code></pre>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — enable per-window Herdr tracking and reload</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --apply &amp;&amp; hyprctl reload</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — check Herdr tracking status</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --check</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — restore stock Omarchy Herdr</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --restore &amp;&amp; hyprctl reload</code></pre>
         </div>
 
         <div class="callout">
           <span class="callout-title">Custom Herdr Binary</span>
-          If you run a locally built Herdr binary (for example <code>/usr/local/bin/herdr</code> from <code>herdr-local-install</code>) alongside packaged <code>/usr/bin/herdr</code>, set <code>CHEATSHEET_HERDR_BIN=/usr/local/bin/herdr</code> so <code>cheatsheet-herdr</code> always wraps your patched build.
+          If you run a locally built Herdr binary (for example <code>/usr/local/bin/herdr</code> patched with <a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches</a>) alongside packaged <code>/usr/bin/herdr</code>, set <code>CHEATSHEET_HERDR_BIN=/usr/local/bin/herdr</code> so <code>cheatsheet-herdr</code> always wraps your patched build.
         </div>
       </section>
 
@@ -634,6 +429,27 @@ python3 "$plugin/scripts/cheatsheet-setup.py" herdr --restore</code></pre>
           While the panel is open, <code>shortcuts.py current</code> inspects the focused Wayland window, walks into terminals, multiplexers (Herdr or tmux), and foreground TUI processes (or browser web app hostnames), and returns an ordered list of layers.
         </p>
 
+        <h3 id="personalization">Panel Preferences</h3>
+        <p>
+          Configure panel dimensions, sticky tabs, XF86 media-key visibility, transparency, and the preferred shortcut-lookup agent with <code>cheatsheet-setup.py prefs</code>. Panel state is stored in <code>~/.local/state/omarchy/cheatsheet-prefs.json</code> and agent settings in <code>~/.config/omarchy-cheatsheet/config.json</code>:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — show current saved preferences</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py prefs --show</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — customize panel preferences (example)</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py prefs --rail-width 320 --horizontal-height 260 --keep-tab false --hide-xf86 true --agent auto</code></pre>
+        </div>
+
         <h3 id="personal-overrides">Personal Overrides</h3>
         <p>
           Because <code>library/*.json</code> ships stock upstream defaults, keep your custom Herdr or editor bindings in <code>~/.local/share/omarchy-cheatsheet/shortcuts/&lt;key&gt;.json</code> with <code>"source": "user"</code> so plugin updates never overwrite them:
@@ -641,12 +457,26 @@ python3 "$plugin/scripts/cheatsheet-setup.py" herdr --restore</code></pre>
 
         <div class="code-block">
           <div class="code-header">
-            <span>bash — scaffold and check a personal Herdr override</span>
+            <span>bash — scaffold a personal Herdr override</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>python3 "$plugin/scripts/cheatsheet-setup.py" override tui:herdr
-$EDITOR ~/.local/share/omarchy-cheatsheet/shortcuts/tui_herdr.json
-python3 "$plugin/scripts/cheatsheet-setup.py" override tui:herdr --mark-checked</code></pre>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py override tui:herdr</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Override file path</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>~/.local/share/omarchy-cheatsheet/shortcuts/tui_herdr.json</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — mark override checked after editing</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py override tui:herdr --mark-checked</code></pre>
         </div>
 
         <h3 id="update-app-keys">Updating App Keys</h3>
@@ -664,12 +494,26 @@ python3 "$plugin/scripts/cheatsheet-setup.py" override tui:herdr --mark-checked<
 
         <div class="code-block">
           <div class="code-header">
-            <span>bash — validate shortcut files and run CI</span>
+            <span>bash — validate a single shortcut file</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>python3 scripts/check-shortcuts.py library/tui_herdr.json
-just ci
-just test-desktop</code></pre>
+          <pre><code>python3 scripts/check-shortcuts.py library/tui_herdr.json</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — run full local CI gate</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>just ci</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — run desktop integration suite</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>just test-desktop</code></pre>
         </div>
       </section>
 
