@@ -479,6 +479,27 @@
     window.location.href = PAGE_ORDER[nextIdx].file;
   }
 
+  function focusVisibleContentAction() {
+    const controls = Array.from(document.querySelectorAll(".content button, .content a[href]")).filter((el) => {
+      if (el.classList.contains("anchor-link")) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.bottom >= 60 && rect.top <= window.innerHeight;
+    });
+    const target = controls[0] || document.querySelector(".content button, .content a[href]");
+    if (target) {
+      target.focus({ preventScroll: true });
+      showToast("Focused content");
+    }
+  }
+
+  function focusSidebarNav() {
+    const active = document.querySelector(".sidebar a.active") || document.querySelector(".sidebar a[href]");
+    if (active) {
+      active.focus();
+      showToast("Focused sidebar");
+    }
+  }
+
   const kbdModal = document.createElement("div");
   kbdModal.id = "kbd-modal";
   kbdModal.className = "modal-backdrop";
@@ -495,6 +516,8 @@
     '    <div class="kbd-row"><span class="kbd-row-label">Search headings &amp; shortcuts</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd> / <kbd>/</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next section</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>←</kbd> / <kbd>→</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Focus visible content button / link</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>C</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Focus sidebar navigation</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>S</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Choose manual theme</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>T</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Show these keyboard shortcuts</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Close modal or drawer</span><span class="chord"><kbd>Esc</kbd></span></div>',
@@ -582,6 +605,16 @@
       if (ev.key === "ArrowLeft") {
         ev.preventDefault();
         stepPage(-1);
+        return;
+      }
+      if (ev.key.toLowerCase() === "c") {
+        ev.preventDefault();
+        focusVisibleContentAction();
+        return;
+      }
+      if (ev.key.toLowerCase() === "s") {
+        ev.preventDefault();
+        focusSidebarNav();
         return;
       }
       if (ev.key.toLowerCase() === "t") {
