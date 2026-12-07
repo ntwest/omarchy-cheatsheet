@@ -12,7 +12,7 @@ A docked panel that shows keyboard shortcuts for the focused window, and the des
 
 The plugin id is `ntw.cheatsheet`. The shell loads `Panel.qml` as a panel.
 
-![Docked bottom Omarchy Cheatsheet panel showing live shortcuts, grouped key combos, and Key Reference](preview.png)
+![Omarchy Manual open above the docked bottom Omarchy Cheatsheet panel showing web app shortcuts and Key Reference](preview.png)
 
 ## What the panel shows
 
