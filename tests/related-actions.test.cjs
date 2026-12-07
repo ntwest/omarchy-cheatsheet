@@ -20,9 +20,9 @@ test('unrelated modifiers are not dropped', () => {
   assert.deepEqual(combine([row('Split right', 'Ctrl + Alt + Enter'), row('Split down', 'Super + Enter')], false), [row('Split right / down', 'Ctrl + Alt + Enter / Super + Enter')]);
 });
 
-test('all four pane focus directions collapse to Arrows', () => {
+test('all four pane focus directions use explicit arrow choices', () => {
   const input = ['Left', 'Down', 'Up', 'Right'].map(direction => row('Focus pane ' + direction.toLowerCase(), 'Ctrl + Alt + ' + direction));
-  assert.deepEqual(combine(input, false), [row('Focus pane', 'Ctrl + Alt + Arrows')]);
+  assert.deepEqual(combine(input, false), [row('Focus pane', 'Ctrl + Alt + (Left/Right/Up/Down)')]);
 });
 
 test('move to a monitor lists the four arrows left, right, up, down', () => {
@@ -48,10 +48,10 @@ test('monitor scale stays two chords because only scale down uses Alt', () => {
   ]);
 });
 
-test('desktop modifier notation supports four-arrow shorthand', () => {
+test('desktop modifier notation uses explicit four-arrow choices', () => {
   const actions = ['Focus on left window', 'Focus on below window', 'Focus on above window', 'Focus on right window'];
   const input = ['LEFT', 'DOWN', 'UP', 'RIGHT'].map((key, i) => row(actions[i], 'SUPER + ' + key));
-  assert.deepEqual(combine(input, false), [row('Focus window', 'SUPER + Arrows')]);
+  assert.deepEqual(combine(input, false), [row('Focus window', 'SUPER + (Left/Right/Up/Down)')]);
 });
 test('complete desktop number sets use digit ranges, and key 0 for workspace ten joins them', () => {
   const input = Array.from({length: 9}, (_, i) => row('Move window to workspace ' + (i + 1), 'SUPER SHIFT + ' + (i + 1)));

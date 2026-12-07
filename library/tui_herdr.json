@@ -101,7 +101,7 @@
           "action": "Close tab"
         },
         {
-          "keys": "Alt + 1..9 / Ctrl + Space then 1..9",
+          "keys": "Alt + 1–9 / Ctrl + Space then 1–9",
           "action": "Switch to tab 1 to 9"
         },
         {
@@ -175,7 +175,7 @@
           "action": "Move pane focus (navigation mode)"
         },
         {
-          "keys": "1..9",
+          "keys": "1–9",
           "action": "Switch workspace (navigation mode)"
         },
         {

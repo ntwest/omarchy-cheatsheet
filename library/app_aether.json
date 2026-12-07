@@ -50,7 +50,7 @@
       "shortcuts": [
         { "keys": "Click", "action": "Add or select curve point" },
         { "keys": "Ctrl + Click", "action": "Remove curve point" },
-        { "keys": "Arrows / Shift + Arrows", "action": "Nudge selected curve point 1× / 10×" },
+        { "keys": "Left / Right / Up / Down / Shift + (Left/Right/Up/Down)", "action": "Nudge selected curve point 1× / 10×" },
         { "keys": "Delete", "action": "Remove selected curve point" }
       ]
     }

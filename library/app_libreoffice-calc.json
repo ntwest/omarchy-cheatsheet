@@ -60,7 +60,7 @@
           "action": "Go to last used cell"
         },
         {
-          "keys": "Ctrl + Arrow key",
+          "keys": "Ctrl + (Left/Right/Up/Down)",
           "action": "Jump to edge of data region"
         },
         {
@@ -101,11 +101,11 @@
           "action": "Select all"
         },
         {
-          "keys": "Shift + Arrow key",
+          "keys": "Shift + (Left/Right/Up/Down)",
           "action": "Extend selection"
         },
         {
-          "keys": "Ctrl + Shift + Arrow key",
+          "keys": "Ctrl + Shift + (Left/Right/Up/Down)",
           "action": "Extend selection to edge of data"
         },
         {

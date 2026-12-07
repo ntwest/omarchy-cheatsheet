@@ -11,7 +11,7 @@
         { "keys": "S", "action": "Toggle scrolling-region mode" },
         { "keys": "E / A", "action": "Toggle annotation editor after capture" },
         { "keys": "R", "action": "Restore last drawn region" },
-        { "keys": "Super + Arrows", "action": "Move among windows in window mode" },
+        { "keys": "Super + (Left/Right/Up/Down)", "action": "Move among windows in window mode" },
         { "keys": "Enter", "action": "Capture highlighted window or finish scroll" },
         { "keys": "Ctrl + A", "action": "Select full focused monitor" },
         { "keys": "Space", "action": "Show or hide recent captures shelf" },
@@ -41,7 +41,7 @@
     {
       "title": "Edit & Canvas",
       "shortcuts": [
-        { "keys": "Arrows / Shift + Arrows", "action": "Nudge selected layer 1 px / 10 px (or pan)" },
+        { "keys": "Left / Right / Up / Down / Shift + (Left/Right/Up/Down)", "action": "Nudge selected layer 1 px / 10 px (or pan)" },
         { "keys": "Delete", "action": "Delete selected layer" },
         { "keys": "Alt + D", "action": "Duplicate selected layer" },
         { "keys": "Ctrl + Z", "action": "Undo" },

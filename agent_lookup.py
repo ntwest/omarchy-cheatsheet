@@ -427,7 +427,9 @@ def prompt_for(
         "sequences as typed (e.g. 'j', 'g g', ':w', 'Ctrl + Space then c').\n"
         "- Join alternative chords for the same action with ' / ', EXCEPT keep any chord containing the literal '/' "
         "key on its own row (never join it with ' / ').\n"
-        "- Use 'Left/Right/Up/Down' when direction order matters; use 'Arrows' only when direction order does not matter.\n"
+        "- Always use explicit arrow choices '(Left/Right/Up/Down)' or 'Left / Right / Up / Down' — NEVER write 'Arrows' or 'Arrow key'.\n"
+        "- Use en-dash ranges (e.g. '1\u20139', '0\u20139', 'F1\u2013F12'), never '..' or '-'.\n"
+        "- Use canonical Linux modifier and key names ('Ctrl', 'Alt', 'Shift', 'Super', 'Esc', 'Enter', 'PgUp', 'PgDn'), never macOS names or prose 'or' inside keys.\n"
         "- Keep each action under 60 characters and written in full.\n"
         "- Omit CLI flags and command-line options (such as '-z' or '--undo'): list interactive keyboard shortcuts only.\n"
         "- Omit Hyprland, desktop, and host terminal/multiplexer shortcuts; if a host (e.g. Foot, Herdr, Hyprland) "
@@ -709,6 +711,111 @@ def extract_json_payload(text: str) -> dict[str, Any]:
     raise ValueError("no valid shortcut JSON found in agent output")
 
 
+_CLI_FLAG_RE = re.compile(r"^(?:--[A-Za-z0-9][A-Za-z0-9_-]*|-[A-Za-z][A-Za-z0-9_-]*)$")
+_MAX_SECTIONS = 8
+_MAX_SHORTCUTS = 60
+_MAX_ACTION_LENGTH = 60
+
+
+def normalize_shortcut_keys(raw_keys: str) -> str:
+    """Deterministically canonicalize agent-generated shortcut key notation."""
+    keys = str(raw_keys or "").strip()
+    if not keys:
+        return ""
+    # Replace raw Unicode modifier/arrow glyphs and non-canonical modifier names.
+    keys = (
+        keys.replace("⌃", "Ctrl + ")
+        .replace("⌥", "Alt + ")
+        .replace("⇧", "Shift + ")
+        .replace("❖", "Super + ")
+        .replace("←", "Left")
+        .replace("→", "Right")
+        .replace("↑", "Up")
+        .replace("↓", "Down")
+    )
+    keys = re.sub(r"\bControl\b", "Ctrl", keys, flags=re.IGNORECASE)
+    keys = re.sub(r"\b(?:Meta|Mod4)\b", "Super", keys, flags=re.IGNORECASE)
+    keys = re.sub(r"\bMod1\b", "Alt", keys, flags=re.IGNORECASE)
+    keys = re.sub(r"\bEscape\b", "Esc", keys, flags=re.IGNORECASE)
+    keys = re.sub(r"\bReturn\b", "Enter", keys, flags=re.IGNORECASE)
+    keys = re.sub(r"\b(?:Page[ _-]?Up|Prior)\b", "PgUp", keys, flags=re.IGNORECASE)
+    keys = re.sub(r"\b(?:Page[ _-]?Down|Next)\b", "PgDn", keys, flags=re.IGNORECASE)
+    # Normalize tight '+' after modifiers (e.g. Ctrl+Shift+T -> Ctrl + Shift + T).
+    keys = re.sub(
+        r"\b(Ctrl|Alt|Shift|Super)\s*\+\s*(?=\S)",
+        lambda m: f"{m.group(1).capitalize()} + ",
+        keys,
+        flags=re.IGNORECASE,
+    )
+    # Normalize numeric and function key ranges to en-dash.
+    keys = re.sub(r"\b([0-9])(?:\.\.|-)([0-9])\b", "\\1\u2013\\2", keys)
+    keys = re.sub(
+        r"\bF(\d+)(?:\.\.|-)F?(\d+)\b", "F\\1\u2013F\\2", keys, flags=re.IGNORECASE
+    )
+    # Expand any Arrows / Arrow key shorthand to explicit Left/Right/Up/Down choices.
+    parts: list[str] = []
+    for part in re.split(r"\s+/\s+", keys):
+        cleaned = re.sub(r"\s+", " ", part).strip()
+        if re.fullmatch(r"(?:Arrow\s+keys?|Arrows?)", cleaned, flags=re.IGNORECASE):
+            parts.append("Left / Right / Up / Down")
+        else:
+            cleaned = re.sub(
+                r"\b(?:Arrow\s+keys?|Arrows?)\b",
+                "(Left/Right/Up/Down)",
+                cleaned,
+                flags=re.IGNORECASE,
+            )
+            parts.append(cleaned)
+    return " / ".join(p for p in parts if p)
+
+
+def _has_cli_flag(keys: str) -> bool:
+    return any(
+        _CLI_FLAG_RE.match(tok) for tok in re.split(r"[\s/,]+", keys.strip()) if tok
+    )
+
+
+def sanitize_agent_sections(raw_sections: list[Any]) -> list[dict[str, Any]]:
+    """Deterministically clean, normalize, deduplicate, and bound agent sections."""
+    sections: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    total = 0
+    for section in raw_sections:
+        if len(sections) >= _MAX_SECTIONS or total >= _MAX_SHORTCUTS:
+            break
+        if not isinstance(section, dict):
+            continue
+        sec_map = cast("dict[str, Any]", section)
+        raw_shortcuts: list[Any] = sec_map.get("shortcuts") or []
+        shortcuts: list[dict[str, str]] = []
+        for item in raw_shortcuts:
+            if total >= _MAX_SHORTCUTS:
+                break
+            if not isinstance(item, dict):
+                continue
+            s_map = cast("dict[str, Any]", item)
+            keys = normalize_shortcut_keys(str(s_map.get("keys") or ""))
+            action = re.sub(r"\s+", " ", str(s_map.get("action") or "")).strip()
+            if not keys or not action or _has_cli_flag(keys):
+                continue
+            if len(action) > _MAX_ACTION_LENGTH:
+                action = action[: _MAX_ACTION_LENGTH - 1].rstrip() + "…"
+            pair = (keys, action)
+            if pair in seen:
+                continue
+            seen.add(pair)
+            shortcuts.append({"keys": keys, "action": action})
+            total += 1
+        if shortcuts:
+            sections.append(
+                {
+                    "title": str(sec_map.get("title", "")).strip() or "Shortcuts",
+                    "shortcuts": shortcuts,
+                }
+            )
+    return sections
+
+
 def run_agent(
     app: dict[str, Any],
     config: dict[str, Any],
@@ -794,30 +901,8 @@ def run_agent(
                 :300
             ]
         ) from err
-    sections: list[dict[str, Any]] = []
     raw_sections: list[Any] = data.get("sections") or []
-    for section in raw_sections:
-        if not isinstance(section, dict):
-            continue
-        sec_map = cast("dict[str, Any]", section)
-        raw_shortcuts: list[Any] = sec_map.get("shortcuts") or []
-        shortcuts = [
-            {
-                "keys": str(s_map.get("keys", "")).strip(),
-                "action": str(s_map.get("action", "")).strip(),
-            }
-            for s in raw_shortcuts
-            if isinstance(s, dict)
-            and (s_map := cast("dict[str, Any]", s)).get("keys")
-            and s_map.get("action")
-        ]
-        if shortcuts:
-            sections.append(
-                {
-                    "title": str(sec_map.get("title", "")).strip() or "Shortcuts",
-                    "shortcuts": shortcuts,
-                }
-            )
+    sections = sanitize_agent_sections(raw_sections)
     return {
         "name": str(data.get("name") or app.get("name") or app["key"]).strip(),
         "sections": sections,

@@ -72,7 +72,7 @@
           "action": "Switch to previous tab"
         },
         {
-          "keys": "Alt + 1-9",
+          "keys": "Alt + 1–9",
           "action": "Switch to tab number"
         }
       ]
@@ -146,7 +146,7 @@
           "action": "Invert selection"
         },
         {
-          "keys": "Arrow keys",
+          "keys": "Left / Right / Up / Down",
           "action": "Move selection cursor"
         },
         {

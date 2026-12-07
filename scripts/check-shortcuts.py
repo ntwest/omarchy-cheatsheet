@@ -18,6 +18,15 @@ MAX_ACTION_LENGTH = 60
 
 CLI_LONG_FLAG_RE = re.compile(r"^--[A-Za-z0-9][A-Za-z0-9_-]*$")
 CLI_SHORT_FLAG_RE = re.compile(r"^-[A-Za-z][A-Za-z0-9_-]*$")
+ARROW_SHORTHAND_RE = re.compile(r"\b(?:Arrow\s+keys?|Arrows?)\b", re.IGNORECASE)
+MAC_MODIFIER_RE = re.compile(r"\b(?:Cmd|Command|Option|Opt)\b", re.IGNORECASE)
+UNICODE_MODIFIER_RE = re.compile(r"[⌃⌥⇧❖⌘]")
+NON_CANONICAL_MOD_RE = re.compile(r"\b(?:Control|Meta|Mod[14])\b", re.IGNORECASE)
+PROSE_OR_RE = re.compile(r"\bor\b", re.IGNORECASE)
+TIGHT_MOD_PLUS_RE = re.compile(r"\b(?:Ctrl|Alt|Shift|Super)\+(?=\S)", re.IGNORECASE)
+NON_CANONICAL_RANGE_RE = re.compile(
+    r"(?:\b[0-9](?:\.\.|-)[0-9]\b|\bF\d+(?:\.\.|-)F?\d+\b)", re.IGNORECASE
+)
 
 
 def sanitize_key(key: str) -> str:
@@ -42,6 +51,35 @@ def has_joined_slash_key(keys: str) -> bool:
     if re.search(r"(?:^|\s|\+)/\s+/", stripped):
         return True
     return bool(re.search(r"/\s+/(?:\s|$)", stripped))
+
+
+def check_key_notation(keys: str) -> list[str]:
+    issues: list[str] = []
+    if ARROW_SHORTHAND_RE.search(keys):
+        issues.append(
+            f"arrow shorthand {keys!r} must use explicit Left/Right/Up/Down choices"
+        )
+    if MAC_MODIFIER_RE.search(keys):
+        issues.append(f"macOS modifier name in keys ({keys!r}); use Ctrl/Alt/Super")
+    if UNICODE_MODIFIER_RE.search(keys):
+        issues.append(
+            f"raw Unicode modifier glyph in keys ({keys!r}); use Ctrl/Alt/Shift/Super"
+        )
+    if NON_CANONICAL_MOD_RE.search(keys):
+        issues.append(
+            f"non-canonical modifier name in keys ({keys!r}); use Ctrl/Alt/Super"
+        )
+    if PROSE_OR_RE.search(keys):
+        issues.append(
+            f"prose 'or' in keys ({keys!r}); use ' / ' or '(A/B)' for alternatives"
+        )
+    if TIGHT_MOD_PLUS_RE.search(keys):
+        issues.append(f"missing spaces around '+' in keys ({keys!r}); use 'Ctrl + Key'")
+    if NON_CANONICAL_RANGE_RE.search(keys):
+        issues.append(
+            f"non-canonical range in keys ({keys!r}); use en-dash (e.g. '1\u20139', 'F1\u2013F12')"
+        )
+    return issues
 
 
 def validate_file(path: Path) -> list[str]:
@@ -155,6 +193,9 @@ def validate_file(path: Path) -> list[str]:
                     findings.append(
                         f"{row_label}: literal '/' key joined with ' / ' ({keys_str!r})"
                     )
+                findings.extend(
+                    f"{row_label}: {issue}" for issue in check_key_notation(keys_str)
+                )
 
             if action_str is None:
                 findings.append(f"{row_label}: 'action' must be a non-empty string")

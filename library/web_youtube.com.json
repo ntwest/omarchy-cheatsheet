@@ -39,7 +39,7 @@
           "action": "Jump to end of video"
         },
         {
-          "keys": "0-9",
+          "keys": "0–9",
           "action": "Jump to 0%-90% of video"
         },
         {

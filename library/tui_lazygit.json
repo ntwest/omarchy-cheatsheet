@@ -39,7 +39,7 @@
           "action": "Cycle screen mode (normal, half, fullscreen)"
         },
         {
-          "keys": "1..5",
+          "keys": "1–5",
           "action": "Jump to side panel 1 to 5"
         },
         {

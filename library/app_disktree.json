@@ -6,7 +6,7 @@
     {
       "title": "Navigate",
       "shortcuts": [
-        { "keys": "Arrows / h/j/k/l", "action": "Move between tiles at current level" },
+        { "keys": "Left / Right / Up / Down / h/j/k/l", "action": "Move between tiles at current level" },
         { "keys": "Tab / Shift + Tab", "action": "Select next / previous largest sibling" },
         { "keys": "Enter", "action": "Open selected directory" },
         { "keys": "Backspace / u", "action": "Go up one directory" },

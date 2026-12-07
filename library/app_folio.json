@@ -6,7 +6,7 @@
     {
       "title": "Navigation",
       "shortcuts": [
-        { "keys": "Arrows", "action": "Move selection" },
+        { "keys": "Left / Right / Up / Down", "action": "Move selection" },
         { "keys": "Right / Left", "action": "Enter folder or go back out" },
         { "keys": "Enter", "action": "Open selected file or folder" },
         { "keys": "Backspace / Alt + Up", "action": "Go to parent folder" },

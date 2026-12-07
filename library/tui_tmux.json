@@ -68,7 +68,7 @@
           "action": "Kill current window"
         },
         {
-          "keys": "Alt + 1..9 / Ctrl + Space then 1..9",
+          "keys": "Alt + 1–9 / Ctrl + Space then 1–9",
           "action": "Switch to window 1 to 9"
         },
         {

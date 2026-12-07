@@ -11,7 +11,7 @@
         { "keys": "T", "action": "Place text box" },
         { "keys": "D", "action": "Place today's date" },
         { "keys": "Enter", "action": "Edit selected text (Shift+Enter adds line)" },
-        { "keys": "Arrows / Shift + Arrows", "action": "Nudge selection 1 pt / 10 pt" },
+        { "keys": "Left / Right / Up / Down / Shift + (Left/Right/Up/Down)", "action": "Nudge selection 1 pt / 10 pt" },
         { "keys": "[ / ]", "action": "Make selection smaller / larger" },
         { "keys": "Ctrl + D", "action": "Duplicate selection" },
         { "keys": "Delete / Backspace / X", "action": "Remove selection" },

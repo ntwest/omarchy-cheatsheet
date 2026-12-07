@@ -13,7 +13,7 @@
         { "keys": "Ctrl + Shift + T", "action": "Reopen last closed tab" },
         { "keys": "Ctrl + Tab / Ctrl + Page Down", "action": "Jump to next open tab" },
         { "keys": "Ctrl + Shift + Tab / Ctrl + Page Up", "action": "Jump to previous open tab" },
-        { "keys": "Ctrl + 1-8", "action": "Jump to specific tab" },
+        { "keys": "Ctrl + 1–8", "action": "Jump to specific tab" },
         { "keys": "Ctrl + 9", "action": "Jump to last tab" },
         { "keys": "Ctrl + Shift + W / Alt + F4", "action": "Close current window" },
         { "keys": "Ctrl + Shift + Q", "action": "Quit Google Chrome" }

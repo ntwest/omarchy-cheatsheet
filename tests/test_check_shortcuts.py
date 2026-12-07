@@ -369,6 +369,69 @@ class CheckShortcutsTests(unittest.TestCase):
         self.assertEqual(len(findings), 1)
         self.assertIn("duplicate shortcut row", findings[0])
 
+    def test_key_notation_consistency_validator(self):
+        self.assertTrue(check_shortcuts.check_key_notation("Super + Arrows"))
+        self.assertTrue(check_shortcuts.check_key_notation("Ctrl + Arrow key"))
+        self.assertTrue(check_shortcuts.check_key_notation("Cmd + K"))
+        self.assertTrue(check_shortcuts.check_key_notation("⌃ + K"))
+        self.assertTrue(check_shortcuts.check_key_notation("Control + K"))
+        self.assertTrue(check_shortcuts.check_key_notation("Space (hold or tap)"))
+        self.assertTrue(check_shortcuts.check_key_notation("Ctrl+K"))
+        self.assertTrue(check_shortcuts.check_key_notation("Alt + 1..9"))
+        self.assertTrue(check_shortcuts.check_key_notation("Ctrl + 1-8"))
+        # Canonical notation passes cleanly.
+        self.assertEqual(
+            check_shortcuts.check_key_notation("Super + (Left/Right/Up/Down)"), []
+        )
+        self.assertEqual(
+            check_shortcuts.check_key_notation("Left / Right / Up / Down"), []
+        )
+        self.assertEqual(check_shortcuts.check_key_notation("Alt + 1\u20139"), [])
+        self.assertEqual(check_shortcuts.check_key_notation("Ctrl + Shift + T"), [])
+
+    def test_agent_sanitizer_normalizes_and_validates_output(self):
+        import agent_lookup
+
+        self.assertEqual(
+            agent_lookup.normalize_shortcut_keys("Ctrl+Alt+Arrows"),
+            "Ctrl + Alt + (Left/Right/Up/Down)",
+        )
+        self.assertEqual(
+            agent_lookup.normalize_shortcut_keys("Arrows"),
+            "Left / Right / Up / Down",
+        )
+        self.assertEqual(
+            agent_lookup.normalize_shortcut_keys("Control + Arrow key"),
+            "Ctrl + (Left/Right/Up/Down)",
+        )
+        self.assertEqual(
+            agent_lookup.normalize_shortcut_keys("Alt + 1..9 / Ctrl + 1-8"),
+            "Alt + 1\u20139 / Ctrl + 1\u20138",
+        )
+        cleaned = agent_lookup.sanitize_agent_sections(
+            [
+                {
+                    "title": "Nav",
+                    "shortcuts": [
+                        {"keys": "Ctrl+Arrows", "action": "Move"},
+                        {"keys": "Ctrl + Arrows", "action": "Move"},
+                        {"keys": "--help", "action": "CLI flag"},
+                    ],
+                }
+            ]
+        )
+        self.assertEqual(
+            cleaned,
+            [
+                {
+                    "title": "Nav",
+                    "shortcuts": [
+                        {"keys": "Ctrl + (Left/Right/Up/Down)", "action": "Move"}
+                    ],
+                }
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

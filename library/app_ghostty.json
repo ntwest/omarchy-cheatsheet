@@ -72,7 +72,7 @@
           "action": "Previous tab"
         },
         {
-          "keys": "Alt + 1..8",
+          "keys": "Alt + 1–8",
           "action": "Switch to tab 1 to 8"
         },
         {

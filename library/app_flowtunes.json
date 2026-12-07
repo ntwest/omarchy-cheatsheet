@@ -6,7 +6,7 @@
     {
       "title": "Genre Picker & Playback",
       "shortcuts": [
-        { "keys": "Arrows", "action": "Move between genres" },
+        { "keys": "Left / Right / Up / Down", "action": "Move between genres" },
         { "keys": "Enter", "action": "Play selected genre (or install model)" },
         { "keys": "Space", "action": "Pause or play (or play selected genre)" },
         { "keys": "N", "action": "Skip to next tune" },
