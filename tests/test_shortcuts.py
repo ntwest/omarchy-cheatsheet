@@ -1286,3 +1286,54 @@ class FreshInstallTest(TestCase):
             ],
         )
         self.assertEqual(shortcuts.xkb_option_bindings(""), [])
+
+
+class InteractiveCustomizeTest(TestCase):
+    def test_customize_prompt_references_skill_and_context(self) -> None:
+        plugin_dir = Path("/tmp/ntw.cheatsheet")
+        prompt_global = shortcuts.agent_lookup.interactive_customize_prompt(plugin_dir)
+        self.assertIn("skills/customizing-cheatsheet/SKILL.md", prompt_global)
+        self.assertIn("global desktop tab", prompt_global)
+        self.assertIn("Do not edit any files yet", prompt_global)
+
+        prompt_app = shortcuts.agent_lookup.interactive_customize_prompt(
+            plugin_dir,
+            app={"key": "app:brave", "name": "Brave", "kind": "gui"},
+            output_path=Path("/tmp/app_brave.json"),
+        )
+        self.assertIn("skills/customizing-cheatsheet/SKILL.md", prompt_app)
+        self.assertIn("Brave (app:brave, gui)", prompt_app)
+        self.assertIn("/tmp/app_brave.json", prompt_app)
+
+    def test_cmd_interactive_customize_launches_agent_prompt(self) -> None:
+        launched: list[list[str]] = []
+        emitted: list[dict[str, object]] = []
+
+        def fake_popen(cmd, **_kwargs):
+            launched.append(list(cmd))
+
+        with (
+            patch.object(
+                shortcuts.shutil, "which", return_value="/usr/bin/omarchy-agent-prompt"
+            ),
+            patch.object(shortcuts.subprocess, "Popen", side_effect=fake_popen),
+            patch.object(shortcuts, "emit", side_effect=emitted.append),
+        ):
+            shortcuts.cmd_interactive_customize(
+                shortcuts.argparse.Namespace(key="app:brave")
+            )
+
+        self.assertEqual(len(launched), 1)
+        self.assertEqual(launched[0][0], "/usr/bin/omarchy-agent-prompt")
+        self.assertIn("skills/customizing-cheatsheet/SKILL.md", launched[0][1])
+        self.assertIn("app:brave", launched[0][1])
+        self.assertEqual(
+            emitted,
+            [
+                {
+                    "status": "launched",
+                    "key": "app:brave",
+                    "launcher": "omarchy-agent-prompt",
+                }
+            ],
+        )

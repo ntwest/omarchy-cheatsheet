@@ -145,6 +145,13 @@ Item {
     Quickshell.execDetached([helper, "interactive-update", key]);
   }
 
+  function interactiveCustomize(key) {
+    var args = [helper, "interactive-customize"];
+    if (key)
+      args.push("--key", String(key));
+    Quickshell.execDetached(args);
+  }
+
   onActiveChanged: {
     contextGeneration++;
     herdrEvents.connected = active;

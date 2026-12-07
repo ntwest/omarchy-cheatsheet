@@ -2490,6 +2490,50 @@ def cmd_interactive_update(args: argparse.Namespace) -> None:
     )
 
 
+def cmd_interactive_customize(args: argparse.Namespace) -> None:
+    key = str(getattr(args, "key", "") or "").strip()
+    app: dict[str, Any] | None = None
+    output_path: Path | None = None
+    if key:
+        apps = load_apps()
+        app = apps.get(key)
+        if app is None:
+            kind = key.split(":", 1)[0] if ":" in key else "gui"
+            name = key.split(":", 1)[-1] if ":" in key else key
+            app = {"key": key, "name": name, "kind": kind}
+        output_path = shortcuts_path(key)
+    launcher = shutil.which("omarchy-agent-prompt")
+    if launcher:
+        prompt = agent_lookup.interactive_customize_prompt(
+            Path(__file__).resolve().parent,
+            app=app,
+            output_path=output_path,
+        )
+        subprocess.Popen(
+            [launcher, prompt],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        emit(
+            {
+                "status": "launched",
+                "key": key,
+                "launcher": "omarchy-agent-prompt",
+            }
+        )
+        return
+    emit(
+        {
+            "status": "failed",
+            "key": key,
+            "launcher": "omarchy-agent-prompt",
+            "error": "omarchy-agent-prompt not found in PATH",
+        }
+    )
+
+
 def cmd_list(_args: argparse.Namespace) -> None:
     rows: list[dict[str, Any]] = []
     for key, app in load_apps().items():
@@ -2524,6 +2568,9 @@ def main() -> None:
     interactive = sub.add_parser("interactive-update")
     interactive.add_argument("key")
     interactive.set_defaults(func=cmd_interactive_update)
+    customize = sub.add_parser("interactive-customize")
+    customize.add_argument("--key", default="")
+    customize.set_defaults(func=cmd_interactive_customize)
     sync = sub.add_parser("sync")
     sync.add_argument("--no-lookup", action="store_true")
     sync.set_defaults(func=cmd_sync)

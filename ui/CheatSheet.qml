@@ -339,6 +339,7 @@ Item {
   property string searchKeys: ""
   property string keepTabKeys: ""
   property string updateAppKeysKeys: ""
+  property string customizeWithAgentKeys: ""
   property string manualKeys: ""
   property string configureKeys: ""
   property string transparencyKeys: ""
@@ -364,6 +365,7 @@ Item {
     { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide", "action": "help" },
     { "keys": dockEdge !== "" ? transparencyKeys : "", "label": "Toggle Transparency", "transparency": dockEdge !== "", "action": dockEdge !== "" ? "transparency" : "" },
     { "keys": app ? updateAppKeysKeys : "", "label": status === "pending" ? "Updating Keys…" : "Update App Keys", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" },
+    { "keys": dockEdge !== "" ? customizeWithAgentKeys : "", "label": "Customize with Agent", "agentCustomize": dockEdge !== "", "action": dockEdge !== "" ? "customizeWithAgent" : "" },
     { "keys": dockEdge !== "" ? manualKeys : "", "label": "Cheatsheet Manual", "manualLink": true, "action": "cheatsheetManual" },
     { "keys": dockEdge !== "" ? configureKeys : "", "label": "Configure Cheatsheet", "configureEntry": dockEdge !== "", "action": dockEdge !== "" ? "configure" : "" }
   ]
@@ -436,6 +438,8 @@ Item {
       root.toggleTransparency();
     else if (action === "updateAppKeys")
       root.updateAppKeysWithAgent();
+    else if (action === "customizeWithAgent")
+      root.customizeWithAgent();
     else if (action === "cheatsheetManual")
       root.openCheatsheetManual();
     else if (action === "configure")
@@ -564,6 +568,7 @@ Item {
     searchKeys = keysFor(rawHyprland, "Cheat sheet: search", "");
     keepTabKeys = keysFor(rawHyprland, "Cheat sheet: keep tab", "");
     updateAppKeysKeys = keysFor(rawHyprland, "Cheat sheet: update app keys", "");
+    customizeWithAgentKeys = keysFor(rawHyprland, "Cheat sheet: customize with agent", "");
     manualKeys = keysFor(rawHyprland, "Cheat sheet: open manual", "");
     configureKeys = keysFor(rawHyprland, "Cheat sheet: configure", "");
     transparencyKeys = keysFor(rawHyprland, "Cheat sheet: toggle transparency", "");
@@ -690,6 +695,12 @@ Item {
       else
         shortcutService.relookup(String(app.key || ""));
     }
+  }
+
+  function customizeWithAgent() {
+    var key = showingApp && app ? String(app.key || "") : "";
+    if (typeof shortcutService.interactiveCustomize === "function")
+      shortcutService.interactiveCustomize(key);
   }
 
   readonly property string currentAppDocsUrl: showingApp && layers[tab] ? String(layers[tab].docsUrl || "") : ""
@@ -1120,12 +1131,13 @@ Item {
             readonly property bool keyReferenceEntry: modelData.keyReference === true
             readonly property bool transparencyEntry: modelData.transparency === true
             readonly property bool agentUpdate: modelData.agentUpdate === true
+            readonly property bool agentCustomize: modelData.agentCustomize === true
             readonly property bool manualLinkEntry: modelData.manualLink === true
             readonly property bool configureEntry: modelData.configureEntry === true
             readonly property bool hasKeys: hintKeys.text !== ""
             readonly property real naturalWidth: hintLabel.implicitWidth + (hasKeys ? hintKeys.implicitWidth + labelGap : 0)
-            objectName: agentUpdate ? "agentUpdateEntry" : manualLinkEntry ? "cheatsheetManualEntry" : configureEntry ? "configureEntry" : ""
-            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || transparencyEntry || agentUpdate || manualLinkEntry || configureEntry || hasKeys
+            objectName: agentUpdate ? "agentUpdateEntry" : agentCustomize ? "agentCustomizeEntry" : manualLinkEntry ? "cheatsheetManualEntry" : configureEntry ? "configureEntry" : ""
+            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || transparencyEntry || agentUpdate || agentCustomize || manualLinkEntry || configureEntry || hasKeys
             width: root.horizontal
               ? Math.min(parent.availableWidth, panelCommandsGroup.cellWidth > 0 ? panelCommandsGroup.cellWidth : naturalWidth)
               : parent.availableWidth

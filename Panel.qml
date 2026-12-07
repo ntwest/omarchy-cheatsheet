@@ -333,6 +333,10 @@ Item {
     sheet.updateAppKeysWithAgent();
   }
 
+  function customizeWithAgent() {
+    sheet.customizeWithAgent();
+  }
+
   function openManual() {
     sheet.openCheatsheetManual();
   }

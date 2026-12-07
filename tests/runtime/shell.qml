@@ -715,6 +715,7 @@ ShellRoot {
         "Hide Cheatsheet Guide",
         "Toggle Transparency",
         "Update App Keys",
+        "Customize with Agent",
         "Cheatsheet Manual",
         "Configure Cheatsheet"
       ];

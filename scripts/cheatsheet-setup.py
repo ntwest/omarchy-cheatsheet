@@ -190,6 +190,11 @@ BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
         "omarchy-shell shell call ntw.cheatsheet updateAppKeys '{}'",
     ),
     (
+        "SHIFT + U",
+        "Cheat sheet: customize with agent",
+        "omarchy-shell shell call ntw.cheatsheet customizeWithAgent '{}'",
+    ),
+    (
         "BACKSPACE",
         "Cheat sheet: toggle transparency",
         "omarchy-shell shell call ntw.cheatsheet toggleTransparency '{}'",

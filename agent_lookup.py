@@ -486,6 +486,41 @@ def interactive_update_prompt(
     )
 
 
+def interactive_customize_prompt(
+    plugin_dir: Path | str,
+    app: dict[str, Any] | None = None,
+    output_path: Path | str | None = None,
+) -> str:
+    """Build a self-contained prompt for customizing the cheat sheet interactively."""
+    pdir = Path(plugin_dir)
+    skill_path = pdir / "skills" / "customizing-cheatsheet" / "SKILL.md"
+    context_lines: list[str] = []
+    if app:
+        key = str(app.get("key") or "")
+        name = str(app.get("name") or key)
+        kind = str(app.get("kind") or "gui")
+        context_lines.append("Active tab context:")
+        context_lines.append(f"- App: {name} ({key}, {kind})")
+        if output_path:
+            context_lines.append(f"- User override path: {output_path}")
+    else:
+        context_lines.append(
+            "Active tab context: global desktop tab (Desktop / Window / Apps / System)."
+        )
+    context_block = "\n".join(context_lines)
+    return (
+        f"Read `{skill_path}` first to learn how to safely customize the Omarchy Cheatsheet "
+        "(user overrides in `~/.local/share/omarchy-cheatsheet/shortcuts/`, never editing "
+        "`library/`, validating with `check-shortcuts.py`, and managing prefs/hotkeys).\n\n"
+        f"{context_block}\n\n"
+        "Do not edit any files yet. After reading the skill, briefly confirm you are ready and "
+        "ask me what I want to customize—for example:\n"
+        "- Reordering sections or shortcuts, or hiding rows in an app tab\n"
+        "- Adding personal bindings or a new app/TUI/web-app override\n"
+        "- Adjusting panel preferences or changing the cheat sheet modifier prefix"
+    )
+
+
 def build_agent_command(
     agent: str,
     binary: str,
