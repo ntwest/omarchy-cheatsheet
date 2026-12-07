@@ -59,7 +59,7 @@ Item {
     });
   }
   function displayLabel(label) {
-    return String(label || "").replace(/([\ue000-\uf8ff])(?=[+-])/, "$1 ");
+    return String(label || "").replace(/([\ue000-\uf8ff]|[\udb80-\udbbf][\udc00-\udfff])(?=[+-])/, "$1 ");
   }
   function tokenWidth(token) {
     if (token.separator && token.label === "|")
@@ -67,9 +67,9 @@ Item {
     if (token.gap)
       return token.label === "\u202f" ? 0 : 3;
     var text = displayLabel(token.label);
-    var hasNerdIcon = /[\ue000-\uf8ff]/.test(text);
+    var hasNerdIcon = /[\ue000-\uf8ff]|[\udb80-\udbbf][\udc00-\udfff]/.test(text);
     var fontMetrics = text === "⏎" ? returnMetrics :
-      /^[⌃⌥⇧❖⇨⇥⌫⎋←↑↓→\ue000-\uf8ff]$/.test(text) ? symbolMetrics : textMetrics;
+      /^(?:[⌃⌥⇧❖⇨⇥⌫⎋←↑↓→\ue000-\uf8ff]|[\udb80-\udbbf][\udc00-\udfff])$/.test(text) ? symbolMetrics : textMetrics;
     var measured = 0;
     if (fontMetrics.font.pixelSize > 0) {
       measured = fontMetrics.advanceWidth(text);
@@ -87,11 +87,11 @@ Item {
     return Math.ceil(measured) + (token.separator ? 0 : (hasNerdIcon ? 8 : 4));
   }
   function iconOffsetX(token) {
-    if (!token || token.gap || token.separator || !/[\ue000-\uf8ff]/.test(token.label))
+    if (!token || token.gap || token.separator || !/[\ue000-\uf8ff]|[\udb80-\udbbf][\udc00-\udfff]/.test(token.label))
       return 0;
     var text = displayLabel(token.label);
     var fontMetrics = text === "⏎" ? returnMetrics :
-      /^[⌃⌥⇧❖⇨⇥⌫⎋←↑↓→\ue000-\uf8ff]$/.test(text) ? symbolMetrics : textMetrics;
+      /^(?:[⌃⌥⇧❖⇨⇥⌫⎋←↑↓→\ue000-\uf8ff]|[\udb80-\udbbf][\udc00-\udfff])$/.test(text) ? symbolMetrics : textMetrics;
     if (fontMetrics.font.pixelSize <= 0)
       return 0;
     var adv = fontMetrics.advanceWidth(text);
@@ -266,8 +266,8 @@ Item {
         readonly property bool holdTag: modelData.holdTag === true
         readonly property bool grouping: separator && (modelData.label === "(" || modelData.label === ")")
         readonly property bool isReturn: modelData.label === "⏎"
-        readonly property bool hasNerdIcon: /[\ue000-\uf8ff]/.test(modelData.label)
-        readonly property bool symbol: /^[⌃⌥⇧❖⇨⇥⏎⌫⎋←↑↓→\ue000-\uf8ff]$/.test(modelData.label)
+        readonly property bool hasNerdIcon: /[\ue000-\uf8ff]|[\udb80-\udbbf][\udc00-\udfff]/.test(modelData.label)
+        readonly property bool symbol: /^(?:[⌃⌥⇧❖⇨⇥⏎⌫⎋←↑↓→\ue000-\uf8ff]|[\udb80-\udbbf][\udc00-\udfff])$/.test(modelData.label)
         readonly property bool modifier: /^(?:[LR]?[⌃⌥⇧❖]|⇨)$/.test(modelData.label)
         readonly property bool pressed: !gap && !separator && root.isTokenPressed(modelData.label)
         readonly property bool chordMatched: pressed && root.chordModifiersMatch(index)

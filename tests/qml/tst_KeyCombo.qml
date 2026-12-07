@@ -158,8 +158,9 @@ TestCase {
     verify(!sided.chordModifiersMatch(0));
     sided.pressedKeys = { "❖": true, "⌥": true, "R⌥": true };
     verify(sided.chordModifiersMatch(0));
-    // Nerd Font icon + trailing sign gets a separating space.
+    // Nerd Font icon (BMP and supplementary MDI) + trailing sign gets a separating space.
     compare(combo.displayLabel("\uf185+"), "\uf185 +");
+    compare(combo.displayLabel("\udb81\udff8+"), "\udb81\udff8 +");
   }
 
   function test_grouped_plain_shared_suffix_and_range_keys_highlight() {
