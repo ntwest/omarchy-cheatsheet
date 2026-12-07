@@ -515,12 +515,18 @@
     '  <div class="kbd-list">',
     '    <div class="kbd-row"><span class="kbd-row-label">Search headings &amp; shortcuts</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd> / <kbd>/</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next section</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>←</kbd> / <kbd>→</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>[</kbd> / <kbd>]</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Focus visible content button / link</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>C</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Focus sidebar navigation</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>S</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Choose manual theme</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>T</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Show these keyboard shortcuts</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Close modal or drawer</span><span class="chord"><kbd>Esc</kbd></span></div>',
+    '    <div class="kbd-divider">Browser &amp; Page</div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Back / forward in history</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>←</kbd> / <kbd>→</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Find text on page</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>F</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Top / bottom of page</span><span class="chord"><kbd>Home</kbd> / <kbd>End</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Zoom in / out / reset</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Reload page</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>R</kbd></span></div>',
     '  </div>',
     '</div>',
   ].join("\n");
@@ -597,12 +603,12 @@
         stepHeading(-1);
         return;
       }
-      if (ev.key === "ArrowRight") {
+      if (ev.key === "]") {
         ev.preventDefault();
         stepPage(1);
         return;
       }
-      if (ev.key === "ArrowLeft") {
+      if (ev.key === "[") {
         ev.preventDefault();
         stepPage(-1);
         return;
