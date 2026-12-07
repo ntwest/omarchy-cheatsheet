@@ -43,6 +43,7 @@ Item {
   property bool keepSelectedTab: true
   property bool hideXf86Keys: false
   property bool transparent: false
+  property bool configureOpen: false
   property string pendingPrefsText: ""
   property bool prefsDirRetried: false
 
@@ -313,6 +314,11 @@ Item {
     root.savePrefs();
   }
 
+  function toggleHideXf86() {
+    root.hideXf86Keys = !root.hideXf86Keys;
+    root.savePrefs();
+  }
+
   function updateAppKeys() {
     sheet.updateAppKeysWithAgent();
   }
@@ -322,9 +328,7 @@ Item {
   }
 
   function configure() {
-    var scriptPath = String(Qt.resolvedUrl("scripts/cheatsheet-setup.py")).replace(/^file:\/\//, "");
-    var quoted = "'" + scriptPath.replace(/'/g, "'\\''") + "'";
-    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "python3 " + quoted + " menu"]);
+    root.configureOpen = !root.configureOpen;
   }
 
   // Read-only diagnostics for shell IPC and live verification.
@@ -473,6 +477,20 @@ Item {
     onNarrowRequested: root.narrow("{}")
     onResetSizeRequested: root.resetSize()
     onConfigureRequested: root.configure()
+  }
+
+  ConfigureMenu {
+    id: configureMenu
+    open: root.configureOpen
+    setupScript: String(Qt.resolvedUrl("scripts/cheatsheet-setup.py")).replace(/^file:\/\//, "")
+    keepSelectedTab: root.keepSelectedTab
+    hideXf86Keys: root.hideXf86Keys
+    transparent: root.transparent
+    onCloseRequested: root.configureOpen = false
+    onToggleKeepTabRequested: root.toggleKeepTab()
+    onToggleHideXf86Requested: root.toggleHideXf86()
+    onToggleTransparencyRequested: root.toggleTransparency()
+    onOpenManualRequested: root.openManual()
   }
 
   // general:gaps_out as CSS-style "top right bottom left", and

@@ -83,7 +83,7 @@ lint: format-check syntax-lua lint-config
     uvx ruff check shortcuts.py agent_lookup.py shortcut_extractor.py scripts/check-shortcuts.py scripts/cheatsheet-setup.py scripts/cheatsheet-herdr tests/
     shellcheck install.sh verify.sh
     just eslint --no-warn-ignored lib/*.js tests/*.cjs
-    just qmllint Panel.qml ui/CheatSheet.qml ui/KeyCombo.qml ui/KeyLegend.qml ui/HeldKeys.qml ui/ShortcutRow.qml service/ShortcutService.qml service/HelperRequest.qml
+    just qmllint Panel.qml ui/CheatSheet.qml ui/ConfigureMenu.qml ui/KeyCombo.qml ui/KeyLegend.qml ui/HeldKeys.qml ui/ShortcutRow.qml service/ShortcutService.qml service/HelperRequest.qml
 
 # Parse every tracked Lua file with the target version's compiler
 syntax-lua:
