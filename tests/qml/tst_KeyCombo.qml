@@ -197,5 +197,19 @@ TestCase {
     verify(!range.isTokenPressed("Arrows"));
     range.pressedKeys = { "❖": true, "↓": true };
     verify(range.isTokenPressed("Arrows"));
+
+    // First-class Hold prefix renders as a non-keycap tag while the held key still highlights.
+    var holdCombo = createTemporaryObject(comboComponent, this, {
+      text: Shortcuts.compactKeys("Hold ALT + Alt_R"),
+      pressedColor: "#00ff00",
+      chordPressedColor: "#ffaa00",
+      pressedKeys: { "⌥": true, "R⌥": true }
+    });
+    verify(holdCombo !== null);
+    var holdTokens = holdCombo.tokens.filter(function(tok) { return !tok.gap; });
+    compare(holdTokens.map(function(tok) { return tok.label; }), ["hold", "R⌥"]);
+    verify(holdTokens[0].separator === true && holdTokens[0].holdTag === true);
+    var rAltIdx = holdCombo.tokens.findIndex(function(tok) { return tok.label === "R⌥"; });
+    verify(rAltIdx > 0 && holdCombo.chordModifiersMatch(rAltIdx));
   }
 }

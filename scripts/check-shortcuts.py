@@ -27,6 +27,7 @@ TIGHT_MOD_PLUS_RE = re.compile(r"\b(?:Ctrl|Alt|Shift|Super)\+(?=\S)", re.IGNOREC
 NON_CANONICAL_RANGE_RE = re.compile(
     r"(?:\b[0-9](?:\.\.|-)[0-9]\b|\bF\d+(?:\.\.|-)F?\d+\b)", re.IGNORECASE
 )
+PAREN_HOLD_RE = re.compile(r"\([^()]*\bhold\b[^()]*\)", re.IGNORECASE)
 
 
 def sanitize_key(key: str) -> str:
@@ -78,6 +79,10 @@ def check_key_notation(keys: str) -> list[str]:
     if NON_CANONICAL_RANGE_RE.search(keys):
         issues.append(
             f"non-canonical range in keys ({keys!r}); use en-dash (e.g. '1\u20139', 'F1\u2013F12')"
+        )
+    if PAREN_HOLD_RE.search(keys):
+        issues.append(
+            f"parenthetical hold note in keys ({keys!r}); use 'Hold <chord>' prefix"
         )
     return issues
 

@@ -74,6 +74,18 @@ test('collapsing actions with alternate bindings shares only modifiers common to
   assert.deepEqual(combine(input, false), [row('Previous / next tab', 'Ctrl + (Alt + Left/Shift + Tab/Alt + Right/Tab)')]);
 });
 
+test('push-to-talk dictation start and stop pair collapses into a Hold chord', () => {
+  const input = [
+    row('Toggle dictation', 'ALT + SPACE'),
+    row('Start dictation (push-to-talk)', 'ALT + Alt_R'),
+    row('Stop dictation (push-to-talk)', 'ALT + Alt_R'),
+  ];
+  assert.deepEqual(combine(input, false), [
+    row('Toggle dictation', 'ALT + SPACE'),
+    row('Dictation (push-to-talk)', 'Hold ALT + Alt_R'),
+  ]);
+});
+
 test('media, volume, brightness, and touchpad hardware keys group into compact rows', () => {
   const input = [
     row('Volume up', 'XF86AudioRaiseVolume'),

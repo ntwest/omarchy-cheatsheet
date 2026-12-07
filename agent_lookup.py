@@ -429,6 +429,7 @@ def prompt_for(
         "key on its own row (never join it with ' / ').\n"
         "- Always use explicit arrow choices '(Left/Right/Up/Down)' or 'Left / Right / Up / Down' — NEVER write 'Arrows' or 'Arrow key'.\n"
         "- Use en-dash ranges (e.g. '1\u20139', '0\u20139', 'F1\u2013F12'), never '..' or '-'.\n"
+        "- For hold / push-to-talk shortcuts, prefix the chord with 'Hold ' (e.g. 'Hold Space', 'Hold Alt_R') — never put '(hold)' inside keys.\n"
         "- Use canonical Linux modifier and key names ('Ctrl', 'Alt', 'Shift', 'Super', 'Esc', 'Enter', 'PgUp', 'PgDn'), never macOS names or prose 'or' inside keys.\n"
         "- Keep each action under 60 characters and written in full.\n"
         "- Omit CLI flags and command-line options (such as '-z' or '--undo'): list interactive keyboard shortcuts only.\n"
@@ -747,6 +748,9 @@ def normalize_shortcut_keys(raw_keys: str) -> str:
         keys,
         flags=re.IGNORECASE,
     )
+    # Normalize hold syntax: '<chord> (hold)' or 'Hold + <chord>' -> 'Hold <chord>'.
+    keys = re.sub(r"^(.+?)\s*\(\s*hold\s*\)$", r"Hold \1", keys, flags=re.IGNORECASE)
+    keys = re.sub(r"^Hold\s*\+\s*", "Hold ", keys, flags=re.IGNORECASE)
     # Normalize numeric and function key ranges to en-dash.
     keys = re.sub(r"\b([0-9])(?:\.\.|-)([0-9])\b", "\\1\u2013\\2", keys)
     keys = re.sub(

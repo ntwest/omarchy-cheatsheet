@@ -42,13 +42,15 @@ Item {
     });
     return labels.map(function(label, index) {
       var alternative = label === "/" && index > 0 && index < labels.length - 1;
+      var holdPrefix = /^hold$/i.test(label) && index < labels.length - 1;
       if (multiple && label === "\u202f" && /^[⌃⌥⇧❖]$/.test(labels[index - 1] || "") &&
           !/^[⌃⌥⇧❖]$/.test(labels[index + 1] || ""))
         label = " ";
       return {
-        label: label === "then" ? "," : alternative ? "|" : label,
+        label: holdPrefix ? "hold" : label === "then" ? "," : alternative ? "|" : label,
         gap: /^\s+$/.test(label),
-        separator: label === "then" || alternative
+        separator: holdPrefix || label === "then" || alternative,
+        holdTag: holdPrefix
       };
     }).filter(function(token, index, tokens) {
       return !token.gap || !((tokens[index - 1] && tokens[index - 1].label === "|" && tokens[index - 1].separator) ||
@@ -261,6 +263,7 @@ Item {
         readonly property bool gap: modelData.gap
         readonly property bool separator: modelData.separator
         readonly property bool divider: separator && modelData.label === "|"
+        readonly property bool holdTag: modelData.holdTag === true
         readonly property bool grouping: separator && (modelData.label === "(" || modelData.label === ")")
         readonly property bool isReturn: modelData.label === "⏎"
         readonly property bool hasNerdIcon: /[\ue000-\uf8ff]/.test(modelData.label)
@@ -294,8 +297,9 @@ Item {
           text: fragment.divider ? "" : root.displayLabel(fragment.modelData.label)
           textFormat: Text.PlainText
           color: root.color
+          opacity: fragment.holdTag ? 0.65 : 1.0
           font.family: root.fontFamily
-          font.pixelSize: fragment.grouping ? Math.max(root.fontSize, root.symbolSize, root.returnSize) + 4 : fragment.isReturn ? root.returnSize : fragment.symbol ? root.symbolSize : root.fontSize
+          font.pixelSize: fragment.holdTag ? Math.max(8, root.fontSize - 1) : fragment.grouping ? Math.max(root.fontSize, root.symbolSize, root.returnSize) + 4 : fragment.isReturn ? root.returnSize : fragment.symbol ? root.symbolSize : root.fontSize
           wrapMode: fragment.hasNerdIcon ? Text.NoWrap : Text.Wrap
         }
         Rectangle {

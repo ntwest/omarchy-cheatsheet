@@ -379,7 +379,10 @@ class CheckShortcutsTests(unittest.TestCase):
         self.assertTrue(check_shortcuts.check_key_notation("Ctrl+K"))
         self.assertTrue(check_shortcuts.check_key_notation("Alt + 1..9"))
         self.assertTrue(check_shortcuts.check_key_notation("Ctrl + 1-8"))
+        self.assertTrue(check_shortcuts.check_key_notation("Space (hold)"))
         # Canonical notation passes cleanly.
+        self.assertEqual(check_shortcuts.check_key_notation("Hold Space"), [])
+        self.assertEqual(check_shortcuts.check_key_notation("Hold ALT + Alt_R"), [])
         self.assertEqual(
             check_shortcuts.check_key_notation("Super + (Left/Right/Up/Down)"), []
         )
@@ -407,6 +410,14 @@ class CheckShortcutsTests(unittest.TestCase):
         self.assertEqual(
             agent_lookup.normalize_shortcut_keys("Alt + 1..9 / Ctrl + 1-8"),
             "Alt + 1\u20139 / Ctrl + 1\u20138",
+        )
+        self.assertEqual(
+            agent_lookup.normalize_shortcut_keys("Space (hold)"),
+            "Hold Space",
+        )
+        self.assertEqual(
+            agent_lookup.normalize_shortcut_keys("Hold + Alt_R"),
+            "Hold Alt_R",
         )
         cleaned = agent_lookup.sanitize_agent_sections(
             [
