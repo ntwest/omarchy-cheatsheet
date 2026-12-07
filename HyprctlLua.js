@@ -23,9 +23,9 @@ function pollExpression(sourcePath) {
 
 function layoutFamily(keymapName) {
   var name = String(keymapName || "").toLowerCase();
-  if (/\b(?:french|belgian|azerty)\b/.test(name) && !/\b(?:bepo|bépo|canadian|swiss|qwerty)\b/.test(name))
+  if (/\b(?:french|belgian|azerty)\b/.test(name) && !/\b(?:bepo|bépo|canada|canadian|swiss|switzerland|qwerty)\b/.test(name))
     return "azerty";
-  if (/\b(?:german|austrian|swiss|czech|slovak|hungarian|croatian|slovenian|serbian|bosnian|qwertz)\b/.test(name) && !/\bqwerty\b/.test(name))
+  if (/\b(?:german|austrian|swiss|switzerland|czech|slovak|hungarian|croatian|slovenian|serbian|bosnian|qwertz)\b/.test(name) && !/\bqwerty\b/.test(name))
     return "qwertz";
   return "qwerty";
 }
@@ -34,29 +34,33 @@ function isAltGrKeymap(keymapName) {
   var name = String(keymapName || "").toLowerCase();
   if (!name)
     return false;
-  if (/\baltgr\b/.test(name) || /\benglish\s*\(\s*uk\s*\)/.test(name))
+  if (/\b(?:altgr|intl|international)\b/.test(name) || /\benglish\s*\(\s*uk\b/.test(name))
     return true;
   if (/\benglish\s*\(\s*us\s*\)/.test(name))
     return false;
-  return /\b(?:german|austrian|swiss|french|belgian|swedish|norwegian|danish|finnish|spanish|italian|portuguese|czech|slovak|polish|hungarian|dutch|croatian|slovenian|serbian|bosnian|estonian|latvian|lithuanian|icelandic|irish)\b/.test(name);
+  return /\b(?:german|austrian|swiss|switzerland|french|belgian|swedish|norwegian|danish|finnish|spanish|italian|portuguese|czech|slovak|polish|hungarian|dutch|croatian|slovenian|serbian|bosnian|estonian|latvian|lithuanian|icelandic|irish)\b/.test(name);
 }
 
-function parseActiveKeymap(devicesJson) {
+function parseMainKeyboard(devicesJson) {
   try {
     var parsed = JSON.parse(String(devicesJson || ""));
     var boards = parsed && Array.isArray(parsed.keyboards) ? parsed.keyboards : [];
     for (var i = 0; i < boards.length; i++) {
       if (boards[i] && boards[i].main && boards[i].active_keymap)
-        return String(boards[i].active_keymap);
+        return { name: String(boards[i].name || ""), keymap: String(boards[i].active_keymap) };
     }
     for (var j = 0; j < boards.length; j++) {
       if (boards[j] && boards[j].active_keymap)
-        return String(boards[j].active_keymap);
+        return { name: String(boards[j].name || ""), keymap: String(boards[j].active_keymap) };
     }
   } catch (e) {
-    return "";
+    return { name: "", keymap: "" };
   }
-  return "";
+  return { name: "", keymap: "" };
+}
+
+function parseActiveKeymap(devicesJson) {
+  return parseMainKeyboard(devicesJson).keymap;
 }
 
 function labelsForCodes(codes, layout, isAltGr) {
@@ -128,4 +132,4 @@ function labelsForCodes(codes, layout, isAltGr) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = { luaString, pollExpression, layoutFamily, isAltGrKeymap, parseActiveKeymap, labelsForCodes };
+  module.exports = { luaString, pollExpression, layoutFamily, isAltGrKeymap, parseMainKeyboard, parseActiveKeymap, labelsForCodes };

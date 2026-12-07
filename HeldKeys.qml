@@ -10,9 +10,13 @@ Item {
   property var keys: ({})
   property string heldCodes: ""
   property string layoutFamily: "qwerty"
+  property string mainKeyboardName: ""
   property bool altGrLayout: false
+  property bool keymapLoaded: false
   property bool keymapHasAltGr: false
-  readonly property bool effectiveAltGr: altGrLayout || keymapHasAltGr
+  property int layoutEpoch: 0
+  property int layoutRequestEpoch: 0
+  readonly property bool effectiveAltGr: keymapLoaded ? keymapHasAltGr : altGrLayout
   property string sample: ""
   property bool pausedForLock: false
   property int epoch: 0
@@ -34,17 +38,21 @@ Item {
 
   onLayoutFamilyChanged: recomputeKeys()
   onEffectiveAltGrChanged: recomputeKeys()
+  onPausedForLockChanged: if (!pausedForLock && listening) refreshLayout()
 
   function applyKeymap(keymapName) {
     if (!keymapName)
       return;
+    root.keymapLoaded = true;
     root.layoutFamily = HyprctlLua.layoutFamily(keymapName);
     root.keymapHasAltGr = HyprctlLua.isAltGrKeymap(keymapName);
   }
 
   function refreshLayout() {
-    if (!layoutReader.running)
+    if (!layoutReader.running) {
+      layoutRequestEpoch = layoutEpoch;
       layoutReader.exec(["hyprctl", "devices", "-j"]);
+    }
   }
 
   function query() {
@@ -81,8 +89,13 @@ Item {
     function onRawEvent(event) {
       if (event.name === "activelayout") {
         var comma = event.data.indexOf(",");
-        if (comma >= 0)
-          root.applyKeymap(event.data.slice(comma + 1));
+        if (comma >= 0) {
+          var boardName = event.data.slice(0, comma);
+          if (root.mainKeyboardName === "" || boardName === root.mainKeyboardName) {
+            root.layoutEpoch++;
+            root.applyKeymap(event.data.slice(comma + 1));
+          }
+        }
         return;
       }
       if (event.name !== "custom")
@@ -99,10 +112,12 @@ Item {
     property string output: ""
     stdout: StdioCollector { onStreamFinished: layoutReader.output = text }
     onExited: function(exitCode) {
-      if (exitCode === 0) {
-        var keymap = HyprctlLua.parseActiveKeymap(layoutReader.output);
-        if (keymap !== "")
-          root.applyKeymap(keymap);
+      if (exitCode === 0 && root.layoutRequestEpoch === root.layoutEpoch) {
+        var info = HyprctlLua.parseMainKeyboard(layoutReader.output);
+        if (info.name !== "")
+          root.mainKeyboardName = info.name;
+        if (info.keymap !== "")
+          root.applyKeymap(info.keymap);
       }
     }
   }

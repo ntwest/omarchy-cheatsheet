@@ -90,6 +90,10 @@ test('ISO/Euro punctuation, keypad keys, and Omarchy code binds compact cleanly'
   assert.equal(compact('SUPER + CTRL + code:61'), '❖\u202f⌃\u202f/');
   assert.equal(compact('SUPER + CTRL + code:60'), '❖\u202f⌃\u202f.');
   assert.equal(compact('SUPER + code:34 / SUPER + code:35'), '❖\u202f[ / ❖\u202f]');
+  assert.equal(compact('SUPER + code:34 / SUPER + code:35', 'qwertz'), '❖\u202fÜ / ❖\u202f+');
+  assert.equal(compact('SUPER + CTRL + code:61', 'qwertz'), '❖\u202f⌃\u202f-');
+  assert.equal(compact('SUPER + code:34 / SUPER + code:35', 'azerty'), '❖\u202f^ / ❖\u202f$');
+  assert.equal(compact('SUPER + CTRL + code:60 / SUPER + CTRL + code:61', 'azerty'), '❖\u202f⌃\u202f: / ❖\u202f⌃\u202f!');
   assert.equal(compact('SUPER + NumberSign / SUPER + AsciiTilde'), '❖\u202f# / ❖\u202f~');
 });
 

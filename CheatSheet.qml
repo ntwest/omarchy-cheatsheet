@@ -1318,6 +1318,7 @@ Item {
           ShortcutRow {
             id: rowColumn
             pressedKeys: heldKeys.keys
+            layoutFamily: heldKeys.layoutFamily
             pressedColor: root.partialPressedColor
             chordPressedColor: root.chordAccent
             visible: !parent.modelData.header && parent.modelData.subheader !== true
@@ -1532,6 +1533,7 @@ Item {
                     ShortcutRow {
                       id: actionRow
                       pressedKeys: heldKeys.keys
+                      layoutFamily: heldKeys.layoutFamily
                       pressedColor: root.partialPressedColor
                       chordPressedColor: root.chordAccent
                       visible: !cell.modelData.header && cell.modelData.subheader !== true

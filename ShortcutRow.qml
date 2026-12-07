@@ -11,6 +11,7 @@ Item {
   property color pressedColor: root.foreground
   property color chordPressedColor: root.pressedColor
   property var pressedKeys: ({})
+  property string layoutFamily: "qwerty"
   property string fontFamily: "sans-serif"
   property string keyFontFamily: "monospace"
   property int fontSize: 12
@@ -74,7 +75,7 @@ Item {
       objectName: "keysLabel"
       anchors.centerIn: parent
       width: root.singleLine || root.sizeToText ? implicitWidth : Math.max(0, parent.width - root.keyHorizontalPadding)
-      text: Shortcuts.compactKeys(root.keys)
+      text: Shortcuts.compactKeys(root.keys, root.layoutFamily)
       color: root.foreground
       pressedColor: root.pressedColor
       chordPressedColor: root.chordPressedColor
@@ -128,7 +129,7 @@ Item {
             x: choice.inset + choice.padding
             y: root.chordPadding
             width: Math.max(0, parent.width - x - choice.padding)
-            text: Shortcuts.compactKeys(choice.modelData)
+            text: Shortcuts.compactKeys(choice.modelData, root.layoutFamily)
             color: root.foreground
             pressedColor: root.pressedColor
       chordPressedColor: root.chordPressedColor

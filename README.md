@@ -105,7 +105,6 @@ Optional `~/.config/hypr/bindings.lua` additions to toggle or move the Omarchy d
 ```lua
 o.bind("SUPER + CTRL + ALT + V", "Dock: toggle visibility", "bash -c 'case $(omarchy dock visibility) in hidden) omarchy dock visibility always ;; *) omarchy dock visibility hidden ;; esac'")
 o.bind("SUPER + CTRL + ALT + J", "Dock: cycle position", "bash -c 'case $(omarchy dock position) in bottom) omarchy dock position left ;; left) omarchy dock position top ;; top) omarchy dock position right ;; *) omarchy dock position bottom ;; esac'")
-o.bind("SUPER + CTRL + ALT + X", "Dock: toggle exclusive", "bash -c 'case $(omarchy dock exclusive) in on) omarchy dock exclusive off ;; *) omarchy dock exclusive on ;; esac'")
 ```
 
 ## Remove

@@ -115,7 +115,12 @@ var xf86Icons = {
   xf86paste: "\uf0ea"
 };
 
-function compactKeys(value) {
+function compactKeys(value, layoutFamily) {
+  var codeLabels = layoutFamily === "qwertz"
+    ? { "34": "Ü", "35": "+", "60": ".", "61": "-" }
+    : layoutFamily === "azerty"
+      ? { "34": "^", "35": "$", "60": ":", "61": "!" }
+      : { "34": "[", "35": "]", "60": ".", "61": "/" };
   var keys = String(value || "")
     .replace(/\bXF86([A-Za-z0-9_]+)\b/gi, function(match, rest) {
       var mapped = xf86Icons[match.toLowerCase()];
@@ -167,10 +172,9 @@ function compactKeys(value) {
     .replace(/\bKP_Add\b/gi, "Num+")
     .replace(/\bKP_Subtract\b/gi, "Num-")
     .replace(/\bKP_Enter\b/gi, "Num⏎")
-    .replace(/\bcode:61\b/gi, "/")
-    .replace(/\bcode:60\b/gi, ".")
-    .replace(/\bcode:34\b/gi, "[")
-    .replace(/\bcode:35\b/gi, "]")
+    .replace(/\bcode:(34|35|60|61)\b/gi, function(_, code) {
+      return codeLabels[code];
+    })
     .replace(/\bTab\b/gi, "⇥")
     .replace(/\b(?:Enter|Return)\b/gi, "⏎")
     .replace(/\bBackspace\b/gi, "⌫")

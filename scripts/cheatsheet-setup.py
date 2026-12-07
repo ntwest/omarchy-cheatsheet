@@ -181,6 +181,7 @@ ISO_KEY_OVERRIDES: dict[str, str] = {
     "SLASH": "S",
     "equal": "RIGHT",
     "minus": "LEFT",
+    "0": "HOME",
 }
 
 ANSI_LAYOUTS: frozenset[str] = frozenset({"us", "gb", "uk", "ie"})
@@ -195,11 +196,6 @@ DOCK_BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
         "J",
         "Dock: cycle position",
         "bash -c 'case $(omarchy dock position) in bottom) omarchy dock position left ;; left) omarchy dock position top ;; top) omarchy dock position right ;; *) omarchy dock position bottom ;; esac'",
-    ),
-    (
-        "X",
-        "Dock: toggle exclusive",
-        "bash -c 'case $(omarchy dock exclusive) in on) omarchy dock exclusive off ;; *) omarchy dock exclusive on ;; esac'",
     ),
 )
 
@@ -809,7 +805,9 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
     paths = default_paths()
     layout = resolve_layout_choice(args.layout, paths.config_home)
     bindings_file = (
-        Path(args.bindings_file) if args.bindings_file else paths.bindings_file
+        (Path(args.bindings_file) if args.bindings_file else paths.bindings_file)
+        .expanduser()
+        .resolve()
     )
     overlay_file = (
         (
@@ -820,13 +818,19 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         .expanduser()
         .resolve()
     )
+    if overlay_file == bindings_file:
+        print(
+            f"Refusing to use the same path for overlay and bindings file: {overlay_file}",
+            file=sys.stderr,
+        )
+        return 2
     hook = render_rebinds_hook(overlay_file)
     overlay_text = render_recommended_rebinds(layout)
 
     if args.remove:
         changed = False
         if bindings_file.is_file():
-            current = bindings_file.read_text(encoding="utf-8")
+            current = bindings_file.read_text(encoding="utf-8", errors="ignore")
             updated, removed = remove_block(
                 current, REBINDS_BLOCK_START, REBINDS_BLOCK_END
             )
@@ -850,15 +854,19 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
 
     if args.check:
         has_overlay = overlay_file.is_file()
-        has_hook = (
-            bindings_file.is_file()
-            and find_block_span(
-                bindings_file.read_text(encoding="utf-8").splitlines(),
-                REBINDS_BLOCK_START,
-                REBINDS_BLOCK_END,
-            )
-            is not None
-        )
+        has_hook = False
+        if bindings_file.is_file():
+            lines = bindings_file.read_text(
+                encoding="utf-8", errors="ignore"
+            ).splitlines()
+            span = find_block_span(lines, REBINDS_BLOCK_START, REBINDS_BLOCK_END)
+            if span is not None:
+                expected_lines = [
+                    line for line in hook.splitlines() if line.startswith("dofile(")
+                ]
+                has_hook = bool(expected_lines) and (
+                    expected_lines[0] in lines[span[0] : span[1] + 1]
+                )
         if has_overlay and has_hook:
             print(f"Recommended rebinds active ({overlay_file}).")
             return 0
@@ -868,9 +876,21 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         return 1
 
     if args.apply:
+        if (
+            overlay_file.is_file()
+            and not _is_managed_rebinds_overlay(overlay_file)
+            and not args.force
+        ):
+            print(
+                f"Refusing to overwrite unmanaged overlay file: {overlay_file} (pass --force to overwrite).",
+                file=sys.stderr,
+            )
+            return 1
         atomic_write_text(overlay_file, overlay_text)
         current = (
-            bindings_file.read_text(encoding="utf-8") if bindings_file.is_file() else ""
+            bindings_file.read_text(encoding="utf-8", errors="ignore")
+            if bindings_file.is_file()
+            else ""
         )
         atomic_write_text(
             bindings_file,
@@ -1472,7 +1492,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bind.add_argument(
         "--include-dock",
         action="store_true",
-        help="Also include optional Omarchy dock visibility, position, and exclusive hotkeys",
+        help="Also include optional Omarchy dock visibility and position hotkeys",
     )
     p_bind.add_argument(
         "--layout",
@@ -1504,6 +1524,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("us", "iso", "auto"),
         default="us",
         help="Key layout profile: us (default), iso (uses physical code:34/35 for group reorder), or auto",
+    )
+    p_reb.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite an existing unmanaged overlay file on --apply",
     )
     reb_mode = p_reb.add_mutually_exclusive_group()
     reb_mode.add_argument(

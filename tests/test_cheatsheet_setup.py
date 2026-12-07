@@ -272,7 +272,7 @@ class CheatsheetSetupTests(unittest.TestCase):
             'o.bind("SUPER + ALT + V", "Dock: toggle visibility"', proc.stdout
         )
         self.assertIn('o.bind("SUPER + ALT + J", "Dock: cycle position"', proc.stdout)
-        self.assertIn('o.bind("SUPER + ALT + X", "Dock: toggle exclusive"', proc.stdout)
+        self.assertNotIn("Dock: toggle exclusive", proc.stdout)
 
         without_dock = self.run_cli(
             "bindings",
@@ -371,6 +371,9 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertIn(
             'o.bind("SUPER + CTRL + ALT + LEFT", "Cheat sheet: narrow"', proc.stdout
         )
+        self.assertIn(
+            'o.bind("SUPER + CTRL + ALT + HOME", "Cheat sheet: reset size"', proc.stdout
+        )
 
         reb = self.run_cli(
             "rebinds",
@@ -384,10 +387,55 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertIn('"SUPER + code:34"', reb.stdout)
         self.assertIn('"SUPER + code:35"', reb.stdout)
 
-        # Unmanaged hand-written overlay is preserved on --remove.
+        # Unmanaged hand-written overlay is preserved on --remove and refused on --apply without --force.
         manual_overlay = self.bindings_file.parent / "manual-keyboard.lua"
         manual_overlay.parent.mkdir(parents=True, exist_ok=True)
         manual_overlay.write_text("-- hand-written overlay\n", encoding="utf-8")
+        refuse = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(manual_overlay),
+        )
+        self.assertEqual(refuse.returncode, 1)
+        self.assertIn("unmanaged overlay", refuse.stderr)
+        self.assertEqual(
+            manual_overlay.read_text(encoding="utf-8"), "-- hand-written overlay\n"
+        )
+
+        # --overlay-file pointing to --bindings-file is rejected with exit 2.
+        same_path = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(same_path.returncode, 2)
+
+        # --check rejects when the loader block points at a different overlay path.
+        other_overlay = self.bindings_file.parent / "other-keyboard.lua"
+        other_overlay.write_text("-- managed elsewhere\n", encoding="utf-8")
+        applied_default = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(applied_default.returncode, 0, applied_default.stderr)
+        mismatch = self.run_cli(
+            "rebinds",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(other_overlay),
+        )
+        self.assertEqual(mismatch.returncode, 1)
+
         rem = self.run_cli(
             "rebinds",
             "--remove",

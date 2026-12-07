@@ -34,6 +34,8 @@ test('layoutFamily classifies QWERTY, QWERTZ, and AZERTY keymaps', () => {
   assert.equal(HyprctlLua.layoutFamily('French'), 'azerty');
   assert.equal(HyprctlLua.layoutFamily('Belgian'), 'azerty');
   assert.equal(HyprctlLua.layoutFamily('French (BÉPO)'), 'qwerty');
+  assert.equal(HyprctlLua.layoutFamily('French (Canada)'), 'qwerty');
+  assert.equal(HyprctlLua.layoutFamily('French (Switzerland)'), 'qwertz');
 });
 
 test('labelsForCodes handles QWERTZ, AZERTY, ISO < key, and Right Alt / AltGr', () => {
@@ -57,8 +59,25 @@ test('labelsForCodes handles QWERTZ, AZERTY, ISO < key, and Right Alt / AltGr', 
 test('isAltGrKeymap distinguishes English (US) from UK and European AltGr layouts', () => {
   assert.equal(HyprctlLua.isAltGrKeymap('English (US)'), false);
   assert.equal(HyprctlLua.isAltGrKeymap('English (US, altgr-intl)'), true);
+  assert.equal(HyprctlLua.isAltGrKeymap('English (US, intl., with dead keys)'), true);
   assert.equal(HyprctlLua.isAltGrKeymap('English (UK)'), true);
+  assert.equal(HyprctlLua.isAltGrKeymap('English (UK, extended, Windows)'), true);
   assert.equal(HyprctlLua.isAltGrKeymap('German'), true);
   assert.equal(HyprctlLua.isAltGrKeymap('French'), true);
   assert.equal(HyprctlLua.isAltGrKeymap(''), false);
+});
+
+test('parseMainKeyboard extracts main keyboard name and active keymap', () => {
+  const devices = JSON.stringify({
+    keyboards: [
+      { name: 'consumer-control', main: false, active_keymap: 'English (US)' },
+      { name: 'at-translated-set-2-keyboard', main: true, active_keymap: 'German' },
+    ],
+  });
+  assert.deepEqual(HyprctlLua.parseMainKeyboard(devices), {
+    name: 'at-translated-set-2-keyboard',
+    keymap: 'German',
+  });
+  assert.equal(HyprctlLua.parseActiveKeymap(devices), 'German');
+  assert.deepEqual(HyprctlLua.parseMainKeyboard('not json'), { name: '', keymap: '' });
 });
