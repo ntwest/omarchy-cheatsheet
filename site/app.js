@@ -550,7 +550,7 @@
       return;
     }
 
-    if (ev.key === "?" && !inInput && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    if ((ev.key === "?" || (ev.shiftKey && ev.code === "Slash")) && !inInput && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
       ev.preventDefault();
       if (kbdModal.classList.contains("open")) {
         closeKbdModal();
