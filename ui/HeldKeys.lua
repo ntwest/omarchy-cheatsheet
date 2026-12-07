@@ -49,6 +49,7 @@ hl.on("input.keyboard.key", function(code, _, state)
   if os.time() >= deadline then
     if deadline ~= 0 then source.stop() end
   elseif state == 1 then
+    if held[code] then return end
     local press = {}
     pending[code] = press
     hl.timer(function()

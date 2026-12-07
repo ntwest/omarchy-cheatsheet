@@ -110,15 +110,37 @@ Item {
   Process {
     id: layoutReader
     property string output: ""
-    stdout: StdioCollector { onStreamFinished: layoutReader.output = text }
-    onExited: function(exitCode) {
-      if (exitCode === 0) {
-        var info = HyprctlLua.parseMainKeyboard(layoutReader.output);
+    property bool exited: false
+    property bool streamDone: false
+    property int lastExitCode: -1
+    function finish() {
+      if (!exited || !streamDone)
+        return;
+      if (lastExitCode === 0) {
+        var info = HyprctlLua.parseMainKeyboard(output);
         if (info.name !== "")
           root.mainKeyboardName = info.name;
         if (root.layoutRequestEpoch === root.layoutEpoch && info.keymap !== "")
           root.applyKeymap(info.keymap);
       }
+    }
+    onStarted: {
+      output = "";
+      exited = false;
+      streamDone = false;
+      lastExitCode = -1;
+    }
+    stdout: StdioCollector {
+      onStreamFinished: {
+        layoutReader.output = text;
+        layoutReader.streamDone = true;
+        layoutReader.finish();
+      }
+    }
+    onExited: function(exitCode) {
+      lastExitCode = exitCode;
+      exited = true;
+      finish();
     }
   }
 
@@ -132,19 +154,27 @@ Item {
 
   Process {
     id: reader
-    stdout: StdioCollector { onStreamFinished: root.sample = text.trim() }
-    onExited: function(exitCode) {
+    property bool exited: false
+    property bool streamDone: false
+    property int lastExitCode: -1
+    function finish() {
+      if (!exited || !streamDone)
+        return;
       if (root.requestEpoch !== root.epoch) {
         Qt.callLater(root.query);
         return;
       }
       if (!root.listening)
         return;
-      if (exitCode === 0) {
+      if (lastExitCode === 0) {
         root.consecutiveFailures = 0;
         var result = root.sample.match(/^false\s+held:([\d,]*)$/);
-        root.showCodes(result ? result[1] : "");
-        root.pausedForLock = root.sample === "true" || /^true\s/.test(root.sample);
+        var locked = root.sample === "true" || /^true\s/.test(root.sample);
+        if (result)
+          root.showCodes(result[1]);
+        else if (locked)
+          root.showCodes("");
+        root.pausedForLock = locked;
       } else {
         root.showCodes("");
         root.pausedForLock = false;
@@ -152,6 +182,24 @@ Item {
         if (root.consecutiveFailures >= root.maxConsecutiveFailures)
           root.backedOff = true;
       }
+    }
+    onStarted: {
+      root.sample = "";
+      exited = false;
+      streamDone = false;
+      lastExitCode = -1;
+    }
+    stdout: StdioCollector {
+      onStreamFinished: {
+        root.sample = text.trim();
+        reader.streamDone = true;
+        reader.finish();
+      }
+    }
+    onExited: function(exitCode) {
+      lastExitCode = exitCode;
+      exited = true;
+      finish();
     }
   }
 }
