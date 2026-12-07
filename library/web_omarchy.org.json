@@ -1,0 +1,19 @@
+{
+  "key": "web:omarchy.org",
+  "name": "Omarchy Manual",
+  "docsUrl": "https://omarchy.org/manual/",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Search Palette",
+      "shortcuts": [
+        { "keys": "Ctrl + K", "action": "Open search palette" },
+        { "keys": "/", "action": "Open search palette" },
+        { "keys": "Up / Down", "action": "Move through search results" },
+        { "keys": "Enter / Right", "action": "Open selected result or submenu" },
+        { "keys": "Backspace / Left", "action": "Return to previous search menu" },
+        { "keys": "Esc", "action": "Clear query or close search palette" }
+      ]
+    }
+  ]
+}

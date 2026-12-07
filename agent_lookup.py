@@ -493,8 +493,10 @@ def build_agent_command(
         return cmd
 
     if agent == "codex":
-        cmd = [
-            binary,
+        cmd = [binary, "-a", "never"]
+        if allow_web:
+            cmd.append("--search")
+        cmd += [
             "exec",
             "--skip-git-repo-check",
             "--ephemeral",
@@ -911,8 +913,13 @@ def run_agent(
     try:
         data = extract_json_payload(proc.stdout)
     except ValueError as err:
+        raw_err = re.sub(
+            r"^Reading additional input from stdin\.\.\.\s*",
+            "",
+            (proc.stderr or "").strip(),
+        )
         raise RuntimeError(
-            (proc.stderr or proc.stdout or f"{agent} exited {proc.returncode}").strip()[
+            (raw_err or proc.stdout or f"{agent} exited {proc.returncode}").strip()[
                 :300
             ]
         ) from err
