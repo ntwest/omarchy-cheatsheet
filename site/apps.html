@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App Shortcuts &amp; Updates — Omarchy Cheatsheet Manual</title>
+  <meta name="description" content="How Omarchy Cheatsheet detects nested apps, reads bundled shortcuts, keeps personal overrides safe, and updates app keys interactively.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn icon-btn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges"><g fill="var(--border-strong)"><rect x="3" y="3" width="2" height="8"/><rect x="8" y="3" width="2" height="2"/><rect x="7" y="4" width="2" height="2"/><rect x="6" y="5" width="2" height="2"/><rect x="5" y="6" width="2" height="2"/><rect x="6" y="7" width="2" height="2"/><rect x="7" y="8" width="2" height="2"/><rect x="8" y="9" width="2" height="2"/></g><g fill="var(--fg-strong)"><rect x="2" y="2" width="2" height="8"/><rect x="7" y="2" width="2" height="2"/><rect x="6" y="3" width="2" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="5" y="6" width="2" height="2"/><rect x="6" y="7" width="2" height="2"/><rect x="7" y="8" width="2" height="2"/></g></svg></span>
+          <span class="brand-name">Omarchy Cheatsheet</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-tag">Apps</span>
+        </a>
+      </div>
+      <div class="topbar-right">
+        <button id="search-trigger" class="search-trigger" type="button" aria-label="Search page" aria-keyshortcuts="Control+K">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8"/><path d="M10.5 10.5L14 14"/></svg>
+          <span class="search-label">Search page</span>
+          <span class="chord" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+        <button class="kbd-trigger" type="button" data-open-kbd-modal aria-label="Navigate with keyboard" aria-keyshortcuts="Shift+/" title="Navigate with keyboard (Shift+/)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5"/><path d="M4 7h1.5M7.25 7h1.5M10.5 7h1.5M5 9.75h6"/></svg>
+          <span class="kbd-trigger-label">Navigate with keyboard</span>
+          <span class="chord" aria-hidden="true"><kbd>Shift</kbd><kbd>/</kbd></span>
+        </button>
+        <button id="theme-trigger" class="icon-btn" type="button" aria-label="Choose theme" aria-keyshortcuts="Alt+T" title="Theme (Alt+T)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2" y="2" width="12" height="12"/><path d="M8 2h6v12H8z" fill="currentColor"/></svg></button>
+        <a class="icon-btn" href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener" aria-label="omarchy-cheatsheet on GitHub" title="omarchy-cheatsheet on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav id="sidebar" class="sidebar" aria-label="Manual navigation">
+      <ul class="nav-list">
+        <li><a href="index.html">Getting Started</a></li>
+        <li><a href="install.html">Install</a></li>
+        <li><a href="configure.html">Configure</a></li>
+        <li><a href="use.html">Using the Panel</a></li>
+        <li><a href="apps.html" class="active">App Shortcuts &amp; Updates</a></li>
+        <li><a href="chords.html">What's a "Chord"?</a></li>
+        <li><a href="advanced.html">Advanced</a></li>
+        <li><a href="keyboard.html">Even Better Omarchy Keyboard</a></li>
+        <li><a href="herdr.html">Custom Herdr &amp; Patches</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <section class="hero">
+        <span class="hero-eyebrow">Apps &amp; Maintenance</span>
+        <h1>App Shortcuts &amp; Updates</h1>
+        <p class="hero-lead">
+          How the panel identifies nested apps and web apps, keeps your personal overrides safe across updates, and lets you refresh shortcuts on demand.
+        </p>
+      </section>
+
+      <section id="layer-detection" class="manual-section">
+        <h2>Nested Layer Detection</h2>
+        <p>
+          While the panel is open, its bundled helper inspects the focused Wayland window and builds an ordered list of tabs—innermost program first, followed by any multiplexer or terminal host, and then the global <strong>Desktop</strong>, <strong>Window</strong>, <strong>Apps</strong>, and <strong>System</strong> tabs:
+        </p>
+        <ul>
+          <li><strong>Desktop apps:</strong> Matched by window class against 85 bundled shortcut files in <code>library/</code>.</li>
+          <li><strong>Web apps:</strong> Omarchy web apps (such as <code>omarchy.org</code>, GitHub, Gmail, or YouTube) are detected by hostname and get their own site-specific shortcuts.</li>
+          <li><strong>Terminals &amp; multiplexers:</strong> Walks into Foot, Ghostty, Alacritty, Kitty, Herdr, and tmux so you see tabs for both the foreground TUI (like Neovim, Lazygit, Yazi, or a coding agent) and the multiplexer around it.</li>
+        </ul>
+      </section>
+
+      <section id="update-app-keys" class="manual-section">
+        <h2>Updating App Keys</h2>
+        <p>
+          Press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>U</kbd></span> (or click <strong>Update App Keys</strong> in Cheatsheet commands) while any app tab is active.
+        </p>
+        <p>
+          The panel launches <code>omarchy-agent-prompt</code> with your configured Omarchy default agent, pre-loaded with deterministic local evidence extracted from the installed app (Qt/QML, GTK <code>.ui</code>, config files, man pages, <code>--help</code>) and the target JSON path so you can review and save grounded shortcuts interactively.
+        </p>
+        <p>
+          The panel never spawns background agent lookups when you switch windows—every update happens only when you ask for it.
+        </p>
+      </section>
+
+      <section id="personal-overrides" class="manual-section">
+        <h2>Personal Overrides</h2>
+        <p>
+          Your customized shortcut files live in <code>~/.local/share/omarchy-cheatsheet/shortcuts/&lt;key&gt;.json</code> with <code>"source": "user"</code>. Because they sit outside the plugin's bundled <code>library/</code> directory, plugin updates never overwrite your personal bindings.
+        </p>
+        <p>
+          Run <strong>Check Bindings &amp; Run Doctor</strong> in <a href="configure.html#doctor">Cheatsheet Configuration</a> anytime to validate all of your personal override files against the shortcut schema.
+        </p>
+      </section>
+
+      <footer class="manual-footer">
+        <span>ntw.cheatsheet · App Shortcuts &amp; Updates</span>
+        <span>
+          <a href="use.html">← Using the Panel</a> ·
+          <a href="chords.html">What's a "Chord"? →</a>
+        </span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search page">
+    <div class="modal">
+      <div class="modal-head">
+        <input id="search-input" class="search-input" type="search" placeholder="Search this page…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="search-results" class="search-results"></div>
+      <div class="modal-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> jump</span>
+        <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Picker Modal -->
+  <div id="theme-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Choose theme">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Choose Manual Theme</strong>
+        <kbd>Esc</kbd>
+      </div>
+      <div id="theme-grid" class="theme-grid"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

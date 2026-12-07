@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Making the Keyboard on Omarchy Even Better — Omarchy Cheatsheet Manual</title>
+  <title>Even Better Omarchy Keyboard — Omarchy Cheatsheet Manual</title>
   <meta name="description" content="Advanced guide to eliminating Hyprland, Herdr, editor, and coding-agent hotkey collisions on Omarchy using layered modifier namespaces.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
@@ -38,38 +38,26 @@
   </header>
 
   <div class="shell">
-    <nav id="sidebar" class="sidebar" aria-label="Advanced keyboard sections">
-      <div class="nav-group">
-        <p class="nav-group-title">Manual</p>
-        <ul class="nav-list">
-          <li><a href="index.html">← Back to Main Manual</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <p class="nav-group-title">Advanced Keyboard</p>
-        <ul class="nav-list">
-          <li><a href="#rebinding-chords">Rebinding Chords</a></li>
-          <li><a href="#modifier-namespaces">Layered Modifier Namespaces</a></li>
-          <li><a href="#shared-keyboard-lua">shared-keyboard.lua Overlay</a></li>
-          <li><a href="#verify-no-conflicts">Verifying No Conflicts</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <p class="nav-group-title">Next Step</p>
-        <ul class="nav-list">
-          <li><a href="herdr.html">Custom Herdr &amp; Patches →</a></li>
-        </ul>
-      </div>
+    <nav id="sidebar" class="sidebar" aria-label="Manual navigation">
+      <ul class="nav-list">
+        <li><a href="index.html">Getting Started</a></li>
+        <li><a href="install.html">Install</a></li>
+        <li><a href="configure.html">Configure</a></li>
+        <li><a href="use.html">Using the Panel</a></li>
+        <li><a href="apps.html">App Shortcuts &amp; Updates</a></li>
+        <li><a href="chords.html">What's a "Chord"?</a></li>
+        <li><a href="advanced.html">Advanced</a></li>
+        <li><a href="keyboard.html" class="active">Even Better Omarchy Keyboard</a></li>
+        <li><a href="herdr.html">Custom Herdr &amp; Patches</a></li>
+      </ul>
     </nav>
 
     <main class="content">
       <section class="hero">
         <span class="hero-eyebrow">Advanced Guide · Layered Modifier Architecture</span>
-        <h1>Making the Keyboard on Omarchy Even Better</h1>
+        <h1>Even Better Omarchy Keyboard</h1>
         <p class="hero-lead">
-          Eliminate shortcut collisions across Hyprland, Herdr, Neovim, and terminal coding agents by giving each layer of your desktop its own dedicated modifier namespace.
+          The keyboard setup of Omarchy is already great. But I think it can be even better.
         </p>
       </section>
 
@@ -120,36 +108,12 @@
 
         <h3 id="shared-keyboard-lua">shared-keyboard.lua Overlay</h3>
         <p>
-          Preview or apply the Hyprland rebind overlay with <code>cheatsheet-setup.py</code>:
+          Open <a href="configure.html#layered-rebinds">Cheatsheet Configuration</a> (<span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> → <strong>Cheatsheet Configuration</strong>, or <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>K</kbd></span>) and run <strong>Apply Layered Chord Rebinds</strong>.
         </p>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — preview Hyprland chord rebinds</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --dry-run</code></pre>
-        </div>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — apply Hyprland chord rebinds and reload</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --apply &amp;&amp; hyprctl reload</code></pre>
-        </div>
 
         <p>
-          This creates the overlay file below and loads it at the end of <code>~/.config/hypr/bindings.lua</code>—releasing <span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Del</kbd></span> for apps and Herdr, and moving window cycling, workspace/monitor <kbd>PgUp</kbd>/<kbd>PgDn</kbd>, group reorder, and 20&nbsp;px repeating resize onto <kbd>SUPER</kbd>. Open it directly to customize any chord:
+          This creates (or safely merges missing chords into) <code>~/.config/hypr/shared-keyboard.lua</code> and loads it at the end of <code>~/.config/hypr/bindings.lua</code>—releasing <span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Del</kbd></span> for apps and Herdr, and moving window cycling, workspace/monitor <kbd>PgUp</kbd>/<kbd>PgDn</kbd>, group reorder, and 20&nbsp;px repeating resize onto <kbd>SUPER</kbd>.
         </p>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>Overlay file path</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>~/.config/hypr/shared-keyboard.lua</code></pre>
-        </div>
 
         <div class="callout tip">
           <span class="callout-title">Automatic Cheat Sheet Sync</span>
@@ -157,13 +121,9 @@
         </div>
 
         <h3 id="verify-no-conflicts">Verifying No Conflicts</h3>
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — check bindings and health</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --check &amp;&amp; python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py doctor</code></pre>
-        </div>
+        <p>
+          Run <strong>Check Bindings &amp; Run Doctor</strong> inside <a href="configure.html#doctor">Cheatsheet Configuration</a> to confirm zero hotkey conflicts and a clean 10-point health check.
+        </p>
 
         <div class="callout">
           <span class="callout-title">Continue to Custom Herdr</span>

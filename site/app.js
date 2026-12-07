@@ -463,8 +463,14 @@
 
   // Keyboard navigation modal ("Navigate this manual with the keyboard!") + sidebar trigger
   const PAGE_ORDER = [
-    { file: "index.html", title: "Main Manual" },
-    { file: "keyboard.html", title: "Better Omarchy Keyboard" },
+    { file: "index.html", title: "Getting Started" },
+    { file: "install.html", title: "Install" },
+    { file: "configure.html", title: "Configure" },
+    { file: "use.html", title: "Using the Panel" },
+    { file: "apps.html", title: "App Shortcuts & Updates" },
+    { file: "chords.html", title: "What's a Chord?" },
+    { file: "advanced.html", title: "Advanced" },
+    { file: "keyboard.html", title: "Even Better Omarchy Keyboard" },
     { file: "herdr.html", title: "Custom Herdr & Patches" },
   ];
 

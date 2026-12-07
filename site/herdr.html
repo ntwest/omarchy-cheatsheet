@@ -38,26 +38,18 @@
   </header>
 
   <div class="shell">
-    <nav id="sidebar" class="sidebar" aria-label="Custom Herdr sections">
-      <div class="nav-group">
-        <p class="nav-group-title">Manual</p>
-        <ul class="nav-list">
-          <li><a href="index.html">← Back to Main Manual</a></li>
-          <li><a href="keyboard.html">Better Omarchy Keyboard</a></li>
-          <li><a href="index.html#herdr-multi-window">Multi-Window Tracking</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <p class="nav-group-title">Custom Herdr</p>
-        <ul class="nav-list">
-          <li><a href="#herdr-patches">Patches Included</a></li>
-          <li><a href="#install-patches">Install the Patches</a></li>
-          <li><a href="#herdr-config">Keyboard-First config.toml</a></li>
-          <li><a href="#herdr-shell-helpers">Shell Command Helpers</a></li>
-          <li><a href="#herdr-cheatsheet-sync">Mirroring in Cheat Sheet</a></li>
-        </ul>
-      </div>
+    <nav id="sidebar" class="sidebar" aria-label="Manual navigation">
+      <ul class="nav-list">
+        <li><a href="index.html">Getting Started</a></li>
+        <li><a href="install.html">Install</a></li>
+        <li><a href="configure.html">Configure</a></li>
+        <li><a href="use.html">Using the Panel</a></li>
+        <li><a href="apps.html">App Shortcuts &amp; Updates</a></li>
+        <li><a href="chords.html">What's a "Chord"?</a></li>
+        <li><a href="advanced.html">Advanced</a></li>
+        <li><a href="keyboard.html">Even Better Omarchy Keyboard</a></li>
+        <li><a href="herdr.html" class="active">Custom Herdr &amp; Patches</a></li>
+      </ul>
     </nav>
 
     <main class="content">
@@ -149,7 +141,7 @@
 
         <div class="callout">
           <span class="callout-title">Point cheatsheet-herdr at your patched build</span>
-          Set <code>CHEATSHEET_HERDR_BIN=/usr/local/bin/herdr</code> so <a href="index.html#herdr-multi-window">multi-window tracking</a> always wraps your patched binary.
+          Set <code>CHEATSHEET_HERDR_BIN=/usr/local/bin/herdr</code> if you also enable <a href="configure.html#herdr-tracking">multi-window tracking</a> alongside your patched binary.
         </div>
       </section>
 
