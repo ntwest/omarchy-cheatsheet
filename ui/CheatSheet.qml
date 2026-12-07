@@ -1155,11 +1155,11 @@ Item {
               textFormat: Text.PlainText
               text: parent.pagingHints ? (root.pagingHintsVisible ? "Hide Paging Hints" : "Show Paging Hints")
                 : String(parent.modelData.label)
-              color: parent.manualLinkEntry && hintMouse.containsMouse ? root.accent : root.foreground
-              opacity: parent.manualLinkEntry ? (hintMouse.containsMouse ? 1.0 : 0.78) : 0.65
+              color: (parent.manualLinkEntry || parent.configureEntry) && hintMouse.containsMouse ? root.accent : root.foreground
+              opacity: (parent.manualLinkEntry || parent.configureEntry) && hintMouse.containsMouse ? 1.0 : 0.65
               font.family: root.fontFamily
               font.pixelSize: Commons.Style.font.caption
-              font.underline: parent.manualLinkEntry
+              font.underline: (parent.manualLinkEntry || parent.configureEntry) && hintMouse.containsMouse
               horizontalAlignment: root.horizontal ? Text.AlignLeft : Text.AlignRight
               wrapMode: root.horizontal ? Text.NoWrap : Text.WordWrap
               maximumLineCount: wrapMode === Text.WordWrap ? 2 : 1
@@ -1172,7 +1172,7 @@ Item {
               anchors.fill: parent
               readonly property string hintAction: String(parent.modelData.action || "")
               enabled: hintAction !== ""
-              hoverEnabled: parent.manualLinkEntry
+              hoverEnabled: parent.manualLinkEntry || parent.configureEntry
               cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
               onClicked: root.runSheetHintAction(hintAction)
             }
@@ -1263,7 +1263,7 @@ Item {
           opacity: manualClosedMouse.containsMouse ? 1.0 : 0.6
           font.family: root.fontFamily
           font.pixelSize: Commons.Style.font.caption
-          font.underline: true
+          font.underline: manualClosedMouse.containsMouse
 
           MouseArea {
             id: manualClosedMouse
