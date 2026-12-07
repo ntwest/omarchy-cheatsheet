@@ -285,6 +285,71 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertEqual(without_dock.returncode, 0, without_dock.stderr)
         self.assertNotIn("Dock: toggle visibility", without_dock.stdout)
 
+    def test_rebinds_apply_check_and_remove(self):
+        original = '-- user header\no.bind("SUPER + SHIFT + R", "Custom", "echo hi")\n'
+        self.bindings_file.parent.mkdir(parents=True, exist_ok=True)
+        self.bindings_file.write_text(original, encoding="utf-8")
+        overlay = self.bindings_file.parent / "shared-keyboard.lua"
+
+        dry = self.run_cli(
+            "rebinds",
+            "--dry-run",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(overlay),
+        )
+        self.assertEqual(dry.returncode, 0, dry.stderr)
+        self.assertIn("SUPER + Page_Up", dry.stdout)
+        self.assertFalse(overlay.exists())
+
+        pre_check = self.run_cli(
+            "rebinds",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(overlay),
+        )
+        self.assertEqual(pre_check.returncode, 1)
+
+        applied = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(overlay),
+        )
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertTrue(overlay.is_file())
+        self.assertIn(
+            "-- >>> ntw.cheatsheet.rebinds",
+            self.bindings_file.read_text(encoding="utf-8"),
+        )
+
+        ok_check = self.run_cli(
+            "rebinds",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(overlay),
+        )
+        self.assertEqual(ok_check.returncode, 0, ok_check.stdout)
+
+        removed = self.run_cli(
+            "rebinds",
+            "--remove",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(overlay),
+        )
+        self.assertEqual(removed.returncode, 0, removed.stderr)
+        self.assertFalse(overlay.exists())
+        self.assertEqual(self.bindings_file.read_text(encoding="utf-8"), original)
+
     # ---- override tests -----------------------------------------------------
 
     def test_override_copies_library_and_marks_checked(self):

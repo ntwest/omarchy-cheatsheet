@@ -48,7 +48,14 @@ When running terminal coding agents inside a multiplexer (such as Herdr or tmux)
 
 ### Step 1: Move conflicting desktop chords onto `SUPER`
 
-Create an overlay file such as `~/.config/hypr/shared-keyboard.lua` and load it at the end of `~/.config/hypr/bindings.lua` with `dofile(os.getenv("HOME") .. "/.config/hypr/shared-keyboard.lua")`:
+You can apply the recommended overlay automatically with `scripts/cheatsheet-setup.py`:
+
+```bash
+python3 scripts/cheatsheet-setup.py rebinds --dry-run
+python3 scripts/cheatsheet-setup.py rebinds --apply
+```
+
+Or create `~/.config/hypr/shared-keyboard.lua` manually and load it at the end of `~/.config/hypr/bindings.lua` with `dofile(os.getenv("HOME") .. "/.config/hypr/shared-keyboard.lua")`:
 
 ```lua
 local function bind(keys, description, action, options)

@@ -13,6 +13,12 @@
     "claude",
     "llm"
   ],
+  "Agents": [
+    "ai",
+    "assistant",
+    "coding agent",
+    "llm"
+  ],
   "Apps": [
     "launcher",
     "app launcher",
@@ -535,6 +541,12 @@
     "record screen",
     "video capture",
     "screencast"
+  ],
+  "Screenrecording with no audio": [
+    "record screen",
+    "silent recording",
+    "mute screencast",
+    "video capture"
   ],
   "Screenshot": [
     "screen capture",

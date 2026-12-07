@@ -30,6 +30,56 @@ DEFAULT_OMARCHY_BINDINGS_DIR = Path("/usr/share/omarchy/default/hypr/bindings")
 DEFAULT_PREFIX = "SUPER + CTRL + ALT"
 BLOCK_START = "-- >>> ntw.cheatsheet"
 BLOCK_END = "-- <<< ntw.cheatsheet"
+REBINDS_BLOCK_START = "-- >>> ntw.cheatsheet.rebinds"
+REBINDS_BLOCK_END = "-- <<< ntw.cheatsheet.rebinds"
+
+RECOMMENDED_REBINDS_LUA = """-- Managed by scripts/cheatsheet-setup.py rebinds
+-- Layered modifier pattern: move conflicting Alt / Ctrl+Alt desktop chords onto SUPER
+-- so terminal multiplexers (Herdr/tmux) and coding agents keep clean Ctrl/Alt namespaces.
+local function bind(keys, description, action, options)
+  hl.unbind(keys)
+  o.bind(keys, description, action, options)
+end
+
+-- Release chords owned by apps and multiplexers.
+for _, keys in ipairs({
+  "ALT + TAB", "ALT + SHIFT + TAB",
+  "CTRL + ALT + TAB", "CTRL + ALT + SHIFT + TAB",
+  "CTRL + ALT + DELETE",
+}) do
+  hl.unbind(keys)
+end
+
+-- Move window, workspace, monitor, group, and resize controls onto SUPER.
+local function cycle(next_window)
+  return function()
+    hl.dispatch(hl.dsp.window.cycle_next({ next = next_window }))
+    hl.dispatch(hl.dsp.window.bring_to_top())
+  end
+end
+
+bind("SUPER + TAB", "Next window in current workspace", cycle(true))
+bind("SUPER + SHIFT + TAB", "Previous window in current workspace", cycle(false))
+bind("SUPER + Page_Up", "Previous workspace", hl.dsp.focus({ workspace = "e-1" }))
+bind("SUPER + Page_Down", "Next workspace", hl.dsp.focus({ workspace = "e+1" }))
+bind("SUPER + CTRL + Page_Up", "Previous monitor", hl.dsp.focus({ monitor = "-1" }))
+bind("SUPER + CTRL + Page_Down", "Next monitor", hl.dsp.focus({ monitor = "+1" }))
+bind("SUPER + ALT + DELETE", "Close all windows", "omarchy-hyprland-window-close-all")
+
+bind("SUPER + bracketleft", "Move window earlier within group",
+  hl.dsp.group.move_window({ forward = false }))
+bind("SUPER + bracketright", "Move window later within group",
+  hl.dsp.group.move_window({ forward = true }))
+
+bind("SUPER + CTRL + SHIFT + LEFT", "Resize window left by 20 pixels",
+  hl.dsp.window.resize({ x = -20, y = 0, relative = true }), { repeating = true })
+bind("SUPER + CTRL + SHIFT + RIGHT", "Resize window right by 20 pixels",
+  hl.dsp.window.resize({ x = 20, y = 0, relative = true }), { repeating = true })
+bind("SUPER + CTRL + SHIFT + UP", "Resize window up by 20 pixels",
+  hl.dsp.window.resize({ x = 0, y = -20, relative = true }), { repeating = true })
+bind("SUPER + CTRL + SHIFT + DOWN", "Resize window down by 20 pixels",
+  hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { repeating = true })
+"""
 
 MODIFIER_ALIASES: dict[str, str] = {
     "SUPER": "SUPER",
@@ -378,15 +428,21 @@ def render_managed_block(prefix: str, *, include_dock: bool = False) -> str:
     return "\n".join(lines)
 
 
-def find_managed_block_span(lines: Sequence[str]) -> tuple[int, int] | None:
+def find_block_span(
+    lines: Sequence[str], start_marker: str, end_marker: str
+) -> tuple[int, int] | None:
     start_idx: int | None = None
     for idx, line in enumerate(lines):
         stripped = line.strip()
-        if stripped == BLOCK_START:
+        if stripped == start_marker:
             start_idx = idx
-        elif stripped == BLOCK_END and start_idx is not None:
+        elif stripped == end_marker and start_idx is not None:
             return (start_idx, idx)
     return None
+
+
+def find_managed_block_span(lines: Sequence[str]) -> tuple[int, int] | None:
+    return find_block_span(lines, BLOCK_START, BLOCK_END)
 
 
 def scan_lua_file(
@@ -463,9 +519,11 @@ def find_conflicts(
     return conflicts
 
 
-def apply_managed_block(existing_text: str, block: str) -> str:
+def apply_block(
+    existing_text: str, block: str, start_marker: str, end_marker: str
+) -> str:
     lines = existing_text.splitlines()
-    span = find_managed_block_span(lines)
+    span = find_block_span(lines, start_marker, end_marker)
     block_lines = block.splitlines()
     if span is not None:
         updated = [*lines[: span[0]], *block_lines, *lines[span[1] + 1 :]]
@@ -477,9 +535,15 @@ def apply_managed_block(existing_text: str, block: str) -> str:
     return "\n".join(updated) + "\n"
 
 
-def remove_managed_block(existing_text: str) -> tuple[str, bool]:
+def apply_managed_block(existing_text: str, block: str) -> str:
+    return apply_block(existing_text, block, BLOCK_START, BLOCK_END)
+
+
+def remove_block(
+    existing_text: str, start_marker: str, end_marker: str
+) -> tuple[str, bool]:
     lines = existing_text.splitlines()
-    span = find_managed_block_span(lines)
+    span = find_block_span(lines, start_marker, end_marker)
     if span is None:
         return existing_text, False
 
@@ -492,6 +556,10 @@ def remove_managed_block(existing_text: str) -> tuple[str, bool]:
 
     merged = [*before, "", *after] if before and after else [*before, *after]
     return ("\n".join(merged) + "\n") if merged else "", True
+
+
+def remove_managed_block(existing_text: str) -> tuple[str, bool]:
+    return remove_block(existing_text, BLOCK_START, BLOCK_END)
 
 
 def format_conflicts(conflicts: Sequence[BindingConflict]) -> str:
@@ -646,6 +714,89 @@ def cmd_bindings(args: argparse.Namespace) -> int:
         print(format_conflicts(conflicts))
     else:
         print(f"No conflicts detected against {bindings_file} and {default_dir}.")
+    return 0
+
+
+def render_rebinds_hook(overlay_file: Path) -> str:
+    escaped = str(overlay_file).replace("\\", "\\\\").replace('"', '\\"')
+    return "\n".join(
+        [
+            REBINDS_BLOCK_START,
+            "-- Managed by scripts/cheatsheet-setup.py rebinds",
+            f'dofile("{escaped}")',
+            REBINDS_BLOCK_END,
+        ]
+    )
+
+
+def cmd_rebinds(args: argparse.Namespace) -> int:
+    paths = default_paths()
+    bindings_file = (
+        Path(args.bindings_file) if args.bindings_file else paths.bindings_file
+    )
+    overlay_file = (
+        Path(args.overlay_file)
+        if args.overlay_file
+        else bindings_file.parent / "shared-keyboard.lua"
+    )
+    hook = render_rebinds_hook(overlay_file)
+
+    if args.remove:
+        changed = False
+        if bindings_file.is_file():
+            current = bindings_file.read_text(encoding="utf-8")
+            updated, removed = remove_block(
+                current, REBINDS_BLOCK_START, REBINDS_BLOCK_END
+            )
+            if removed:
+                atomic_write_text(bindings_file, updated)
+                changed = True
+        if overlay_file.is_file():
+            overlay_file.unlink()
+            changed = True
+        print(
+            f"Removed recommended rebinds overlay ({overlay_file})."
+            if changed
+            else "No recommended rebinds overlay installed."
+        )
+        return 0
+
+    if args.check:
+        has_overlay = overlay_file.is_file()
+        has_hook = (
+            bindings_file.is_file()
+            and find_block_span(
+                bindings_file.read_text(encoding="utf-8").splitlines(),
+                REBINDS_BLOCK_START,
+                REBINDS_BLOCK_END,
+            )
+            is not None
+        )
+        if has_overlay and has_hook:
+            print(f"Recommended rebinds active ({overlay_file}).")
+            return 0
+        print(
+            f"Recommended rebinds not active (overlay={has_overlay}, hook={has_hook})."
+        )
+        return 1
+
+    if args.apply:
+        atomic_write_text(overlay_file, RECOMMENDED_REBINDS_LUA)
+        current = (
+            bindings_file.read_text(encoding="utf-8") if bindings_file.is_file() else ""
+        )
+        atomic_write_text(
+            bindings_file,
+            apply_block(current, hook, REBINDS_BLOCK_START, REBINDS_BLOCK_END),
+        )
+        print(f"Wrote {overlay_file} and registered loader in {bindings_file}.")
+        return 0
+
+    print(f"-- Overlay file: {overlay_file}")
+    print(RECOMMENDED_REBINDS_LUA.rstrip())
+    print()
+    print(f"-- Loader block for {bindings_file}:")
+    print(hook)
     return 0
 
 
@@ -1242,6 +1393,41 @@ def build_parser() -> argparse.ArgumentParser:
         help="Write even when binding conflicts are detected",
     )
     p_bind.set_defaults(func=cmd_bindings)
+
+    p_reb = sub.add_parser(
+        "rebinds",
+        help="Install or remove the recommended layered SUPER desktop rebinds overlay.",
+    )
+    p_reb.add_argument(
+        "--bindings-file", default="", help="Path to Hyprland bindings.lua"
+    )
+    p_reb.add_argument(
+        "--overlay-file",
+        default="",
+        help="Path to write shared-keyboard.lua (defaults next to bindings.lua)",
+    )
+    reb_mode = p_reb.add_mutually_exclusive_group()
+    reb_mode.add_argument(
+        "--check",
+        action="store_true",
+        help="Exit 0 if the recommended rebinds overlay and hook are present",
+    )
+    reb_mode.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print the overlay and bindings.lua loader block without writing (default)",
+    )
+    reb_mode.add_argument(
+        "--apply",
+        action="store_true",
+        help="Write shared-keyboard.lua and register it in bindings.lua atomically",
+    )
+    reb_mode.add_argument(
+        "--remove",
+        action="store_true",
+        help="Remove the managed loader block and shared-keyboard.lua",
+    )
+    p_reb.set_defaults(func=cmd_rebinds)
 
     p_ovr = sub.add_parser(
         "override", help="Scaffold, validate, and mark per-app shortcut overrides."

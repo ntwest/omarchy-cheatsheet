@@ -87,7 +87,7 @@ test('window controls, window size, and general layout are separate ordered sect
 test('stock Omarchy 4.6 default bindings group into standard tabs cleanly', () => {
   const fixturePath = path.join(__dirname, 'fixtures', 'omarchy-default-bindings.json');
   const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
-  assert.equal(fixture.bindings.length, 191);
+  assert.equal(fixture.bindings.length, 179);
   assert.equal(fixture.bindings.filter(b => /^Cheat sheet\b/.test(b.action)).length, 0);
 
   const grouped = group([{

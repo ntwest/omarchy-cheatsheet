@@ -12,6 +12,11 @@
       "file": "utilities.lua"
     },
     {
+      "action": "Agents",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
       "action": "Apps",
       "prefix": false,
       "file": "utilities.lua"
@@ -84,17 +89,12 @@
     {
       "action": "Calendar",
       "prefix": false,
-      "file": "applications.lua"
+      "file": "utilities.lua"
     },
     {
       "action": "Capture menu",
       "prefix": false,
       "file": "utilities.lua"
-    },
-    {
-      "action": "ChatGPT",
-      "prefix": false,
-      "file": "applications.lua"
     },
     {
       "action": "Clear reminders",
@@ -180,11 +180,6 @@
       "action": "Eject media",
       "prefix": false,
       "file": "media.lua"
-    },
-    {
-      "action": "Email",
-      "prefix": false,
-      "file": "applications.lua"
     },
     {
       "action": "Emojis",
@@ -295,26 +290,6 @@
       "action": "Full width",
       "prefix": false,
       "file": "tiling.lua"
-    },
-    {
-      "action": "Google Maps",
-      "prefix": false,
-      "file": "applications.lua"
-    },
-    {
-      "action": "Google Messages",
-      "prefix": false,
-      "file": "applications.lua"
-    },
-    {
-      "action": "Google Photos",
-      "prefix": false,
-      "file": "applications.lua"
-    },
-    {
-      "action": "Grok",
-      "prefix": false,
-      "file": "applications.lua"
     },
     {
       "action": "Hardware menu",
@@ -482,11 +457,6 @@
       "file": "tiling.lua"
     },
     {
-      "action": "Music",
-      "prefix": false,
-      "file": "applications.lua"
-    },
-    {
       "action": "Music TUI",
       "prefix": false,
       "file": "applications.lua"
@@ -505,11 +475,6 @@
       "action": "Network",
       "prefix": false,
       "file": "utilities.lua"
-    },
-    {
-      "action": "New email",
-      "prefix": false,
-      "file": "applications.lua"
     },
     {
       "action": "Next track",
@@ -592,11 +557,6 @@
       "file": "tiling.lua"
     },
     {
-      "action": "Pseudo window",
-      "prefix": false,
-      "file": "tiling.lua"
-    },
-    {
       "action": "Reset zoom",
       "prefix": false,
       "file": "utilities.lua"
@@ -623,6 +583,11 @@
     },
     {
       "action": "Screenrecording",
+      "prefix": false,
+      "file": "utilities.lua"
+    },
+    {
+      "action": "Screenrecording with no audio",
       "prefix": false,
       "file": "utilities.lua"
     },
@@ -700,11 +665,6 @@
       "action": "Shrink window up a lot",
       "prefix": false,
       "file": "tiling.lua"
-    },
-    {
-      "action": "Signal",
-      "prefix": false,
-      "file": "applications.lua"
     },
     {
       "action": "Start dictation (push-to-talk)",
@@ -922,29 +882,9 @@
       "file": "media.lua"
     },
     {
-      "action": "WhatsApp",
-      "prefix": false,
-      "file": "applications.lua"
-    },
-    {
       "action": "World clock",
       "prefix": false,
       "file": "utilities.lua"
-    },
-    {
-      "action": "X",
-      "prefix": false,
-      "file": "applications.lua"
-    },
-    {
-      "action": "X Post",
-      "prefix": false,
-      "file": "applications.lua"
-    },
-    {
-      "action": "YouTube",
-      "prefix": false,
-      "file": "applications.lua"
     },
     {
       "action": "Zoom in",

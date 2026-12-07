@@ -41,14 +41,7 @@ gui-sandbox down "$sandbox_id"
 Set `QMLTESTRUNNER` to override the Qt test runner path. Desktop checks also accept
 `OMARCHY_SHELL_ROOT` for a nondefault Omarchy shell path.
 
-This is a normal Git repository. Use `git status` and `git log` here. The
-`git-local` wrapper remains as a compatibility command from the initial extraction,
-when the sandbox blocked `.git` writes. This checkout now has an `origin` remote. `extraction.bundle`
-carries the standalone history and can create another checkout elsewhere:
-
-```bash
-git clone extraction.bundle /path/to/new/omarchy-cheatsheet
-```
+This is a normal Git repository with an `origin` remote. Use `git status` and `git log` here.
 
 The inherited [panel reference](README.md) describes rendering and controls.
 The [extraction record](provenance/source.json) identifies the original source and six commits. At extraction the helper was at f0ffa05 with additional uncommitted changes. Preserve those changes when restoring the panel.

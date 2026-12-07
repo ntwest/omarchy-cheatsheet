@@ -96,4 +96,4 @@ if "$desktop"; then
 else
 	echo 'Desktop checks omitted; run ./verify.sh --desktop to include them.'
 fi
-git diff --check
+git --no-pager diff --check
