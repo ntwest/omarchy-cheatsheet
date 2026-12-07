@@ -95,6 +95,28 @@
         </p>
       </section>
 
+      <section id="customize-with-agent" class="manual-section">
+        <h2>Customize with Your AI Agent</h2>
+        <p>
+          Want to reorder sections, hide shortcuts you never use, add your own custom bindings, or tweak preferences without hand-editing JSON? The plugin ships a bundled agent skill at <code>skills/customizing-cheatsheet/SKILL.md</code>. Copy the prompt below into Claude, Codex, Grok, or any coding agent and fill in what you want changed:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>prompt — paste into your AI agent</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>Read ~/.config/omarchy/plugins/ntw.cheatsheet/skills/customizing-cheatsheet/SKILL.md and help me customize my Omarchy cheat sheet.
+
+Here is what I want to change:
+- [e.g. In Brave, move Tabs to the top and hide Developer Tools]
+- [e.g. In Neovim, add my custom leader shortcuts from ~/.config/nvim]
+- [e.g. Hide XF86 media keys and use SUPER + ALT as my cheat sheet prefix]
+
+Save all app changes as user overrides (never edit library/) and validate with check-shortcuts.py and doctor when done.</code></pre>
+        </div>
+      </section>
+
       <footer class="manual-footer">
         <span>ntw.cheatsheet · App Shortcuts &amp; Updates</span>
         <span>
