@@ -893,16 +893,16 @@ Item {
           }
           return false;
         }
-        visible: !!selection && selection.paneSource === "server" &&
+        visible: root.helpVisible && !!selection && selection.paneSource === "server" &&
           !!selection.paneId && selection.multipleHerdrClients === true &&
           herdrTabSelected
         text: "Seeing the wrong app from herdr?"
         textFormat: Text.PlainText
         color: herdrHelpMouse.containsMouse ? root.accent : root.foreground
-        opacity: herdrHelpMouse.containsMouse ? 1.0 : 0.7
+        opacity: herdrHelpMouse.containsMouse ? 1.0 : 0.75
         font.family: root.fontFamily
         font.pixelSize: Commons.Style.font.caption
-        font.underline: herdrHelpMouse.containsMouse
+        font.underline: true
         width: Math.min(parent.width, implicitWidth)
         wrapMode: Text.WordWrap
 

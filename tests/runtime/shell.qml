@@ -221,7 +221,12 @@ ShellRoot {
       eq(link.visible, row.shown, "show the manual only for ambiguous server focus");
       if (row.shown) {
         eq(link.text, "Seeing the wrong app from herdr?", "uses updated Herdr help copy");
+        expect(link.font.underline, "renders as a themed underlined link");
         expect(link.helpUrl.indexOf("/blob/master/docs/herdr-pane.md") >= 0, "opens the GitHub manual");
+        sheet.toggleHelp();
+        expect(!link.visible, "hides when cheatsheet guide is off");
+        sheet.toggleHelp();
+        expect(link.visible, "reappears when cheatsheet guide is on");
         sheet.setTab(1);
         expect(link.visible, "stays visible on the Herdr tab itself");
         sheet.setTab(2);
