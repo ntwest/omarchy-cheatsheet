@@ -7,7 +7,7 @@ local downCount = {}
 local deadline = 0
 local lastEmitted = ""
 local eventPrefix = "ntw.cheatsheet:held:"
-local source = { version = 4, holdDelayMs = 150, leaseSeconds = 15, pushEvents = true }
+local source = { version = 5, holdDelayMs = 150, leaseSeconds = 15, pushEvents = true }
 -- Modifiers never auto-repeat as virtual tap pairs; a single release always clears them.
 local modifierCodes = {
   [37] = true, [105] = true, -- Ctrl L/R
@@ -74,12 +74,18 @@ function source.poll()
   return "held:" .. current
 end
 
-hl.on("layer.opened", function(layer)
+local function scheduleReconcile(layer)
   if os.time() >= deadline then return end
   local ns = type(layer) == "table" and tostring(layer.namespace or "") or tostring(layer or "")
   if ns == "ntw-cheatsheet" or ns == "ntw-cheatsheet-backdrop" then return end
-  clearAll()
-end)
+  reconcileHeld()
+  hl.timer(function()
+    if os.time() < deadline then reconcileHeld() end
+  end, { timeout = 30, type = "oneshot" })
+end
+
+hl.on("layer.opened", scheduleReconcile)
+hl.on("layer.closed", scheduleReconcile)
 
 hl.on("input.keyboard.key", function(code, _, state)
   if os.time() >= deadline then

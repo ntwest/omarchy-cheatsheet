@@ -1,12 +1,13 @@
 local keyboard
 local handlers = {}
+local physicalDown = {}
 local elapsed = 0
 local timers = {}
 local events = {}
 
 hl = {
   on = function(event, callback)
-    assert(event == "input.keyboard.key" or event == "layer.opened")
+    assert(event == "input.keyboard.key" or event == "layer.opened" or event == "layer.closed")
     handlers[event] = callback
     if event == "input.keyboard.key" then
       keyboard = callback
@@ -88,13 +89,23 @@ advance(150)
 assert(held.poll() == "held:133", "modifier highlights while held")
 keyboard(133, 0, 0)
 assert(held.poll() == "held:", "single release clears modifier even after duplicate press")
--- Opening an external overlay (e.g. emojis/walker) clears stuck held keys.
+-- Opening/closing an external overlay reconciles against physical key state:
+-- keys still held stay highlighted, while keys whose release was dropped clear.
+hl.is_key_down = function(code)
+  return physicalDown[code] == true
+end
+physicalDown[37] = true
+physicalDown[133] = true
 keyboard(37, 0, 1)
 keyboard(133, 0, 1)
 advance(150)
 assert(held.poll() == "held:37,133", "modifiers held before overlay opens")
-handlers["layer.opened"]({ namespace = "ntw-cheatsheet" })
-assert(held.poll() == "held:37,133", "cheatsheet own layer does not clear held keys")
 handlers["layer.opened"]({ namespace = "omarchy-keyboard-panel" })
-assert(held.poll() == "held:", "external overlay layer clears held keys")
+assert(held.poll() == "held:37,133", "keys still physically held remain highlighted on layer.opened")
+physicalDown[37] = false -- release dropped while overlay grabbed focus
+handlers["layer.closed"]({ namespace = "omarchy-keyboard-panel" })
+assert(held.poll() == "held:133", "dropped release clears while still-held key stays highlighted")
+physicalDown[133] = false
+advance(30)
+assert(held.poll() == "held:", "deferred reconcile clears remaining dropped release")
 print("Held key delay and push event checks passed")
