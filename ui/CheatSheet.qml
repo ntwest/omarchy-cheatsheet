@@ -1206,77 +1206,49 @@ Item {
         }
       }
 
-      Row {
+      Item {
+        objectName: "restoreGuideHint"
         visible: !root.helpVisible
-        width: parent.width
-        spacing: Commons.Style.space(8)
+        width: Math.min(parent.width,
+          (root.helpKeys !== "" ? restoreKeys.implicitWidth + Commons.Style.space(4) : 0) + restoreLabel.implicitWidth)
+        height: Math.max(restoreKeys.visible ? restoreKeys.implicitHeight : 0, restoreLabel.implicitHeight)
 
-        Item {
-          objectName: "restoreGuideHint"
-          visible: !root.helpVisible
-          width: Math.min(parent.width - manualLinkClosed.implicitWidth - parent.spacing,
-            (root.helpKeys !== "" ? restoreKeys.implicitWidth + Commons.Style.space(4) : 0) + restoreLabel.implicitWidth)
-          height: Math.max(restoreKeys.visible ? restoreKeys.implicitHeight : 0, restoreLabel.implicitHeight)
+        KeyCombo {
+          id: restoreKeys
+          visible: root.helpKeys !== ""
           anchors.verticalCenter: parent.verticalCenter
-
-          KeyCombo {
-            id: restoreKeys
-            visible: root.helpKeys !== ""
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, parent.width)
-            text: Shortcuts.compactKeys(root.helpKeys, heldKeys.layoutFamily)
-            color: root.foreground
-            opacity: 0.7
-            pressedKeys: heldKeys.keys
-            pressedColor: root.partialPressedColor
-            chordPressedColor: root.chordAccent
-            fontFamily: Commons.Style.font.monoFamily || root.fontFamily
-            fontSize: Commons.Style.font.caption
-            symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
-            returnSize: Commons.Style.font.caption + Commons.Style.space(4)
-          }
-
-          Text {
-            id: restoreLabel
-            anchors.left: restoreKeys.visible ? restoreKeys.right : parent.left
-            anchors.leftMargin: restoreKeys.visible ? Commons.Style.space(4) : 0
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Show Cheatsheet Guide"
-            textFormat: Text.PlainText
-            color: root.foreground
-            opacity: 0.65
-            font.family: root.fontFamily
-            font.pixelSize: Commons.Style.font.caption
-            elide: Text.ElideRight
-          }
-
-          MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.toggleHelp()
-          }
+          width: Math.min(implicitWidth, parent.width)
+          text: Shortcuts.compactKeys(root.helpKeys, heldKeys.layoutFamily)
+          color: root.foreground
+          opacity: 0.7
+          pressedKeys: heldKeys.keys
+          pressedColor: root.partialPressedColor
+          chordPressedColor: root.chordAccent
+          fontFamily: Commons.Style.font.monoFamily || root.fontFamily
+          fontSize: Commons.Style.font.caption
+          symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
+          returnSize: Commons.Style.font.caption + Commons.Style.space(4)
         }
 
         Text {
-          id: manualLinkClosed
-          objectName: "cheatsheetManualLink"
+          id: restoreLabel
+          anchors.left: restoreKeys.visible ? restoreKeys.right : parent.left
+          anchors.leftMargin: restoreKeys.visible ? Commons.Style.space(4) : 0
+          anchors.right: parent.right
           anchors.verticalCenter: parent.verticalCenter
-          text: "Manual"
+          text: "Show Cheatsheet Guide"
           textFormat: Text.PlainText
-          color: manualClosedMouse.containsMouse ? root.accent : root.foreground
-          opacity: manualClosedMouse.containsMouse ? 1.0 : 0.6
+          color: root.foreground
+          opacity: 0.65
           font.family: root.fontFamily
           font.pixelSize: Commons.Style.font.caption
-          font.underline: manualClosedMouse.containsMouse
+          elide: Text.ElideRight
+        }
 
-          MouseArea {
-            id: manualClosedMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.openManualUrl(root.cheatsheetManualUrl)
-          }
+        MouseArea {
+          anchors.fill: parent
+          cursorShape: Qt.PointingHandCursor
+          onClicked: root.toggleHelp()
         }
       }
   }

@@ -60,10 +60,24 @@
         </p>
       </section>
 
+      <section id="why-patch-herdr" class="manual-section">
+        <h2>Why Patch Herdr?</h2>
+        <p>
+          Stock <a href="https://github.com/herdrdev/herdr" target="_blank" rel="noopener">Herdr</a> works out of the box with <code>ntw.cheatsheet</code> for a single window. Once you free <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> from Hyprland (see <a href="keyboard.html">Even Better Omarchy Keyboard</a>) and drive Herdr primarily from the keyboard—especially with many workspaces or multiple Herdr windows—two practical gaps show up in upstream Herdr:
+        </p>
+        <ul>
+          <li><strong>Full keyboard-first workspace control:</strong> stock Herdr does not yet parse <code>Home</code>, <code>End</code>, <code>PgUp</code>, or <code>PgDn</code> in <code>[keys]</code>, lacks 10-step workspace jumps for long project lists, and can let a keyboard-moved workspace scroll out of view in the sidebar.</li>
+          <li><strong>Multi-window pane tracking:</strong> when two or more Herdr windows connect to the same server, stock Herdr does not expose each window's own selected pane—so external tools like <code>ntw.cheatsheet</code> cannot tell which app is focused in each window without per-client pane lookup.</li>
+        </ul>
+        <p>
+          Rather than maintaining a heavy fork, <a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches</a> keeps five small, focused patches that apply cleanly on top of upstream Herdr.
+        </p>
+      </section>
+
       <section id="herdr-patches" class="manual-section">
         <h2>Patches Included</h2>
         <p>
-          Once <a href="keyboard.html">Hyprland chords are moved onto <code>SUPER</code></a>, the entire <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> namespace is free for Herdr while <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> serves as a tmux-style prefix. These five patches in <a href="https://github.com/ntwest/omarchy-herdr-patches/tree/master/patches" target="_blank" rel="noopener">omarchy-herdr-patches/patches</a> close the remaining keyboard-control and multi-window gaps:
+          Once <a href="keyboard.html">Hyprland chords are moved onto <kbd>❖</kbd></a>, the entire <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> namespace is free for Herdr while <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> serves as a tmux-style prefix. These five patches in <a href="https://github.com/ntwest/omarchy-herdr-patches/tree/master/patches" target="_blank" rel="noopener">omarchy-herdr-patches/patches</a> close those gaps:
         </p>
 
         <div class="table-wrap">

@@ -352,10 +352,8 @@ ShellRoot {
       });
       var boxes = findChild(sheet, "panelCommands");
       var restoreHint = findChild(sheet, "restoreGuideHint");
-      var manualClosed = findChild(sheet, "cheatsheetManualLink");
       expect(boxes !== null && !boxes.visible, "the guide starts closed");
       expect(restoreHint !== null && restoreHint.visible, "restore hint is visible while the guide starts closed");
-      expect(manualClosed !== null && manualClosed.visible, "manual link is visible while the guide is closed");
       sheet.helpVisible = true;
       expect(boxes.visible && !restoreHint.visible, "opening the guide shows commands and hides restore hint");
       sheet.scrollToStart();
