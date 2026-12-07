@@ -1016,6 +1016,28 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertEqual(remove_proc.returncode, 0)
         self.assertFalse(desktop_file.exists())
 
+    def test_bindings_apply_migrates_unmanaged_cheatsheet_bindings_without_conflict(
+        self,
+    ):
+        self.write_file(
+            self.bindings_file,
+            'o.bind("SUPER + CTRL + ALT + K", "Cheat sheet", "omarchy-shell shell toggle ntw.cheatsheet \'{}\'")\n'
+            'o.bind("SUPER + CTRL + ALT + M", "Turn monitor back on", "true")\n',
+        )
+        proc = self.run_cli(
+            "bindings",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("Migrated 1 existing unmanaged ntw.cheatsheet", proc.stdout)
+        text = self.bindings_file.read_text(encoding="utf-8")
+        self.assertEqual(text.count("omarchy-shell shell toggle ntw.cheatsheet"), 1)
+        self.assertIn("Turn monitor back on", text)
+
 
 if __name__ == "__main__":
     unittest.main()

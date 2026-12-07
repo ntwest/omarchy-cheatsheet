@@ -555,8 +555,20 @@ def collect_default_bindings(
     return result
 
 
+def _is_cheatsheet_owned_binding(line: str, include_dock: bool = False) -> bool:
+    if "ntw.cheatsheet" in line:
+        return True
+    return include_dock and (
+        '"Dock: toggle visibility"' in line or '"Dock: cycle position"' in line
+    )
+
+
 def collect_existing_bindings(
-    bindings_file: Path, default_bindings_dir: Path
+    bindings_file: Path,
+    default_bindings_dir: Path,
+    *,
+    ignore_owned: bool = False,
+    include_dock: bool = False,
 ) -> list[LuaBinding]:
     user_lines = (
         bindings_file.read_text(encoding="utf-8").splitlines()
@@ -565,6 +577,12 @@ def collect_existing_bindings(
     )
     span = find_managed_block_span(user_lines)
     user_bindings, unbound = scan_lua_file(bindings_file, skip_span=span)
+    if ignore_owned:
+        user_bindings = [
+            b
+            for b in user_bindings
+            if not _is_cheatsheet_owned_binding(b.line, include_dock=include_dock)
+        ]
     default_bindings = collect_default_bindings(default_bindings_dir, unbound)
     return [*user_bindings, *default_bindings]
 
@@ -714,12 +732,37 @@ def _remove_bindings(bindings_file: Path) -> int:
     return 0
 
 
+def _strip_unmanaged_owned_bindings(
+    existing_text: str, *, include_dock: bool = False
+) -> tuple[str, int]:
+    lines = existing_text.splitlines()
+    span = find_managed_block_span(lines)
+    kept: list[str] = []
+    removed = 0
+    for idx, line in enumerate(lines):
+        in_span = span is not None and span[0] <= idx <= span[1]
+        if (
+            not in_span
+            and not line.lstrip().startswith("--")
+            and LUA_BIND_RE.search(line)
+            and _is_cheatsheet_owned_binding(line, include_dock=include_dock)
+        ):
+            removed += 1
+            continue
+        kept.append(line)
+    if removed == 0:
+        return existing_text, 0
+    return ("\n".join(kept) + "\n") if kept else "", removed
+
+
 def _apply_bindings(
     bindings_file: Path,
     block: str,
     chords: Sequence[str],
     conflicts: Sequence[BindingConflict],
     force: bool,
+    *,
+    include_dock: bool = False,
 ) -> int:
     if conflicts and not force:
         print(format_conflicts(conflicts), file=sys.stderr)
@@ -731,7 +774,14 @@ def _apply_bindings(
     current = (
         bindings_file.read_text(encoding="utf-8") if bindings_file.is_file() else ""
     )
-    atomic_write_text(bindings_file, apply_managed_block(current, block))
+    cleaned, migrated = _strip_unmanaged_owned_bindings(
+        current, include_dock=include_dock
+    )
+    atomic_write_text(bindings_file, apply_managed_block(cleaned, block))
+    if migrated:
+        print(
+            f"Migrated {migrated} existing unmanaged ntw.cheatsheet binding(s) into the managed block."
+        )
     print(f"Wrote {len(chords)} bindings to {bindings_file}.")
     if conflicts:
         print(format_conflicts(conflicts))
@@ -772,11 +822,23 @@ def cmd_bindings(args: argparse.Namespace) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    existing = collect_existing_bindings(bindings_file, default_dir)
+    existing = collect_existing_bindings(
+        bindings_file,
+        default_dir,
+        ignore_owned=True,
+        include_dock=args.include_dock,
+    )
     conflicts = find_conflicts(chords, existing)
 
     if args.apply:
-        return _apply_bindings(bindings_file, block, chords, conflicts, args.force)
+        return _apply_bindings(
+            bindings_file,
+            block,
+            chords,
+            conflicts,
+            args.force,
+            include_dock=args.include_dock,
+        )
 
     print(block)
     print()
