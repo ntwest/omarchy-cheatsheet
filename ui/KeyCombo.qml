@@ -14,6 +14,7 @@ Item {
   property int symbolSize: 14
   property int returnSize: 16
   property real returnOffset: 2
+  property real dividerOverhang: 0
   function keyTokens(value) {
     var groups = String(value || "").split(/(\([^()]*\/[^()]*\))/);
     if (groups.length > 1) {
@@ -58,7 +59,7 @@ Item {
   }
   function tokenWidth(token) {
     if (token.separator && token.label === "|")
-      return 9;
+      return 1;
     if (token.gap)
       return token.label === "\u202f" ? 0 : 3;
     var text = displayLabel(token.label);
@@ -224,7 +225,7 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           anchors.verticalCenterOffset: fragment.isReturn ? root.returnOffset : 0
           horizontalAlignment: Text.AlignHCenter
-          text: root.displayLabel(fragment.modelData.label)
+          text: fragment.divider ? "" : root.displayLabel(fragment.modelData.label)
           textFormat: Text.PlainText
           color: root.color
           font.family: root.fontFamily
@@ -235,8 +236,9 @@ Item {
           objectName: "choiceDivider"
           visible: fragment.divider
           anchors.horizontalCenter: parent.horizontalCenter
+          y: -root.dividerOverhang
           width: 1
-          height: parent.height
+          height: parent.height + 2 * root.dividerOverhang
           color: root.color
           opacity: 0.65
         }

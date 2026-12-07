@@ -32,7 +32,7 @@ Item {
   readonly property bool grouped: alternatives.length > 1
   readonly property real chordPadding: 0
   readonly property real chordHorizontalPadding: 2
-  readonly property real dividerSpace: 9
+  readonly property real dividerSpace: 3
   readonly property real keysWidth: {
     if (!grouped)
       return keysLabel.implicitWidth;
@@ -141,6 +141,7 @@ Item {
             symbolSize: root.symbolSize
             returnSize: root.returnSize
             returnOffset: root.returnOffset
+            dividerOverhang: choice.outlined ? 2 : 0
           }
         }
       }
