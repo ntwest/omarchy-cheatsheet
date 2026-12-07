@@ -283,6 +283,7 @@ Item {
   property string searchKeys: ""
   property string keepTabKeys: ""
   property var boundRightModifiers: ({})
+  property var boundRightModifierActions: ({})
   readonly property var sheetHints: [
     { "keys": toggleKeys, "label": "Toggle Cheatsheet", "action": dockEdge !== "" ? "close" : "" },
     { "keys": searchKeys, "label": "Search Cheatsheet", "search": true, "action": "search" },
@@ -451,23 +452,41 @@ Item {
     searchKeys = keysFor(rawHyprland, "Cheat sheet: search", "");
     keepTabKeys = keysFor(rawHyprland, "Cheat sheet: keep tab", "");
     var claimedRight = {};
+    var claimedActions = {};
     for (var r = 0; r < rawHyprland.length; r++) {
       var list = rawHyprland[r].shortcuts || [];
       for (var s = 0; s < list.length; s++) {
         var chord = String(list[s].keys || "");
-        if (/\b(?:Ctrl|Control)_R\b/i.test(chord))
+        var actionLabel = String(list[s].action || "").trim();
+        if (/\b(?:Ctrl|Control)_R\b/i.test(chord)) {
           claimedRight.ctrl = true;
-        if (/\bAlt_R\b/i.test(chord))
+          if (!claimedActions.ctrl && actionLabel !== "")
+            claimedActions.ctrl = actionLabel;
+        }
+        if (/\bAlt_R\b/i.test(chord)) {
           claimedRight.alt = true;
-        if (/\bISO_Level3_Shift\b/i.test(chord))
+          if (!claimedActions.alt && actionLabel !== "")
+            claimedActions.alt = actionLabel;
+        }
+        if (/\bISO_Level3_Shift\b/i.test(chord)) {
           claimedRight.altgr = true;
-        if (/\bShift_R\b/i.test(chord))
+          if (!claimedActions.altgr && actionLabel !== "")
+            claimedActions.altgr = actionLabel;
+        }
+        if (/\bShift_R\b/i.test(chord)) {
           claimedRight.shift = true;
-        if (/\b(?:Super|Meta)_R\b/i.test(chord))
+          if (!claimedActions.shift && actionLabel !== "")
+            claimedActions.shift = actionLabel;
+        }
+        if (/\b(?:Super|Meta)_R\b/i.test(chord)) {
           claimedRight["super"] = true;
+          if (!claimedActions["super"] && actionLabel !== "")
+            claimedActions["super"] = actionLabel;
+        }
       }
     }
     boundRightModifiers = claimedRight;
+    boundRightModifierActions = claimedActions;
     layers = Response.layers(data);
 
     TabMemory.prune(shortcutService.windowSource.toplevels.values);
@@ -857,20 +876,43 @@ Item {
     spacing: root.horizontal ? Commons.Style.space(2) : Commons.Style.spacing.sm
 
       Text {
+        id: herdrPaneHelp
         objectName: "herdrPaneHelp"
+        readonly property string helpUrl: "https://github.com/ntwest/omarchy-cheatsheet/blob/master/docs/herdr-pane.md"
         readonly property var selection: root.shortcutService.snapshotIsCurrent()
           ? root.shortcutService.snapshot.data : null
+        readonly property bool herdrTabSelected: {
+          if (root.tab < 0 || root.tab >= root.layers.length)
+            return false;
+          for (var i = root.tab; i < root.layers.length; i++) {
+            var layer = root.layers[i] || {};
+            var app = layer.app || {};
+            var key = String(app.key || layer.key || "").toLowerCase();
+            if (key === "tui:herdr" || key === "app:herdr")
+              return true;
+          }
+          return false;
+        }
         visible: !!selection && selection.paneSource === "server" &&
-          !!selection.paneId && selection.multipleHerdrClients === true
-        text: '<a href="https://github.com/ntwest/omarchy-cheatsheet/blob/master/docs/herdr-pane.md">Seeing the wrong pane?</a>'
-        textFormat: Text.RichText
-        linkColor: root.accent
+          !!selection.paneId && selection.multipleHerdrClients === true &&
+          herdrTabSelected
+        text: "Seeing the wrong app from herdr?"
+        textFormat: Text.PlainText
+        color: herdrHelpMouse.containsMouse ? root.accent : root.foreground
+        opacity: herdrHelpMouse.containsMouse ? 1.0 : 0.7
         font.family: root.fontFamily
         font.pixelSize: Commons.Style.font.caption
+        font.underline: herdrHelpMouse.containsMouse
         width: Math.min(parent.width, implicitWidth)
         wrapMode: Text.WordWrap
-        onLinkActivated: link => Qt.openUrlExternally(link)
-        HoverHandler { cursorShape: Qt.PointingHandCursor }
+
+        MouseArea {
+          id: herdrHelpMouse
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: Qt.openUrlExternally(herdrPaneHelp.helpUrl)
+        }
       }
 
       HeaderGroup {
@@ -886,6 +928,10 @@ Item {
           pressedKeys: heldKeys.keys
           pressedColor: root.accent
           boundRightModifiers: root.boundRightModifiers
+          boundRightModifierActions: root.boundRightModifierActions
+          tooltipBackground: Commons.Color.tooltip ? Commons.Color.tooltip.background : Commons.Color.menu.background
+          tooltipForeground: Commons.Color.tooltip ? Commons.Color.tooltip.text : root.foreground
+          tooltipBorder: Commons.Color.tooltip ? Commons.Color.tooltip.border : root.accent
           width: root.horizontal ? Math.min(parent.availableWidth, implicitWidth) : parent.availableWidth
           color: root.foreground
           opacity: 0.7

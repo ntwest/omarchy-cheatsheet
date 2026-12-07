@@ -220,7 +220,16 @@ ShellRoot {
       var link = findChild(sheet, "herdrPaneHelp");
       eq(link.visible, row.shown, "show the manual only for ambiguous server focus");
       if (row.shown) {
-        expect(link.text.indexOf("/blob/master/docs/herdr-pane.md") >= 0, "opens the GitHub manual");
+        eq(link.text, "Seeing the wrong app from herdr?", "uses updated Herdr help copy");
+        expect(link.helpUrl.indexOf("/blob/master/docs/herdr-pane.md") >= 0, "opens the GitHub manual");
+        sheet.setTab(1);
+        expect(link.visible, "stays visible on the Herdr tab itself");
+        sheet.setTab(2);
+        expect(!link.visible, "hides on the host terminal tab");
+        sheet.setTab(3);
+        expect(!link.visible, "hides on global tabs");
+        sheet.setTab(0);
+        expect(link.visible, "reappears on the inner Herdr app tab");
         windows.activeToplevel = windowB;
         expect(!link.visible, "hide the stale window's link immediately");
       }

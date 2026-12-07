@@ -73,6 +73,7 @@ TestCase {
     verify(badge !== null);
     compare(badge.text, "\uf071");
     verify(badge.width > 0);
+    verify(rAltRow.modelData.tooltip.indexOf("Right Alt is bound directly") >= 0);
   }
 
   function test_altgr_bound_keeps_plain_alt_and_shows_altgr_badge() {
@@ -81,16 +82,22 @@ TestCase {
     var legend = createTemporaryObject(component, this, {
       width: 320,
       fontSize: 10,
-      boundRightModifiers: { alt: true, altgr: true }
+      boundRightModifiers: { alt: true, altgr: true },
+      boundRightModifierActions: { altgr: "Dictation" }
     });
     verify(legend !== null);
     var entries = [];
+    var altGrTooltip = "";
     for (var i = 0; i < legend.children[0].children.length; i++) {
       var entry = legend.children[0].children[i];
-      if (entry.modelData !== undefined)
+      if (entry.modelData !== undefined) {
         entries.push(entry.modelData.key + ":" + entry.modelData.name);
+        if (entry.modelData.key === "⇨")
+          altGrTooltip = entry.modelData.tooltip;
+      }
     }
     verify(entries.indexOf("⌥:Alt") >= 0);
     verify(entries.indexOf("⇨:AltGr") >= 0);
+    verify(altGrTooltip.indexOf("Dictation") >= 0);
   }
 }

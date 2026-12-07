@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 
 // Use the same keycaps as shortcut rows and wrap complete key/name pairs.
 Item {
@@ -11,6 +12,10 @@ Item {
   property var pressedKeys: ({})
   property bool rightAltBound: false
   property var boundRightModifiers: ({})
+  property var boundRightModifierActions: ({})
+  property color tooltipBackground: "#1e1e1e"
+  property color tooltipForeground: root.color
+  property color tooltipBorder: root.pressedColor
   implicitWidth: {
     var width = 0;
     for (var child of legendFlow.children) {
@@ -29,6 +34,7 @@ Item {
     Repeater {
       model: {
         var claimed = root.boundRightModifiers || {};
+        var actions = root.boundRightModifierActions || {};
         var modifiers = [
           { key: "⌃", rightKey: "R⌃", name: "Ctrl", id: "ctrl" },
           { key: "⌥", rightKey: "R⌥", name: "Alt", id: "alt" },
@@ -40,15 +46,29 @@ Item {
           var mod = modifiers[i];
           var altGrClaimed = mod.id === "alt" && claimed.altgr === true;
           var rightClaimed = claimed[mod.id] === true || altGrClaimed || (mod.id === "alt" && root.rightAltBound);
-          items.push({ key: mod.key, name: (rightClaimed && !altGrClaimed) ? "L-" + mod.name : mod.name, locked: false });
-          if (rightClaimed)
-            items.push({ key: altGrClaimed ? "⇨" : mod.rightKey, name: altGrClaimed ? "AltGr" : "R-" + mod.name, locked: true });
+          items.push({ key: mod.key, name: (rightClaimed && !altGrClaimed) ? "L-" + mod.name : mod.name, locked: false, tooltip: "" });
+          if (rightClaimed) {
+            var boundAction = String(altGrClaimed ? (actions.altgr || "") : (actions[mod.id] || "")).trim();
+            var tip = altGrClaimed
+              ? (boundAction !== ""
+                ? "AltGr is bound directly to " + boundAction + ". It is separate from Alt."
+                : "AltGr (ISO Level 3 Shift) is bound directly and is separate from Alt.")
+              : (boundAction !== ""
+                ? "Right " + mod.name + " is bound directly to " + boundAction + ". Use Left " + mod.name + " for regular " + mod.name + " shortcuts."
+                : "Right " + mod.name + " is bound directly. Use Left " + mod.name + " for regular " + mod.name + " shortcuts.");
+            items.push({
+              key: altGrClaimed ? "⇨" : mod.rightKey,
+              name: altGrClaimed ? "AltGr" : "R-" + mod.name,
+              locked: true,
+              tooltip: tip
+            });
+          }
         }
         return items.concat([
-          { key: "⇥", name: "Tab", locked: false },
-          { key: "⏎", name: "Return", locked: false },
-          { key: "⌫", name: "Backspace", locked: false },
-          { key: "⎋", name: "Esc", locked: false }
+          { key: "⇥", name: "Tab", locked: false, tooltip: "" },
+          { key: "⏎", name: "Return", locked: false, tooltip: "" },
+          { key: "⌫", name: "Backspace", locked: false, tooltip: "" },
+          { key: "⎋", name: "Esc", locked: false, tooltip: "" }
         ]);
       }
 
@@ -90,6 +110,36 @@ Item {
           color: root.pressedColor
           font.family: root.fontFamily
           font.pixelSize: Math.max(8, root.fontSize - 1)
+        }
+
+        HoverHandler {
+          id: legendHover
+          enabled: legendEntry.modelData.locked === true
+          cursorShape: enabled ? Qt.WhatsThisCursor : Qt.ArrowCursor
+        }
+
+        ToolTip {
+          objectName: "reservedTooltip"
+          visible: legendHover.hovered && legendEntry.modelData.tooltip !== ""
+          delay: 200
+          text: legendEntry.modelData.tooltip
+          padding: 0
+          background: Rectangle {
+            color: root.tooltipBackground
+            border.color: root.tooltipBorder
+            border.width: 1
+            radius: 4
+          }
+          contentItem: Text {
+            text: legendEntry.modelData.tooltip
+            textFormat: Text.PlainText
+            color: root.tooltipForeground
+            font.family: root.fontFamily
+            font.pixelSize: root.fontSize
+            wrapMode: Text.WordWrap
+            padding: 6
+            width: Math.min(implicitWidth, 240)
+          }
         }
       }
     }

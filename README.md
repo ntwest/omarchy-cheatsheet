@@ -42,7 +42,7 @@ Right-click the title on an app tab that is not already pending. That asks the h
 
 Herdr is optional. If its socket is present, focus changes inside Herdr schedule another read, because they do not change the Wayland window. A snapshot of the focused pane is requested only when a returned layer is the Herdr program in a terminal. A missing socket does not block the panel.
 
-Stock Herdr can supply the server’s focused pane. When several TUI clients share that server, the sheet offers a link to [Seeing the wrong Herdr pane?](docs/herdr-pane.md). The guide includes an optional launcher for per-window selection.
+Stock Herdr can supply the server’s focused pane. When several TUI clients share that server and a Herdr tab is selected, the sheet offers a themed link to [Seeing the wrong app from herdr?](docs/herdr-pane.md). The guide explains how Omarchy launches Herdr (`omarchy-launch-terminal-herdr` and `SUPER + CTRL + RETURN`) and includes a one-command toggle to switch to per-window tracking and restore back to stock Omarchy.
 
 ## Install
 
@@ -52,9 +52,14 @@ Install this plugin, then add key bindings.
 omarchy plugin add https://github.com/ntwest/omarchy-cheatsheet.git --enable
 ```
 
-The bundled `shortcuts.py` already includes multi-layer terminal, multiplexer, and Herdr pane detection. The [Herdr guide](docs/herdr-pane.md) covers the optional per-window launcher.
+The bundled `shortcuts.py` already includes multi-layer terminal, multiplexer, and Herdr pane detection. On stock Omarchy, `SUPER + CTRL + RETURN` and `/usr/share/omarchy/applications/Herdr.desktop` launch Herdr via `omarchy-launch-terminal-herdr`. If you open multiple Herdr terminal windows, switch to per-window tracking (or restore stock Omarchy) with:
 
-The optional launcher finds `herdr` on your command path. If you keep multiple builds, you can select the packaged binary for a window with `foot -e env CHEATSHEET_HERDR_BIN=/usr/bin/herdr "$HOME/.local/bin/cheatsheet-herdr"`.
+```bash
+python3 scripts/cheatsheet-setup.py herdr --apply   # switch Omarchy Herdr launcher & SUPER+CTRL+RETURN to cheatsheet-herdr
+python3 scripts/cheatsheet-setup.py herdr --restore # restore stock Omarchy Herdr launcher & binding
+```
+
+See [Seeing the wrong app from herdr?](docs/herdr-pane.md) for details (including `CHEATSHEET_HERDR_BIN` if you keep multiple Herdr builds).
 
 A plugin cannot add Hyprland bindings, so add them to `~/.config/hypr/bindings.lua`. Only the first line is needed. The rest match the key hints in the sheet:
 

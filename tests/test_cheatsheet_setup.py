@@ -487,6 +487,124 @@ class CheatsheetSetupTests(unittest.TestCase):
         )
         self.assertEqual(bad.returncode, 2)
 
+    def test_herdr_apply_check_and_restore(self):
+        original = '-- user header\no.bind("SUPER + SHIFT + R", "Custom", "echo hi")\n'
+        self.bindings_file.parent.mkdir(parents=True, exist_ok=True)
+        self.bindings_file.write_text(original, encoding="utf-8")
+        bin_dir = self.bindings_file.parent / "local-bin"
+        apps_dir = self.bindings_file.parent / "local-apps"
+
+        # Dry run prints plan without touching disk.
+        dry = self.run_cli(
+            "herdr",
+            "--dry-run",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--bin-dir",
+            str(bin_dir),
+            "--applications-dir",
+            str(apps_dir),
+        )
+        self.assertEqual(dry.returncode, 0, dry.stderr)
+        self.assertIn("omarchy-launch-or-focus org.omarchy.herdr", dry.stdout)
+        self.assertIn('o.unbind("SUPER + CTRL + RETURN")', dry.stdout)
+        self.assertFalse(bin_dir.exists())
+
+        # Pre-apply check fails.
+        pre = self.run_cli(
+            "herdr",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--bin-dir",
+            str(bin_dir),
+            "--applications-dir",
+            str(apps_dir),
+        )
+        self.assertEqual(pre.returncode, 1)
+
+        # Apply installs symlink, executable wrapper, Herdr.desktop, and bindings block.
+        applied = self.run_cli(
+            "herdr",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--bin-dir",
+            str(bin_dir),
+            "--applications-dir",
+            str(apps_dir),
+        )
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertTrue((bin_dir / "cheatsheet-herdr").is_symlink())
+        self.assertTrue((bin_dir / "cheatsheet-herdr-terminal").is_file())
+        self.assertTrue((apps_dir / "Herdr.desktop").is_file())
+        self.assertIn(
+            "-- >>> ntw.cheatsheet.herdr",
+            self.bindings_file.read_text(encoding="utf-8"),
+        )
+
+        # Check passes when all four managed pieces are in place.
+        ok = self.run_cli(
+            "herdr",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--bin-dir",
+            str(bin_dir),
+            "--applications-dir",
+            str(apps_dir),
+        )
+        self.assertEqual(ok.returncode, 0, ok.stdout)
+
+        # Restore removes managed pieces and restores original bindings.lua.
+        restored = self.run_cli(
+            "herdr",
+            "--restore",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--bin-dir",
+            str(bin_dir),
+            "--applications-dir",
+            str(apps_dir),
+        )
+        self.assertEqual(restored.returncode, 0, restored.stderr)
+        self.assertFalse((bin_dir / "cheatsheet-herdr").exists())
+        self.assertFalse((bin_dir / "cheatsheet-herdr-terminal").exists())
+        self.assertFalse((apps_dir / "Herdr.desktop").exists())
+        self.assertEqual(self.bindings_file.read_text(encoding="utf-8"), original)
+
+        # Unmanaged Herdr.desktop is refused on --apply without --force and preserved on --restore.
+        apps_dir.mkdir(parents=True, exist_ok=True)
+        manual_desktop = apps_dir / "Herdr.desktop"
+        manual_desktop.write_text(
+            "[Desktop Entry]\nName=Custom Herdr\n", encoding="utf-8"
+        )
+        refuse = self.run_cli(
+            "herdr",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--bin-dir",
+            str(bin_dir),
+            "--applications-dir",
+            str(apps_dir),
+        )
+        self.assertEqual(refuse.returncode, 1)
+        self.assertIn("unmanaged file", refuse.stderr)
+        rem = self.run_cli(
+            "herdr",
+            "--restore",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--bin-dir",
+            str(bin_dir),
+            "--applications-dir",
+            str(apps_dir),
+        )
+        self.assertEqual(rem.returncode, 0, rem.stderr)
+        self.assertTrue(manual_desktop.is_file())
+        self.assertIn("Preserved unmanaged file", rem.stdout)
+
     # ---- override tests -----------------------------------------------------
 
     def test_override_copies_library_and_marks_checked(self):
