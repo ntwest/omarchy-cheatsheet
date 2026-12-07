@@ -374,6 +374,7 @@
     { file: "install.html", title: "Install" },
     { file: "configure.html", title: "Configure" },
     { file: "use.html", title: "Using the Panel" },
+    { file: "tabs.html", title: "Global Tabs" },
     { file: "apps.html", title: "App Shortcuts & Updates" },
     { file: "keyboard.html", title: "Even Better Omarchy Keyboard" },
     { file: "herdr.html", title: "Custom Herdr & Patches" },

@@ -45,6 +45,7 @@
         <li><a href="install.html">Install</a></li>
         <li><a href="configure.html">Configure</a></li>
         <li><a href="use.html">Using the Panel</a></li>
+        <li><a href="tabs.html">Global Tabs</a></li>
         <li><a href="apps.html">App Shortcuts &amp; Updates</a></li>
         <li><a href="keyboard.html">Even Better Omarchy Keyboard</a></li>
         <li><a href="herdr.html">Custom Herdr &amp; Patches</a></li>
@@ -71,19 +72,19 @@
         <div class="card-grid">
           <div class="card">
             <h4 class="card-title">Live Desktop Bindings</h4>
-            <p>Reads your live Hyprland config automatically.</p>
+            <p>Reads your live Hyprland config across <a href="tabs.html">Desktop, Window, Apps &amp; System tabs</a>.</p>
           </div>
           <div class="card">
-            <h4 class="card-title">85 Bundled Apps</h4>
-            <p>GUI, TUI, and web apps with verified docs links.</p>
-          </div>
-          <div class="card">
-            <h4 class="card-title">Nested Layer Detection</h4>
-            <p>Sees inside terminals, tmux, and Herdr panes.</p>
+            <h4 class="card-title">85 Bundled Apps &amp; Layers</h4>
+            <p>GUI, TUI, web apps, and nested terminal/tmux/Herdr panes.</p>
           </div>
           <div class="card">
             <h4 class="card-title">Keypress Highlighting</h4>
             <p>Lights up held keys and ready chords in real time.</p>
+          </div>
+          <div class="card">
+            <h4 class="card-title">Instant Shortcut Search</h4>
+            <p>Filter by action, keycap, or alias across every visible tab.</p>
           </div>
           <div class="card">
             <h4 class="card-title">Agent-Powered Customization</h4>
@@ -122,43 +123,15 @@
         </figure>
       </section>
 
-      <section id="global-tabs-gallery" class="manual-section">
-        <h2>Desktop, Window, Apps &amp; System Tabs</h2>
+      <section id="shortcut-search" class="manual-section">
+        <h2>Instant Shortcut Search</h2>
         <p>
-          Desktop, Window, Apps, and System tabs read directly from <code>omarchy menu keybindings --print</code> with zero personal overrides shipped out of the box—so any binding you change in <code>bindings.lua</code> appears automatically. Compare <strong>stock Omarchy</strong> defaults against the optional <a href="keyboard.html">layered rebinds</a> below:
+          Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>/</kbd></span> anytime to search across the active app, all four global tabs (<a href="tabs.html">Desktop, Window, Apps, System</a>), and Cheatsheet commands at once—without leaving your workflow. Search matches action names, keycaps, and common synonyms, and returns focus the instant you press <kbd>⎋</kbd>:
         </p>
 
-        <h3>Desktop Tab — Stock vs. Layered Rebinds</h3>
         <figure class="shot">
-          <img src="assets/tab-stock-desktop.png" alt="Desktop tab showing stock Omarchy bindings including Super+Tab for workspaces" loading="lazy">
-          <figcaption><strong>Stock Omarchy Desktop tab:</strong> workspaces use <span class="chord"><kbd>❖</kbd><kbd>⇧</kbd><kbd>⇥</kbd></span> / <kbd>⇥</kbd>.</figcaption>
-        </figure>
-
-        <figure class="shot">
-          <img src="assets/tab-custom-desktop.png" alt="Desktop tab showing layered rebinds with Super+PgUp and Super+PgDn for workspaces" loading="lazy">
-          <figcaption><strong>With layered rebinds enabled:</strong> workspaces automatically update to <span class="chord"><kbd>❖</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd>.</figcaption>
-        </figure>
-
-        <h3>Window Tab — Stock vs. Layered Rebinds</h3>
-        <figure class="shot">
-          <img src="assets/tab-stock-window.png" alt="Window tab showing stock Omarchy bindings including Alt+Tab window focus and Ctrl+Alt+Del close all" loading="lazy">
-          <figcaption><strong>Stock Omarchy Window tab:</strong> window cycling uses <span class="chord"><kbd>⌥</kbd><kbd>⇥</kbd></span> and close-all uses <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>.</figcaption>
-        </figure>
-
-        <figure class="shot">
-          <img src="assets/tab-custom-window.png" alt="Window tab showing layered rebinds with Super+Tab window focus, Super+Alt+Del close all, 20px arrow nudge, and Super+bracket group reorder" loading="lazy">
-          <figcaption><strong>With layered rebinds enabled:</strong> window cycling moves to <span class="chord"><kbd>❖</kbd><kbd>⇥</kbd></span>, close-all moves to <span class="chord"><kbd>❖</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>, and 20&nbsp;px arrow nudge + group reorder appear automatically.</figcaption>
-        </figure>
-
-        <h3>Apps &amp; System Tabs</h3>
-        <figure class="shot">
-          <img src="assets/tab-custom-apps.png" alt="Apps tab showing Omarchy app launchers, capture tools, universal keys, push-to-talk dictation, and help" loading="lazy">
-          <figcaption><strong>Apps tab:</strong> launchers, capture &amp; OCR tools, universal clipboard keys, push-to-talk dictation (<span class="hold-tag">hold</span> <kbd>R⌥</kbd>), and help.</figcaption>
-        </figure>
-
-        <figure class="shot">
-          <img src="assets/tab-custom-system.png" alt="System tab showing system menus and monitor controls" loading="lazy">
-          <figcaption><strong>System tab:</strong> audio, power, network, Bluetooth, input language, and monitor controls (with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>Pg↑</kbd></span>/<kbd>Pg↓</kbd> monitor cycling when layered rebinds are enabled).</figcaption>
+          <img src="assets/panel-search.png" alt="Omarchy Cheatsheet live search filtered to fullscreen, showing both Omawrite and Related Window matches" loading="lazy">
+          <figcaption><strong>Live cross-tab search:</strong> typing <code>fullscreen</code> finds both Omawrite's <kbd>F11</kbd> and related Hyprland window bindings (<span class="chord"><kbd>❖</kbd><kbd>F</kbd></span>, <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>F</kbd></span>) side by side.</figcaption>
         </figure>
       </section>
 
