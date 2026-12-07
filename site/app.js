@@ -517,6 +517,10 @@
     if (ev.target === kbdModal) closeKbdModal();
   });
 
+  document.querySelectorAll("[data-open-kbd-modal]").forEach((btn) => {
+    btn.addEventListener("click", openKbdModal);
+  });
+
   if (sidebar) {
     const hintWrap = document.createElement("div");
     hintWrap.className = "sidebar-kbd-hint";
