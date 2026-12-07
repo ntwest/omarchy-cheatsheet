@@ -795,9 +795,46 @@ Item {
     default property alias contents: entries.data
     required property string title
     property real maxWidth: 0
+    property bool gridColumns: false
+    readonly property bool overflows: {
+      var pad = entries.leftPadding + entries.rightPadding;
+      if (!gridColumns || !root.horizontal || group.maxWidth <= pad)
+        return false;
+      var total = pad;
+      var count = 0;
+      for (var child of entries.children) {
+        if (child.visible && child.naturalWidth > 0) {
+          total += (count > 0 ? entries.spacing : 0) + child.naturalWidth;
+          count++;
+        }
+      }
+      return total > group.maxWidth;
+    }
+    readonly property real cellWidth: {
+      if (!overflows)
+        return 0;
+      var widest = groupTitle.implicitWidth;
+      for (var child of entries.children) {
+        if (child !== groupTitle && child.visible && child.naturalWidth > widest)
+          widest = child.naturalWidth;
+      }
+      return Math.ceil(widest);
+    }
 
     implicitWidth: {
       var pad = entries.leftPadding + entries.rightPadding;
+      if (root.horizontal && group.gridColumns && group.cellWidth > 0 && group.maxWidth > pad) {
+        var count = 1; // include groupTitle in column 1
+        for (var c of entries.children) {
+          if (c !== groupTitle && c.visible && c.naturalWidth > 0)
+            count++;
+        }
+        var avail = group.maxWidth - pad;
+        var cols = Math.max(1, Math.floor((avail + entries.spacing) / (group.cellWidth + entries.spacing)));
+        var usedCols = Math.min(count, cols);
+        var gridW = usedCols * group.cellWidth + Math.max(0, usedCols - 1) * entries.spacing;
+        return Math.ceil(pad + gridW);
+      }
       var widths = [];
       for (var child of entries.children) {
         if (child.visible && child.naturalWidth > 0)
@@ -830,8 +867,11 @@ Item {
       spacing: Commons.Style.space(root.horizontal ? 10 : 3)
 
       Text {
+        id: groupTitle
         readonly property real naturalWidth: implicitWidth
-        width: root.horizontal ? implicitWidth : parent.availableWidth
+        width: root.horizontal
+          ? (group.gridColumns && group.cellWidth > 0 ? Math.min(parent.availableWidth, group.cellWidth) : implicitWidth)
+          : parent.availableWidth
         height: root.horizontal ? Math.max(implicitHeight, Commons.Style.font.caption + Commons.Style.space(10)) : implicitHeight
         verticalAlignment: Text.AlignVCenter
         textFormat: Text.PlainText
@@ -982,9 +1022,11 @@ Item {
       }
 
       HeaderGroup {
+        id: panelCommandsGroup
         objectName: "panelCommands"
         visible: root.helpVisible && root.filteredSheetHints.length > 0
         title: "Cheatsheet commands"
+        gridColumns: true
         maxWidth: parent.width
         width: root.horizontal ? Math.min(parent.width, implicitWidth) : parent.width
 
@@ -1009,7 +1051,7 @@ Item {
             objectName: agentUpdate ? "agentUpdateEntry" : ""
             visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || agentUpdate || hasKeys
             width: root.horizontal
-              ? Math.min(parent.availableWidth, naturalWidth)
+              ? Math.min(parent.availableWidth, panelCommandsGroup.cellWidth > 0 ? panelCommandsGroup.cellWidth : naturalWidth)
               : parent.availableWidth
             height: Math.max(hintKeys.implicitHeight, hintLabel.implicitHeight)
 
@@ -1490,10 +1532,15 @@ Item {
               width: modelData.width
               height: {
                 var tallest = 0;
-                for (var i = modelData.first; i <= modelData.last; i++) {
-                  var column = flowRepeater.itemAt(i);
-                  if (column)
-                    tallest = Math.max(tallest, column.height);
+                var frames = root.flowFrames;
+                for (var f = 0; f < frames.length; f++) {
+                  if (frames[f].page !== modelData.page)
+                    continue;
+                  for (var i = frames[f].first; i <= frames[f].last; i++) {
+                    var column = flowRepeater.itemAt(i);
+                    if (column)
+                      tallest = Math.max(tallest, column.height);
+                  }
                 }
                 return tallest;
               }

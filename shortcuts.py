@@ -2217,6 +2217,54 @@ def start_background_lookup(key: str, force: bool = False) -> None:
 # ---- output ----------------------------------------------------------------------
 
 
+XKB_OPTION_BINDINGS: dict[str, tuple[str, str]] = {
+    "omarchy:shift_caps_compose": ("SHIFT + Caps_Lock", "Compose key (XCompose)"),
+    "compose:caps": ("Caps_Lock", "Compose key (XCompose)"),
+    "caps:escape": ("Caps_Lock", "Escape (Caps Lock remap)"),
+    "caps:swapescape": ("Caps_Lock", "Swap Caps Lock and Escape"),
+    "caps:ctrl_modifier": ("Caps_Lock", "Ctrl (Caps Lock remap)"),
+    "ctrl:nocaps": ("Caps_Lock", "Ctrl (Caps Lock remap)"),
+    "ctrl:swapcaps": ("Caps_Lock", "Swap Caps Lock and Ctrl"),
+    "grp:alts_toggle": ("Alt_L + Alt_R", "Switch keyboard layout"),
+}
+
+
+def xkb_option_bindings(kb_options: str) -> list[dict[str, str]]:
+    """Map active XKB input:kb_options tokens to cheat-sheet shortcut rows."""
+    rows: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for raw in (kb_options or "").split(","):
+        token = raw.strip()
+        spec = XKB_OPTION_BINDINGS.get(token)
+        if spec and spec not in seen:
+            seen.add(spec)
+            rows.append({"keys": spec[0], "action": spec[1]})
+    return rows
+
+
+def hyprland_kb_options() -> str:
+    """Read Hyprland's active input:kb_options string, or empty on failure."""
+    try:
+        out = subprocess.run(
+            ["hyprctl", "getoption", "input:kb_options", "-j"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    if out.returncode != 0 or not out.stdout.strip():
+        return ""
+    try:
+        parsed: object = json.loads(out.stdout)
+    except json.JSONDecodeError:
+        return ""
+    if not isinstance(parsed, dict):
+        return ""
+    raw_value = cast("dict[str, object]", parsed).get("str")
+    return raw_value.strip() if isinstance(raw_value, str) else ""
+
+
 def hyprland_bindings() -> list[dict[str, Any]]:
     try:
         out = subprocess.run(
@@ -2235,6 +2283,7 @@ def hyprland_bindings() -> list[dict[str, Any]]:
         keys, action = re.sub(r"\s+", " ", keys).strip(), action.strip()
         if keys and action:
             shortcuts.append({"keys": keys, "action": action})
+    shortcuts.extend(xkb_option_bindings(hyprland_kb_options()))
     return (
         [{"title": "Hyprland keybindings", "shortcuts": shortcuts}] if shortcuts else []
     )

@@ -1276,3 +1276,16 @@ class FreshInstallTest(TestCase):
             none_payload = json.loads(proc_none.stdout)
             self.assertEqual(none_payload["status"], "none")
             self.assertIsNone(none_payload["app"])
+
+    def test_xkb_option_bindings_maps_caps_compose_and_remaps(self) -> None:
+        rows = shortcuts.xkb_option_bindings(
+            "omarchy:shift_caps_compose,grp:alts_toggle,unknown:opt"
+        )
+        self.assertEqual(
+            rows,
+            [
+                {"keys": "SHIFT + Caps_Lock", "action": "Compose key (XCompose)"},
+                {"keys": "Alt_L + Alt_R", "action": "Switch keyboard layout"},
+            ],
+        )
+        self.assertEqual(shortcuts.xkb_option_bindings(""), [])

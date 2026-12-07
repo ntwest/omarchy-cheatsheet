@@ -30,7 +30,8 @@ Item {
     ? [sharedChoices[1].replace(/\s*\+\s*$/, "").trim(), "(" + sharedChoices[2] + ")"]
     : keys.split(/\s+\/\s+/)
   readonly property bool grouped: alternatives.length > 1
-  readonly property real chordPadding: 4
+  readonly property real chordPadding: 0
+  readonly property real chordHorizontalPadding: 4
   readonly property real dividerSpace: 9
   readonly property real keysWidth: {
     if (!grouped)
@@ -102,7 +103,7 @@ Item {
           readonly property real inset: index > 0 ? (root.sharedChoices ? 3 : root.dividerSpace) : 0
           readonly property bool outlined: root.sharedChoices ? index > 0
             : chord.tokens.filter(token => !token.gap && !token.separator).length > 1
-          readonly property real padding: outlined ? root.chordPadding + 2 : 0
+          readonly property real padding: outlined ? root.chordHorizontalPadding : 0
           implicitWidth: inset + chord.implicitWidth + 2 * padding
           width: Math.min(choiceFlow.width, implicitWidth)
           height: chord.contentHeight + 2 * root.chordPadding
@@ -121,7 +122,7 @@ Item {
             width: Math.max(0, parent.width - x)
             height: parent.height
             radius: 3
-            color: "transparent"
+            color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
             border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.3)
           }
           KeyCombo {
