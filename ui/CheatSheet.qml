@@ -43,7 +43,8 @@ Item {
   property bool ungroupedOptions: false
   onUngroupedOptionsChanged: rebuild()
   property bool highlightPressedKeys: false
-  property bool helpVisible: true
+  readonly property string cheatsheetManualUrl: "https://ntwest.github.io/omarchy-cheatsheet/"
+  property bool helpVisible: false
   property bool keyReferenceVisible: true
   property bool pagingHintsVisible: true
   property bool keepSelectedTab: true
@@ -358,7 +359,8 @@ Item {
     { "keys": dockEdge !== "" ? keyReferenceKeys : "", "label": keyReferenceVisible ? "Hide Key Reference" : "Show Key Reference", "keyReference": true, "action": "keyReference" },
     { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide", "action": "help" },
     { "keys": dockEdge !== "" ? transparencyKeys : "", "label": "Toggle Transparency", "transparency": dockEdge !== "", "action": dockEdge !== "" ? "transparency" : "" },
-    { "keys": app ? updateAppKeysKeys : "", "label": status === "pending" ? "Updating Keys…" : "Update App Keys", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" }
+    { "keys": app ? updateAppKeysKeys : "", "label": status === "pending" ? "Updating Keys…" : "Update App Keys", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" },
+    { "keys": "", "label": "Cheatsheet Manual", "manualLink": true, "action": "cheatsheetManual" }
   ]
   readonly property var filteredSheetHints: {
     if (!searching || searchQuery.trim() === "")
@@ -429,6 +431,8 @@ Item {
       root.toggleTransparency();
     else if (action === "updateAppKeys")
       root.updateAppKeysWithAgent();
+    else if (action === "cheatsheetManual")
+      root.openManualUrl(root.cheatsheetManualUrl);
   }
 
   function toggleAllChords() {
@@ -1053,7 +1057,7 @@ Item {
       Text {
         id: herdrPaneHelp
         objectName: "herdrPaneHelp"
-        readonly property string helpUrl: "https://github.com/ntwest/omarchy-cheatsheet/blob/master/docs/herdr-pane.md"
+        readonly property string helpUrl: root.cheatsheetManualUrl + "#herdr-multi-window"
         readonly property var selection: root.shortcutService.snapshotIsCurrent()
           ? root.shortcutService.snapshot.data : null
         readonly property bool herdrTabSelected: {
@@ -1086,7 +1090,7 @@ Item {
           anchors.fill: parent
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
-          onClicked: Qt.openUrlExternally(herdrPaneHelp.helpUrl)
+          onClicked: root.openManualUrl(herdrPaneHelp.helpUrl)
         }
       }
 
@@ -1141,10 +1145,11 @@ Item {
             readonly property bool keyReferenceEntry: modelData.keyReference === true
             readonly property bool transparencyEntry: modelData.transparency === true
             readonly property bool agentUpdate: modelData.agentUpdate === true
+            readonly property bool manualLinkEntry: modelData.manualLink === true
             readonly property bool hasKeys: hintKeys.text !== ""
             readonly property real naturalWidth: hintLabel.implicitWidth + (hasKeys ? hintKeys.implicitWidth + labelGap : 0)
-            objectName: agentUpdate ? "agentUpdateEntry" : ""
-            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || transparencyEntry || agentUpdate || hasKeys
+            objectName: agentUpdate ? "agentUpdateEntry" : manualLinkEntry ? "cheatsheetManualEntry" : ""
+            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || transparencyEntry || agentUpdate || manualLinkEntry || hasKeys
             width: root.horizontal
               ? Math.min(parent.availableWidth, panelCommandsGroup.cellWidth > 0 ? panelCommandsGroup.cellWidth : naturalWidth)
               : parent.availableWidth
@@ -1197,47 +1202,77 @@ Item {
         }
       }
 
-      Item {
-        objectName: "restoreGuideHint"
-        visible: !root.helpVisible && root.helpKeys !== ""
-        width: Math.min(parent.width, restoreKeys.implicitWidth + Commons.Style.space(4) + restoreLabel.implicitWidth)
-        height: Math.max(restoreKeys.implicitHeight, restoreLabel.implicitHeight)
+      Row {
+        visible: !root.helpVisible
+        width: parent.width
+        spacing: Commons.Style.space(8)
 
-        KeyCombo {
-          id: restoreKeys
+        Item {
+          objectName: "restoreGuideHint"
+          visible: !root.helpVisible
+          width: Math.min(parent.width - manualLinkClosed.implicitWidth - parent.spacing,
+            (root.helpKeys !== "" ? restoreKeys.implicitWidth + Commons.Style.space(4) : 0) + restoreLabel.implicitWidth)
+          height: Math.max(restoreKeys.visible ? restoreKeys.implicitHeight : 0, restoreLabel.implicitHeight)
           anchors.verticalCenter: parent.verticalCenter
-          width: Math.min(implicitWidth, parent.width)
-          text: Shortcuts.compactKeys(root.helpKeys, heldKeys.layoutFamily)
-          color: root.foreground
-          opacity: 0.7
-          pressedKeys: heldKeys.keys
-          pressedColor: root.partialPressedColor
-          chordPressedColor: root.chordAccent
-          fontFamily: Commons.Style.font.monoFamily || root.fontFamily
-          fontSize: Commons.Style.font.caption
-          symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
-          returnSize: Commons.Style.font.caption + Commons.Style.space(4)
+
+          KeyCombo {
+            id: restoreKeys
+            visible: root.helpKeys !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, parent.width)
+            text: Shortcuts.compactKeys(root.helpKeys, heldKeys.layoutFamily)
+            color: root.foreground
+            opacity: 0.7
+            pressedKeys: heldKeys.keys
+            pressedColor: root.partialPressedColor
+            chordPressedColor: root.chordAccent
+            fontFamily: Commons.Style.font.monoFamily || root.fontFamily
+            fontSize: Commons.Style.font.caption
+            symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
+            returnSize: Commons.Style.font.caption + Commons.Style.space(4)
+          }
+
+          Text {
+            id: restoreLabel
+            anchors.left: restoreKeys.visible ? restoreKeys.right : parent.left
+            anchors.leftMargin: restoreKeys.visible ? Commons.Style.space(4) : 0
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Show Cheatsheet Guide"
+            textFormat: Text.PlainText
+            color: root.foreground
+            opacity: 0.65
+            font.family: root.fontFamily
+            font.pixelSize: Commons.Style.font.caption
+            elide: Text.ElideRight
+          }
+
+          MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.toggleHelp()
+          }
         }
 
         Text {
-          id: restoreLabel
-          anchors.left: restoreKeys.right
-          anchors.leftMargin: Commons.Style.space(4)
-          anchors.right: parent.right
+          id: manualLinkClosed
+          objectName: "cheatsheetManualLink"
           anchors.verticalCenter: parent.verticalCenter
-          text: "Show Cheatsheet Guide"
+          text: "Manual"
           textFormat: Text.PlainText
-          color: root.foreground
-          opacity: 0.65
+          color: manualClosedMouse.containsMouse ? root.accent : root.foreground
+          opacity: manualClosedMouse.containsMouse ? 1.0 : 0.6
           font.family: root.fontFamily
           font.pixelSize: Commons.Style.font.caption
-          elide: Text.ElideRight
-        }
+          font.underline: true
 
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          onClicked: root.toggleHelp()
+          MouseArea {
+            id: manualClosedMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.openManualUrl(root.cheatsheetManualUrl)
+          }
         }
       }
   }

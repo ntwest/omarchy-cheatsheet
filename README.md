@@ -8,6 +8,8 @@ last_verified: 2026-12-05
 
 A docked panel that shows keyboard shortcuts for the focused window, and the desktop bindings beside them. The panel draws the list. It does not decide which app is focused.
 
+- **Manual & guides:** [Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatsheet/) (install, [rebinding chords](https://ntwest.github.io/omarchy-cheatsheet/#rebinding-chords), [custom Herdr keyboard-control patches](https://ntwest.github.io/omarchy-cheatsheet/#custom-herdr), and [multi-window pane tracking](https://ntwest.github.io/omarchy-cheatsheet/#herdr-multi-window)).
+
 The plugin id is `ntw.cheatsheet`. The shell loads `Panel.qml` as a panel.
 
 ## What the panel shows
@@ -24,7 +26,7 @@ The rail lists each section down the page. Top and bottom start a new column at 
 
 The Key reference box names the key glyphs. The Cheatsheet commands box below it shows the shortcuts for the next tab, changing position, paging, closing, and choosing all chords or the most common chord, and grouping or ungrouping options. On top and bottom, both boxes fit their contents. Each shortcut section has one outline across its columns on each page.
 
-The two boxes scroll with the shortcut list and toggle independently: `Super+Ctrl+Alt+I` hides or shows Cheatsheet commands (and the keycaps on the `more above`/`more below` hints), while `Super+Ctrl+Alt+Shift+I` hides or shows Key reference. When Cheatsheet commands is hidden, a Show Cheatsheet Guide line displays the shortcut. Click it or press the shortcut to restore the guide and return to the top.
+The two boxes scroll with the shortcut list and toggle independently: Key reference starts on, while Cheatsheet commands starts closed with a compact Show Cheatsheet Guide line (and a Manual link) until you click it or press `Super+Ctrl+Alt+I`. `Super+Ctrl+Alt+Shift+I` hides or shows Key reference.
 
 The standalone panel highlights held keys by default while the app keeps keyboard focus. Click Stop Highlighting in Cheatsheet commands or use its shortcut to turn highlighting off. Highlighting pauses when the panel closes. It uses Hyprland 0.56 or later and adapts held-key letters and punctuation to QWERTY, QWERTZ, AZERTY, and ISO/AltGr layouts.
 
@@ -80,6 +82,7 @@ o.bind("SUPER + CTRL + ALT + I", "Cheat sheet: show or hide guide", "omarchy-she
 o.bind("SUPER + CTRL + ALT + SHIFT + I", "Cheat sheet: show or hide key reference", "omarchy-shell shell call ntw.cheatsheet toggleKeyReference '{}'")
 o.bind("SUPER + CTRL + ALT + P", "Cheat sheet: toggle paging hints", "omarchy-shell shell call ntw.cheatsheet togglePagingHints '{}'")
 o.bind("SUPER + CTRL + ALT + A", "Cheat sheet: keep tab", "omarchy-shell shell call ntw.cheatsheet toggleKeepTab '{}'")
+o.bind("SUPER + CTRL + ALT + BACKSPACE", "Cheat sheet: toggle transparency", "omarchy-shell shell call ntw.cheatsheet toggleTransparency '{}'")
 o.bind("SUPER + CTRL + ALT + U", "Cheat sheet: update app keys", "omarchy-shell shell call ntw.cheatsheet updateAppKeys '{}'")
 o.bind("SUPER + CTRL + ALT + SLASH", "Cheat sheet: search", "omarchy-shell shell call ntw.cheatsheet toggleSearch '{}'")
 ```

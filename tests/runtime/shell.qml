@@ -219,11 +219,15 @@ ShellRoot {
       writePlan({ output: JSON.stringify(body) });
       refresh();
       var link = findChild(sheet, "herdrPaneHelp");
+      if (row.shown) {
+        expect(!link.visible, "stays hidden while cheatsheet guide starts closed");
+        sheet.toggleHelp();
+      }
       eq(link.visible, row.shown, "show the manual only for ambiguous server focus");
       if (row.shown) {
         eq(link.text, "Seeing the wrong app from herdr?", "uses updated Herdr help copy");
         expect(link.font.underline, "renders as a themed underlined link");
-        expect(link.helpUrl.indexOf("/blob/master/docs/herdr-pane.md") >= 0, "opens the GitHub manual");
+        expect(link.helpUrl.indexOf("ntwest.github.io/omarchy-cheatsheet/#herdr-multi-window") >= 0, "opens the cheatsheet manual Herdr section");
         sheet.toggleHelp();
         expect(!link.visible, "hides when cheatsheet guide is off");
         sheet.toggleHelp();
@@ -238,6 +242,7 @@ ShellRoot {
         expect(link.visible, "reappears on the inner Herdr app tab");
         windows.activeToplevel = windowB;
         expect(!link.visible, "hide the stale window's link immediately");
+        sheet.helpVisible = false;
       }
     }
     function test_pane_query_serializes_refresh() {
@@ -356,8 +361,12 @@ ShellRoot {
       });
       var boxes = findChild(sheet, "panelCommands");
       var restoreHint = findChild(sheet, "restoreGuideHint");
-      expect(boxes !== null && boxes.visible, "the guide starts visible");
-      expect(restoreHint !== null && !restoreHint.visible, "restore hint is hidden while the guide is visible");
+      var manualClosed = findChild(sheet, "cheatsheetManualLink");
+      expect(boxes !== null && !boxes.visible, "the guide starts closed");
+      expect(restoreHint !== null && restoreHint.visible, "restore hint is visible while the guide starts closed");
+      expect(manualClosed !== null && manualClosed.visible, "manual link is visible while the guide is closed");
+      sheet.helpVisible = true;
+      expect(boxes.visible && !restoreHint.visible, "opening the guide shows commands and hides restore hint");
       sheet.scrollToStart();
       var guideY = boxes.mapToItem(viewport, 0, 0).y;
       expect(guideY >= 0, "guide is visible at the top");
@@ -513,6 +522,7 @@ ShellRoot {
       sheet.width = 2400;
       sheet.height = 360;
       sheet.dockEdge = "top";
+      sheet.helpVisible = true;
 
       var reference = findChild(sheet, "keyReference");
       var commands = findChild(sheet, "panelCommands");
@@ -623,15 +633,16 @@ ShellRoot {
       expect(!JSON.parse(panel.status()).pagingHintsVisible, "panel shortcut hides paging hints");
       panel.togglePagingHints();
       expect(JSON.parse(panel.status()).pagingHintsVisible, "panel shortcut restores paging hints");
+      expect(!JSON.parse(panel.status()).helpVisible, "panel guide starts closed");
+      expect(JSON.parse(panel.status()).keyReferenceVisible, "key reference starts visible");
       panel.toggleHelp();
-      expect(!JSON.parse(panel.status()).helpVisible, "panel shortcut hides the guide");
-      expect(JSON.parse(panel.status()).keyReferenceVisible, "hiding the guide leaves key reference visible");
+      expect(JSON.parse(panel.status()).helpVisible, "panel shortcut opens the guide");
       panel.toggleKeyReference();
       expect(!JSON.parse(panel.status()).keyReferenceVisible, "panel shortcut hides key reference independently");
       panel.toggleKeyReference();
       expect(JSON.parse(panel.status()).keyReferenceVisible, "panel shortcut restores key reference");
       panel.toggleHelp();
-      expect(JSON.parse(panel.status()).helpVisible, "panel shortcut restores the guide");
+      expect(!JSON.parse(panel.status()).helpVisible, "panel shortcut closes the guide");
     }
     function test_search_finds_rows_across_tabs() {
       expect(!sheet.searching, "search starts closed");
@@ -672,6 +683,7 @@ ShellRoot {
       eq(panel.keyboardFocusMode, "none", "closing the sheet returns the keyboard");
       expect(!JSON.parse(panel.status()).searching, "closing the sheet ends search");
       panel.open("{}");
+      panel.toggleHelp();
       var content = findChild(panel, "cheatSheet");
       var list = findChild(findChild(content, "panelCommands"), "headerGroupEntries");
       var entry = list.children.find(function(item) { return item.visible && item.modelData && item.modelData.search === true; });
@@ -712,7 +724,9 @@ ShellRoot {
         "Highlight Keys",
         "Hide Key Reference",
         "Hide Cheatsheet Guide",
-        "Update App Keys"
+        "Toggle Transparency",
+        "Update App Keys",
+        "Cheatsheet Manual"
       ];
       eq(JSON.stringify(labels), JSON.stringify(expected), "panel commands appear in expected order");
       // Searching filters Cheatsheet commands too.
