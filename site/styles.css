@@ -1099,6 +1099,55 @@ button:focus-visible {
   text-align: center;
 }
 
+.sidebar-kbd-nav {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-kbd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+
+.sidebar-kbd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sidebar-kbd-row kbd,
+.sidebar-kbd-more kbd {
+  font-size: 10.5px;
+  padding: 1px 4px;
+}
+
+.sidebar-kbd-more {
+  margin-top: 2px;
+  padding: 4px 6px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.sidebar-kbd-more:hover,
+.sidebar-kbd-more:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 /* Inline Key Reference bar (mirrors the panel's KEY REFERENCE legend) */
 .key-ref-bar {
   display: flex;

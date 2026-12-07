@@ -29,6 +29,22 @@
       '</div>',
     ].join("\n");
     sidebarEl.appendChild(keyRefBox);
+
+    const kbdNavBox = document.createElement("div");
+    kbdNavBox.className = "sidebar-kbd-nav";
+    kbdNavBox.setAttribute("aria-label", "Navigate this page with the keyboard");
+    kbdNavBox.innerHTML = [
+      '<p class="nav-group-title">Navigate with Keyboard</p>',
+      '<div class="sidebar-kbd-list">',
+      '  <div class="sidebar-kbd-row"><span class="chord"><kbd>⌃</kbd><kbd>K</kbd></span><span>Search manual</span></div>',
+      '  <div class="sidebar-kbd-row"><span class="chord"><kbd>⌥</kbd><kbd>Pg↑</kbd><kbd>Pg↓</kbd></span><span>Prev / next page</span></div>',
+      '  <div class="sidebar-kbd-row"><span class="chord"><kbd>⌥</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>Prev / next heading</span></div>',
+      '  <div class="sidebar-kbd-row"><span class="chord"><kbd>⌥</kbd><kbd>S</kbd></span><span>Focus sidebar</span></div>',
+      '  <div class="sidebar-kbd-row"><span class="chord"><kbd>⌥</kbd><kbd>C</kbd></span><span>Next item / zoom</span></div>',
+      '  <button class="sidebar-kbd-more" type="button" data-open-kbd-modal><span class="chord"><kbd>⇧</kbd><kbd>/</kbd></span><span>All shortcuts…</span></button>',
+      '</div>',
+    ].join("\n");
+    sidebarEl.appendChild(kbdNavBox);
   }
 
   function showToast(message) {
