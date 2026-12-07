@@ -8,6 +8,7 @@ last_verified: 2026-12-06
 # 0003: Persist orientation-aware sizing, sticky tab selection, and tab-ordered search
 
 ## Agent Index
+
 - **Kind:** decision
 - **Status:** active
 - **Last verified:** 2026-12-06

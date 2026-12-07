@@ -7,6 +7,7 @@ last_verified: 2026-12-06
 # Omarchy Cheat Sheet architecture
 
 ## Agent Index
+
 - **Kind:** architecture
 - **Status:** active
 - **Last verified:** 2026-12-06

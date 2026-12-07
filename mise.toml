@@ -1,0 +1,7 @@
+# Pinned standalone check tools for omarchy-cheatsheet (see setup-strict-checks).
+[tools]
+just = "1.59.0"
+shellcheck = "0.11.0"
+shfmt = "3.14.1"
+taplo = "0.10.0"
+"npm:markdownlint-cli2" = "0.20.0"

@@ -7,6 +7,7 @@ last_verified: 2026-12-06
 # Architecture diagrams
 
 ## Agent Index
+
 - **Kind:** reference
 - **Status:** active
 - **Last verified:** 2026-12-06

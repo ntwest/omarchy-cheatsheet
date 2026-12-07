@@ -68,6 +68,7 @@ Both commits are pushed to `origin/master` (`b24cf50`, `88f1a5c`):
 ## Local customizations to test without
 
 When proving fresh-user behavior on `omarchy-main`, isolate from:
+
 - `~/.local/share/funcoder-app-shortcuts/shortcuts/` (9 legacy `"source": "user"` files that shadow `library/` locally).
 - `/usr/local/bin/herdr` (`0.9.5-local.client-origin.1`) and `~/.local/bin/herdr-desktop-pane` (bypasses stock `herdr 0.9.5` observer/server fallback).
 - `~/.config/omarchy/defaults/agent` (`claude`) and 13 cached lookups in `~/.local/share/omarchy-cheatsheet/shortcuts/`.

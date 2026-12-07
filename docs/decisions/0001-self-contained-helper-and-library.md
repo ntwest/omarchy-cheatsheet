@@ -8,6 +8,7 @@ last_verified: 2026-12-06
 # 0001: Bundle the shortcut helper and verified library inside the plugin
 
 ## Agent Index
+
 - **Kind:** decision
 - **Status:** active
 - **Last verified:** 2026-12-06

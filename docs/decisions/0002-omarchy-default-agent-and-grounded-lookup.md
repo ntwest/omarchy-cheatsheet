@@ -8,6 +8,7 @@ last_verified: 2026-12-06
 # 0002: Follow omarchy-default-agent with a two-pass grounded lookup
 
 ## Agent Index
+
 - **Kind:** decision
 - **Status:** active
 - **Last verified:** 2026-12-06

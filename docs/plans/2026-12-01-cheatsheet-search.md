@@ -7,6 +7,7 @@ last_verified: 2026-12-01
 # Cheat sheet search plan
 
 ## Agent Index
+
 - **Kind:** plan
 - **Status:** implemented
 - **Last verified:** 2026-12-01

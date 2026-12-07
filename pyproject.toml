@@ -11,13 +11,25 @@ extend-exclude = ["library"]
 
 [tool.ruff.lint]
 select = [
-    "E", "W", "F", "I", "B", "UP", "SIM", "C4", "PERF", "RET", "PT", "RUF",
-    "FA", "PTH", "TC", "PIE", "PLE",
+  "E",
+  "W",
+  "F",
+  "I",
+  "B",
+  "UP",
+  "SIM",
+  "C4",
+  "PERF",
+  "RET",
+  "PT",
+  "RUF",
+  "FA",
+  "PTH",
+  "TC",
+  "PIE",
+  "PLE",
 ]
-ignore = [
-    "E501",
-    "COM812",
-]
+ignore = ["E501", "COM812"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["PT009", "PT011", "PT027"]
@@ -29,5 +41,49 @@ reportUnannotatedClassAttribute = true
 reportUnnecessaryTypeIgnoreComment = true
 reportImplicitOverride = true
 failOnWarnings = true
-include = ["shortcuts.py", "agent_lookup.py", "shortcut_extractor.py", "scripts/check-shortcuts.py", "scripts/cheatsheet-setup.py"]
+include = [
+  "shortcuts.py",
+  "agent_lookup.py",
+  "shortcut_extractor.py",
+  "scripts/check-shortcuts.py",
+  "scripts/cheatsheet-setup.py",
+]
 exclude = ["tests", "**/__pycache__"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = [".*", "build", "dist", "mutants", "node_modules", "venv"]
+
+[tool.mutmut]
+source_paths = [
+  "agent_lookup.py",
+  "shortcut_extractor.py",
+  "shortcuts.py",
+  "scripts/check-shortcuts.py",
+  "scripts/cheatsheet-setup.py",
+]
+also_copy = [
+  "library",
+  "tests",
+  "manifest.json",
+  "Panel.qml",
+  "CheatSheet.qml",
+  "KeyCombo.qml",
+  "KeyLegend.qml",
+  "HeldKeys.qml",
+  "HeldKeys.lua",
+  "HyprctlLua.js",
+  "TabMemory.js",
+  "ShortcutTransforms.js",
+  "DisplayLabels.js",
+  "ColumnPages.js",
+  "WindowChrome.js",
+  "HelperResponse.js",
+  "RuntimePaths.js",
+  "ViewportPaging.js",
+  "Search.js",
+  "SearchWords.json",
+  "ShortcutRow.qml",
+  "service",
+  "install.sh",
+]

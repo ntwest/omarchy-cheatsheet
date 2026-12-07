@@ -34,22 +34,91 @@ test-qml *ARGS:
 test-lua:
     lua tests/held-keys.test.lua
 
-# Format Python and shell sources in place
+# Format Python, shell, and TOML sources in place
 format:
     uvx ruff format shortcuts.py agent_lookup.py shortcut_extractor.py scripts/check-shortcuts.py scripts/cheatsheet-setup.py scripts/cheatsheet-herdr tests/
     shfmt -w install.sh verify.sh
+    just format-toml-config
 
-# Check Python and shell formatting
-format-check:
+# Format tracked TOML files in place
+format-toml-config:
+    #!/bin/sh
+    set -euf
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*.toml')
+    [ "$#" -gt 0 ] || { echo "no TOML files; skipping"; exit 0; }
+    command -v taplo >/dev/null || { echo "install taplo" >&2; exit 1; }
+    taplo fmt "$@"
+
+# Check Python, shell, justfile, and TOML formatting
+format-check: format-check-config
     uvx ruff format --check shortcuts.py agent_lookup.py shortcut_extractor.py scripts/check-shortcuts.py scripts/cheatsheet-setup.py scripts/cheatsheet-herdr tests/
     shfmt -d install.sh verify.sh
 
-# Lint Python, shell, JavaScript, and QML sources
-lint: format-check
+# Check justfile and TOML formatting
+format-check-config: format-check-just-config format-check-toml-config
+
+format-check-just-config:
+    #!/bin/sh
+    set -euf
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*justfile' '*Justfile' '*.just')
+    [ "$#" -gt 0 ] || { echo "no justfiles; skipping"; exit 0; }
+    for f in "$@"; do just --unstable --fmt --check --justfile "$f"; done
+
+format-check-toml-config:
+    #!/bin/sh
+    set -euf
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*.toml')
+    [ "$#" -gt 0 ] || { echo "no TOML files; skipping"; exit 0; }
+    command -v taplo >/dev/null || { echo "install taplo" >&2; exit 1; }
+    taplo fmt --check "$@"
+
+# Lint Python, shell, JavaScript, QML, Lua syntax, and config/docs
+lint: format-check syntax-lua lint-config
     uvx ruff check shortcuts.py agent_lookup.py shortcut_extractor.py scripts/check-shortcuts.py scripts/cheatsheet-setup.py scripts/cheatsheet-herdr tests/
     shellcheck install.sh verify.sh
     just eslint --no-warn-ignored *.js tests/*.cjs
     just qmllint Panel.qml CheatSheet.qml KeyCombo.qml KeyLegend.qml HeldKeys.qml ShortcutRow.qml service/ShortcutService.qml service/HelperRequest.qml
+
+# Parse every tracked Lua file with the target version's compiler
+syntax-lua:
+    #!/bin/sh
+    set -euf
+    luac=${LUAC:-luac}
+    command -v "$luac" >/dev/null || { echo "install $luac for the target Lua version, or set LUAC" >&2; exit 1; }
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*.lua')
+    [ "$#" -gt 0 ] || { echo "syntax-lua: no tracked .lua files" >&2; exit 1; }
+    "$luac" -p "$@"
+
+# Lint TOML and Markdown config/docs
+lint-config: lint-toml-config lint-md-config
+
+lint-toml-config:
+    #!/bin/sh
+    set -euf
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*.toml')
+    [ "$#" -gt 0 ] || { echo "no TOML files; skipping"; exit 0; }
+    command -v taplo >/dev/null || { echo "install taplo" >&2; exit 1; }
+    taplo lint "$@"
+
+lint-md-config:
+    #!/bin/sh
+    set -euf
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*.md')
+    [ "$#" -gt 0 ] || { echo "no Markdown files; skipping"; exit 0; }
+    command -v markdownlint-cli2 >/dev/null || { echo "install markdownlint-cli2" >&2; exit 1; }
+    markdownlint-cli2 "$@"
 
 # Type-check Python sources with basedpyright
 typecheck:
@@ -61,7 +130,24 @@ eslint *ARGS:
 
 # Lint the supplied QML files with Qt's linter
 qmllint +ARGS:
-    "${QMLLINT:-/usr/lib/qt6/bin/qmllint}" "$@"
+    #!/bin/sh
+    set -eu
+    q=${QMLLINT:-}
+    if [ -z "$q" ]; then
+        for c in qmllint6 qmllint-qt6 qmllint /usr/lib/qt6/bin/qmllint /usr/lib64/qt6/bin/qmllint; do
+            if command -v "$c" >/dev/null 2>&1; then q=$c; break; fi
+        done
+    fi
+    command -v "$q" >/dev/null 2>&1 || { echo "install Qt 6.8 or later qmllint, or set QMLLINT" >&2; exit 1; }
+    exec "$q" "$@"
+
+# Mutation testing on Python modules (kept out of check/ci; see mutation-testing)
+mutate-py *ARGS:
+    uvx --with pytest mutmut run "$@"
+
+# Show surviving Python mutants from the last mutate-py run
+mutate-py-results *ARGS:
+    uvx --with pytest mutmut results "$@"
 
 # Run ShellCheck with the supplied options and files
 shellcheck +ARGS:

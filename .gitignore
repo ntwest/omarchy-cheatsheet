@@ -9,3 +9,4 @@ extraction.bundle
 /SearchWords.local.json
 __pycache__/
 *.pyc
+/mutants/
