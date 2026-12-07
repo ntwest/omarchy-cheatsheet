@@ -119,8 +119,9 @@ Item {
             objectName: "chordOutline"
             visible: choice.outlined
             x: choice.inset
+            y: -1
             width: Math.max(0, parent.width - x)
-            height: parent.height
+            height: parent.height + 2
             radius: 3
             color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
             border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.3)
