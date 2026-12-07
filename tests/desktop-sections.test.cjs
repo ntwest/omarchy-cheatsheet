@@ -30,7 +30,7 @@ test('cheat sheet bindings are left to the commands box and tools sit with apps'
     Transcode: 'Apps: Clipboard and capture', Share: 'Apps: Clipboard and capture',
     'Show time': 'Desktop: Notifications and reminders', 'Toggle top bar': 'Desktop: Bar, menus and look',
     'Dock: toggle visibility': 'Desktop: Bar, menus and look',
-    'Toggle scratchpad': 'Desktop: Window layout', 'Select all': 'Apps: Keys sent to the app',
+    'Toggle scratchpad': 'Desktop: Desktop workspaces', 'Select all': 'Apps: Keys sent to the app',
     Keybindings: 'Apps: Shortcut help', 'Brightness up': 'System: Monitors and zoom',
     'Keyboard brightness up': 'System: Monitors and system',
   });
@@ -71,16 +71,16 @@ test('nested app launchers and hardware controls have separate global tabs', () 
   });
 });
 
-test('window controls, window size, and general layout are separate ordered sections', () => {
+test('window controls, window size, and desktop appearance are separate ordered sections', () => {
   const groups = group([{ shortcuts: [
     row('Toggle window gaps'), row('Swap window up'), row('Expand window down'), row('Close all windows'),
     row('Full screen'), row('Resize window'), row('Toggle window split'), row('Close window'),
     row('Expand window left a lot'), row('Expand window left'), row('Toggle window floating/tiling'),
   ] }]);
-  assert.deepEqual(groups.map(g => [g.title, g.shortcuts.map(s => s.action)]), [
-    ['Window controls', ['Close window', 'Full screen', 'Toggle window floating/tiling', 'Swap window up']],
-    ['Window size', ['Resize window', 'Expand window left', 'Expand window left a lot', 'Expand window down']],
-    ['Window layout', ['Toggle window split', 'Toggle window gaps', 'Close all windows']],
+  assert.deepEqual(groups.map(g => [g.tab || 'Desktop', g.title, g.shortcuts.map(s => s.action)]), [
+    ['Window', 'Window controls', ['Close window', 'Close all windows', 'Full screen', 'Toggle window floating/tiling', 'Toggle window split', 'Swap window up']],
+    ['Window', 'Window size', ['Resize window', 'Expand window left', 'Expand window left a lot', 'Expand window down']],
+    ['Desktop', 'Bar, menus and look', ['Toggle window gaps']],
   ]);
 });
 
@@ -119,10 +119,10 @@ test('stock Omarchy 4.6 default bindings group into standard tabs cleanly', () =
     );
   }
 
-  for (const action of ['Focus window', 'Split direction', 'Window gaps', 'Close all windows', 'Theme menu']) {
+  for (const action of ['Window gaps', 'Theme menu']) {
     assert.ok(displayedByTab.Desktop.has(action), `missing Desktop action: ${action}`);
   }
-  for (const action of ['Close window', 'Full screen', 'Float / tile', 'Resize window']) {
+  for (const action of ['Focus window', 'Close window', 'Close all windows', 'Split direction', 'Full screen', 'Float / tile', 'Resize window']) {
     assert.ok(displayedByTab.Window.has(action), `missing Window action: ${action}`);
   }
   for (const action of ['Terminal', 'Browser', 'File manager', 'Keybindings', 'Copy / cut / paste', 'Select all']) {

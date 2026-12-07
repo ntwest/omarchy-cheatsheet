@@ -69,16 +69,39 @@ test('empty input produces no columns', () => {
   assert.deepEqual(splitColumns([{ title: 'A', shortcuts: [] }], 4), []);
 });
 
-test('window gaps stays in the Window layout column', () => {
+test('window gaps stays in the Bar and look column', () => {
   const input = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'desktop-bindings.json'), 'utf8'));
   const sections = displaySections(buildSections(groupDesktopBindings(input), {
     hideXf86Keys: true
   }));
   const columns = splitColumns(sections, columnEntryLimit(1880, 18, 2));
-  const layout = columns.find(column => column.entries[0] && column.entries[0].title === 'Window layout');
-  assert.ok(layout);
-  assert.equal(layout.entries.filter(item => item.header).length, 1);
-  assert.ok(layout.entries.some(item => item.action === 'Window gaps'));
+  const barAndLook = columns.find(column => column.entries[0] && column.entries[0].title === 'Bar and look');
+  assert.ok(barAndLook);
+  assert.equal(barAndLook.entries.filter(item => item.header).length, 1);
+  assert.ok(barAndLook.entries.some(item => item.action === 'Window gaps'));
+});
+
+test('height-aware splitColumns accounts for taller XF86/icon rows so they do not clip at the bottom', () => {
+  const section = {
+    title: 'System',
+    shortcuts: [
+      { keys: 'XF86AudioMute', action: 'Mute' },
+      { keys: 'XF86AudioMicMute', action: 'Mute microphone' },
+      { keys: 'XF86AudioPlay / XF86AudioPause', action: 'Play / pause' },
+      { keys: 'XF86Eject', action: 'Eject media' },
+    ],
+  };
+  // Budget fits header (20) + 2 icon rows (28 each) + gaps = 80, NOT 3 icon rows (110).
+  const cols = splitColumns([section], 10, {
+    budget: 90,
+    rowHeight: 20,
+    choiceRowHeight: 28,
+    rowSpacing: 2,
+    subgroupPadding: 10,
+  });
+  assert.equal(cols.length, 2);
+  assert.equal(cols[0].entries.length, 3); // header + 2 icon rows
+  assert.equal(cols[1].entries.length, 2); // remaining 2 icon rows
 });
 
 test('height-aware splitColumns wraps tall choice-box subgroups before they overflow and keeps subheaders with their first row', () => {

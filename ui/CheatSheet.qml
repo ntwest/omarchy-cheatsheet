@@ -620,7 +620,7 @@ Item {
   // which resizes the sheet, cannot leave wrapped lines overlapping.
   readonly property int packedSpacing: Commons.Style.space(10)
   readonly property int packedRowSpacing: Commons.Style.space(2)
-  readonly property real columnBudgetHeight: Math.max(0, horizontalList.height - horizontalList.firstPageInset - 2 * sectionPadding)
+  readonly property real columnBudgetHeight: Math.max(0, horizontalList.height - horizontalList.firstPageInset - 2 * sectionPadding - 2)
   readonly property int entriesPerColumn: horizontal && horizontalList.height > 0 && measureRow.implicitHeight > 0
     ? Columns.columnEntryLimit(columnBudgetHeight, Math.ceil(measureRow.implicitHeight), packedRowSpacing) : 0
   readonly property var flowColumns: entriesPerColumn > 0 ? Columns.splitColumns(sections, entriesPerColumn, {
@@ -774,8 +774,8 @@ Item {
     visible: false
     width: 800
     sizeToText: true
-    keys: "SUPER + CTRL + (Left/Right)"
-    action: "Window width"
+    keys: "CTRL + (XF86KbdBrightnessDown / XF86KbdBrightnessUp)"
+    action: "Keyboard brightness"
     foreground: root.foreground
     fontFamily: root.fontFamily
     keyFontFamily: Commons.Style.font.monoFamily || root.fontFamily
