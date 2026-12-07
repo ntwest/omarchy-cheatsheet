@@ -966,6 +966,11 @@ tr:last-child td {
   cursor: pointer;
 }
 
+.sidebar-kbd-btn .chord {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
 .sidebar-kbd-btn:hover {
   border-color: var(--accent);
   color: var(--fg-strong);

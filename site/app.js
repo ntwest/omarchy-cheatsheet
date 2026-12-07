@@ -527,7 +527,7 @@
     const hintBtn = document.createElement("button");
     hintBtn.type = "button";
     hintBtn.className = "sidebar-kbd-btn";
-    hintBtn.innerHTML = '<span>Navigate with keyboard!</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span>';
+    hintBtn.innerHTML = '<span>Keyboard nav</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span>';
     hintBtn.addEventListener("click", openKbdModal);
     hintWrap.appendChild(hintBtn);
     sidebar.appendChild(hintWrap);
