@@ -4,47 +4,51 @@
   "source": "bundled",
   "sections": [
     {
-      "title": "Sessions & Client",
+      "title": "Prefix & Sessions",
       "shortcuts": [
         {
-          "keys": "Ctrl + B",
-          "action": "Prefix key (press twice to send to app)"
+          "keys": "Ctrl + Space / Ctrl + B",
+          "action": "Prefix key (Omarchy uses Ctrl+Space; press twice to send)"
         },
         {
-          "keys": "Ctrl + B then ?",
-          "action": "List all key bindings"
+          "keys": "Ctrl + Space then ?",
+          "action": "Show Tmux keybindings"
         },
         {
-          "keys": "Ctrl + B then :",
+          "keys": "Ctrl + Space then q",
+          "action": "Reload configuration"
+        },
+        {
+          "keys": "Ctrl + Space then :",
           "action": "Enter tmux command prompt"
         },
         {
-          "keys": "Ctrl + B then d",
+          "keys": "Ctrl + Space then d",
           "action": "Detach current client"
         },
         {
-          "keys": "Ctrl + B then s",
-          "action": "Choose session interactively"
+          "keys": "Ctrl + Space then Shift + C",
+          "action": "Create new session"
         },
         {
-          "keys": "Ctrl + B then $",
+          "keys": "Ctrl + Space then Shift + R",
           "action": "Rename current session"
         },
         {
-          "keys": "Ctrl + B then (",
+          "keys": "Ctrl + Space then Shift + K",
+          "action": "Kill current session"
+        },
+        {
+          "keys": "Alt + Up / Ctrl + Space then Shift + P",
           "action": "Switch to previous session"
         },
         {
-          "keys": "Ctrl + B then )",
+          "keys": "Alt + Down / Ctrl + Space then Shift + N",
           "action": "Switch to next session"
         },
         {
-          "keys": "Ctrl + B then L",
-          "action": "Switch to last session"
-        },
-        {
-          "keys": "Ctrl + B then Ctrl + Z",
-          "action": "Suspend tmux client"
+          "keys": "Ctrl + Space then s",
+          "action": "Choose session interactively"
         }
       ]
     },
@@ -52,118 +56,85 @@
       "title": "Windows",
       "shortcuts": [
         {
-          "keys": "Ctrl + B then c",
+          "keys": "Ctrl + Space then c",
           "action": "Create new window"
         },
         {
-          "keys": "Ctrl + B then ,",
+          "keys": "Ctrl + Space then r",
           "action": "Rename current window"
         },
         {
-          "keys": "Ctrl + B then &",
+          "keys": "Ctrl + Space then k",
           "action": "Kill current window"
         },
         {
-          "keys": "Ctrl + B then n",
-          "action": "Switch to next window"
+          "keys": "Alt + 1..9 / Ctrl + Space then 1..9",
+          "action": "Switch to window 1 to 9"
         },
         {
-          "keys": "Ctrl + B then p",
+          "keys": "Alt + Left / Ctrl + Space then p",
           "action": "Switch to previous window"
         },
         {
-          "keys": "Ctrl + B then l",
-          "action": "Switch to previously selected window"
+          "keys": "Alt + Right / Ctrl + Space then n",
+          "action": "Switch to next window"
         },
         {
-          "keys": "Ctrl + B then 0..9",
-          "action": "Select window 0 to 9"
+          "keys": "Alt + Shift + Left / Alt + Shift + Right",
+          "action": "Move window left or right"
         },
         {
-          "keys": "Ctrl + B then w",
+          "keys": "Ctrl + Space then w",
           "action": "Choose window interactively"
         },
         {
-          "keys": "Ctrl + B then f",
-          "action": "Search for text in open windows"
-        },
-        {
-          "keys": "Ctrl + B then .",
-          "action": "Prompt for index to move current window"
+          "keys": "Ctrl + Space then l",
+          "action": "Switch to last window"
         }
       ]
     },
     {
-      "title": "Panes & Splits",
+      "title": "Panes & Resize",
       "shortcuts": [
         {
-          "keys": "Ctrl + B then %",
-          "action": "Split pane left and right"
+          "keys": "Alt + Enter / Ctrl + Space then h",
+          "action": "Split pane vertically (top and bottom)"
         },
         {
-          "keys": "Ctrl + B then \"",
-          "action": "Split pane top and bottom"
+          "keys": "Alt + Shift + Enter / Ctrl + Space then v",
+          "action": "Split pane horizontally (left and right)"
         },
         {
-          "keys": "Ctrl + B then x",
+          "keys": "Alt + Esc / Ctrl + Space then x",
           "action": "Kill current pane"
         },
         {
-          "keys": "Ctrl + B then z",
-          "action": "Toggle zoom state of current pane"
+          "keys": "Ctrl + Space then z",
+          "action": "Toggle zoom on current pane"
         },
         {
-          "keys": "Ctrl + B then !",
-          "action": "Break current pane out into a window"
+          "keys": "Ctrl + Alt + Left/Right/Up/Down",
+          "action": "Focus pane in arrow direction"
         },
         {
-          "keys": "Ctrl + B then Arrows",
-          "action": "Move focus to pane in arrow direction"
+          "keys": "Ctrl + Alt + Shift + Left/Right/Up/Down",
+          "action": "Resize pane in steps of 5 cells"
         },
         {
-          "keys": "Ctrl + B then o",
-          "action": "Select next pane in current window"
+          "keys": "Ctrl + Space then ;",
+          "action": "Switch to previously active pane"
         },
         {
-          "keys": "Ctrl + B then ;",
-          "action": "Move to previously active pane"
+          "keys": "Ctrl + Space then { / Ctrl + Space then }",
+          "action": "Swap pane with previous or next"
         },
         {
-          "keys": "Ctrl + B then q",
-          "action": "Briefly display pane indexes"
+          "keys": "Ctrl + Space then !",
+          "action": "Break current pane into a window"
         },
         {
-          "keys": "Ctrl + B then { / Ctrl + B then }",
-          "action": "Swap current pane with previous or next"
-        }
-      ]
-    },
-    {
-      "title": "Resize & Layout",
-      "shortcuts": [
-        {
-          "keys": "Ctrl + B then Ctrl + Arrows",
-          "action": "Resize current pane in steps of 1 cell"
-        },
-        {
-          "keys": "Ctrl + B then Alt + Arrows",
-          "action": "Resize current pane in steps of 5 cells"
-        },
-        {
-          "keys": "Ctrl + B then Space",
-          "action": "Cycle through preset pane layouts"
-        },
-        {
-          "keys": "Ctrl + B then Alt + 1..7",
-          "action": "Apply preset layout 1 to 7"
-        },
-        {
-          "keys": "Ctrl + B then Ctrl + O",
-          "action": "Rotate panes forward"
-        },
-        {
-          "keys": "Ctrl + B then Alt + O",
-          "action": "Rotate panes backward"
+          "keys": "Ctrl + Space then Space",
+          "action": "Cycle preset pane layouts"
         }
       ]
     },
@@ -171,28 +142,24 @@
       "title": "Copy Mode & Buffers",
       "shortcuts": [
         {
-          "keys": "Ctrl + B then [",
-          "action": "Enter copy mode to scroll or copy text"
+          "keys": "Ctrl + Space then [",
+          "action": "Enter vi copy mode"
         },
         {
-          "keys": "Ctrl + B then Page_Up",
-          "action": "Enter copy mode and scroll one page up"
+          "keys": "v",
+          "action": "Begin selection (in copy mode)"
         },
         {
-          "keys": "Ctrl + B then ]",
-          "action": "Paste most recently copied buffer"
+          "keys": "y",
+          "action": "Copy selection and exit (in copy mode)"
         },
         {
-          "keys": "Ctrl + B then =",
+          "keys": "Ctrl + Space then ]",
+          "action": "Paste most recent buffer"
+        },
+        {
+          "keys": "Ctrl + Space then =",
           "action": "Choose buffer to paste interactively"
-        },
-        {
-          "keys": "Ctrl + B then #",
-          "action": "List all paste buffers"
-        },
-        {
-          "keys": "Ctrl + B then -",
-          "action": "Delete most recently copied buffer"
         }
       ]
     }

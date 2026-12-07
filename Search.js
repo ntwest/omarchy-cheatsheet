@@ -64,7 +64,7 @@ function alternatives(keys) {
   var prefix = list[0].replace(/[^\s+]+\s*$/, "");
   return list.map(function(alternative, index) {
     var bare = alternative.trim();
-    return index > 0 && prefix !== "" && (Array.from(bare).length === 1 || /^[0-9][–-][0-9]$/.test(bare))
+    return index > 0 && prefix !== "" && (Array.from(bare).length === 1 || /^[0-9](?:[–-]|\.\.)[0-9]$/.test(bare))
       ? prefix + bare : alternative;
   });
 }
@@ -83,11 +83,23 @@ function keyIndex(keys, compact) {
         tokens[chars.shift()] = true;
       var rest = chars.join("");
       tokens[rest.toUpperCase()] = true;
-      var range = rest.match(/^([0-9])[–-]([0-9])$/);
-      if (range)
-        for (var digit = Number(range[1]); digit <= Number(range[2]); digit++)
-          tokens[String(digit)] = true;
-      else if (chars.length > 1)
+      var range = rest.match(/^([0-9])(?:[–-]|\.\.)([0-9])$/);
+      var fRange = rest.match(/^F([0-9]+)(?:[–-]|\.\.)F([0-9]+)$/i);
+      if (range) {
+        var start = Number(range[1]);
+        var end = Number(range[2]);
+        if (start === 1 && end === 0) {
+          for (var d = 1; d <= 9; d++)
+            tokens[String(d)] = true;
+          tokens["0"] = true;
+        } else {
+          for (var digit = start; digit <= end; digit++)
+            tokens[String(digit)] = true;
+        }
+      } else if (fRange) {
+        for (var fn = Number(fRange[1]); fn <= Number(fRange[2]); fn++)
+          tokens["F" + fn] = true;
+      } else if (chars.length > 1)
         names.push(rest.toLowerCase());
     });
     alternative.split(/[\s+]+/).forEach(function(token) {

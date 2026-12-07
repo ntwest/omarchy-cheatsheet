@@ -1,0 +1,78 @@
+{
+  "key": "app:kitty",
+  "name": "Kitty",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Clipboard",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + C / Ctrl + Insert",
+          "action": "Copy selection to clipboard"
+        },
+        {
+          "keys": "Ctrl + Shift + V / Shift + Insert",
+          "action": "Paste from clipboard"
+        },
+        {
+          "keys": "Ctrl + Shift + S",
+          "action": "Paste from primary selection"
+        },
+        {
+          "keys": "Ctrl + Shift + O",
+          "action": "Pass selection to program"
+        }
+      ]
+    },
+    {
+      "title": "Scrollback & Prompts",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + Up / Ctrl + Shift + K",
+          "action": "Scroll line up"
+        },
+        {
+          "keys": "Ctrl + Shift + Down / Ctrl + Shift + J",
+          "action": "Scroll line down"
+        },
+        {
+          "keys": "Ctrl + Shift + Page_Up / Ctrl + Shift + Page_Down",
+          "action": "Scroll up or down one page"
+        },
+        {
+          "keys": "Ctrl + Shift + Home / Ctrl + Shift + End",
+          "action": "Scroll to top or bottom"
+        },
+        {
+          "keys": "Ctrl + Shift + Z / Ctrl + Shift + X",
+          "action": "Scroll to previous or next shell prompt"
+        },
+        {
+          "keys": "Ctrl + Shift + H",
+          "action": "Open scrollback buffer in pager"
+        },
+        {
+          "keys": "Ctrl + Shift + G",
+          "action": "View last command output in pager"
+        },
+        {
+          "keys": "Ctrl + Shift + /",
+          "action": "Search scrollback"
+        }
+      ]
+    },
+    {
+      "title": "Windows & Layouts",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + Enter",
+          "action": "Open new Kitty window"
+        },
+        {
+          "keys": "Ctrl + Shift + R",
+          "action": "Enter window resize mode"
+        }
+      ]
+    }
+  ]
+}

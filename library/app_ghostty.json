@@ -1,0 +1,155 @@
+{
+  "key": "app:ghostty",
+  "name": "Ghostty",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Clipboard, Font & Config",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + C / Ctrl + Insert",
+          "action": "Copy selection to clipboard"
+        },
+        {
+          "keys": "Ctrl + Shift + V / Shift + Insert",
+          "action": "Paste from clipboard"
+        },
+        {
+          "keys": "Ctrl + Shift + A",
+          "action": "Select all text"
+        },
+        {
+          "keys": "Ctrl + = / Ctrl + +",
+          "action": "Increase font size"
+        },
+        {
+          "keys": "Ctrl + -",
+          "action": "Decrease font size"
+        },
+        {
+          "keys": "Ctrl + 0",
+          "action": "Reset font size"
+        },
+        {
+          "keys": "Ctrl + Shift + P",
+          "action": "Toggle command palette"
+        },
+        {
+          "keys": "Ctrl + ,",
+          "action": "Open configuration file"
+        },
+        {
+          "keys": "Ctrl + Shift + ,",
+          "action": "Reload configuration"
+        },
+        {
+          "keys": "Ctrl + Shift + I",
+          "action": "Toggle terminal inspector"
+        }
+      ]
+    },
+    {
+      "title": "Tabs & Windows",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + T",
+          "action": "New tab"
+        },
+        {
+          "keys": "Ctrl + Shift + W",
+          "action": "Close current tab"
+        },
+        {
+          "keys": "Ctrl + Shift + N",
+          "action": "New window"
+        },
+        {
+          "keys": "Ctrl + Tab / Ctrl + Page_Down",
+          "action": "Next tab"
+        },
+        {
+          "keys": "Ctrl + Shift + Tab / Ctrl + Page_Up",
+          "action": "Previous tab"
+        },
+        {
+          "keys": "Alt + 1..8",
+          "action": "Switch to tab 1 to 8"
+        },
+        {
+          "keys": "Alt + 9",
+          "action": "Switch to last tab"
+        },
+        {
+          "keys": "Ctrl + Shift + Page_Up / Ctrl + Shift + Page_Down",
+          "action": "Move tab backward or forward"
+        },
+        {
+          "keys": "Ctrl + Enter",
+          "action": "Toggle fullscreen"
+        },
+        {
+          "keys": "Ctrl + Shift + Q",
+          "action": "Quit Ghostty"
+        }
+      ]
+    },
+    {
+      "title": "Splits",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Shift + O",
+          "action": "Split right"
+        },
+        {
+          "keys": "Ctrl + Shift + E",
+          "action": "Split down"
+        },
+        {
+          "keys": "Ctrl + Shift + Enter",
+          "action": "Toggle split zoom"
+        },
+        {
+          "keys": "Ctrl + Alt + Left/Right/Up/Down",
+          "action": "Focus split in arrow direction"
+        },
+        {
+          "keys": "Super + Ctrl + [ / Super + Ctrl + ]",
+          "action": "Focus previous or next split"
+        },
+        {
+          "keys": "Super + Ctrl + Shift + Left/Right/Up/Down",
+          "action": "Resize split by 10px"
+        },
+        {
+          "keys": "Super + Ctrl + Shift + Alt + Left/Right/Up/Down",
+          "action": "Resize split by 100px (Omarchy)"
+        }
+      ]
+    },
+    {
+      "title": "Scrollback & Search",
+      "shortcuts": [
+        {
+          "keys": "Shift + Page_Up / Shift + Page_Down",
+          "action": "Scroll up or down one page"
+        },
+        {
+          "keys": "Shift + Home / Shift + End",
+          "action": "Scroll to top or bottom"
+        },
+        {
+          "keys": "Ctrl + Shift + Up / Ctrl + Shift + Down",
+          "action": "Jump to previous or next prompt"
+        },
+        {
+          "keys": "Ctrl + Shift + F",
+          "action": "Start scrollback search"
+        },
+        {
+          "keys": "Escape",
+          "action": "End scrollback search"
+        }
+      ]
+    }
+  ]
+}

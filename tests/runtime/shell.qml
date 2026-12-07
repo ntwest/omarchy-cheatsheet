@@ -705,9 +705,16 @@ ShellRoot {
         "Ungroup Options",
         "Highlight Keys",
         "Hide Key Reference",
-        "Hide Cheatsheet Guide"
+        "Hide Cheatsheet Guide",
+        "Update tui:codex Keys with Agent"
       ];
       eq(JSON.stringify(labels), JSON.stringify(expected), "panel commands appear in expected order");
+      // Searching filters Cheatsheet commands too.
+      sheet.openSearch();
+      sheet.searchQuery = "Hide Cheatsheet Guide";
+      expect(sheet.filteredSheetHints.length === 1 && sheet.filteredSheetHints[0].action === "help",
+        "search filters cheatsheet commands");
+      sheet.closeSearch();
       for (var j = 1; j < visibleEntries.length; j++) {
         expect(visibleEntries[j].y > visibleEntries[j - 1].y,
           "command " + labels[j] + " sits below " + labels[j - 1]);

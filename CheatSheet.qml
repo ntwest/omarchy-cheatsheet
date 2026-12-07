@@ -301,8 +301,38 @@ Item {
     { "keys": groupKeys, "label": ungroupedOptions ? "Group Options" : "Ungroup Options", "grouping": true, "action": "grouping" },
     { "keys": dockEdge !== "" ? highlightKeys : "", "label": highlightPressedKeys ? "Stop Highlighting" : "Highlight Keys", "highlight": dockEdge !== "", "action": dockEdge !== "" ? "highlight" : "" },
     { "keys": dockEdge !== "" ? keyReferenceKeys : "", "label": keyReferenceVisible ? "Hide Key Reference" : "Show Key Reference", "keyReference": true, "action": "keyReference" },
-    { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide", "action": "help" }
+    { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide", "action": "help" },
+    { "keys": "", "label": status === "pending" ? "Updating " + (app ? String(app.name || "App") : "App") + "…" : "Update " + (app ? String(app.name || "App") : "App") + " Keys with Agent", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" }
   ]
+  readonly property var filteredSheetHints: {
+    if (!searching || searchQuery.trim() === "")
+      return sheetHints;
+    var rows = [];
+    for (var i = 0; i < sheetHints.length; i++) {
+      var item = sheetHints[i];
+      var action = item.pagingHints
+        ? (root.pagingHintsVisible ? "Hide Paging Hints" : "Show Paging Hints")
+        : String(item.label || "");
+      rows.push({
+        keys: String(item.keys || ""),
+        action: action,
+        label: action,
+        section: "Cheatsheet commands",
+        subgroup: "",
+        tab: "Cheatsheet commands",
+        appKey: "",
+        shortcut: item
+      });
+    }
+    var matches = Search.search(searchQuery, rows, searchWords, Shortcuts.compactKeys);
+    var out = [];
+    for (var s = 0; s < matches.length; s++) {
+      var list = matches[s].shortcuts || [];
+      for (var k = 0; k < list.length; k++)
+        out.push(list[k]);
+    }
+    return out;
+  }
 
   function runSheetHintAction(action) {
     if (action === "close")
@@ -339,6 +369,8 @@ Item {
       root.toggleKeyReference();
     else if (action === "help")
       root.toggleHelp();
+    else if (action === "updateAppKeys")
+      root.updateAppKeysWithAgent();
   }
 
   function toggleAllChords() {
@@ -564,6 +596,11 @@ Item {
       shortcutService.relookup(String(app.key || ""));
   }
 
+  function updateAppKeysWithAgent() {
+    if (app && status !== "pending")
+      shortcutService.relookup(String(app.key || ""));
+  }
+
   function rebuild() {
     if (searching && searchQuery.trim() !== "") {
       sections = searchSections();
@@ -658,7 +695,7 @@ Item {
 
   function statusText() {
     if (searching && searchQuery.trim() !== "")
-      return sections.length === 0 ? "No matches" : "";
+      return sections.length === 0 && filteredSheetHints.length === 0 ? "No matches" : "";
     if (loading)
       return "Reading…";
     if (status === "pending")
@@ -942,13 +979,13 @@ Item {
 
       HeaderGroup {
         objectName: "panelCommands"
-        visible: root.helpVisible
+        visible: root.helpVisible && root.filteredSheetHints.length > 0
         title: "Cheatsheet commands"
         maxWidth: parent.width
         width: root.horizontal ? Math.min(parent.width, implicitWidth) : parent.width
 
         Repeater {
-          model: root.sheetHints
+          model: root.filteredSheetHints
           delegate: Item {
             required property var modelData
             readonly property real labelGap: Commons.Style.space(4)
@@ -962,9 +999,11 @@ Item {
             readonly property bool keepTab: modelData.keepTab === true
             readonly property bool searchEntry: modelData.search === true
             readonly property bool keyReferenceEntry: modelData.keyReference === true
+            readonly property bool agentUpdate: modelData.agentUpdate === true
             readonly property bool hasKeys: hintKeys.text !== ""
             readonly property real naturalWidth: hintLabel.implicitWidth + (hasKeys ? hintKeys.implicitWidth + labelGap : 0)
-            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || hasKeys
+            objectName: agentUpdate ? "agentUpdateEntry" : ""
+            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || agentUpdate || hasKeys
             width: root.horizontal
               ? Math.min(parent.availableWidth, naturalWidth)
               : parent.availableWidth

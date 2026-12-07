@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
@@ -405,6 +406,18 @@ Item {
   DockSurface { id: topDock; dockEdge: "top" }
   DockSurface { id: leftDock; dockEdge: "left" }
   DockSurface { id: bottomDock; dockEdge: "bottom" }
+
+  // Cancel search when clicking outside the cheatsheet panel, matching Esc.
+  HyprlandFocusGrab {
+    id: searchFocusGrab
+    active: root.opened && sheet.searching
+    windows: [
+      root.edge === "top" ? topDock
+        : root.edge === "left" ? leftDock
+        : root.edge === "bottom" ? bottomDock : rightDock
+    ]
+    onCleared: sheet.closeSearch()
+  }
 
   CheatSheet {
     id: sheet

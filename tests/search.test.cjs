@@ -169,3 +169,18 @@ test('a number matches whole words only', () => {
   const rows = [row('Switch to workspace 10', 'SUPER + 0'), row('Switch to workspace 1', 'SUPER + 1')];
   assert.deepEqual(actions(find('workspace 1', rows, {})), ['Switch to workspace 1']);
 });
+
+test('key ranges (1..9, 1–0, F1..F12) match individual keys in search', () => {
+  const rows = [
+    row('Move window to workspace 1..10', 'SUPER + ALT + 1–0'),
+    row('Switch to tab 1 to 9', 'Alt + 1..9'),
+    row('Function keys', 'Ctrl + F1..F12'),
+  ];
+  assert.deepEqual(actions(find('super alt 1', rows, {})), ['Move window to workspace 1..10']);
+  assert.deepEqual(actions(find('super alt 0', rows, {})), ['Move window to workspace 1..10']);
+  assert.deepEqual(actions(find('alt 5', rows, {})), [
+    'Move window to workspace 1..10',
+    'Switch to tab 1 to 9',
+  ]);
+  assert.deepEqual(actions(find('ctrl f3', rows, {})), ['Function keys']);
+});

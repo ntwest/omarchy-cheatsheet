@@ -1,0 +1,118 @@
+{
+  "key": "tui:opencode",
+  "name": "OpenCode",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "General & Leader",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + X",
+          "action": "Leader key (tap before second key)"
+        },
+        {
+          "keys": "Ctrl + P",
+          "action": "Open command palette"
+        },
+        {
+          "keys": "Ctrl + X then h",
+          "action": "Show help dialog"
+        },
+        {
+          "keys": "Ctrl + X then b",
+          "action": "Toggle sidebar"
+        },
+        {
+          "keys": "Ctrl + X then s",
+          "action": "Show session status"
+        },
+        {
+          "keys": "Ctrl + X then t",
+          "action": "List or switch UI themes"
+        },
+        {
+          "keys": "Ctrl + X then m",
+          "action": "List or switch models"
+        },
+        {
+          "keys": "Ctrl + Z",
+          "action": "Suspend terminal"
+        },
+        {
+          "keys": "Ctrl + C / Ctrl + D / Ctrl + X then q",
+          "action": "Exit OpenCode"
+        }
+      ]
+    },
+    {
+      "title": "Sessions",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + X then n",
+          "action": "Start new session"
+        },
+        {
+          "keys": "Ctrl + X then l",
+          "action": "List and switch sessions"
+        },
+        {
+          "keys": "Ctrl + X then g",
+          "action": "View session timeline"
+        },
+        {
+          "keys": "Ctrl + X then c",
+          "action": "Compact or summarize context"
+        },
+        {
+          "keys": "Ctrl + X then x",
+          "action": "Export session to Markdown in editor"
+        },
+        {
+          "keys": "Escape",
+          "action": "Interrupt or cancel current generation"
+        }
+      ]
+    },
+    {
+      "title": "Messages & Composer",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + G / Home",
+          "action": "Scroll to first message"
+        },
+        {
+          "keys": "Ctrl + Alt + G / End",
+          "action": "Scroll to last message"
+        },
+        {
+          "keys": "Ctrl + X then u",
+          "action": "Undo last message or file changes"
+        },
+        {
+          "keys": "Ctrl + X then r",
+          "action": "Redo undone message"
+        },
+        {
+          "keys": "Ctrl + X then e",
+          "action": "Open prompt in external editor"
+        },
+        {
+          "keys": "Ctrl + X then d",
+          "action": "Toggle tool execution details"
+        },
+        {
+          "keys": "@",
+          "action": "Fuzzy-search and attach file to prompt"
+        },
+        {
+          "keys": "!",
+          "action": "Run inline shell command into context"
+        },
+        {
+          "keys": "/",
+          "action": "Open slash command menu"
+        }
+      ]
+    }
+  ]
+}
