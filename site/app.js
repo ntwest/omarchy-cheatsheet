@@ -350,11 +350,15 @@
   const themeModal = document.getElementById("theme-modal");
   const themeGrid = document.getElementById("theme-grid");
   const themeTrigger = document.getElementById("theme-trigger");
+  let activeThemeIndex = Math.max(0, THEMES.findIndex((t) => t.id === savedTheme));
 
   function openThemeModal() {
     if (!themeModal) return;
     closeSearch();
+    closeKbdModal();
     themeModal.classList.add("open");
+    activeThemeIndex = Math.max(0, THEMES.findIndex((t) => t.id === (document.documentElement.getAttribute("data-theme") || "solitude")));
+    highlightThemeOption(activeThemeIndex);
   }
 
   function closeThemeModal() {
@@ -362,8 +366,18 @@
     themeModal.classList.remove("open");
   }
 
+  function highlightThemeOption(idx) {
+    const options = Array.from(themeGrid ? themeGrid.querySelectorAll(".theme-option") : []);
+    if (!options.length) return;
+    activeThemeIndex = (idx + options.length) % options.length;
+    options.forEach((el, i) => {
+      el.classList.toggle("active", i === activeThemeIndex);
+      if (i === activeThemeIndex) el.focus();
+    });
+  }
+
   if (themeGrid) {
-    THEMES.forEach((theme) => {
+    THEMES.forEach((theme, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "theme-option" + (theme.id === savedTheme ? " active" : "");
@@ -383,6 +397,7 @@
       btn.appendChild(swatches);
       btn.appendChild(label);
       btn.addEventListener("click", () => {
+        activeThemeIndex = idx;
         applyTheme(theme.id);
         closeThemeModal();
         showToast("Theme: " + theme.name);
@@ -396,9 +411,125 @@
     themeModal.addEventListener("click", (ev) => {
       if (ev.target === themeModal) closeThemeModal();
     });
+    themeModal.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowRight" || ev.key === "ArrowDown") {
+        ev.preventDefault();
+        highlightThemeOption(activeThemeIndex + 1);
+      } else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") {
+        ev.preventDefault();
+        highlightThemeOption(activeThemeIndex - 1);
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        const chosen = THEMES[activeThemeIndex];
+        if (chosen) {
+          applyTheme(chosen.id);
+          closeThemeModal();
+          showToast("Theme: " + chosen.name);
+        }
+      }
+    });
   }
 
-  // Global keyboard shortcuts (Ctrl acts, arrows move — no bare-letter hijacks)
+  // Keyboard navigation modal ("Navigate this manual with the keyboard!") + sidebar trigger
+  const PAGE_ORDER = [
+    { file: "index.html", title: "Main Manual" },
+    { file: "keyboard.html", title: "Better Omarchy Keyboard" },
+    { file: "herdr.html", title: "Custom Herdr & Patches" },
+  ];
+
+  function currentPageIndex() {
+    const path = window.location.pathname;
+    const file = path.endsWith("/") ? "index.html" : path.split("/").pop() || "index.html";
+    const idx = PAGE_ORDER.findIndex((p) => p.file === file);
+    return idx >= 0 ? idx : 0;
+  }
+
+  function stepHeading(delta) {
+    if (!headings.length) return;
+    const offset = 130;
+    let idx = 0;
+    for (let i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= offset) {
+        idx = i;
+      } else {
+        break;
+      }
+    }
+    const nextIdx = Math.max(0, Math.min(headings.length - 1, idx + delta));
+    const targetHeading = headings[nextIdx];
+    const id = headingIdFor(targetHeading);
+    if (!id) return;
+    lockedTargetId = id;
+    setActiveId(id);
+    window.history.replaceState(null, "", "#" + id);
+    (document.getElementById(id) || targetHeading).scrollIntoView({ behavior: "smooth" });
+    window.clearTimeout(lockTimer);
+    lockTimer = window.setTimeout(() => {
+      lockedTargetId = "";
+    }, 650);
+  }
+
+  function stepPage(delta) {
+    const idx = currentPageIndex();
+    const nextIdx = idx + delta;
+    if (nextIdx < 0 || nextIdx >= PAGE_ORDER.length) {
+      showToast(delta < 0 ? "First manual page" : "Last manual page");
+      return;
+    }
+    window.location.href = PAGE_ORDER[nextIdx].file;
+  }
+
+  const kbdModal = document.createElement("div");
+  kbdModal.id = "kbd-modal";
+  kbdModal.className = "modal-backdrop";
+  kbdModal.setAttribute("role", "dialog");
+  kbdModal.setAttribute("aria-modal", "true");
+  kbdModal.setAttribute("aria-label", "Navigate this manual with the keyboard");
+  kbdModal.innerHTML = [
+    '<div class="modal">',
+    '  <div class="modal-head">',
+    '    <strong>Navigate this manual with the keyboard!</strong>',
+    '    <kbd>Esc</kbd>',
+    '  </div>',
+    '  <div class="kbd-list">',
+    '    <div class="kbd-row"><span class="kbd-row-label">Search headings &amp; shortcuts</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd> / <kbd>/</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next section</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>←</kbd> / <kbd>→</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Choose manual theme</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>T</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Show these keyboard shortcuts</span><span class="chord"><kbd>?</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Close modal or drawer</span><span class="chord"><kbd>Esc</kbd></span></div>',
+    '  </div>',
+    '</div>',
+  ].join("\n");
+  document.body.appendChild(kbdModal);
+
+  function openKbdModal() {
+    closeSearch();
+    closeThemeModal();
+    kbdModal.classList.add("open");
+  }
+
+  function closeKbdModal() {
+    kbdModal.classList.remove("open");
+  }
+
+  kbdModal.addEventListener("click", (ev) => {
+    if (ev.target === kbdModal) closeKbdModal();
+  });
+
+  if (sidebar) {
+    const hintWrap = document.createElement("div");
+    hintWrap.className = "sidebar-kbd-hint";
+    const hintBtn = document.createElement("button");
+    hintBtn.type = "button";
+    hintBtn.className = "sidebar-kbd-btn";
+    hintBtn.innerHTML = '<span>Navigate with keyboard!</span><kbd>?</kbd>';
+    hintBtn.addEventListener("click", openKbdModal);
+    hintWrap.appendChild(hintBtn);
+    sidebar.appendChild(hintWrap);
+  }
+
+  // Global keyboard shortcuts (arrows move, Ctrl/Alt act — no bare-letter hijacks)
   document.addEventListener("keydown", (ev) => {
     const tag = (ev.target && ev.target.tagName) || "";
     const inInput = tag === "INPUT" || tag === "TEXTAREA" || ev.target?.isContentEditable;
@@ -419,9 +550,52 @@
       return;
     }
 
+    if (ev.key === "?" && !inInput && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      ev.preventDefault();
+      if (kbdModal.classList.contains("open")) {
+        closeKbdModal();
+      } else {
+        openKbdModal();
+      }
+      return;
+    }
+
+    if (ev.altKey && !ev.ctrlKey && !ev.metaKey && !inInput) {
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        stepHeading(1);
+        return;
+      }
+      if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        stepHeading(-1);
+        return;
+      }
+      if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        stepPage(1);
+        return;
+      }
+      if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        stepPage(-1);
+        return;
+      }
+      if (ev.key.toLowerCase() === "t") {
+        ev.preventDefault();
+        if (themeModal?.classList.contains("open")) {
+          closeThemeModal();
+        } else {
+          openThemeModal();
+        }
+        return;
+      }
+    }
+
     if (ev.key === "Escape") {
       closeSearch();
       closeThemeModal();
+      closeKbdModal();
       if (sidebar) sidebar.classList.remove("open");
     }
   });
