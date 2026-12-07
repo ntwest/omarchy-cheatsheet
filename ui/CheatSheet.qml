@@ -626,7 +626,7 @@ Item {
   readonly property var flowColumns: entriesPerColumn > 0 ? Columns.splitColumns(sections, entriesPerColumn, {
     budget: columnBudgetHeight,
     rowHeight: Math.ceil(measureRow.implicitHeight),
-    choiceRowHeight: Math.ceil(Math.max(measureRow.implicitHeight, measureChoiceRow.implicitHeight)),
+    choiceRowHeight: Math.ceil(Math.max(measureRow.implicitHeight + 2 * measureChoiceRow.chordPadding, measureChoiceRow.implicitHeight)),
     rowSpacing: packedRowSpacing,
     subgroupPadding: Commons.Style.space(10)
   }) : []
@@ -771,7 +771,9 @@ Item {
 
   ShortcutRow {
     id: measureChoiceRow
-    visible: false
+    opacity: 0
+    enabled: false
+    x: -10000
     width: 800
     sizeToText: true
     keys: "CTRL + (XF86KbdBrightnessDown / XF86KbdBrightnessUp)"
