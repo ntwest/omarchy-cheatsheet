@@ -43,7 +43,7 @@
         <p class="nav-group-title">Start</p>
         <ul class="nav-list">
           <li><a href="#getting-started">Getting Started</a></li>
-          <li><a href="#install">Install &amp; Bindings</a></li>
+          <li><a href="#install">Install &amp; Setup</a></li>
         </ul>
       </div>
 
@@ -124,14 +124,14 @@
           <figcaption>Default bottom-docked panel beneath the Omarchy Manual, automatically detecting it as a web app (<code>omarchy.org</code>) and displaying its shortcuts alongside the Key Reference legend and Desktop/Window/Apps/System tabs.</figcaption>
         </figure>
 
-        <h3 id="install">Install &amp; Bindings</h3>
+        <h3 id="install">Install &amp; Setup</h3>
         <p>
-          Install the plugin through Omarchy, then wire the Hyprland bindings with the bundled setup script. Because Omarchy plugins cannot modify <code>~/.config/hypr/bindings.lua</code> on their own, adding hotkeys is an explicit opt-in step (only <strong>Toggle Cheatsheet</strong> is required; every other command is also clickable inside the panel):
+          Install the plugin through Omarchy, then install and open the <strong>Cheatsheet Configuration</strong> app. From that point on, every binding, diagnostic, rebind, Herdr integration, and panel preference runs straight from <strong>Cheatsheet Configuration</strong>—no memorizing CLI flags required:
         </p>
 
         <div class="code-block">
           <div class="code-header">
-            <span>bash — install plugin</span>
+            <span>bash — 1. install and enable the plugin</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
           <pre><code>omarchy plugin add https://github.com/ntwest/omarchy-cheatsheet.git --enable</code></pre>
@@ -139,31 +139,23 @@
 
         <div class="code-block">
           <div class="code-header">
-            <span>bash — launch interactive setup menu (bindings, rebinds, Herdr, doctor)</span>
+            <span>bash — 2. add Cheatsheet Configuration to Super+Space and open it</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>omarchy-shell shell call ntw.cheatsheet configure '{}'</code></pre>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py desktop-app --apply &amp;&amp; omarchy-shell shell call ntw.cheatsheet configure '{}'</code></pre>
         </div>
 
         <p>
-          You can also click <strong>Configure Cheatsheet</strong> inside <strong>Cheatsheet commands</strong> anytime, or run the CLI directly:
+          Inside <strong>Cheatsheet Configuration</strong>, run <strong>Install Default Hyprland Bindings</strong> (or <strong>Install Default + Dock Bindings</strong>) and <strong>Check Bindings &amp; Run Doctor</strong>. Every setup action runs in a floating Omarchy terminal and returns you right back to the configuration menu when you press a key to close it. See the <a href="#configure-cheatsheet">full configuration walkthrough</a> below for every menu item.
+        </p>
+
+        <p>
+          Need a custom modifier prefix instead of <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd></span>? Preview first with <code>--dry-run</code>:
         </p>
 
         <div class="code-block">
           <div class="code-header">
-            <span>bash — apply default Hyprland bindings and verify</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --apply &amp;&amp; python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py doctor</code></pre>
-        </div>
-
-        <p>
-          To choose a different modifier prefix (instead of <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd></span>) or include optional Omarchy dock toggle/cycle bindings, preview first with <code>--dry-run</code>:
-        </p>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — preview custom prefix + optional dock bindings</span>
+            <span>bash — optional: preview a custom modifier prefix</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
           <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --prefix "SUPER + CTRL + ALT" --include-dock --dry-run</code></pre>
@@ -171,7 +163,7 @@
 
         <div class="callout tip">
           <span class="callout-title">Press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>K</kbd></span> to show the cheat sheet!</span>
-          The panel opens docked along the bottom edge of your screen by default. Press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>L</kbd></span> anytime to cycle it to the right, top, or left edge.
+          The panel opens docked along the bottom edge of your screen by default. Press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>L</kbd></span> anytime to cycle it to the right, top, or left edge, or press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>K</kbd></span> (or <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> → <strong>Cheatsheet Configuration</strong>) to reopen setup anytime.
         </div>
       </section>
 
@@ -302,13 +294,72 @@
         </figure>
 
         <p>
-          Each row is tagged by how it acts:
+          Each row is tagged by how it acts: <strong>Terminal</strong> items run in a floating Omarchy presentation terminal and automatically return you to <strong>Cheatsheet Configuration</strong> (preserving your selected row) when you close the terminal; <strong>Toggle</strong> items update preferences immediately; <strong>Manual</strong> opens this guide.
         </p>
-        <ul>
-          <li><strong>Terminal</strong> — runs the setup script in a floating Omarchy presentation terminal so you see the exact output and confirmation prompt. Closing that terminal automatically returns you to <strong>Cheatsheet Configuration</strong> with your previous row still selected. Covers <a href="#install">Hyprland bindings</a>, <a href="#dock-and-notifications">optional dock bindings</a>, <code>doctor</code> diagnostics, <a href="keyboard.html">layered chord rebinds</a>, <a href="herdr.html">multi-window Herdr tracking</a>, and adding the menu to <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span>.</li>
-          <li><strong>Toggle</strong> — updates <a href="#personalization">panel preferences</a> immediately (<code>Keep Tab on Switch</code> and <code>Hide XF86 Media Keys</code>) without leaving the menu.</li>
-          <li><strong>Manual</strong> — opens this companion manual in an Omarchy webapp window.</li>
-        </ul>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Menu Item</th>
+                <th>Type</th>
+                <th>What It Does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Install Default Hyprland Bindings</strong></td>
+                <td><code>Terminal</code></td>
+                <td>Writes the managed <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd></span> cheat sheet hotkeys to <code>~/.config/hypr/bindings.lua</code> (safely migrating any older unmanaged <code>ntw.cheatsheet</code> lines) and reloads Hyprland.</td>
+              </tr>
+              <tr>
+                <td><strong>Install Default + Dock Bindings</strong></td>
+                <td><code>Terminal</code></td>
+                <td>Installs the default hotkeys plus <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>V</kbd></span> / <kbd>J</kbd> to toggle and reposition the <a href="#dock-and-notifications">Omarchy Dock</a>.</td>
+              </tr>
+              <tr>
+                <td><strong>Check Bindings &amp; Run Doctor</strong></td>
+                <td><code>Terminal</code></td>
+                <td>Verifies plugin files, symlink, shell registration, <code>library/</code>, Hyprland bindings, Herdr, preferences, config, and any user shortcut overrides.</td>
+              </tr>
+              <tr>
+                <td><strong>Apply Layered Chord Rebinds</strong></td>
+                <td><code>Terminal</code></td>
+                <td>Installs the <a href="keyboard.html">layered modifier profile</a> in <code>~/.config/hypr/shared-keyboard.lua</code> and loads it from <code>bindings.lua</code>. If you already have a custom <code>shared-keyboard.lua</code>, it preserves your lines and appends only missing chords.</td>
+              </tr>
+              <tr>
+                <td><strong>Enable Multi-Window Herdr Tracking</strong></td>
+                <td><code>Terminal</code></td>
+                <td>Switches the Omarchy Herdr launcher to <code>cheatsheet-herdr</code> so <a href="#herdr-multi-window">multiple Herdr windows</a> always track the focused pane (not needed if using the <a href="herdr.html">patched Herdr build</a>).</td>
+              </tr>
+              <tr>
+                <td><strong>Restore Stock Omarchy Herdr</strong></td>
+                <td><code>Terminal</code></td>
+                <td>Reverts the Herdr launcher and Hyprland binding back to stock Omarchy Herdr and reloads Hyprland.</td>
+              </tr>
+              <tr>
+                <td><strong>Install in Omarchy App Launcher</strong></td>
+                <td><code>Terminal</code></td>
+                <td>Writes <code>~/.local/share/applications/Cheatsheet Configuration.desktop</code> so you can launch this menu anytime from <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span>.</td>
+              </tr>
+              <tr>
+                <td><strong>Keep Tab on Switch</strong></td>
+                <td><code>Toggle</code></td>
+                <td>Default <strong>On</strong>. Keeps Desktop/Window/Apps/System or a shared nested tab (like Herdr) selected across focus changes while main app tabs still follow the focused app. Saved in <a href="#personalization">panel preferences</a>.</td>
+              </tr>
+              <tr>
+                <td><strong>Hide XF86 Media Keys</strong></td>
+                <td><code>Toggle</code></td>
+                <td>Hides dedicated hardware XF86 media and brightness key rows on the Desktop and System tabs for cleaner lists on keyboards without media keys.</td>
+              </tr>
+              <tr>
+                <td><strong>Open Cheatsheet Manual</strong></td>
+                <td><code>Manual</code></td>
+                <td>Opens this companion manual in an Omarchy webapp window.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <h3 id="held-keys">Held-Key Highlighting</h3>
         <p>
