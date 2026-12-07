@@ -242,6 +242,24 @@
   window.addEventListener("scroll", updateActiveNav, { passive: true });
   updateActiveNav();
 
+  // Return focus to whatever opened a dialog once every dialog is closed.
+  let returnFocusEl = null;
+
+  function rememberFocus() {
+    if (!document.querySelector(".modal-backdrop.open")) {
+      returnFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+  }
+
+  function restoreFocus() {
+    window.setTimeout(() => {
+      if (returnFocusEl && !document.querySelector(".modal-backdrop.open")) {
+        returnFocusEl.focus({ preventScroll: true });
+        returnFocusEl = null;
+      }
+    }, 0);
+  }
+
   // Search modal
   const searchModal = document.getElementById("search-modal");
   const searchInput = document.getElementById("search-input");
@@ -252,7 +270,9 @@
 
   function openSearch() {
     if (!searchModal || !searchInput) return;
+    rememberFocus();
     closeThemeModal();
+    closeKbdModal();
     searchModal.classList.add("open");
     searchInput.value = "";
     renderSearchResults("");
@@ -260,8 +280,9 @@
   }
 
   function closeSearch() {
-    if (!searchModal) return;
+    if (!searchModal?.classList.contains("open")) return;
     searchModal.classList.remove("open");
+    restoreFocus();
   }
 
   function renderSearchResults(query) {
@@ -362,6 +383,7 @@
 
   function openThemeModal() {
     if (!themeModal) return;
+    rememberFocus();
     closeSearch();
     closeKbdModal();
     themeModal.classList.add("open");
@@ -370,8 +392,9 @@
   }
 
   function closeThemeModal() {
-    if (!themeModal) return;
+    if (!themeModal?.classList.contains("open")) return;
     themeModal.classList.remove("open");
+    restoreFocus();
   }
 
   function highlightThemeOption(idx) {
@@ -555,13 +578,16 @@
   document.body.appendChild(kbdModal);
 
   function openKbdModal() {
+    rememberFocus();
     closeSearch();
     closeThemeModal();
     kbdModal.classList.add("open");
   }
 
   function closeKbdModal() {
+    if (!kbdModal.classList.contains("open")) return;
     kbdModal.classList.remove("open");
+    restoreFocus();
   }
 
   kbdModal.addEventListener("click", (ev) => {
@@ -571,17 +597,6 @@
   document.querySelectorAll("[data-open-kbd-modal]").forEach((btn) => {
     btn.addEventListener("click", openKbdModal);
   });
-
-  const topbarRight = document.querySelector(".topbar-right");
-  if (topbarRight && searchTrigger) {
-    const navBtn = document.createElement("button");
-    navBtn.type = "button";
-    navBtn.className = "icon-btn";
-    navBtn.setAttribute("aria-label", "Navigate with keyboard");
-    navBtn.innerHTML = '<span>Navigate</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span>';
-    navBtn.addEventListener("click", openKbdModal);
-    topbarRight.insertBefore(navBtn, searchTrigger.nextSibling);
-  }
 
   // Global keyboard shortcuts (arrows move, Ctrl/Alt act — no bare-letter hijacks)
   document.addEventListener("keydown", (ev) => {

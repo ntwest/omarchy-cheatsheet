@@ -10,21 +10,30 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-left">
-      <button id="menu-btn" class="menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-      <a class="brand" href="#getting-started">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges"><g fill="var(--border-strong)"><rect x="3" y="3" width="2" height="8"/><rect x="8" y="3" width="2" height="2"/><rect x="7" y="4" width="2" height="2"/><rect x="6" y="5" width="2" height="2"/><rect x="5" y="6" width="2" height="2"/><rect x="6" y="7" width="2" height="2"/><rect x="7" y="8" width="2" height="2"/><rect x="8" y="9" width="2" height="2"/></g><g fill="var(--fg-strong)"><rect x="2" y="2" width="2" height="8"/><rect x="7" y="2" width="2" height="2"/><rect x="6" y="3" width="2" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="5" y="6" width="2" height="2"/><rect x="6" y="7" width="2" height="2"/><rect x="7" y="8" width="2" height="2"/></g></svg></span>
-        <span>Omarchy Cheatsheet</span>
-        <span class="brand-tag">Manual</span>
-      </a>
-    </div>
-    <div class="topbar-right">
-      <button id="search-trigger" class="search-trigger" type="button" aria-label="Search manual">
-        <span class="search-label">Search manual…</span>
-        <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd></span>
-      </button>
-      <button id="theme-trigger" class="icon-btn" type="button" aria-label="Choose theme">Theme</button>
-      <a class="icon-btn" href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener">GitHub</a>
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn icon-btn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+        <a class="brand" href="#getting-started">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges"><g fill="var(--border-strong)"><rect x="3" y="3" width="2" height="8"/><rect x="8" y="3" width="2" height="2"/><rect x="7" y="4" width="2" height="2"/><rect x="6" y="5" width="2" height="2"/><rect x="5" y="6" width="2" height="2"/><rect x="6" y="7" width="2" height="2"/><rect x="7" y="8" width="2" height="2"/><rect x="8" y="9" width="2" height="2"/></g><g fill="var(--fg-strong)"><rect x="2" y="2" width="2" height="8"/><rect x="7" y="2" width="2" height="2"/><rect x="6" y="3" width="2" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/><rect x="5" y="6" width="2" height="2"/><rect x="6" y="7" width="2" height="2"/><rect x="7" y="8" width="2" height="2"/></g></svg></span>
+          <span class="brand-name">Omarchy Cheatsheet</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-tag">Manual</span>
+        </a>
+      </div>
+      <div class="topbar-right">
+        <button id="search-trigger" class="search-trigger" type="button" aria-label="Search manual" aria-keyshortcuts="Control+K">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8"/><path d="M10.5 10.5L14 14"/></svg>
+          <span class="search-label">Search manual</span>
+          <span class="chord" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+        <button class="kbd-trigger" type="button" data-open-kbd-modal aria-label="Navigate with keyboard" aria-keyshortcuts="Shift+/" title="Navigate with keyboard (Shift+/)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5"/><path d="M4 7h1.5M7.25 7h1.5M10.5 7h1.5M5 9.75h6"/></svg>
+          <span class="kbd-trigger-label">Navigate with keyboard</span>
+          <span class="chord" aria-hidden="true"><kbd>Shift</kbd><kbd>/</kbd></span>
+        </button>
+        <button id="theme-trigger" class="icon-btn" type="button" aria-label="Choose theme" aria-keyshortcuts="Alt+T" title="Theme (Alt+T)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2" y="2" width="12" height="12"/><path d="M8 2h6v12H8z" fill="currentColor"/></svg></button>
+        <a class="icon-btn" href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener" aria-label="omarchy-cheatsheet on GitHub" title="omarchy-cheatsheet on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      </div>
     </div>
   </header>
 
@@ -42,6 +51,7 @@
         <p class="nav-group-title">Using the Panel</p>
         <ul class="nav-list">
           <li><a href="#cheatsheet-commands">Cheatsheet Commands</a></li>
+          <li><a href="#configure-cheatsheet">Configure Cheatsheet</a></li>
           <li><a href="#held-keys">Held-Key Highlighting</a></li>
           <li><a href="#manual-and-app-docs">Manual &amp; App Docs Links</a></li>
           <li><a href="#dock-and-notifications">Dock &amp; Notifications</a></li>
@@ -109,6 +119,11 @@
           </div>
         </div>
 
+        <figure class="shot">
+          <img src="assets/panel-bottom.png" alt="Docked bottom Omarchy Cheatsheet panel showing live Brave shortcuts, Key Reference legend, and grouped chords" loading="lazy">
+          <figcaption>Default bottom-docked panel showing live app shortcuts, grouped key combos, Key Reference legend, and the collapsed Cheatsheet Guide bar.</figcaption>
+        </figure>
+
         <h3 id="install">Install &amp; Bindings</h3>
         <p>
           Install the plugin through Omarchy, then wire the Hyprland bindings with the bundled setup script. Because Omarchy plugins cannot modify <code>~/.config/hypr/bindings.lua</code> on their own, adding hotkeys is an explicit opt-in step (only <strong>Toggle Cheatsheet</strong> is required; every other command is also clickable inside the panel):
@@ -121,6 +136,18 @@
           </div>
           <pre><code>omarchy plugin add https://github.com/ntwest/omarchy-cheatsheet.git --enable</code></pre>
         </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — launch interactive setup menu (bindings, rebinds, Herdr, doctor)</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>omarchy-shell shell call ntw.cheatsheet configure '{}'</code></pre>
+        </div>
+
+        <p>
+          You can also click <strong>Configure Cheatsheet</strong> inside <strong>Cheatsheet commands</strong> anytime, or run the CLI directly:
+        </p>
 
         <div class="code-block">
           <div class="code-header">
@@ -241,6 +268,11 @@
                 <td>Opens this companion manual in an Omarchy webapp window.</td>
               </tr>
               <tr>
+                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>K</kbd></span></td>
+                <td>Cheatsheet Configuration</td>
+                <td>Opens the centered Omarchy-style configuration menu.</td>
+              </tr>
+              <tr>
                 <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>V</kbd></span> / <kbd>J</kbd></td>
                 <td>Dock visibility / cycle position</td>
                 <td>Optional bindings installed by <code>bindings --include-dock</code>.</td>
@@ -248,6 +280,35 @@
             </tbody>
           </table>
         </div>
+
+        <figure class="shot">
+          <img src="assets/panel-search.png" alt="Omarchy Cheatsheet live search box open on the bottom-docked panel" loading="lazy">
+          <figcaption>Live search (<span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>/</kbd></span>) filters shortcuts, keys, and actions across every visible tab.</figcaption>
+        </figure>
+
+        <figure class="shot shot-rail">
+          <img src="assets/panel-right.png" alt="Right-docked vertical Omarchy Cheatsheet rail with Key Reference and Cheatsheet Commands expanded" loading="lazy">
+          <figcaption>Right-edge vertical rail (<span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>L</kbd></span>) with the full Cheatsheet Guide expanded (<span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>I</kbd></span>).</figcaption>
+        </figure>
+
+        <h3 id="configure-cheatsheet">Configure Cheatsheet</h3>
+        <p>
+          Press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>K</kbd></span>, click <strong>Configure Cheatsheet</strong> in the panel guide, or launch <strong>Cheatsheet Configuration</strong> from <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> to open the centered Omarchy-style setup menu.
+        </p>
+
+        <figure class="shot shot-narrow">
+          <img src="assets/configure-menu.png" alt="Centered Cheatsheet Configuration menu listing Terminal setup actions, Toggle preferences, and the Manual link" loading="lazy">
+          <figcaption>Cheatsheet Configuration menu. Use <kbd>↑</kbd>/<kbd>↓</kbd> to move, <span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>↑</kbd></span>/<kbd>↓</kbd> or <kbd>PgUp</kbd>/<kbd>PgDn</kbd> to jump 5 rows, <kbd>Enter</kbd> to run, and <kbd>Esc</kbd> to close.</figcaption>
+        </figure>
+
+        <p>
+          Each row is tagged by how it acts:
+        </p>
+        <ul>
+          <li><strong>Terminal</strong> — runs the setup script in a floating Omarchy presentation terminal so you see the exact output and confirmation prompt. Closing that terminal automatically returns you to <strong>Cheatsheet Configuration</strong> with your previous row still selected. Covers <a href="#install">Hyprland bindings</a>, <a href="#dock-and-notifications">optional dock bindings</a>, <code>doctor</code> diagnostics, <a href="keyboard.html">layered chord rebinds</a>, <a href="herdr.html">multi-window Herdr tracking</a>, and adding the menu to <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span>.</li>
+          <li><strong>Toggle</strong> — updates <a href="#personalization">panel preferences</a> immediately (<code>Keep Tab on Switch</code> and <code>Hide XF86 Media Keys</code>) without leaving the menu.</li>
+          <li><strong>Manual</strong> — opens this companion manual in an Omarchy webapp window.</li>
+        </ul>
 
         <h3 id="held-keys">Held-Key Highlighting</h3>
         <p>
@@ -335,7 +396,7 @@
           Press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>U</kbd></span> (or click <strong>Update App Keys</strong> in Cheatsheet commands) while any app tab is active. The panel launches <code>omarchy-agent-prompt</code> with your configured Omarchy default agent, pre-loaded with deterministic local evidence from <code>shortcut_extractor.py</code> (Qt/QML, GTK <code>.ui</code>, config files, man pages, <code>--help</code>) and the target JSON path so you can review and save grounded shortcuts interactively.
         </p>
         <p>
-          When no bundled file exists yet, automatic background lookups run headlessly with read-only web permissions and validate every generated key against canonical notation before writing.
+          The panel never spawns background agent lookups on window focus changes—every update runs explicitly through your interactive Omarchy agent when you press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>U</kbd></span> or click <strong>Update App Keys</strong>.
         </p>
 
         <h3 id="validation-and-ci">Validation &amp; CI</h3>

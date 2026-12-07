@@ -12,6 +12,8 @@ A docked panel that shows keyboard shortcuts for the focused window, and the des
 
 The plugin id is `ntw.cheatsheet`. The shell loads `Panel.qml` as a panel.
 
+![Docked bottom Omarchy Cheatsheet panel showing live shortcuts, grouped key combos, and Key Reference](preview.png)
+
 ## What the panel shows
 
 The panel is its own layer. It starts on the bottom edge. The position shortcut cycles through right, top, left, and bottom. The side rails run the full height and default to 13% of the screen width (clamped to `240–420 px` automatically, with manual `Narrow` down to `210 px` and `Widen` up to `640 px`). Top and bottom are full width and take about a quarter of the screen height. The widen, narrow, and reset shortcuts (`=`, `-`, and `0`) resize width on the left and right edges, and resize height on the top and bottom edges. Separate size preferences for left/right and top/bottom are saved in `$XDG_STATE_HOME/omarchy/cheatsheet-prefs.json` (defaulting to `~/.local/state/omarchy/cheatsheet-prefs.json`). Hyprland retiles around the strip.
