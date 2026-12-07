@@ -528,14 +528,30 @@
   lightbox.setAttribute("aria-modal", "true");
   lightbox.setAttribute("aria-label", "Zoomed screenshot");
   lightbox.innerHTML =
-    '<img class="lightbox-img" alt="">' +
+    '<div class="lightbox-stage"><img class="lightbox-img" alt=""></div>' +
     '<div class="lightbox-caption"></div>' +
-    '<div class="lightbox-hint"><kbd>←</kbd> <kbd>→</kbd> prev/next image · <kbd>Esc</kbd> or click to close</div>';
+    '<div class="lightbox-hint"><kbd>←</kbd> <kbd>→</kbd> prev/next · <kbd>+</kbd>/<kbd>-</kbd> or click image to toggle 1:1 zoom · <kbd>Esc</kbd> close</div>';
   document.body.appendChild(lightbox);
 
+  const lightboxStage = lightbox.querySelector(".lightbox-stage");
   const lightboxImg = lightbox.querySelector(".lightbox-img");
   const lightboxCaption = lightbox.querySelector(".lightbox-caption");
   let lightboxIndex = -1;
+  let lightboxZoom = 1;
+
+  function applyLightboxZoom(scale) {
+    lightboxZoom = Math.max(1, Math.min(3, scale));
+    if (lightboxZoom <= 1.01) {
+      lightboxImg.classList.remove("zoomed");
+      lightboxImg.style.width = "";
+      lightboxImg.style.height = "";
+    } else {
+      lightboxImg.classList.add("zoomed");
+      const baseW = Math.max(lightboxImg.naturalWidth || 1200, Math.round(window.innerWidth * 0.9));
+      lightboxImg.style.width = Math.round(baseW * (lightboxZoom / 1.5)) + "px";
+      lightboxImg.style.height = "auto";
+    }
+  }
 
   function showLightboxAt(index) {
     if (!shotImgs.length) return;
@@ -543,6 +559,11 @@
     const img = shotImgs[lightboxIndex];
     lightboxImg.src = img.currentSrc || img.src;
     lightboxImg.alt = img.alt || "";
+    applyLightboxZoom(1);
+    if (lightboxStage) {
+      lightboxStage.scrollTop = 0;
+      lightboxStage.scrollLeft = 0;
+    }
     const cap = img.closest("figure")?.querySelector("figcaption");
     lightboxCaption.textContent = cap ? cap.textContent.trim() : (img.alt || "");
   }
@@ -558,10 +579,17 @@
   function closeLightbox() {
     if (!lightbox.classList.contains("open")) return;
     lightbox.classList.remove("open");
+    applyLightboxZoom(1);
     restoreFocus();
   }
 
-  lightbox.addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (ev) => {
+    if (ev.target === lightboxImg) {
+      applyLightboxZoom(lightboxZoom > 1.01 ? 1 : 1.75);
+      return;
+    }
+    closeLightbox();
+  });
 
   shotImgs.forEach((img, idx) => {
     img.tabIndex = 0;
@@ -659,6 +687,21 @@
       if (ev.key === "ArrowLeft") {
         ev.preventDefault();
         showLightboxAt(lightboxIndex - 1);
+        return;
+      }
+      if (ev.key === "+" || ev.key === "=") {
+        ev.preventDefault();
+        applyLightboxZoom(lightboxZoom + 0.5);
+        return;
+      }
+      if (ev.key === "-") {
+        ev.preventDefault();
+        applyLightboxZoom(lightboxZoom - 0.5);
+        return;
+      }
+      if (ev.key === "0") {
+        ev.preventDefault();
+        applyLightboxZoom(1);
         return;
       }
       if (ev.key === "Escape" || ev.key === "Enter" || ev.key === " ") {

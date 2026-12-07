@@ -1179,14 +1179,30 @@ button:focus-visible {
   display: flex;
 }
 
-.lightbox-img {
-  max-width: 94vw;
+.lightbox-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 96vw;
   max-height: 84vh;
-  width: auto;
+  overflow: auto;
+}
+
+.lightbox-img {
+  width: min(94vw, 1800px);
   height: auto;
+  max-height: 84vh;
+  object-fit: contain;
   border: 1px solid var(--border-strong);
   background: var(--bg-code);
   box-shadow: var(--shadow);
+  cursor: zoom-in;
+}
+
+.lightbox-img.zoomed {
+  width: auto;
+  max-width: none;
+  max-height: none;
   cursor: zoom-out;
 }
 
