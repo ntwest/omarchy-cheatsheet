@@ -201,11 +201,24 @@ Item {
     var now = Date.now();
     if (target === lastManualUrl && now - lastManualOpenMs < 1500)
       return;
+    var sameTarget = target === lastManualUrl;
     lastManualUrl = target;
     lastManualOpenMs = now;
     if (typeof Quickshell !== "undefined" && typeof Quickshell.execDetached === "function") {
-      var pattern = webappPatternForUrl(target);
-      Quickshell.execDetached(["omarchy-launch-or-focus-webapp", pattern, target]);
+      if (target.indexOf("https://omarchy.org/manual/") === 0) {
+        if (sameTarget) {
+          Quickshell.execDetached(["omarchy-launch-or-focus-webapp", "omarchy\\.org__manual", target]);
+        } else {
+          Quickshell.execDetached([
+            "bash", "-c",
+            "for a in $(hyprctl clients -j | jq -r '.[] | select(.class | test(\"omarchy\\\\.org__manual\"; \"i\")) | .address'); do hyprctl dispatch closewindow \"address:$a\" >/dev/null 2>&1; done; exec omarchy-launch-webapp \"$1\"",
+            "_", target
+          ]);
+        }
+      } else {
+        var pattern = webappPatternForUrl(target);
+        Quickshell.execDetached(["omarchy-launch-or-focus-webapp", pattern, target]);
+      }
     } else {
       Qt.openUrlExternally(target);
     }
