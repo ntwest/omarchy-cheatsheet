@@ -28,7 +28,7 @@ PanelWindow {
   readonly property var items: [
     { id: "bindings", label: "Install Default Hyprland Bindings", detail: "Add SUPER+CTRL+ALT hotkeys to bindings.lua & reload", cmd: ["bindings", "--apply"], reload: true },
     { id: "bindings-dock", label: "Install Default + Dock Bindings", detail: "Include Omarchy Dock visibility & position hotkeys", cmd: ["bindings", "--include-dock", "--apply"], reload: true },
-    { id: "doctor", label: "Check Bindings & Run Doctor", detail: "Verify plugin files, library, bindings, and prefs", cmd: ["doctor"], reload: false },
+    { id: "doctor", label: "Check Bindings & Run Doctor", detail: "Open full diagnostics report in a floating terminal", terminal: true },
     { id: "rebinds", label: "Apply Layered Chord Rebinds", detail: "Write shared-keyboard.lua (SUPER desktop, Ctrl+Alt Herdr)", cmd: ["rebinds", "--apply"], reload: true },
     { id: "herdr-apply", label: "Enable Multi-Window Herdr Tracking", detail: "Switch Omarchy Herdr launcher to cheatsheet-herdr", cmd: ["herdr", "--apply"], reload: true },
     { id: "herdr-restore", label: "Restore Stock Omarchy Herdr", detail: "Undo cheatsheet-herdr launcher & binding", cmd: ["herdr", "--restore"], reload: true },
@@ -86,6 +86,15 @@ PanelWindow {
     if (item.toggle === "manual") {
       root.closeRequested();
       root.openManualRequested();
+      return;
+    }
+    if (item.terminal === true && root.setupScript !== "") {
+      var quoted = "'" + root.setupScript.replace(/'/g, "'\\''") + "'";
+      root.closeRequested();
+      Quickshell.execDetached([
+        "omarchy-launch-floating-terminal-with-presentation",
+        "python3 " + quoted + " bindings --check; echo; python3 " + quoted + " doctor"
+      ]);
       return;
     }
     if (!item.cmd || root.setupScript === "")
