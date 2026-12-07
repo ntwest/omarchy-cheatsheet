@@ -1729,9 +1729,78 @@ MENU_ACTIONS: tuple[tuple[str, str], ...] = (
     ("rebinds", "Apply layered chord rebinds (shared-keyboard.lua)"),
     ("herdr-apply", "Enable multi-window Herdr tracking (cheatsheet-herdr)"),
     ("herdr-restore", "Restore stock Omarchy Herdr launcher"),
+    ("desktop-app", "Install Cheatsheet Setup in the Omarchy app launcher"),
     ("prefs", "Show current panel preferences"),
     ("quit", "Quit"),
 )
+
+DESKTOP_APP_FILENAME = "Cheatsheet Setup.desktop"
+DESKTOP_APP_MARKER = "# >>> ntw.cheatsheet.desktop-app"
+
+
+def default_desktop_app_path() -> Path:
+    data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    return data_home / "applications" / DESKTOP_APP_FILENAME
+
+
+def render_desktop_app_entry(plugin_root: Path) -> str:
+    icon_path = plugin_root / "site" / "favicon.svg"
+    icon_line = (
+        f"Icon={icon_path}"
+        if icon_path.is_file()
+        else "Icon=preferences-desktop-keyboard"
+    )
+    return (
+        f"{DESKTOP_APP_MARKER}\n"
+        "[Desktop Entry]\n"
+        "Version=1.0\n"
+        "Name=Cheatsheet Setup\n"
+        "Comment=Configure Omarchy Cheatsheet bindings, preferences, and Herdr tracking\n"
+        "Exec=omarchy-shell shell call ntw.cheatsheet configure '{}'\n"
+        f"{icon_line}\n"
+        "Terminal=false\n"
+        "Type=Application\n"
+        "Categories=System;Settings;\n"
+        "Keywords=cheatsheet;shortcuts;hotkeys;keybindings;omarchy;\n"
+    )
+
+
+def cmd_desktop_app(args: argparse.Namespace) -> int:
+    target = (
+        Path(args.desktop_file).expanduser()
+        if args.desktop_file
+        else default_desktop_app_path()
+    )
+    plugin_root = Path(args.plugin_root).expanduser() if args.plugin_root else REPO_ROOT
+    if args.check:
+        if target.is_file() and DESKTOP_APP_MARKER in target.read_text(
+            encoding="utf-8", errors="ignore"
+        ):
+            print(f"OK: {target} is installed.")
+            return 0
+        print(f"Missing: {target} is not installed.")
+        return 1
+    if args.remove:
+        if not target.exists():
+            print(f"Already removed: {target}")
+            return 0
+        text = target.read_text(encoding="utf-8", errors="ignore")
+        if DESKTOP_APP_MARKER not in text:
+            print(
+                f"Refusing to remove unmanaged desktop file: {target}", file=sys.stderr
+            )
+            return 1
+        target.unlink()
+        print(f"Removed {target}")
+        return 0
+    content = render_desktop_app_entry(plugin_root)
+    if args.dry_run:
+        print(f"Would write {target}:\n{content}")
+        return 0
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+    print(f"Installed {target}")
+    return 0
 
 
 def _menu_choose(header: str, choices: Sequence[str]) -> str | None:
@@ -1827,6 +1896,8 @@ def _run_menu_action(action_id: str) -> int:
                 _reload_hyprland()
             return rc
         return 0
+    if action_id == "desktop-app":
+        return main(["desktop-app", "--apply"])
     if action_id == "prefs":
         return main(["prefs", "--show"])
     return 0
@@ -2107,6 +2178,29 @@ def build_parser() -> argparse.ArgumentParser:
         help="List available interactive menu actions and exit",
     )
     p_menu.set_defaults(func=cmd_menu)
+
+    p_app = sub.add_parser(
+        "desktop-app",
+        help="Install or remove the Cheatsheet Setup app launcher entry.",
+    )
+    app_mode = p_app.add_mutually_exclusive_group()
+    app_mode.add_argument(
+        "--apply", action="store_true", help="Write Cheatsheet Setup.desktop"
+    )
+    app_mode.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview the desktop file without writing",
+    )
+    app_mode.add_argument(
+        "--check", action="store_true", help="Check whether the launcher entry exists"
+    )
+    app_mode.add_argument(
+        "--remove", action="store_true", help="Remove the managed launcher entry"
+    )
+    p_app.add_argument("--desktop-file", default="", help="Override desktop file path")
+    p_app.add_argument("--plugin-root", default="", help="Override plugin directory")
+    p_app.set_defaults(func=cmd_desktop_app)
 
     return parser
 

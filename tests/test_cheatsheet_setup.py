@@ -987,9 +987,34 @@ class CheatsheetSetupTests(unittest.TestCase):
             "rebinds",
             "herdr-apply",
             "herdr-restore",
+            "desktop-app",
             "prefs",
         ):
             self.assertIn(f"{action_id}\t", proc.stdout)
+
+    def test_desktop_app_install_check_and_remove(self):
+        desktop_file = self.tmp / "applications" / "Cheatsheet Setup.desktop"
+        apply_proc = self.run_cli(
+            "desktop-app", "--apply", "--desktop-file", str(desktop_file)
+        )
+        self.assertEqual(apply_proc.returncode, 0, apply_proc.stderr)
+        self.assertTrue(desktop_file.is_file())
+        text = desktop_file.read_text(encoding="utf-8")
+        self.assertIn("Name=Cheatsheet Setup", text)
+        self.assertIn(
+            "Exec=omarchy-shell shell call ntw.cheatsheet configure '{}'", text
+        )
+
+        check_proc = self.run_cli(
+            "desktop-app", "--check", "--desktop-file", str(desktop_file)
+        )
+        self.assertEqual(check_proc.returncode, 0)
+
+        remove_proc = self.run_cli(
+            "desktop-app", "--remove", "--desktop-file", str(desktop_file)
+        )
+        self.assertEqual(remove_proc.returncode, 0)
+        self.assertFalse(desktop_file.exists())
 
 
 if __name__ == "__main__":
