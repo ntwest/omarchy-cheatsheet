@@ -115,3 +115,20 @@ test('media, volume, brightness, and touchpad hardware keys group into compact r
     row('Touchpad off / on / toggle', 'XF86TouchpadOff / XF86TouchpadOn / XF86TouchpadToggle'),
   ]);
 });
+
+test('workspace layout, scratchpad/Quake toggles, and window destinations group into compact rows', () => {
+  const input = [
+    row('Cycle workspace layout', 'SUPER + L'),
+    row('Cycle workspace layout back', 'SUPER ALT + L'),
+    row('Toggle scratchpad', 'SUPER + S'),
+    row('Toggle Quake console', 'SUPER + ~'),
+    row('Minimize window to the dock', 'SUPER + M'),
+    row('Move window to scratchpad', 'SUPER ALT + S'),
+    row('Move window to Quake console', 'SUPER SHIFT + ~'),
+  ];
+  assert.deepEqual(combine(input, false), [
+    row('Cycle workspace layout / back', 'SUPER + (L/ALT + L)'),
+    row('Toggle scratchpad / Quake console', 'SUPER + (S/~)'),
+    row('Move window to dock / scratchpad / Quake', 'SUPER + (M/ALT + S/SHIFT + ~)'),
+  ]);
+});
