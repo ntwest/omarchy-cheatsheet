@@ -21,7 +21,7 @@ Item {
   property var manifest: null
 
   property bool opened: false
-  property string edge: "right"
+  property string edge: "bottom"
   readonly property var dockEdges: ["right", "top", "left", "bottom"]
   readonly property bool horizontal: edge === "top" || edge === "bottom"
   property real heightFraction: 0.25
@@ -84,7 +84,7 @@ Item {
   }
 
   function savePrefs() {
-    var serialized = WindowChrome.serializePrefs(root.widthOverride, root.heightOverride, root.keepSelectedTab, root.hideXf86Keys, root.transparent);
+    var serialized = WindowChrome.serializePrefs(root.widthOverride, root.heightOverride, root.keepSelectedTab, root.hideXf86Keys, root.transparent, root.edge);
     root.pendingPrefsText = serialized;
     root.prefsDirRetried = false;
     prefsFile.setText(serialized);
@@ -185,6 +185,7 @@ Item {
   }
   function cycleEdge() {
     root.edge = dockEdges[(dockEdges.indexOf(root.edge) + 1) % dockEdges.length];
+    root.savePrefs();
   }
 
   function resetSizeAxis(axis) {
@@ -521,6 +522,8 @@ Item {
       root.keepSelectedTab = prefs.keepSelectedTab;
       root.hideXf86Keys = prefs.hideXf86Keys;
       root.transparent = prefs.transparent;
+      if (prefs.edge !== "")
+        root.edge = prefs.edge;
     }
     onSaved: root.pendingPrefsText = ""
     onSaveFailed: {

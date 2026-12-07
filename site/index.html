@@ -34,7 +34,6 @@
         <ul class="nav-list">
           <li><a href="#getting-started">Getting Started</a></li>
           <li><a href="#install">Install &amp; Bindings</a></li>
-          <li><a href="#dock-and-notifications">Dock &amp; Notifications</a></li>
         </ul>
       </div>
 
@@ -44,6 +43,7 @@
           <li><a href="#cheatsheet-commands">Cheatsheet Commands</a></li>
           <li><a href="#held-keys">Held-Key Highlighting</a></li>
           <li><a href="#manual-and-app-docs">Manual &amp; App Docs Links</a></li>
+          <li><a href="#dock-and-notifications">Dock &amp; Notifications</a></li>
         </ul>
       </div>
 
@@ -146,14 +146,10 @@
           <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --prefix "SUPER + CTRL + ALT" --include-dock --dry-run</code></pre>
         </div>
 
-        <h3 id="dock-and-notifications">Dock &amp; Notifications</h3>
-        <p>
-          Because <code>ntw.cheatsheet</code> reserves an exclusive tiled strip (<code>ExclusionMode.Auto</code>), Hyprland retiles windows cleanly around it. Two desktop details are worth knowing:
-        </p>
-        <ul>
-          <li><strong>Omarchy dock on the same edge:</strong> <code>omarchy-dock</code> floats without an exclusive zone, so Hyprland pushes it inward if both share an edge. Cycle the cheat sheet with <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>L</kbd></span>, or cycle the dock with <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>J</kbd></span> (which automatically skips the edge holding <code>omarchy bar</code>).</li>
-          <li><strong>Notifications:</strong> <code>omarchy-notifications</code> anchors to the top-right corner, so docking on the left, top, or bottom avoids overlap during heavy alert bursts.</li>
-        </ul>
+        <div class="callout tip">
+          <span class="callout-title">Press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>K</kbd></span> to show the cheat sheet!</span>
+          The panel opens docked along the bottom edge of your screen by default. Press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>L</kbd></span> anytime to cycle it to the right, top, or left edge.
+        </div>
       </section>
 
       <!-- SECTION 2: CHEATSHEET COMMANDS -->
@@ -269,6 +265,15 @@
         <ul>
           <li><strong>Omarchy Manual deep-links:</strong> Hover any row or section on the Desktop, Window, Apps, or System tabs to see a subtle doc indicator; click to open the exact <code>omarchy.org/manual/&lt;page&gt;/#&lt;anchor&gt;</code> section in a single reused Omarchy webapp window.</li>
           <li><strong>App documentation links:</strong> Bundled apps with a verified <code>docsUrl</code> show a <strong>Docs</strong> link in the tab header and clickable section headers that jump straight to upstream keybinding docs.</li>
+        </ul>
+
+        <h3 id="dock-and-notifications">Dock &amp; Notifications</h3>
+        <p>
+          Because <code>ntw.cheatsheet</code> reserves an exclusive tiled strip (<code>ExclusionMode.Auto</code>), Hyprland retiles windows cleanly around it. Two desktop details are worth knowing:
+        </p>
+        <ul>
+          <li><strong>Omarchy dock on the same edge:</strong> <code>omarchy-dock</code> floats without an exclusive zone, so Hyprland pushes it inward if both share an edge. Cycle the cheat sheet with <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>L</kbd></span>, or cycle the dock with <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>J</kbd></span> (which automatically skips the edge holding <code>omarchy bar</code>).</li>
+          <li><strong>Notifications:</strong> <code>omarchy-notifications</code> anchors to the top-right corner, so docking on the bottom, left, or top avoids overlap during heavy alert bursts.</li>
         </ul>
       </section>
 
