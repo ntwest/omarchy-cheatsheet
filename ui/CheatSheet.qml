@@ -339,6 +339,7 @@ Item {
   property string keepTabKeys: ""
   property string updateAppKeysKeys: ""
   property string manualKeys: ""
+  property string configureKeys: ""
   property string transparencyKeys: ""
   property var boundRightModifiers: ({})
   property var boundRightModifierActions: ({})
@@ -363,7 +364,7 @@ Item {
     { "keys": dockEdge !== "" ? transparencyKeys : "", "label": "Toggle Transparency", "transparency": dockEdge !== "", "action": dockEdge !== "" ? "transparency" : "" },
     { "keys": app ? updateAppKeysKeys : "", "label": status === "pending" ? "Updating Keys…" : "Update App Keys", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" },
     { "keys": dockEdge !== "" ? manualKeys : "", "label": "Cheatsheet Manual", "manualLink": true, "action": "cheatsheetManual" },
-    { "keys": "", "label": "Configure Cheatsheet", "configureEntry": dockEdge !== "", "action": dockEdge !== "" ? "configure" : "" }
+    { "keys": dockEdge !== "" ? configureKeys : "", "label": "Configure Cheatsheet", "configureEntry": dockEdge !== "", "action": dockEdge !== "" ? "configure" : "" }
   ]
   readonly property var filteredSheetHints: {
     if (!searching || searchQuery.trim() === "")
@@ -563,6 +564,7 @@ Item {
     keepTabKeys = keysFor(rawHyprland, "Cheat sheet: keep tab", "");
     updateAppKeysKeys = keysFor(rawHyprland, "Cheat sheet: update app keys", "");
     manualKeys = keysFor(rawHyprland, "Cheat sheet: open manual", "");
+    configureKeys = keysFor(rawHyprland, "Cheat sheet: configure", "");
     transparencyKeys = keysFor(rawHyprland, "Cheat sheet: toggle transparency", "");
     var claimedRight = {};
     var claimedActions = {};
@@ -1065,46 +1067,6 @@ Item {
     width: root.width
     height: implicitHeight
     spacing: root.horizontal ? Commons.Style.space(2) : Commons.Style.spacing.sm
-
-      Text {
-        id: herdrPaneHelp
-        objectName: "herdrPaneHelp"
-        readonly property string helpUrl: root.cheatsheetManualUrl + "#herdr-multi-window"
-        readonly property var selection: root.shortcutService.snapshotIsCurrent()
-          ? root.shortcutService.snapshot.data : null
-        readonly property bool herdrTabSelected: {
-          if (root.tab < 0 || root.tab >= root.layers.length)
-            return false;
-          for (var i = root.tab; i < root.layers.length; i++) {
-            var layer = root.layers[i] || {};
-            var app = layer.app || {};
-            var key = String(app.key || layer.key || "").toLowerCase();
-            if (key === "tui:herdr" || key === "app:herdr")
-              return true;
-          }
-          return false;
-        }
-        visible: root.helpVisible && !!selection && selection.paneSource === "server" &&
-          !!selection.paneId && selection.multipleHerdrClients === true &&
-          herdrTabSelected
-        text: "Seeing the wrong app from herdr?"
-        textFormat: Text.PlainText
-        color: herdrHelpMouse.containsMouse ? root.accent : root.foreground
-        opacity: herdrHelpMouse.containsMouse ? 1.0 : 0.75
-        font.family: root.fontFamily
-        font.pixelSize: Commons.Style.font.caption
-        font.underline: true
-        width: Math.min(parent.width, implicitWidth)
-        wrapMode: Text.WordWrap
-
-        MouseArea {
-          id: herdrHelpMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: root.openManualUrl(herdrPaneHelp.helpUrl)
-        }
-      }
 
       HeaderGroup {
         objectName: "keyReference"
@@ -2013,6 +1975,61 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: Commons.Style.space(2)
+      }
+
+      Rectangle {
+        id: herdrPaneHelpWrap
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.margins: Commons.Style.space(2)
+        visible: herdrPaneHelp.shouldShow
+        width: Math.min(parent.width - Commons.Style.space(8), herdrPaneHelp.implicitWidth + Commons.Style.space(10))
+        height: herdrPaneHelp.implicitHeight + Commons.Style.space(6)
+        radius: Commons.Style.cornerRadius
+        color: Commons.Color.background
+        border.width: 1
+        border.color: Commons.Util.alpha(root.accent, 0.45)
+
+        Text {
+          id: herdrPaneHelp
+          objectName: "herdrPaneHelp"
+          anchors.centerIn: parent
+          width: Math.min(parent.width - Commons.Style.space(10), implicitWidth)
+          readonly property string helpUrl: root.cheatsheetManualUrl + "#herdr-multi-window"
+          readonly property var selection: root.shortcutService.snapshotIsCurrent()
+            ? root.shortcutService.snapshot.data : null
+          readonly property bool herdrTabSelected: {
+            if (root.tab < 0 || root.tab >= root.layers.length)
+              return false;
+            for (var i = root.tab; i < root.layers.length; i++) {
+              var layer = root.layers[i] || {};
+              var app = layer.app || {};
+              var key = String(app.key || layer.key || "").toLowerCase();
+              if (key === "tui:herdr" || key === "app:herdr")
+                return true;
+            }
+            return false;
+          }
+          readonly property bool shouldShow: !!selection && selection.paneSource === "server" &&
+            !!selection.paneId && selection.multipleHerdrClients === true &&
+            herdrTabSelected
+          text: "Seeing the wrong app from herdr?"
+          textFormat: Text.PlainText
+          color: herdrHelpMouse.containsMouse ? root.accent : root.foreground
+          opacity: herdrHelpMouse.containsMouse ? 1.0 : 0.85
+          font.family: root.fontFamily
+          font.pixelSize: Commons.Style.font.caption
+          font.underline: true
+          elide: Text.ElideRight
+
+          MouseArea {
+            id: herdrHelpMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.openManualUrl(herdrPaneHelp.helpUrl)
+          }
+        }
       }
 
       PagingHint {

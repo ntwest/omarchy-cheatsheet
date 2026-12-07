@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons as Commons
 
@@ -22,17 +21,15 @@ PanelWindow {
   property int selectedIndex: 0
   property string statusLine: ""
   property bool statusError: false
-  property bool busy: false
-  property string pendingReload: ""
 
   readonly property var items: [
-    { id: "bindings", label: "Install Default Hyprland Bindings", detail: "Add SUPER+CTRL+ALT hotkeys to bindings.lua & reload", cmd: ["bindings", "--apply"], reload: true },
-    { id: "bindings-dock", label: "Install Default + Dock Bindings", detail: "Include Omarchy Dock visibility & position hotkeys", cmd: ["bindings", "--include-dock", "--apply"], reload: true },
-    { id: "doctor", label: "Check Bindings & Run Doctor", detail: "Open full diagnostics report in a floating terminal", terminal: true },
-    { id: "rebinds", label: "Apply Layered Chord Rebinds", detail: "Write shared-keyboard.lua (SUPER desktop, Ctrl+Alt Herdr)", cmd: ["rebinds", "--apply"], reload: true },
-    { id: "herdr-apply", label: "Enable Multi-Window Herdr Tracking", detail: "Switch Omarchy Herdr launcher to cheatsheet-herdr", cmd: ["herdr", "--apply"], reload: true },
-    { id: "herdr-restore", label: "Restore Stock Omarchy Herdr", detail: "Undo cheatsheet-herdr launcher & binding", cmd: ["herdr", "--restore"], reload: true },
-    { id: "desktop-app", label: "Install in Omarchy App Launcher", detail: "Add Cheatsheet Configuration to Super+Space app launcher", cmd: ["desktop-app", "--apply"], reload: false },
+    { id: "bindings", label: "Install Default Hyprland Bindings", detail: "Add SUPER+CTRL+ALT hotkeys to bindings.lua & reload", cmd: "bindings --apply && hyprctl reload" },
+    { id: "bindings-dock", label: "Install Default + Dock Bindings", detail: "Include Omarchy Dock visibility & position hotkeys", cmd: "bindings --include-dock --apply && hyprctl reload" },
+    { id: "doctor", label: "Check Bindings & Run Doctor", detail: "Open full diagnostics report in a floating terminal", cmd: "bindings --check; echo; python3 {script} doctor" },
+    { id: "rebinds", label: "Apply Layered Chord Rebinds", detail: "Write shared-keyboard.lua (SUPER desktop, Ctrl+Alt Herdr)", cmd: "rebinds --apply && hyprctl reload" },
+    { id: "herdr-apply", label: "Enable Multi-Window Herdr Tracking", detail: "Switch Omarchy Herdr launcher to cheatsheet-herdr", cmd: "herdr --apply && hyprctl reload" },
+    { id: "herdr-restore", label: "Restore Stock Omarchy Herdr", detail: "Undo cheatsheet-herdr launcher & binding", cmd: "herdr --restore && hyprctl reload" },
+    { id: "desktop-app", label: "Install in Omarchy App Launcher", detail: "Add Cheatsheet Configuration to Super+Space app launcher", cmd: "desktop-app --apply" },
     { id: "keep-tab", label: keepSelectedTab ? "Keep Tab on Switch: On" : "Keep Tab on Switch: Off", detail: "Stay on the current app tab when focus changes", toggle: "keepTab" },
     { id: "hide-xf86", label: hideXf86Keys ? "Hide XF86 Media Keys: On" : "Hide XF86 Media Keys: Off", detail: "Hide dedicated hardware media rows on Desktop/System", toggle: "hideXf86" },
     { id: "transparent", label: transparent ? "Panel Transparency: On" : "Panel Transparency: Off", detail: "Toggle translucent card background", toggle: "transparent" },
@@ -62,7 +59,7 @@ PanelWindow {
   }
 
   function runSelected() {
-    if (busy || selectedIndex < 0 || selectedIndex >= items.length)
+    if (selectedIndex < 0 || selectedIndex >= items.length)
       return;
     var item = items[selectedIndex];
     if (item.toggle === "keepTab") {
@@ -88,64 +85,15 @@ PanelWindow {
       root.openManualRequested();
       return;
     }
-    if (item.terminal === true && root.setupScript !== "") {
-      var quoted = "'" + root.setupScript.replace(/'/g, "'\\''") + "'";
-      root.closeRequested();
-      Quickshell.execDetached([
-        "omarchy-launch-floating-terminal-with-presentation",
-        "python3 " + quoted + " bindings --check; echo; python3 " + quoted + " doctor"
-      ]);
-      return;
-    }
     if (!item.cmd || root.setupScript === "")
       return;
-    busy = true;
-    statusError = false;
-    statusLine = "Running " + item.label + "…";
-    pendingReload = item.reload ? "yes" : "";
-    actionProc.command = ["python3", root.setupScript].concat(item.cmd);
-    actionProc.running = true;
-  }
-
-  Process {
-    id: actionProc
-    running: false
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: {
-        var lines = String(text || "").trim().split("\n").filter(function(l) { return l.trim() !== ""; });
-        if (lines.length > 0)
-          root.statusLine = lines[lines.length - 1].trim();
-      }
-    }
-    stderr: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: {
-        var err = String(text || "").trim();
-        if (err !== "")
-          root.statusLine = err.split("\n")[0].trim();
-      }
-    }
-    onExited: function(code) {
-      root.busy = false;
-      root.statusError = code !== 0;
-      if (code === 0 && root.pendingReload === "yes") {
-        root.pendingReload = "";
-        reloadProc.running = true;
-      } else if (code === 0 && root.statusLine === "") {
-        root.statusLine = "Done.";
-      }
-    }
-  }
-
-  Process {
-    id: reloadProc
-    command: ["hyprctl", "reload"]
-    running: false
-    onExited: function(code) {
-      if (code === 0)
-        root.statusLine = (root.statusLine ? root.statusLine + " · " : "") + "Hyprland reloaded.";
-    }
+    var quoted = "'" + root.setupScript.replace(/'/g, "'\\''") + "'";
+    var shellCmd = "python3 " + quoted + " " + String(item.cmd).replace(/\{script\}/g, quoted);
+    root.closeRequested();
+    Quickshell.execDetached([
+      "omarchy-launch-floating-terminal-with-presentation",
+      shellCmd
+    ]);
   }
 
   MouseArea {

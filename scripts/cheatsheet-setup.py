@@ -195,6 +195,11 @@ BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
         "Cheat sheet: open manual",
         "omarchy-shell shell call ntw.cheatsheet openManual '{}'",
     ),
+    (
+        "SHIFT + K",
+        "Cheat sheet: configure",
+        "omarchy-shell shell call ntw.cheatsheet configure '{}'",
+    ),
 )
 
 ISO_KEY_OVERRIDES: dict[str, str] = {

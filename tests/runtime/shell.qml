@@ -219,19 +219,11 @@ ShellRoot {
       writePlan({ output: JSON.stringify(body) });
       refresh();
       var link = findChild(sheet, "herdrPaneHelp");
-      if (row.shown) {
-        expect(!link.visible, "stays hidden while cheatsheet guide starts closed");
-        sheet.toggleHelp();
-      }
       eq(link.visible, row.shown, "show the manual only for ambiguous server focus");
       if (row.shown) {
         eq(link.text, "Seeing the wrong app from herdr?", "uses updated Herdr help copy");
         expect(link.font.underline, "renders as a themed underlined link");
         expect(link.helpUrl.indexOf("ntwest.github.io/omarchy-cheatsheet/#herdr-multi-window") >= 0, "opens the cheatsheet manual Herdr section");
-        sheet.toggleHelp();
-        expect(!link.visible, "hides when cheatsheet guide is off");
-        sheet.toggleHelp();
-        expect(link.visible, "reappears when cheatsheet guide is on");
         sheet.setTab(1);
         expect(link.visible, "stays visible on the Herdr tab itself");
         sheet.setTab(2);
@@ -242,7 +234,6 @@ ShellRoot {
         expect(link.visible, "reappears on the inner Herdr app tab");
         windows.activeToplevel = windowB;
         expect(!link.visible, "hide the stale window's link immediately");
-        sheet.helpVisible = false;
       }
     }
     function test_pane_query_serializes_refresh() {

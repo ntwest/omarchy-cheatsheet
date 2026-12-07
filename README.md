@@ -86,6 +86,7 @@ o.bind("SUPER + CTRL + ALT + BACKSPACE", "Cheat sheet: toggle transparency", "om
 o.bind("SUPER + CTRL + ALT + U", "Cheat sheet: update app keys", "omarchy-shell shell call ntw.cheatsheet updateAppKeys '{}'")
 o.bind("SUPER + CTRL + ALT + SLASH", "Cheat sheet: search", "omarchy-shell shell call ntw.cheatsheet toggleSearch '{}'")
 o.bind("SUPER + CTRL + ALT + SHIFT + SLASH", "Cheat sheet: open manual", "omarchy-shell shell call ntw.cheatsheet openManual '{}'")
+o.bind("SUPER + CTRL + ALT + SHIFT + K", "Cheat sheet: configure", "omarchy-shell shell call ntw.cheatsheet configure '{}'")
 ```
 
 Or launch the interactive setup menu (to install bindings, chord rebinds, Herdr tracking, or run diagnostics without copy-pasting):

@@ -22,6 +22,7 @@ Item {
 
   property bool opened: false
   property string edge: "bottom"
+  property bool explicitEdgeSet: false
   readonly property var dockEdges: ["right", "top", "left", "bottom"]
   readonly property bool horizontal: edge === "top" || edge === "bottom"
   property real heightFraction: 0.25
@@ -110,8 +111,10 @@ Item {
 
   function open(payloadJson) {
     var payload = WindowChrome.parsePayload(payloadJson);
-    if (dockEdges.indexOf(payload.edge) >= 0)
+    if (dockEdges.indexOf(payload.edge) >= 0) {
       root.edge = payload.edge;
+      root.explicitEdgeSet = true;
+    }
     var fraction = Number(payload.widthFraction);
     if (isFinite(fraction) && fraction > 0.02 && fraction < 0.5) {
       root.widthFraction = fraction;
@@ -186,6 +189,7 @@ Item {
   }
   function cycleEdge() {
     root.edge = dockEdges[(dockEdges.indexOf(root.edge) + 1) % dockEdges.length];
+    root.explicitEdgeSet = true;
     root.savePrefs();
   }
 
@@ -547,7 +551,7 @@ Item {
       root.keepSelectedTab = prefs.keepSelectedTab;
       root.hideXf86Keys = prefs.hideXf86Keys;
       root.transparent = prefs.transparent;
-      if (prefs.edge !== "")
+      if (prefs.edge !== "" && !root.explicitEdgeSet)
         root.edge = prefs.edge;
     }
     onSaved: root.pendingPrefsText = ""
