@@ -1038,6 +1038,14 @@ button:focus-visible {
   color: var(--yellow);
 }
 
+.callout.danger {
+  border-left-color: var(--red);
+}
+
+.callout.danger .callout-title {
+  color: var(--red);
+}
+
 .chord-stack {
   display: flex;
   flex-direction: column;
