@@ -181,14 +181,34 @@ Item {
     return out;
   }
 
+  property string lastManualUrl: ""
+  property double lastManualOpenMs: 0
+
+  function webappPatternForUrl(url) {
+    var stripped = String(url || "").replace(/^https?:\/\//i, "").split("#")[0].split("?")[0];
+    var slash = stripped.indexOf("/");
+    if (slash < 0)
+      return stripped;
+    var host = stripped.slice(0, slash);
+    var pathPart = stripped.slice(slash + 1).replace(/\//g, "_");
+    return pathPart ? host + "__" + pathPart : host;
+  }
+
   function openManualUrl(url) {
     var target = String(url || "").trim();
     if (!target)
       return;
-    if (typeof Quickshell !== "undefined" && typeof Quickshell.execDetached === "function")
-      Quickshell.execDetached(["omarchy-launch-webapp", target]);
-    else
+    var now = Date.now();
+    if (target === lastManualUrl && now - lastManualOpenMs < 1500)
+      return;
+    lastManualUrl = target;
+    lastManualOpenMs = now;
+    if (typeof Quickshell !== "undefined" && typeof Quickshell.execDetached === "function") {
+      var pattern = webappPatternForUrl(target);
+      Quickshell.execDetached(["omarchy-launch-or-focus-webapp", pattern, target]);
+    } else {
       Qt.openUrlExternally(target);
+    }
   }
 
   HeldKeys {
@@ -563,7 +583,10 @@ Item {
     var tabKeys = [];
     for (var j = 0; j < tabs.length; j++)
       tabKeys.push(tabKeyAt(j));
-    var keepKey = keepSelectedTab ? pinnedTabKey : "";
+    var isGlobalPinned = pinnedTabKey !== "" && globalTabs.some(function(name) {
+      return name.toLowerCase() === pinnedTabKey;
+    });
+    var keepKey = (keepSelectedTab || isGlobalPinned) ? pinnedTabKey : "";
     tab = TabMemory.resolveTabIndex(tabKeys, keepKey, remembered, defaultTab(), keepKey !== "");
     if (pinnedTabKey !== "" && tabKeys.indexOf(pinnedTabKey) < 0)
       pinnedTabKey = "";
