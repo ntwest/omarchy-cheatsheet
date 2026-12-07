@@ -706,7 +706,7 @@ ShellRoot {
         "Highlight Keys",
         "Hide Key Reference",
         "Hide Cheatsheet Guide",
-        "Update tui:codex Keys with Agent"
+        "Update App Keys"
       ];
       eq(JSON.stringify(labels), JSON.stringify(expected), "panel commands appear in expected order");
       // Searching filters Cheatsheet commands too.
