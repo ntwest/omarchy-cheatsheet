@@ -40,7 +40,7 @@ Item {
           var mod = modifiers[i];
           var altGrClaimed = mod.id === "alt" && claimed.altgr === true;
           var rightClaimed = claimed[mod.id] === true || altGrClaimed || (mod.id === "alt" && root.rightAltBound);
-          items.push({ key: mod.key, name: rightClaimed ? "L-" + mod.name : mod.name, locked: false });
+          items.push({ key: mod.key, name: (rightClaimed && !altGrClaimed) ? "L-" + mod.name : mod.name, locked: false });
           if (rightClaimed)
             items.push({ key: altGrClaimed ? "⇨" : mod.rightKey, name: altGrClaimed ? "AltGr" : "R-" + mod.name, locked: true });
         }
