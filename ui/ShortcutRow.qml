@@ -31,7 +31,7 @@ Item {
     : keys.split(/\s+\/\s+/)
   readonly property bool grouped: alternatives.length > 1
   readonly property real chordPadding: 0
-  readonly property real chordHorizontalPadding: 4
+  readonly property real chordHorizontalPadding: 2
   readonly property real dividerSpace: 9
   readonly property real keysWidth: {
     if (!grouped)
@@ -119,9 +119,9 @@ Item {
             objectName: "chordOutline"
             visible: choice.outlined
             x: choice.inset
-            y: -1
+            y: -2
             width: Math.max(0, parent.width - x)
-            height: parent.height + 2
+            height: parent.height + 4
             radius: 3
             color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
             border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.3)

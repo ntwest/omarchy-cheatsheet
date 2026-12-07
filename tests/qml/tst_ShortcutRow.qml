@@ -59,7 +59,7 @@ TestCase {
       var chord = choices.children[2];
       compare(chord.x - outline.x, outline.x + outline.width - chord.x - chord.implicitWidth);
       compare(chord.y - outline.y, outline.y + outline.height - chord.y - chord.contentHeight);
-      verify(chord.x - outline.x >= 4 && chord.y === 0 && outline.y === -1);
+      verify(chord.x - outline.x === 2 && chord.y === 0 && outline.y === -2);
       var caps = choices.children[2].children[0].children;
       var divider = caps.find(function(cap) { return cap.divider === true; });
       verify(divider !== undefined);
