@@ -186,23 +186,28 @@ PanelWindow {
       anchors.margins: Commons.Style.space(12)
       spacing: Commons.Style.space(8)
 
-      Row {
+      Item {
         width: parent.width
-        spacing: Commons.Style.space(8)
+        height: Math.max(titleText.implicitHeight, titleHint.implicitHeight)
 
         Text {
+          id: titleText
+          anchors.left: parent.left
+          anchors.right: titleHint.left
+          anchors.rightMargin: Commons.Style.space(8)
+          anchors.verticalCenter: parent.verticalCenter
           text: "Cheatsheet Configuration"
           textFormat: Text.PlainText
           color: Commons.Color.accent
           font.family: Commons.Style.font.family
           font.pixelSize: Commons.Style.font.subtitle
           font.bold: true
+          elide: Text.ElideRight
         }
-
-        Item { width: Math.max(0, parent.width - titleHint.implicitWidth - Commons.Style.space(140)); height: 1 }
 
         Text {
           id: titleHint
+          anchors.right: parent.right
           anchors.verticalCenter: parent.verticalCenter
           text: "↑↓ move · ⏎ run · Esc close"
           textFormat: Text.PlainText
@@ -223,7 +228,7 @@ PanelWindow {
       ListView {
         id: list
         width: parent.width
-        height: Math.min(contentHeight, Commons.Style.space(440))
+        height: Math.min(contentHeight, Math.max(Commons.Style.space(240), root.height - Commons.Style.space(150)))
         clip: true
         spacing: Commons.Style.space(2)
         model: root.items
