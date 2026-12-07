@@ -1038,6 +1038,19 @@ button:focus-visible {
   color: var(--yellow);
 }
 
+.chord-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  white-space: nowrap;
+}
+
 /* Inline Key Reference bar (mirrors the panel's KEY REFERENCE legend) */
 .key-ref-bar {
   display: flex;
