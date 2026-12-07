@@ -964,6 +964,34 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* Inline Key Reference bar (mirrors the panel's KEY REFERENCE legend) */
+.key-ref-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 14px 0 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.key-ref-title {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-strong);
+  margin-right: 4px;
+}
+
+.key-ref-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 /* Key symbol grid & hover tooltips */
 .symbol-grid {
   display: grid;

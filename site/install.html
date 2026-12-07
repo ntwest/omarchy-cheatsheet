@@ -82,18 +82,22 @@
       </section>
 
       <section id="install-config-app" class="manual-section">
-        <h2>2. Install Cheatsheet Configuration</h2>
+        <h2>2. Add Cheatsheet Configuration to Super+Space</h2>
         <p>
-          Add <strong>Cheatsheet Configuration</strong> to your <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> app launcher and open it right away:
+          Run the bundled setup helper once to add <strong>Cheatsheet Configuration</strong> to your app launcher:
         </p>
 
         <div class="code-block">
           <div class="code-header">
-            <span>bash — add Cheatsheet Configuration to Super+Space and launch it</span>
+            <span>bash — add Cheatsheet Configuration to app launcher</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py desktop-app --apply &amp;&amp; omarchy-shell shell call ntw.cheatsheet configure '{}'</code></pre>
+          <pre><code>~/.config/omarchy/plugins/ntw.cheatsheet/setup</code></pre>
         </div>
+
+        <p>
+          Now press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span>, start typing <code>Cheatsheet</code>, and press <kbd>Enter</kbd> to open <strong>Cheatsheet Configuration</strong>.
+        </p>
 
         <figure class="shot shot-narrow">
           <img src="assets/configure-menu.png" alt="Centered Cheatsheet Configuration menu in the Solitude theme" loading="lazy">

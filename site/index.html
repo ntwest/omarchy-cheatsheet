@@ -58,7 +58,7 @@
         <span class="hero-eyebrow">ntw.cheatsheet · Omarchy Shell Plugin</span>
         <h1>Getting Started</h1>
         <p class="hero-lead">
-          A docked Qt Quick shortcut panel for Omarchy that tracks your focused window, nested terminal programs, web apps, and Herdr panes—managed through a built-in Omarchy configuration app.
+          A docked shortcut panel for Omarchy that tracks your focused window, nested terminal programs, web apps, and Herdr panes—managed through a built-in Omarchy configuration app.
         </p>
       </section>
 
@@ -82,7 +82,20 @@
             <h4 class="card-title">Nested Layer Detection</h4>
             <p>Sees through terminals, tmux, and Herdr panes so you get tabs for both the multiplexer and the foreground TUI or coding agent.</p>
           </div>
+          <div class="card">
+            <h4 class="card-title">Keypress Highlighting</h4>
+            <p>Lights up matching keycaps in real time as you hold modifiers and complete chords, with clear visual states for partial holds and full matches.</p>
+          </div>
+          <div class="card">
+            <h4 class="card-title">Opinionated Optional Keybinds</h4>
+            <p>Opt in from <strong>Cheatsheet Configuration</strong> to add collision-free layered modifier bindings (<a href="keyboard.html">Even Better Omarchy Keyboard</a>) and custom Herdr keyboard control.</p>
+          </div>
         </div>
+
+        <figure class="shot">
+          <img src="assets/panel-closeup.png" alt="Close-up of the docked Omarchy Cheatsheet panel showing Omawrite tabs, Key Reference legend, and four grouped shortcut columns" loading="lazy">
+          <figcaption>Close-up of the panel itself—showing the active app tab, Key Reference legend, and compact grouped shortcut columns.</figcaption>
+        </figure>
 
         <figure class="shot">
           <img src="assets/panel-bottom.png" alt="Omarchy Manual focused on the left next to Omawrite, with the docked bottom cheat sheet showing Omarchy Manual web app shortcuts" loading="lazy">
@@ -93,28 +106,6 @@
           <img src="assets/panel-bottom-switch.png" alt="Omawrite focused on the right next to Omarchy Manual, with the docked bottom cheat sheet switched automatically to Omawrite shortcuts" loading="lazy">
           <figcaption><strong>2. Switch focus to Omawrite (right):</strong> the active window border moves right and the cheat sheet immediately switches to Omawrite's File, Edit &amp; Format, Find &amp; Replace, and View &amp; Help shortcuts.</figcaption>
         </figure>
-      </section>
-
-      <section id="manual-chapters" class="manual-section">
-        <h2>Manual Guide</h2>
-        <div class="card-grid">
-          <div class="card">
-            <h4 class="card-title"><a href="install.html">1. Install →</a></h4>
-            <p>Install the plugin and add <strong>Cheatsheet Configuration</strong> to <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span>.</p>
-          </div>
-          <div class="card">
-            <h4 class="card-title"><a href="configure.html">2. Configure →</a></h4>
-            <p>Walk through every item in <strong>Cheatsheet Configuration</strong>: bindings, doctor, rebinds, Herdr, and toggles.</p>
-          </div>
-          <div class="card">
-            <h4 class="card-title"><a href="use.html">3. Use →</a></h4>
-            <p>Panel hotkeys, live search, held-key highlighting, manual deep-links, dock layout, and updating app keys.</p>
-          </div>
-          <div class="card">
-            <h4 class="card-title"><a href="advanced.html">4. Advanced →</a></h4>
-            <p>Layered collision-free keyboard namespaces and custom Herdr keyboard-control patches.</p>
-          </div>
-        </div>
       </section>
 
       <footer class="manual-footer">

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Use — Omarchy Cheatsheet Manual</title>
-  <meta name="description" content="Using the Omarchy Cheatsheet panel: commands, live search, held-key highlighting, manual deep-links, dock layout, and interactive app shortcut updates.">
+  <title>Using the Panel — Omarchy Cheatsheet Manual</title>
+  <meta name="description" content="Using the Omarchy Cheatsheet panel: compact symbol commands, live search, held-key highlighting states, manual deep-links, and dock interactions.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -58,15 +58,24 @@
         <span class="hero-eyebrow">Step 3 of 4 · Use</span>
         <h1>Using the Panel</h1>
         <p class="hero-lead">
-          Every panel control lives under <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd></span> so it never collides with desktop, multiplexer, or terminal bindings.
+          Every panel control lives under <span class="chord"><kbd class="key-tip" data-key-name="Super">❖</kbd><kbd class="key-tip" data-key-name="Ctrl">⌃</kbd><kbd class="key-tip" data-key-name="Alt">⌥</kbd></span> so it never collides with desktop, multiplexer, or terminal bindings.
         </p>
       </section>
 
       <section id="cheatsheet-commands" class="manual-section">
         <h2>Cheatsheet Commands</h2>
-        <p>
-          Press <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>K</kbd></span> to show or hide the panel without moving keyboard focus from your current window.
-        </p>
+
+        <div class="key-ref-bar" aria-label="Key Reference">
+          <span class="key-ref-title">Key Reference</span>
+          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Super">❖</kbd> Super</span>
+          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Control">⌃</kbd> Ctrl</span>
+          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Alt">⌥</kbd> Alt</span>
+          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Shift">⇧</kbd> Shift</span>
+          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Tab">⇥</kbd> Tab</span>
+          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Backspace">⌫</kbd> Backspace</span>
+          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Page Up">Pg↑</kbd>/<kbd class="key-tip" data-key-name="Page Down">Pg↓</kbd> Page</span>
+          <span class="key-ref-pair"><a href="symbols.html">All symbols →</a></span>
+        </div>
 
         <div class="table-wrap">
           <table>
@@ -79,87 +88,87 @@
             </thead>
             <tbody>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>K</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span></td>
                 <td>Toggle cheat sheet</td>
                 <td>Opens or closes the docked panel without moving focus.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>/</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>/</kbd></span></td>
                 <td>Search shortcuts</td>
-                <td>Opens live search across all visible tabs; <kbd>↑</kbd>/<kbd>↓</kbd> navigate, <kbd>Esc</kbd> closes.</td>
+                <td>Opens live search across all visible tabs; <kbd>↑</kbd>/<kbd>↓</kbd> navigate, <kbd>⎋</kbd> closes.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span> / <span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇥</kbd></span> / <span class="chord"><kbd>⇧</kbd><kbd>⇥</kbd></span></td>
                 <td>Next / previous tab</td>
                 <td>Cycles app tabs and Desktop, Window, Apps, System. Global tabs stay pinned when switching windows.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>PgUp</kbd></span> / <kbd>PgDn</kbd></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd></td>
                 <td>Page up / down</td>
                 <td>Scrolls rails or switches multi-column pages on top/bottom edges.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>L</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span></td>
                 <td>Cycle edge</td>
                 <td>Rotates panel through right → top → left → bottom.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>=</kbd></span> / <kbd>-</kbd> / <kbd>0</kbd></td>
-                <td>Wider/Narrower (or Taller/Shorter) &amp; Reset</td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>=</kbd></span> / <kbd>-</kbd> / <kbd>0</kbd></td>
+                <td>Resize &amp; Reset</td>
                 <td>Resizes width on left/right rails (<code>210–640 px</code>) and height on top/bottom edges. Saved per orientation.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>Backspace</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌫</kbd></span></td>
                 <td>Toggle transparency</td>
                 <td>Switches card background between solid and translucent (<code>0.78</code> alpha), persisted in prefs.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>O</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>O</kbd></span></td>
                 <td>All chords / common chord</td>
                 <td>Toggles alternate bindings on actions that have multiple chords.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>G</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>G</kbd></span></td>
                 <td>Group / ungroup options</td>
                 <td>Collapses related keys (like <kbd>←</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> or <code>1–9</code>) into compact rows.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>H</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>H</kbd></span></td>
                 <td>Highlight held keys</td>
                 <td>Toggles real-time keycap highlighting via Hyprland's Lua hook.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>I</kbd></span> / <span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>I</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>I</kbd></span> / <span class="chord"><kbd>⇧</kbd><kbd>I</kbd></span></td>
                 <td>Toggle guide / key reference</td>
                 <td>Independently hides or restores Cheatsheet commands and the Key reference legend.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>P</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></span></td>
                 <td>Toggle paging hints</td>
                 <td>Shows or hides the <code>more above</code> / <code>more below</code> indicators.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>A</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>A</kbd></span></td>
                 <td>Keep current tab</td>
                 <td>Locks the selected shared/global tab across focus changes.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>U</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>U</kbd></span></td>
                 <td>Update app keys</td>
                 <td>Launches an interactive <code>omarchy-agent-prompt</code> session to refresh the focused app's shortcuts.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>/</kbd></span></td>
                 <td>Open cheatsheet manual</td>
                 <td>Opens this companion manual in an Omarchy webapp window.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>K</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span></td>
                 <td>Cheatsheet Configuration</td>
                 <td>Opens the centered <a href="configure.html">Cheatsheet Configuration</a> menu.</td>
               </tr>
               <tr>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>V</kbd></span> / <kbd>J</kbd></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd></span> / <kbd>J</kbd></td>
                 <td>Dock visibility / cycle position</td>
                 <td>Optional bindings installed by <a href="configure.html#dock-bindings">Install Default + Dock Bindings</a>.</td>
               </tr>
@@ -168,23 +177,32 @@
         </div>
 
         <figure class="shot">
-          <img src="assets/panel-search.png" alt="Omarchy Cheatsheet live search box open on the bottom-docked panel in the Solitude theme" loading="lazy">
-          <figcaption>Live search (<span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>/</kbd></span>) filters shortcuts, keys, and actions across every visible tab.</figcaption>
+          <img src="assets/panel-search.png" alt="Cropped close-up of the Omarchy Cheatsheet live search bar and shortcut columns" loading="lazy">
+          <figcaption>Live search (<span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>/</kbd></span>) filters shortcuts, keys, and actions across every visible tab.</figcaption>
         </figure>
 
         <figure class="shot shot-rail">
-          <img src="assets/panel-right.png" alt="Right-docked vertical Omarchy Cheatsheet rail with Key Reference and Cheatsheet Commands expanded in the Solitude theme" loading="lazy">
-          <figcaption>Right-edge vertical rail (<span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>L</kbd></span>) with the full Cheatsheet Guide expanded (<span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>I</kbd></span>).</figcaption>
+          <img src="assets/panel-right.png" alt="Right-docked vertical Omarchy Cheatsheet rail with Key Reference and Cheatsheet Commands expanded" loading="lazy">
+          <figcaption>Right-edge vertical rail (<span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span>) with the full Cheatsheet Guide expanded (<span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>I</kbd></span>).</figcaption>
         </figure>
       </section>
 
       <section id="held-keys" class="manual-section">
         <h2>Held-Key Highlighting</h2>
         <p>
-          While the panel is open, <code>ui/HeldKeys.lua</code> listens to Hyprland 0.56+ key events and lights up matching keycaps as you hold modifiers or chords. It reconciles real hardware key state via <code>hl.is_key_down()</code> on layer open/close so launcher overlays (like Walker or Emojis) never leave stale highlights, ref-counts non-modifier repeats cleanly under <code>fcitx5</code>, and adapts letters and punctuation for QWERTY, QWERTZ, AZERTY, and ISO/AltGr layouts.
+          While the panel is open, <code>ui/HeldKeys.lua</code> listens to Hyprland 0.56+ key events and lights up matching keycaps in three distinct visual states as you press keys:
+        </p>
+
+        <figure class="shot">
+          <img src="assets/held-key-states.png" alt="Close-up comparing three held-key states: key not down, partial key down holding Super and Ctrl, and full chord pressed in accent color" loading="lazy">
+          <figcaption><strong>Three keycap states:</strong> (1) resting keycap when not pressed, (2) foreground highlight while holding part of a chord, and (3) full accent highlight once every modifier and key in the chord is matched.</figcaption>
+        </figure>
+
+        <p>
+          It reconciles real hardware key state via <code>hl.is_key_down()</code> on layer open/close so launcher overlays (like Walker or Emojis) never leave stale highlights, ref-counts non-modifier repeats cleanly under <code>fcitx5</code>, and adapts letters and punctuation for QWERTY, QWERTZ, AZERTY, and ISO/AltGr layouts.
         </p>
         <p>
-          Push-to-talk and hold-to-activate bindings render with a dedicated muted <code>Hold</code> prefix—for example, <span class="chord"><span class="hold-tag">Hold</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>Alt_R</kbd></span>—so they stand apart from tap chords.
+          Push-to-talk and hold-to-activate bindings render with a dedicated muted <span class="hold-tag">Hold</span> prefix so they stand apart from tap chords.
         </p>
       </section>
 
@@ -199,15 +217,22 @@
       <section id="dock-and-notifications" class="manual-section">
         <h2>Dock &amp; Notifications</h2>
         <p>
-          Because <code>ntw.cheatsheet</code> reserves an exclusive tiled strip (<code>ExclusionMode.Auto</code>), Hyprland retiles windows cleanly around it. Two desktop details are worth knowing:
+          Because <code>ntw.cheatsheet</code> reserves an exclusive tiled strip (<code>ExclusionMode.Auto</code>), Hyprland retiles windows cleanly around it. Keeping the cheat sheet and Omarchy Dock on different edges—for example the dock on the bottom and the cheat sheet on the right rail—lets both stay visible without crowding each other:
         </p>
+
+        <figure class="shot">
+          <img src="assets/panel-dock-interaction.png" alt="Omarchy desktop showing Omarchy Dock visible along the bottom edge while the Cheat Sheet panel is docked cleanly along the right rail" loading="lazy">
+          <figcaption>Omarchy Dock along the bottom edge with the Cheat Sheet docked on the right rail—use <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span> to cycle the cheat sheet edge or <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd></span> to cycle the dock edge.</figcaption>
+        </figure>
+
         <ul>
-          <li><strong>Omarchy dock on the same edge:</strong> <code>omarchy-dock</code> floats without an exclusive zone, so Hyprland pushes it inward if both share an edge. Cycle the cheat sheet with <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>L</kbd></span>, or cycle the dock with <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>J</kbd></span> (which automatically skips the edge holding <code>omarchy bar</code>).</li>
+          <li><strong>Omarchy dock on the same edge:</strong> <code>omarchy-dock</code> floats without an exclusive zone, so Hyprland pushes it inward if both share an edge. Cycle the cheat sheet with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span>, or cycle the dock with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd></span> (which automatically skips the edge holding <code>omarchy bar</code>).</li>
           <li><strong>Notifications:</strong> <code>omarchy-notifications</code> anchors to the top-right corner, so docking on the bottom, left, or top avoids overlap during heavy alert bursts.</li>
         </ul>
+
         <div class="callout tip">
           <span class="callout-title">Next: <a href="apps.html">App Shortcuts &amp; Updates →</a></span>
-          Learn how nested terminal and web app detection works, how personal overrides stay safe, and how <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>U</kbd></span> refreshes shortcuts interactively.
+          Learn how nested terminal and web app detection works, how personal overrides stay safe, and how <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>U</kbd></span> refreshes shortcuts interactively.
         </div>
       </section>
 
