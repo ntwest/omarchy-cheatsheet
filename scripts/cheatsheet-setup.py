@@ -210,7 +210,7 @@ DOCK_BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
     (
         "J",
         "Dock: cycle position",
-        "bash -c 'case $(omarchy dock position) in bottom) omarchy dock position left ;; left) omarchy dock position top ;; top) omarchy dock position right ;; *) omarchy dock position bottom ;; esac'",
+        'bash -c \'b=$(omarchy bar position 2>/dev/null); c=$(omarchy dock position); s=; for n in bottom left top right bottom left top right; do [ -n "$s" ] && [ "$n" != "$b" ] && { omarchy dock position "$n"; exit 0; }; [ "$n" = "$c" ] && s=1; done; omarchy dock position bottom\'',
     ),
 )
 
