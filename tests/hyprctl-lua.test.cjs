@@ -53,3 +53,12 @@ test('labelsForCodes handles QWERTZ, AZERTY, ISO < key, and Right Alt / AltGr', 
   assert.equal(altGr.ALTGR, true);
   assert.equal(altGr['⌥'], undefined);
 });
+
+test('isAltGrKeymap distinguishes English (US) from UK and European AltGr layouts', () => {
+  assert.equal(HyprctlLua.isAltGrKeymap('English (US)'), false);
+  assert.equal(HyprctlLua.isAltGrKeymap('English (US, altgr-intl)'), true);
+  assert.equal(HyprctlLua.isAltGrKeymap('English (UK)'), true);
+  assert.equal(HyprctlLua.isAltGrKeymap('German'), true);
+  assert.equal(HyprctlLua.isAltGrKeymap('French'), true);
+  assert.equal(HyprctlLua.isAltGrKeymap(''), false);
+});

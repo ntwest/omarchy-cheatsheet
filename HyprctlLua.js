@@ -34,11 +34,11 @@ function isAltGrKeymap(keymapName) {
   var name = String(keymapName || "").toLowerCase();
   if (!name)
     return false;
-  if (/\baltgr\b/.test(name))
+  if (/\baltgr\b/.test(name) || /\benglish\s*\(\s*uk\s*\)/.test(name))
     return true;
   if (/\benglish\s*\(\s*us\s*\)/.test(name))
     return false;
-  return /\b(?:german|austrian|swiss|french|belgian|swedish|norwegian|danish|finnish|spanish|italian|portuguese|czech|slovak|polish|hungarian|dutch|croatian|slovenian|serbian|bosnian|estonian|latvian|lithuanian|icelandic|english\s*\(\s*uk\s*\)|irish)\b/.test(name);
+  return /\b(?:german|austrian|swiss|french|belgian|swedish|norwegian|danish|finnish|spanish|italian|portuguese|czech|slovak|polish|hungarian|dutch|croatian|slovenian|serbian|bosnian|estonian|latvian|lithuanian|icelandic|irish)\b/.test(name);
 }
 
 function parseActiveKeymap(devicesJson) {

@@ -789,7 +789,9 @@ def render_rebinds_hook(overlay_file: Path) -> str:
 
 def _is_managed_rebinds_overlay(overlay_file: Path) -> bool:
     try:
-        first_line = overlay_file.read_text(encoding="utf-8").splitlines()[:1]
+        first_line = overlay_file.read_text(
+            encoding="utf-8", errors="ignore"
+        ).splitlines()[:1]
     except OSError:
         return False
     return bool(first_line and first_line[0].strip() == REBINDS_OVERLAY_HEADER)
