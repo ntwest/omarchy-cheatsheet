@@ -779,11 +779,11 @@
 
   function tokensFromEvent(ev) {
     const out = [];
-    if (ev.key === "Control") out.push("⌃");
-    else if (ev.key === "Shift") out.push("⇧");
-    else if (ev.key === "Meta") out.push("❖");
+    if (ev.key === "Control" || ev.code === "ControlLeft" || ev.code === "ControlRight") out.push("⌃");
+    else if (ev.key === "Shift" || ev.code === "ShiftLeft" || ev.code === "ShiftRight") out.push("⇧");
+    else if (ev.key === "Meta" || ev.key === "Super" || ev.key === "OS" || ev.code === "MetaLeft" || ev.code === "MetaRight") out.push("❖");
     else if (ev.key === "AltGraph") out.push("⇨");
-    else if (ev.key === "Alt") out.push(ev.location === 2 ? "R⌥" : "⌥");
+    else if (ev.key === "Alt" || ev.code === "AltLeft" || ev.code === "AltRight") out.push((ev.location === 2 || ev.code === "AltRight") ? "R⌥" : "⌥");
     else if (ev.key === "Tab") out.push("⇥");
     else if (ev.key === "Enter") out.push("⏎");
     else if (ev.key === "Backspace") out.push("⌫");
@@ -858,10 +858,20 @@
   });
 
   window.addEventListener("keyup", (ev) => {
-    tokensFromEvent(ev).forEach((t) => heldSet.delete(t));
     syncHeldModifiers(ev);
+    tokensFromEvent(ev).forEach((t) => heldSet.delete(t));
     renderHeldKeys();
   });
+
+  function reconcileHeldModifiersFromPointer(ev) {
+    if (heldSet.size === 0) return;
+    const before = heldSet.size;
+    syncHeldModifiers(ev);
+    if (heldSet.size !== before) renderHeldKeys();
+  }
+
+  window.addEventListener("pointermove", reconcileHeldModifiersFromPointer, { passive: true });
+  window.addEventListener("mousedown", reconcileHeldModifiersFromPointer, { passive: true });
 
   function clearHeldKeys() {
     if (heldSet.size === 0) return;
@@ -870,6 +880,7 @@
   }
 
   window.addEventListener("blur", clearHeldKeys);
+  window.addEventListener("focus", clearHeldKeys);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) clearHeldKeys();
   });
