@@ -743,4 +743,134 @@
       if (sidebar) sidebar.classList.remove("open");
     }
   });
+
+  // Live keypress highlighting on <kbd> elements (matches the panel's partial + full-chord states)
+  const MOD_TOKENS = new Set(["❖", "⌃", "⌥", "R⌥", "⇨", "⇧"]);
+  const heldSet = new Set();
+
+  function normalizeKbdText(raw) {
+    const t = String(raw || "").trim();
+    const map = {
+      SUPER: "❖",
+      Super: "❖",
+      CTRL: "⌃",
+      Ctrl: "⌃",
+      ALT: "⌥",
+      Alt: "⌥",
+      "L-Alt": "⌥",
+      "R-Alt": "R⌥",
+      AltGr: "⇨",
+      SHIFT: "⇧",
+      Shift: "⇧",
+      Tab: "⇥",
+      Enter: "⏎",
+      Return: "⏎",
+      Backspace: "⌫",
+      Esc: "⎋",
+      Escape: "⎋",
+      PgUp: "Pg↑",
+      PgDn: "Pg↓",
+      Delete: "Del",
+    };
+    if (map[t]) return map[t];
+    if (t.length === 1) return t.toUpperCase();
+    return t;
+  }
+
+  function tokensFromEvent(ev) {
+    const out = [];
+    if (ev.key === "Control") out.push("⌃");
+    else if (ev.key === "Shift") out.push("⇧");
+    else if (ev.key === "Meta") out.push("❖");
+    else if (ev.key === "AltGraph") out.push("⇨");
+    else if (ev.key === "Alt") out.push(ev.location === 2 ? "R⌥" : "⌥");
+    else if (ev.key === "Tab") out.push("⇥");
+    else if (ev.key === "Enter") out.push("⏎");
+    else if (ev.key === "Backspace") out.push("⌫");
+    else if (ev.key === "Escape") out.push("⎋");
+    else if (ev.key === "ArrowLeft") out.push("←");
+    else if (ev.key === "ArrowRight") out.push("→");
+    else if (ev.key === "ArrowUp") out.push("↑");
+    else if (ev.key === "ArrowDown") out.push("↓");
+    else if (ev.key === "PageUp") out.push("Pg↑");
+    else if (ev.key === "PageDown") out.push("Pg↓");
+    else if (ev.key === "Delete") out.push("Del");
+    else if (ev.key === " ") out.push("Space");
+    else if (ev.key && ev.key.length === 1) out.push(ev.key.toUpperCase());
+    else if (ev.key) out.push(ev.key);
+    return out;
+  }
+
+  function syncHeldModifiers(ev) {
+    if (ev.ctrlKey) heldSet.add("⌃"); else heldSet.delete("⌃");
+    if (ev.shiftKey) heldSet.add("⇧"); else heldSet.delete("⇧");
+    if (ev.metaKey) heldSet.add("❖"); else heldSet.delete("❖");
+    if (ev.getModifierState && ev.getModifierState("AltGraph")) {
+      heldSet.add("⇨");
+    } else {
+      heldSet.delete("⇨");
+    }
+    if (!ev.altKey) {
+      heldSet.delete("⌥");
+      heldSet.delete("R⌥");
+    }
+  }
+
+  function isTokenHeld(tok) {
+    if (heldSet.has(tok)) return true;
+    if (tok === "⌥" && heldSet.has("R⌥")) return true;
+    return false;
+  }
+
+  function renderHeldKeys() {
+    document.querySelectorAll("kbd").forEach((el) => {
+      const tok = normalizeKbdText(el.textContent);
+      const pressed = isTokenHeld(tok);
+      let chordMatched = false;
+      if (pressed) {
+        const chord = el.closest(".chord");
+        if (chord) {
+          const mods = [];
+          chord.querySelectorAll("kbd").forEach((k) => {
+            const kt = normalizeKbdText(k.textContent);
+            if (MOD_TOKENS.has(kt)) mods.push(kt);
+          });
+          if (mods.length > 0) {
+            const allRequiredHeld = mods.every((m) => isTokenHeld(m));
+            const noExtraMods = Array.from(MOD_TOKENS).every((m) => {
+              if (!isTokenHeld(m)) return true;
+              if (m === "R⌥" && mods.includes("⌥")) return true;
+              return mods.includes(m);
+            });
+            chordMatched = allRequiredHeld && noExtraMods;
+          }
+        }
+      }
+      el.classList.toggle("is-pressed", pressed && !chordMatched);
+      el.classList.toggle("is-chord-match", pressed && chordMatched);
+    });
+  }
+
+  window.addEventListener("keydown", (ev) => {
+    syncHeldModifiers(ev);
+    tokensFromEvent(ev).forEach((t) => heldSet.add(t));
+    renderHeldKeys();
+  });
+
+  window.addEventListener("keyup", (ev) => {
+    tokensFromEvent(ev).forEach((t) => heldSet.delete(t));
+    syncHeldModifiers(ev);
+    renderHeldKeys();
+  });
+
+  function clearHeldKeys() {
+    if (heldSet.size === 0) return;
+    heldSet.clear();
+    renderHeldKeys();
+  }
+
+  window.addEventListener("blur", clearHeldKeys);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearHeldKeys();
+  });
 })();

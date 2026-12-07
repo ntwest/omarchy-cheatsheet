@@ -545,6 +545,18 @@ kbd {
   vertical-align: middle;
 }
 
+kbd.is-pressed {
+  color: var(--fg-strong);
+  background: color-mix(in srgb, var(--fg-strong) 22%, var(--kbd-bg));
+  border-color: var(--fg-strong);
+}
+
+kbd.is-chord-match {
+  color: var(--fg-strong);
+  background: color-mix(in srgb, var(--green) 32%, var(--kbd-bg));
+  border-color: var(--green);
+}
+
 .chord-sep {
   color: var(--fg-muted);
   font-family: var(--font-mono);
