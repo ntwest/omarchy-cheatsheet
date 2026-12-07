@@ -397,8 +397,13 @@
   ];
 
   // Index all manual pages so Ctrl+K / "/" jumps across pages as well as headings on this page
+  const currentFile = window.location.pathname.endsWith("/")
+    ? "index.html"
+    : window.location.pathname.split("/").pop() || "index.html";
+  const currentPageIdx = PAGE_ORDER.findIndex((p) => p.file === currentFile);
+
   PAGE_ORDER.forEach((p) => {
-    if (p.file === (window.location.pathname.endsWith("/") ? "index.html" : window.location.pathname.split("/").pop() || "index.html")) {
+    if (p.file === currentFile) {
       return;
     }
     searchEntries.push({
@@ -410,6 +415,41 @@
       haystack: (p.title + " " + p.file + " manual page").toLowerCase(),
     });
   });
+
+  // Render prev / next page bars with live Alt+PgUp / Alt+PgDn hotkeys at top and bottom of main content
+  const mainContent = document.querySelector("main.content");
+  if (mainContent && currentPageIdx >= 0) {
+    const prevPage = currentPageIdx > 0 ? PAGE_ORDER[currentPageIdx - 1] : null;
+    const nextPage = currentPageIdx < PAGE_ORDER.length - 1 ? PAGE_ORDER[currentPageIdx + 1] : null;
+
+    function buildPagePager(position) {
+      const nav = document.createElement("nav");
+      nav.className = "page-pager page-pager-" + position;
+      nav.setAttribute("aria-label", position === "top" ? "Page navigation (top)" : "Page navigation (bottom)");
+      const prevHtml = prevPage
+        ? '<a class="page-pager-link page-pager-prev" href="' + prevPage.file + '">'
+          + '<span class="chord"><kbd>⌥</kbd><kbd>Pg↑</kbd></span>'
+          + '<span>← ' + prevPage.title + '</span>'
+          + '</a>'
+        : '<span></span>';
+      const nextHtml = nextPage
+        ? '<a class="page-pager-link page-pager-next" href="' + nextPage.file + '">'
+          + '<span>' + nextPage.title + ' →</span>'
+          + '<span class="chord"><kbd>⌥</kbd><kbd>Pg↓</kbd></span>'
+          + '</a>'
+        : '<span></span>';
+      nav.innerHTML = prevHtml + nextHtml;
+      return nav;
+    }
+
+    mainContent.insertBefore(buildPagePager("top"), mainContent.firstChild);
+    const footerEl = mainContent.querySelector(".manual-footer");
+    if (footerEl) {
+      mainContent.insertBefore(buildPagePager("bottom"), footerEl);
+    } else {
+      mainContent.appendChild(buildPagePager("bottom"));
+    }
+  }
 
   // Left-sidebar arrow navigation (matches Omarchy Manual left-rail navigation)
   if (sidebar) {

@@ -1148,6 +1148,52 @@ button:focus-visible {
   background: var(--accent-soft);
 }
 
+/* Top & bottom page prev/next bars with Alt+PgUp / Alt+PgDn hotkeys */
+.page-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-pager-top {
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-pager-bottom {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.page-pager-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--fg);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.page-pager-link:hover,
+.page-pager-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--fg-strong);
+  text-decoration: none;
+}
+
+.page-pager-link kbd {
+  font-size: 10.5px;
+  padding: 1px 4px;
+}
+
 /* Inline Key Reference bar (mirrors the panel's KEY REFERENCE legend) */
 .key-ref-bar {
   display: flex;
