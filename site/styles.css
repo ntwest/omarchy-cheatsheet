@@ -1011,6 +1011,11 @@ button:focus-visible {
   display: none;
 }
 
+.manual-details summary:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+
 .manual-details summary::before {
   content: "▸ ";
   color: var(--accent);

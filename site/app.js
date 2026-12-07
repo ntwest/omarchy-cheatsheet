@@ -460,7 +460,7 @@
   }
 
   function stepContentAction(delta) {
-    const controls = Array.from(document.querySelectorAll(".content button, .content a[href], .content figure.shot img")).filter((el) => {
+    const controls = Array.from(document.querySelectorAll(".content button, .content a[href], .content summary, .content figure.shot img")).filter((el) => {
       if (el.classList.contains("anchor-link")) return false;
       const rect = el.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0;
