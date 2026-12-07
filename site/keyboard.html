@@ -63,25 +63,14 @@
       <section id="why-rebind" class="manual-section">
         <h2>Why Rebind Stock Omarchy Hotkeys?</h2>
         <p>
-          Stock Omarchy ships a thoughtful, well-documented set of bindings (see the official <a href="https://omarchy.org/manual/#hotkeys" target="_blank" rel="noopener">Omarchy Manual — Hotkeys</a>). Most desktop actions already live on <kbd>SUPER</kbd>, which is why Omarchy feels so clean out of the box.
+          Stock Omarchy ships a thoughtful, well-documented set of bindings (see the official <a href="https://omarchy.org/manual/#hotkeys" target="_blank" rel="noopener">Omarchy Manual — Hotkeys</a>). Most desktop actions already live on <kbd>❖</kbd>, which is why Omarchy feels so clean out of the box.
         </p>
         <p>
-          A few legacy habits still sit on <kbd>Alt</kbd> and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span>—most notably <span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span> for cycling windows, <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Delete</kbd></span>. They feel familiar from Windows or traditional Linux desktops, but the moment you spend your day inside a terminal multiplexer (Herdr or tmux), Neovim, browsers, and coding agents, those exact chords collide with the apps underneath.
+          A few legacy habits still sit on <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span>—most notably <span class="chord"><kbd>⌥</kbd><kbd>⇥</kbd></span> for cycling windows, <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇥</kbd></span>, and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>. They feel familiar from Windows or traditional Linux desktops, but the moment you spend your day inside a terminal multiplexer (Herdr or tmux), Neovim, browsers, and coding agents, those exact chords collide with the apps underneath.
         </p>
         <p>
-          <strong>We can learn something new if we're careful.</strong> Moving those last few desktop holdouts onto <kbd>SUPER</kbd> takes a day or two of muscle memory—and in exchange, every layer of your system gets a clean, predictable modifier rule that never fights another layer.
+          <strong>We can learn something new if we're careful.</strong> Moving those last few desktop holdouts onto <kbd>❖</kbd> takes a day or two of muscle memory—and in exchange, every layer of your system gets a clean, predictable modifier rule that never fights another layer.
         </p>
-
-        <div class="key-ref-bar" aria-label="Key Reference">
-          <span class="key-ref-title">Key Reference</span>
-          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Super">❖</kbd> Super</span>
-          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Control">⌃</kbd> Ctrl</span>
-          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Alt">⌥</kbd> Alt</span>
-          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Shift">⇧</kbd> Shift</span>
-          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Tab">⇥</kbd> Tab</span>
-          <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Page Up">Pg↑</kbd>/<kbd class="key-tip" data-key-name="Page Down">Pg↓</kbd> Page</span>
-          <span class="key-ref-pair"><a href="use.html#key-symbols">All symbols →</a></span>
-        </div>
 
         <h3 id="modifier-namespaces">Layered Modifier Namespaces</h3>
         <p>
@@ -198,12 +187,12 @@
         <h3 id="shared-keyboard-lua">Enabling via cheatsheet-keyboard.lua</h3>
         <div class="callout warn">
           <span class="callout-title">Optional — changes some Omarchy defaults</span>
-          Open <a href="configure.html#layered-rebinds">Cheatsheet Configuration</a> (<span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> → <strong>Cheatsheet Configuration</strong>, or <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span>) and run <strong>Apply Layered Chord Rebinds</strong>. All rebinds live inside <code>~/.config/hypr/cheatsheet-keyboard.lua</code> and can be removed cleanly anytime.
+          Open <a href="configure.html#layered-rebinds">Cheatsheet Configuration</a> (<span class="chord"><kbd>❖</kbd><kbd>Space</kbd></span> → <strong>Cheatsheet Configuration</strong>, or <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span>) and run <strong>Apply Layered Chord Rebinds</strong>. All rebinds live inside <code>~/.config/hypr/cheatsheet-keyboard.lua</code> and can be removed cleanly anytime.
         </div>
 
         <div class="callout tip">
           <span class="callout-title">Automatic Cheat Sheet Sync</span>
-          Because <code>ntw.cheatsheet</code> reads live Hyprland bindings and matches actions by description, your remapped <kbd>SUPER</kbd> chords automatically replace the stock bindings on the <strong>Desktop</strong> and <strong>Window</strong> tabs—no manual JSON edits needed.
+          Because <code>ntw.cheatsheet</code> reads live Hyprland bindings and matches actions by description, your remapped <kbd>❖</kbd> chords automatically replace the stock bindings on the <strong>Desktop</strong> and <strong>Window</strong> tabs—no manual JSON edits needed.
         </div>
 
         <h3 id="verify-no-conflicts">Verifying No Conflicts</h3>
@@ -213,7 +202,7 @@
 
         <div class="callout">
           <span class="callout-title">Continue to Custom Herdr</span>
-          With <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> freed from Hyprland, head to <a href="herdr.html">Custom Herdr &amp; Patches</a> to wire Herdr's keyboard-first config, 10-step workspace jumps, and shell helpers.
+          With <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> freed from Hyprland, head to <a href="herdr.html">Custom Herdr &amp; Patches</a> to wire Herdr's keyboard-first config, 10-step workspace jumps, and shell helpers.
         </div>
       </section>
 

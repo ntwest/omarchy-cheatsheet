@@ -5,6 +5,28 @@
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
 
+  // Always-visible Key Reference footer across all manual pages
+  const keyRefFooter = document.createElement("aside");
+  keyRefFooter.className = "key-ref-footer";
+  keyRefFooter.setAttribute("aria-label", "Key Reference");
+  keyRefFooter.innerHTML = [
+    '<div class="key-ref-footer-inner">',
+    '  <span class="key-ref-title">Key Reference</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Super (Windows / Command)">❖</kbd> Super</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Control">⌃</kbd> Ctrl</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Left Alt">⌥</kbd> L-Alt</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Right Alt (ANSI)">R⌥</kbd> R-Alt</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="AltGr (ISO Level 3 Shift)">⇨</kbd> AltGr</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Shift">⇧</kbd> Shift</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Tab">⇥</kbd> Tab</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Return / Enter">⏎</kbd> Return</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Backspace">⌫</kbd> Backspace</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Escape">⎋</kbd> Esc</span>',
+    '  <span class="key-ref-pair"><kbd class="key-tip" data-key-name="Page Up">Pg↑</kbd><kbd class="key-tip" data-key-name="Page Down">Pg↓</kbd> Page</span>',
+    '</div>',
+  ].join("\n");
+  document.body.appendChild(keyRefFooter);
+
   function showToast(message) {
     if (!toastEl) return;
     toastEl.textContent = message;

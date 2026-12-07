@@ -98,7 +98,7 @@
               <tr>
                 <td><span class="patch-badge">0001</span></td>
                 <td><strong>Home &amp; Page keys in keybindings</strong></td>
-                <td>Adds <code>home</code>, <code>end</code>, <code>pageup</code>, and <code>pagedown</code> parsing so workspace cycling and jumps can live on <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>PgUp</kbd>/<kbd>PgDn</kbd>/<kbd>Home</kbd>/<kbd>End</kbd>.</td>
+                <td>Adds <code>home</code>, <code>end</code>, <code>pageup</code>, and <code>pagedown</code> parsing so workspace cycling and jumps can live on <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd> / <kbd>Home</kbd> / <kbd>End</kbd>.</td>
               </tr>
               <tr>
                 <td><span class="patch-badge">0002</span></td>
@@ -166,7 +166,7 @@
       <section id="herdr-config" class="manual-section">
         <h2>Keyboard-First config.toml</h2>
         <p>
-          The complete <code>[keys]</code> section (dual <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> prefix + direct <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> bindings, pane focus/swap, 1-step &amp; 10-step workspace jumps, and helper commands) lives in <a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/config/config.toml" target="_blank" rel="noopener"><code>config/config.toml</code></a>. Merge it into your Herdr config file:
+          The complete <code>[keys]</code> section (dual <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> prefix + direct <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> bindings, pane focus/swap, 1-step &amp; 10-step workspace jumps, and helper commands) lives in <a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/config/config.toml" target="_blank" rel="noopener"><code>config/config.toml</code></a>. Merge it into your Herdr config file:
         </p>
 
         <div class="code-block">
@@ -184,8 +184,8 @@
           Two small scripts in <a href="https://github.com/ntwest/omarchy-herdr-patches/tree/master/bin" target="_blank" rel="noopener"><code>omarchy-herdr-patches/bin</code></a> (requiring <code>jq</code> and <code>socat</code>) fill out the remaining keyboard shortcuts:
         </p>
         <ul>
-          <li><a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/bin/herdr-last-tab" target="_blank" rel="noopener"><code>bin/herdr-last-tab</code></a> — jumps straight to the final tab in the active workspace (<span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>0</kbd></span>).</li>
-          <li><a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/bin/herdr-workspace-shift" target="_blank" rel="noopener"><code>bin/herdr-workspace-shift</code></a> — moves the active workspace up or down one slot without wrapping (<span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>PgUp</kbd></span> / <kbd>PgDn</kbd>).</li>
+          <li><a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/bin/herdr-last-tab" target="_blank" rel="noopener"><code>bin/herdr-last-tab</code></a> — jumps straight to the final tab in the active workspace (<span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>0</kbd></span>).</li>
+          <li><a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/bin/herdr-workspace-shift" target="_blank" rel="noopener"><code>bin/herdr-workspace-shift</code></a> — moves the active workspace up or down one slot without wrapping (<span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd>).</li>
         </ul>
 
         <div class="code-block">
