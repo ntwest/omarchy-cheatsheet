@@ -382,9 +382,9 @@ Item {
         keys: String(item.keys || ""),
         action: action,
         label: action,
-        section: "Cheatsheet commands",
+        section: "Cheatsheet Guide",
         subgroup: "",
-        tab: "Cheatsheet commands",
+        tab: "Cheatsheet Guide",
         appKey: "",
         shortcut: item
       });
@@ -1109,7 +1109,7 @@ Item {
         id: panelCommandsGroup
         objectName: "panelCommands"
         visible: root.helpVisible && root.filteredSheetHints.length > 0
-        title: "Cheatsheet commands"
+        title: "Cheatsheet Guide"
         gridColumns: true
         maxWidth: parent.width
         width: root.horizontal ? Math.min(parent.width, implicitWidth) : parent.width
