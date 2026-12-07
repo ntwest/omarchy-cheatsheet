@@ -47,5 +47,6 @@ test('labelsForCodes handles QWERTZ, AZERTY, ISO < key, and Right Alt / AltGr', 
   const rAlt = HyprctlLua.labelsForCodes([108], 'qwertz');
   assert.equal(rAlt['⌥'], true);
   assert.equal(rAlt['R⌥'], true);
+  assert.equal(rAlt['⇨'], true);
   assert.equal(rAlt.ALTGR, true);
 });

@@ -129,7 +129,7 @@ function compactKeys(value) {
     .replace(/\b(?:Ctrl|Control)_([LR])\b/gi, "$1⌃")
     .replace(/\bShift_([LR])\b/gi, "$1⇧")
     .replace(/\b(?:Super|Meta)_([LR])\b/gi, "$1❖")
-    .replace(/\bISO_Level3_Shift\b/gi, "AltGr")
+    .replace(/\bISO_Level3_Shift\b/gi, "⇨")
     .replace(/\b(?:Ctrl|Control)\b/gi, "⌃")
     .replace(/\b(?:Alt|Mod1)\b/gi, "⌥")
     .replace(/\bShift\b/gi, "⇧")

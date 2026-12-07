@@ -33,7 +33,7 @@ Item {
       });
       return tokens;
     }
-    var labels = String(value || "").match(/Pg[↑↓]|[LR][⌃⌥⇧❖]|[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]|\u202f|\s+|[^\s⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]+/g) || [];
+    var labels = String(value || "").match(/Pg[↑↓]|[LR][⌃⌥⇧❖]|[⌃⌥⇧❖⇨⇥⏎⌫⎋←↑↓→]|\u202f|\s+|[^\s⌃⌥⇧❖⇨⇥⏎⌫⎋←↑↓→]+/g) || [];
     var multiple = labels.some(function(label, index) {
       return label === "/" && index > 0 && index < labels.length - 1;
     });
@@ -64,7 +64,7 @@ Item {
     var text = displayLabel(token.label);
     var hasNerdIcon = /[\ue000-\uf8ff]/.test(text);
     var fontMetrics = text === "⏎" ? returnMetrics :
-      /^[⌃⌥⇧❖⇥⌫⎋←↑↓→\ue000-\uf8ff]$/.test(text) ? symbolMetrics : textMetrics;
+      /^[⌃⌥⇧❖⇨⇥⌫⎋←↑↓→\ue000-\uf8ff]$/.test(text) ? symbolMetrics : textMetrics;
     var measured = 0;
     if (fontMetrics.font.pixelSize > 0) {
       measured = fontMetrics.advanceWidth(text);
@@ -86,7 +86,7 @@ Item {
       return 0;
     var text = displayLabel(token.label);
     var fontMetrics = text === "⏎" ? returnMetrics :
-      /^[⌃⌥⇧❖⇥⌫⎋←↑↓→\ue000-\uf8ff]$/.test(text) ? symbolMetrics : textMetrics;
+      /^[⌃⌥⇧❖⇨⇥⌫⎋←↑↓→\ue000-\uf8ff]$/.test(text) ? symbolMetrics : textMetrics;
     if (fontMetrics.font.pixelSize <= 0)
       return 0;
     var adv = fontMetrics.advanceWidth(text);
@@ -186,7 +186,7 @@ Item {
         readonly property bool grouping: separator && (modelData.label === "(" || modelData.label === ")")
         readonly property bool isReturn: modelData.label === "⏎"
         readonly property bool hasNerdIcon: /[\ue000-\uf8ff]/.test(modelData.label)
-        readonly property bool symbol: /^[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→\ue000-\uf8ff]$/.test(modelData.label)
+        readonly property bool symbol: /^[⌃⌥⇧❖⇨⇥⏎⌫⎋←↑↓→\ue000-\uf8ff]$/.test(modelData.label)
         readonly property bool modifier: /^[⌃⌥⇧❖]$/.test(modelData.label)
         readonly property bool pressed: !gap && !separator && root.pressedKeys[modelData.label.toUpperCase()] === true
         readonly property bool chordMatched: modifier && pressed && root.chordModifiersMatch(index)
