@@ -107,13 +107,13 @@
           </table>
         </div>
 
-        <h3 id="shared-keyboard-lua">shared-keyboard.lua Overlay</h3>
+        <h3 id="shared-keyboard-lua">cheatsheet-keyboard.lua Overlay</h3>
         <p>
           Open <a href="configure.html#layered-rebinds">Cheatsheet Configuration</a> (<span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> → <strong>Cheatsheet Configuration</strong>, or <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd><span class="chord-sep">+</span><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>K</kbd></span>) and run <strong>Apply Layered Chord Rebinds</strong>.
         </p>
 
         <p>
-          This creates (or safely merges missing chords into) <code>~/.config/hypr/shared-keyboard.lua</code> and loads it at the end of <code>~/.config/hypr/bindings.lua</code>—releasing <span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Del</kbd></span> for apps and Herdr, and moving window cycling, workspace/monitor <kbd>PgUp</kbd>/<kbd>PgDn</kbd>, group reorder, and 20&nbsp;px repeating resize onto <kbd>SUPER</kbd>.
+          This adds the layered rebinds to <code>~/.config/hypr/cheatsheet-keyboard.lua</code> (loaded by a single <code>dofile(...)</code> line in <code>~/.config/hypr/bindings.lua</code>)—releasing <span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Del</kbd></span> for apps and Herdr, and moving window cycling, workspace/monitor <kbd>PgUp</kbd>/<kbd>PgDn</kbd>, group reorder, and 20&nbsp;px repeating resize onto <kbd>SUPER</kbd>.
         </p>
 
         <div class="callout tip">

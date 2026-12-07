@@ -85,10 +85,10 @@
       <section id="default-bindings" class="manual-section">
         <h2>1. Install Default Hyprland Bindings</h2>
         <p>
-          <strong>Type:</strong> <code>Terminal</code> · <strong>Touches:</strong> <code>~/.config/hypr/bindings.lua</code>
+          <strong>Type:</strong> <code>Terminal</code> · <strong>Touches:</strong> <code>~/.config/hypr/cheatsheet-keyboard.lua</code> + 1 loader line in <code>~/.config/hypr/bindings.lua</code>
         </p>
         <p>
-          Omarchy plugins cannot edit your Hyprland configuration automatically. Running this item writes a cleanly delimited <code>-- &gt;&gt;&gt; ntw.cheatsheet</code> managed block into <code>~/.config/hypr/bindings.lua</code> containing all 21 <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd></span> cheat sheet hotkeys, then runs <code>hyprctl reload</code> so they work immediately.
+          Omarchy plugins cannot edit your Hyprland configuration automatically. Running this item writes all 21 <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd></span> cheat sheet hotkeys into a dedicated <code>~/.config/hypr/cheatsheet-keyboard.lua</code> file, adds a single managed <code>dofile(...)</code> line to <code>~/.config/hypr/bindings.lua</code>, and runs <code>hyprctl reload</code> so they work immediately.
         </p>
         <p>
           <strong>How it works safely:</strong>
@@ -145,17 +145,17 @@
       <section id="layered-rebinds" class="manual-section">
         <h2>4. Apply Layered Chord Rebinds</h2>
         <p>
-          <strong>Type:</strong> <code>Terminal</code> · <strong>Touches:</strong> <code>~/.config/hypr/shared-keyboard.lua</code> and <code>~/.config/hypr/bindings.lua</code>
+          <strong>Type:</strong> <code>Terminal</code> · <strong>Touches:</strong> <code>~/.config/hypr/cheatsheet-keyboard.lua</code> (loaded from <code>~/.config/hypr/bindings.lua</code>)
         </p>
         <p>
           Installs the collision-free layered modifier layout described in <a href="keyboard.html">Even Better Omarchy Keyboard</a>: unbinds <code>Alt+Tab</code>, <code>Ctrl+Alt+Tab</code>, and <code>Ctrl+Alt+Delete</code> from Hyprland so multiplexers (Herdr/tmux) and coding agents keep clean <code>Ctrl</code>/<code>Alt</code> namespaces, and moves window cycling, workspace/monitor switching, group reordering, and window resizing onto <code>SUPER</code>.
         </p>
         <p>
-          <strong>How it handles existing custom files:</strong>
+          <strong>How it works cleanly alongside your bindings:</strong>
         </p>
         <ul>
-          <li>If <code>shared-keyboard.lua</code> does not exist yet, it writes the complete managed overlay and registers a <code>dofile(...)</code> loader in <code>bindings.lua</code>.</li>
-          <li>If you already have a custom <code>shared-keyboard.lua</code>, it inspects what chords are already defined: if all recommended rebinds are present, it leaves your file untouched; if some are missing, it preserves every custom line and appends only the missing chords inside a managed <code>-- &gt;&gt;&gt; ntw.cheatsheet.rebinds.overlay</code> block.</li>
+          <li>Appends the layered rebinds into its own managed section inside <code>~/.config/hypr/cheatsheet-keyboard.lua</code>, keeping your <code>~/.config/hypr/bindings.lua</code> clean with a single <code>dofile(...)</code> loader line.</li>
+          <li>If you already have a custom keyboard overlay file loaded by <code>bindings.lua</code>, it checks which chords are already active and never duplicates or overwrites your custom rules.</li>
         </ul>
       </section>
 
@@ -182,18 +182,8 @@
         </p>
       </section>
 
-      <section id="app-launcher" class="manual-section">
-        <h2>7. Install in Omarchy App Launcher</h2>
-        <p>
-          <strong>Type:</strong> <code>Terminal</code> · <strong>Touches:</strong> <code>~/.local/share/applications/Cheatsheet Configuration.desktop</code>
-        </p>
-        <p>
-          Installs a desktop entry with <code>StartupNotify=false</code> so <strong>Cheatsheet Configuration</strong> appears directly in your <span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> Omarchy app launcher and opens instantaneously without a lingering startup notification.
-        </p>
-      </section>
-
       <section id="keep-tab" class="manual-section">
-        <h2>8. Keep Tab on Switch</h2>
+        <h2>7. Keep Tab on Switch</h2>
         <p>
           <strong>Type:</strong> <code>Toggle</code> · <strong>Default:</strong> <code>On</code> · <strong>Saved in:</strong> <code>~/.local/state/omarchy/cheatsheet-prefs.json</code>
         </p>
@@ -207,7 +197,7 @@
       </section>
 
       <section id="hide-xf86" class="manual-section">
-        <h2>9. Hide XF86 Media Keys</h2>
+        <h2>8. Hide XF86 Media Keys</h2>
         <p>
           <strong>Type:</strong> <code>Toggle</code> · <strong>Default:</strong> <code>Off</code> · <strong>Saved in:</strong> <code>~/.local/state/omarchy/cheatsheet-prefs.json</code>
         </p>
@@ -217,7 +207,7 @@
       </section>
 
       <section id="key-hover-tooltips" class="manual-section">
-        <h2>10. Key Symbol Hover Tooltips</h2>
+        <h2>9. Key Symbol Hover Tooltips</h2>
         <p>
           <strong>Type:</strong> <code>Toggle</code> · <strong>Default:</strong> <code>Off</code> · <strong>Saved in:</strong> <code>~/.local/state/omarchy/cheatsheet-prefs.json</code>
         </p>
@@ -227,7 +217,7 @@
       </section>
 
       <section id="open-manual" class="manual-section">
-        <h2>11. Open Cheatsheet Manual</h2>
+        <h2>10. Open Cheatsheet Manual</h2>
         <p>
           <strong>Type:</strong> <code>Manual</code>
         </p>

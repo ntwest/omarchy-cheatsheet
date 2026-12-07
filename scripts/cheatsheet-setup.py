@@ -29,6 +29,8 @@ EXTRACTOR_SCRIPT = REPO_ROOT / "shortcut_extractor.py"
 DEFAULT_OMARCHY_BINDINGS_DIR = Path("/usr/share/omarchy/default/hypr/bindings")
 
 DEFAULT_PREFIX = "SUPER + CTRL + ALT"
+CHEATSHEET_KEYBOARD_FILENAME = "cheatsheet-keyboard.lua"
+CHEATSHEET_KEYBOARD_HEADER = "-- Managed by scripts/cheatsheet-setup.py"
 BLOCK_START = "-- >>> ntw.cheatsheet"
 BLOCK_END = "-- <<< ntw.cheatsheet"
 REBINDS_BLOCK_START = "-- >>> ntw.cheatsheet.rebinds"
@@ -679,6 +681,42 @@ def _scan_managed_block(
     return found
 
 
+def render_keyboard_loader_block(keyboard_file: Path) -> str:
+    resolved = keyboard_file.expanduser().resolve()
+    escaped = (
+        str(resolved)
+        .replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\r", "\\r")
+        .replace("\n", "\\n")
+    )
+    return "\n".join(
+        [
+            BLOCK_START,
+            CHEATSHEET_KEYBOARD_HEADER,
+            f'dofile("{escaped}")',
+            BLOCK_END,
+        ]
+    )
+
+
+def _extract_loader_target(lines: list[str], span: tuple[int, int]) -> Path | None:
+    for line in lines[span[0] : span[1] + 1]:
+        match = re.search(r"""dofile\(\s*(['"])([^'"]+)\1\s*\)""", line)
+        if match:
+            return Path(match.group(2)).expanduser()
+    return None
+
+
+def _keyboard_file_has_only_header(text: str) -> bool:
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped == CHEATSHEET_KEYBOARD_HEADER:
+            continue
+        return False
+    return True
+
+
 def check_bindings_state(
     bindings_file: Path, default_bindings_dir: Path
 ) -> tuple[bool, str, list[BindingConflict]]:
@@ -688,6 +726,36 @@ def check_bindings_state(
     lines = bindings_file.read_text(encoding="utf-8").splitlines()
     span = find_managed_block_span(lines)
     if span is not None:
+        loader_target = _extract_loader_target(lines, span)
+        if loader_target is not None:
+            if not loader_target.is_file():
+                return (
+                    False,
+                    f"Managed loader points to missing file: {loader_target}",
+                    [],
+                )
+            kb_lines = loader_target.read_text(encoding="utf-8").splitlines()
+            kb_span = find_managed_block_span(kb_lines)
+            block_bindings = (
+                _scan_managed_block(kb_lines, kb_span, loader_target)
+                if kb_span is not None
+                else []
+            )
+            if not block_bindings:
+                return (
+                    False,
+                    f"Managed keyboard file {loader_target} contains no cheat sheet bindings",
+                    [],
+                )
+            existing = collect_existing_bindings(bindings_file, default_bindings_dir)
+            conflicts = find_conflicts([b.chord for b in block_bindings], existing)
+            if conflicts:
+                return False, format_conflicts(conflicts), conflicts
+            return (
+                True,
+                f"Managed bindings present in {loader_target} ({len(block_bindings)} bindings, 0 conflicts)",
+                [],
+            )
         block_bindings = _scan_managed_block(lines, span, bindings_file)
         if not block_bindings:
             return False, "Managed block is present but contains no bindings", []
@@ -725,12 +793,34 @@ def _remove_bindings(bindings_file: Path) -> int:
         print(f"No bindings file at {bindings_file}; nothing to remove.")
         return 0
     current = bindings_file.read_text(encoding="utf-8")
-    updated, removed = remove_managed_block(current)
-    if not removed:
+    lines = current.splitlines()
+    span = find_managed_block_span(lines)
+    keyboard_file = (
+        _extract_loader_target(lines, span)
+        if span is not None
+        else bindings_file.parent / CHEATSHEET_KEYBOARD_FILENAME
+    )
+    removed_any = False
+    keep_loader = False
+    if keyboard_file is not None and keyboard_file.is_file():
+        kb_text = keyboard_file.read_text(encoding="utf-8")
+        kb_updated, kb_removed = remove_managed_block(kb_text)
+        if kb_removed:
+            removed_any = True
+            if _keyboard_file_has_only_header(kb_updated):
+                keyboard_file.unlink()
+            else:
+                atomic_write_text(keyboard_file, kb_updated)
+                keep_loader = True
+    if not keep_loader:
+        updated, removed = remove_managed_block(current)
+        if removed:
+            atomic_write_text(bindings_file, updated)
+            removed_any = True
+    if not removed_any:
         print(f"No managed ntw.cheatsheet block found in {bindings_file}.")
         return 0
-    atomic_write_text(bindings_file, updated)
-    print(f"Removed managed ntw.cheatsheet block from {bindings_file}.")
+    print(f"Removed managed ntw.cheatsheet bindings from {bindings_file}.")
     return 0
 
 
@@ -779,12 +869,22 @@ def _apply_bindings(
     cleaned, migrated = _strip_unmanaged_owned_bindings(
         current, include_dock=include_dock
     )
-    atomic_write_text(bindings_file, apply_managed_block(cleaned, block))
+    keyboard_file = (bindings_file.parent / CHEATSHEET_KEYBOARD_FILENAME).resolve()
+    kb_current = (
+        keyboard_file.read_text(encoding="utf-8")
+        if keyboard_file.is_file()
+        else f"{CHEATSHEET_KEYBOARD_HEADER}\n"
+    )
+    atomic_write_text(keyboard_file, apply_managed_block(kb_current, block))
+    loader_block = render_keyboard_loader_block(keyboard_file)
+    atomic_write_text(bindings_file, apply_managed_block(cleaned, loader_block))
     if migrated:
         print(
-            f"Migrated {migrated} existing unmanaged ntw.cheatsheet binding(s) into the managed block."
+            f"Migrated {migrated} existing unmanaged ntw.cheatsheet binding(s) into {keyboard_file}."
         )
-    print(f"Wrote {len(chords)} bindings to {bindings_file}.")
+    print(
+        f"Wrote {len(chords)} bindings to {keyboard_file} and registered loader in {bindings_file}."
+    )
     if conflicts:
         print(format_conflicts(conflicts))
     return 0
@@ -1076,7 +1176,7 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         (
             Path(args.overlay_file)
             if args.overlay_file
-            else bindings_file.parent / "shared-keyboard.lua"
+            else bindings_file.parent / CHEATSHEET_KEYBOARD_FILENAME
         )
         .expanduser()
         .resolve()
@@ -1108,25 +1208,36 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 atomic_write_text(bindings_file, updated)
                 changed = True
         if overlay_file.is_file():
-            if _is_managed_rebinds_overlay(overlay_file):
+            try:
+                existing_overlay = overlay_file.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                existing_overlay = ""
+            has_bindings_block = (
+                find_managed_block_span(existing_overlay.splitlines()) is not None
+            )
+            if _is_managed_rebinds_overlay(overlay_file) and not has_bindings_block:
                 overlay_file.unlink()
                 changed = True
             else:
-                try:
-                    existing_overlay = overlay_file.read_text(encoding="utf-8")
-                except UnicodeDecodeError:
-                    existing_overlay = ""
                 stripped, removed_overlay_block = remove_block(
                     existing_overlay,
                     REBINDS_OVERLAY_BLOCK_START,
                     REBINDS_OVERLAY_BLOCK_END,
                 )
                 if removed_overlay_block:
-                    atomic_write_text(overlay_file, stripped)
+                    if _keyboard_file_has_only_header(stripped):
+                        overlay_file.unlink()
+                    else:
+                        atomic_write_text(overlay_file, stripped)
+                        if not has_bindings_block:
+                            print(
+                                f"Preserved unmanaged overlay file (missing managed header): {overlay_file}"
+                            )
                     changed = True
-                print(
-                    f"Preserved unmanaged overlay file (missing managed header): {overlay_file}"
-                )
+                elif not has_bindings_block:
+                    print(
+                        f"Preserved unmanaged overlay file (missing managed header): {overlay_file}"
+                    )
         print(
             f"Removed recommended rebinds overlay ({overlay_file})."
             if changed
@@ -1176,6 +1287,19 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 return 1
         else:
             current = ""
+        if not args.overlay_file and not args.force:
+            legacy_shared = (bindings_file.parent / "shared-keyboard.lua").resolve()
+            if legacy_shared.is_file() and _bindings_loads_overlay(
+                current, legacy_shared, render_rebinds_hook(legacy_shared)
+            ):
+                shared_text = legacy_shared.read_text(encoding="utf-8", errors="ignore")
+                sh_u, sh_b = _inspect_rebinds_overlay(shared_text, layout)
+                if not sh_u and not sh_b:
+                    print(
+                        f"All recommended layered chord rebinds are already active via {legacy_shared} "
+                        f"(no changes needed)."
+                    )
+                    return 0
         if (
             overlay_file.is_file()
             and not _is_managed_rebinds_overlay(overlay_file)

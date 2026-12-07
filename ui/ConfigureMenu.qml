@@ -28,14 +28,14 @@ PanelWindow {
       id: "bindings",
       kind: "Terminal",
       label: "Install Default Hyprland Bindings",
-      detail: "Writes managed SUPER+CTRL+ALT cheat sheet hotkeys to ~/.config/hypr/bindings.lua and reloads Hyprland.",
+      detail: "Writes SUPER+CTRL+ALT hotkeys to ~/.config/hypr/cheatsheet-keyboard.lua, loads it from bindings.lua, and reloads Hyprland.",
       cmd: "bindings --apply && hyprctl reload"
     },
     {
       id: "bindings-dock",
       kind: "Terminal",
       label: "Install Default + Dock Bindings",
-      detail: "Installs the default hotkeys plus SUPER+CTRL+ALT shortcuts to toggle, move, and focus the Omarchy Dock.",
+      detail: "Installs the default hotkeys plus SUPER+CTRL+ALT shortcuts to toggle and cycle the Omarchy Dock.",
       cmd: "bindings --include-dock --apply && hyprctl reload"
     },
     {
@@ -49,7 +49,7 @@ PanelWindow {
       id: "rebinds",
       kind: "Terminal",
       label: "Apply Layered Chord Rebinds",
-      detail: "Writes ~/.config/hypr/shared-keyboard.lua for collision-free chords (SUPER desktop, Ctrl+Alt Herdr).",
+      detail: "Adds collision-free layered chords (SUPER desktop, Ctrl+Alt Herdr) to ~/.config/hypr/cheatsheet-keyboard.lua.",
       cmd: "rebinds --apply && hyprctl reload"
     },
     {
@@ -65,13 +65,6 @@ PanelWindow {
       label: "Restore Stock Omarchy Herdr",
       detail: "Reverts the Herdr launcher and Hyprland binding back to stock Omarchy Herdr.",
       cmd: "herdr --restore && hyprctl reload"
-    },
-    {
-      id: "desktop-app",
-      kind: "Terminal",
-      label: "Install in Omarchy App Launcher",
-      detail: "Adds a 'Cheatsheet Configuration' entry to your Super+Space Omarchy app launcher.",
-      cmd: "desktop-app --apply"
     },
     {
       id: "keep-tab",

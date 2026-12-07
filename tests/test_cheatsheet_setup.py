@@ -207,8 +207,12 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertEqual(apply2.returncode, 0, apply2.stderr)
         text2 = self.bindings_file.read_text(encoding="utf-8")
         self.assertEqual(text2.count("-- >>> ntw.cheatsheet"), 1)
-        self.assertIn('o.bind("SUPER + ALT + K"', text2)
-        self.assertNotIn('o.bind("SUPER + CTRL + ALT + K"', text2)
+        self.assertIn("cheatsheet-keyboard.lua", text2)
+        kb_text = (self.bindings_file.parent / "cheatsheet-keyboard.lua").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('o.bind("SUPER + ALT + K"', kb_text)
+        self.assertNotIn('o.bind("SUPER + CTRL + ALT + K"', kb_text)
 
         # Check passes now
         ok_check = self.run_cli(
@@ -488,7 +492,7 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertEqual(mismatch.returncode, 1)
 
         # Truncated/unmanaged overlay fails --check even when the hook exists.
-        default_overlay = self.bindings_file.parent / "shared-keyboard.lua"
+        default_overlay = self.bindings_file.parent / "cheatsheet-keyboard.lua"
         default_overlay.write_text("", encoding="utf-8")
         empty_check = self.run_cli(
             "rebinds",
@@ -1086,8 +1090,13 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("Migrated 1 existing unmanaged ntw.cheatsheet", proc.stdout)
         text = self.bindings_file.read_text(encoding="utf-8")
-        self.assertEqual(text.count("omarchy-shell shell toggle ntw.cheatsheet"), 1)
+        self.assertEqual(text.count("omarchy-shell shell toggle ntw.cheatsheet"), 0)
+        self.assertIn("cheatsheet-keyboard.lua", text)
         self.assertIn("Turn monitor back on", text)
+        kb_text = (self.bindings_file.parent / "cheatsheet-keyboard.lua").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(kb_text.count("omarchy-shell shell toggle ntw.cheatsheet"), 1)
 
 
 if __name__ == "__main__":
