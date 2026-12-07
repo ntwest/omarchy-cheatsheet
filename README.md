@@ -8,7 +8,7 @@ last_verified: 2026-12-05
 
 A docked panel that shows keyboard shortcuts for the focused window, and the desktop bindings beside them. The panel draws the list. It does not decide which app is focused.
 
-- **Manual & guides:** [Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatsheet/) (install, [rebinding chords](https://ntwest.github.io/omarchy-cheatsheet/#rebinding-chords), [custom Herdr keyboard-control patches](https://ntwest.github.io/omarchy-cheatsheet/#custom-herdr), and [multi-window pane tracking](https://ntwest.github.io/omarchy-cheatsheet/#herdr-multi-window)).
+- **Manual & guides:** [Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatsheet/) (install, [making the keyboard on Omarchy even better](https://ntwest.github.io/omarchy-cheatsheet/keyboard.html), [custom Herdr keyboard-control patches](https://ntwest.github.io/omarchy-cheatsheet/herdr.html), and [multi-window pane tracking](https://ntwest.github.io/omarchy-cheatsheet/#herdr-multi-window)).
 
 The plugin id is `ntw.cheatsheet`. The shell loads `Panel.qml` as a panel.
 

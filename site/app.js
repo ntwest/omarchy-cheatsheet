@@ -3,7 +3,7 @@
   "use strict";
 
   const THEMES = [
-    { id: "tokyo-night", name: "Tokyo Night", colors: ["#1a1b26", "#7aa2f7", "#9ece6a", "#e0af68"] },
+    { id: "tokyo-night", name: "Omarchy Default", colors: ["#1a1b26", "#9ece6a", "#7aa2f7", "#e0af68"] },
     { id: "catppuccin", name: "Catppuccin Mocha", colors: ["#1e1e2e", "#89b4fa", "#a6e3a1", "#f9e2af"] },
     { id: "gruvbox", name: "Gruvbox Dark", colors: ["#282828", "#83a598", "#b8bb26", "#fabd2f"] },
     { id: "nord", name: "Nord", colors: ["#2e3440", "#88c0d0", "#a3be8c", "#ebcb8b"] },

@@ -2,25 +2,27 @@
 
 :root {
   --bg: #1a1b26;
-  --bg-elev: #16161e;
-  --bg-card: #1f2335;
-  --bg-code: #14151e;
-  --border: #292e42;
-  --border-strong: #3b4261;
+  --bg-elev: #13141c;
+  --bg-card: #1f2230;
+  --bg-code: #0e0e14;
+  --border: #24283b;
+  --border-strong: #414868;
   --fg: #c0caf5;
-  --fg-strong: #e4e9ff;
-  --fg-muted: #787c99;
-  --accent: #7aa2f7;
-  --accent-soft: rgba(122, 162, 247, 0.14);
+  --fg-strong: #ced8ff;
+  --fg-muted: #8b93b8;
+  --accent: #9ece6a;
+  --accent-soft: rgba(158, 206, 106, 0.12);
+  --accent-ink: #0c0e10;
   --green: #9ece6a;
   --yellow: #e0af68;
   --red: #f7768e;
   --cyan: #7dcfff;
   --kbd-bg: #24283b;
   --kbd-border: #414868;
+  --radius: 0px;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --font-sans: "Inter", "Cantarell", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "CaskaydiaMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Geist Variable", "Geist", "Inter", "Cantarell", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "CaskaydiaMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sidebar-w: 268px;
   --toc-w: 224px;
   --topbar-h: 58px;
@@ -166,7 +168,7 @@ a:hover {
   justify-content: center;
   width: 34px;
   height: 34px;
-  border-radius: 7px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--fg);
@@ -195,7 +197,7 @@ a:hover {
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--accent-soft);
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   color: var(--accent);
@@ -210,7 +212,7 @@ a:hover {
   font-family: var(--font-mono);
   color: var(--fg-muted);
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-card);
 }
@@ -226,7 +228,7 @@ a:hover {
   align-items: center;
   gap: 10px;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--fg-muted);
@@ -248,7 +250,7 @@ a:hover {
   align-items: center;
   gap: 6px;
   padding: 6px 11px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--fg);
@@ -305,7 +307,7 @@ a:hover {
 .nav-list a {
   display: block;
   padding: 6px 10px;
-  border-radius: 0 6px 6px 0;
+  border-radius: var(--radius);
   color: var(--fg);
   font-size: 13.8px;
   line-height: 1.35;
@@ -347,7 +349,7 @@ a:hover {
   background: var(--accent-soft);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   margin-bottom: 14px;
 }
 
@@ -378,7 +380,7 @@ a:hover {
   align-items: center;
   gap: 8px;
   padding: 9px 15px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-size: 14px;
   font-weight: 600;
   border: 1px solid transparent;
@@ -386,7 +388,7 @@ a:hover {
 
 .btn-primary {
   background: var(--accent);
-  color: #11131d;
+  color: var(--accent-ink, #0c0e10);
 }
 
 .btn-primary:hover {
@@ -520,7 +522,7 @@ kbd {
 .code-block {
   position: relative;
   margin: 16px 0 20px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-code);
   overflow: hidden;
@@ -545,7 +547,7 @@ kbd {
   font-family: var(--font-mono);
   font-size: 11px;
   padding: 3px 8px;
-  border-radius: 5px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
@@ -577,7 +579,7 @@ kbd {
   margin: 16px 0 22px;
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--bg-card);
 }
 
@@ -612,7 +614,7 @@ tr:last-child td {
 .callout {
   margin: 18px 0 20px;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   background: var(--bg-card);
@@ -646,7 +648,7 @@ tr:last-child td {
 
 .card {
   padding: 16px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-card);
 }
@@ -754,7 +756,7 @@ tr:last-child td {
 
 .modal {
   width: min(620px, 100%);
-  border-radius: 12px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-strong);
   background: var(--bg-elev);
   box-shadow: var(--shadow);

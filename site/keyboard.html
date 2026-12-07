@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Making the Keyboard on Omarchy Even Better — Omarchy Cheatsheet Manual</title>
+  <meta name="description" content="Advanced guide to eliminating Hyprland, Herdr, editor, and coding-agent hotkey collisions on Omarchy using layered modifier namespaces.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-btn" class="menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Omarchy Cheatsheet</span>
+        <span class="brand-tag">Advanced</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <button id="search-trigger" class="search-trigger" type="button" aria-label="Search manual">
+        <span class="search-label">Search this page…</span>
+        <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd></span>
+      </button>
+      <button id="theme-trigger" class="icon-btn" type="button" aria-label="Choose theme">Theme</button>
+      <a class="icon-btn" href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav id="sidebar" class="sidebar" aria-label="Advanced keyboard sections">
+      <div class="nav-group">
+        <p class="nav-group-title">Manual</p>
+        <ul class="nav-list">
+          <li><a href="index.html">← Back to Main Manual</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <p class="nav-group-title">Advanced Keyboard</p>
+        <ul class="nav-list">
+          <li><a href="#rebinding-chords">Rebinding Chords</a></li>
+          <li><a href="#modifier-namespaces">Layered Modifier Namespaces</a></li>
+          <li><a href="#shared-keyboard-lua">shared-keyboard.lua Overlay</a></li>
+          <li><a href="#verify-no-conflicts">Verifying No Conflicts</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <p class="nav-group-title">Next Step</p>
+        <ul class="nav-list">
+          <li><a href="herdr.html">Custom Herdr &amp; Patches →</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="content">
+      <section class="hero">
+        <span class="hero-eyebrow">Advanced Guide · Layered Modifier Architecture</span>
+        <h1>Making the Keyboard on Omarchy Even Better</h1>
+        <p class="hero-lead">
+          Eliminate shortcut collisions across Hyprland, Herdr, Neovim, and terminal coding agents by giving each layer of your desktop its own dedicated modifier namespace.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#shared-keyboard-lua">Apply Rebind Overlay</a>
+          <a class="btn-secondary" href="herdr.html">Custom Herdr &amp; Patches</a>
+          <a class="btn-secondary" href="index.html">Main Manual</a>
+        </div>
+      </section>
+
+      <section id="rebinding-chords" class="manual-section">
+        <h2>Rebinding Chords</h2>
+        <p>
+          When you run terminal coding agents inside a multiplexer (Herdr or tmux) on Hyprland, stock keybindings collide constantly: Hyprland claims <span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span> and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, multiplexers claim <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>B</kbd></span>, and editors or agents expect bare <kbd>Ctrl</kbd> and <kbd>Alt</kbd> chords.
+        </p>
+
+        <h3 id="modifier-namespaces">Layered Modifier Namespaces</h3>
+        <p>
+          Assigning each layer its own non-overlapping modifier namespace removes every collision at once:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Modifier Namespace</th>
+                <th>Responsibilities</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Desktop (Hyprland)</strong></td>
+                <td><span class="chord"><kbd>SUPER</kbd></span> (+ <kbd>Shift</kbd> / <kbd>Ctrl</kbd> / <kbd>Alt</kbd>)</td>
+                <td>Window cycling, workspace &amp; monitor switching, group ordering, tiling layout, window resize, close all</td>
+              </tr>
+              <tr>
+                <td><strong>Cheat sheet</strong></td>
+                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd></span></td>
+                <td>Toggle, search, tabs, paging, edge cycling, resize, transparency, guide toggles, manual</td>
+              </tr>
+              <tr>
+                <td><strong>Multiplexer (Herdr)</strong></td>
+                <td><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> (direct) &amp; <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> (prefix)</td>
+                <td>Workspaces, tabs, pane focus/swap/split/zoom/close, 10-step workspace jumps, resize mode</td>
+              </tr>
+              <tr>
+                <td><strong>Terminal, editor &amp; agent</strong></td>
+                <td><kbd>Ctrl</kbd>, <kbd>Alt</kbd>, bare keys</td>
+                <td>Shell readline, Neovim, Codex/Claude/Grok/Pi—completely unblocked by Hyprland or Herdr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="shared-keyboard-lua">shared-keyboard.lua Overlay</h3>
+        <p>
+          Preview or apply the Hyprland rebind overlay with <code>cheatsheet-setup.py</code>:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — preview Hyprland chord rebinds</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --dry-run</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — apply Hyprland chord rebinds and reload</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --apply &amp;&amp; hyprctl reload</code></pre>
+        </div>
+
+        <p>
+          This creates the overlay file below and loads it at the end of <code>~/.config/hypr/bindings.lua</code>—releasing <span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Del</kbd></span> for apps and Herdr, and moving window cycling, workspace/monitor <kbd>PgUp</kbd>/<kbd>PgDn</kbd>, group reorder, and 20&nbsp;px repeating resize onto <kbd>SUPER</kbd>. Open it directly to customize any chord:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Overlay file path</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>~/.config/hypr/shared-keyboard.lua</code></pre>
+        </div>
+
+        <div class="callout tip">
+          <span class="callout-title">Automatic Cheat Sheet Sync</span>
+          Because <code>ntw.cheatsheet</code> reads live Hyprland bindings and matches actions by description, your remapped <kbd>SUPER</kbd> chords automatically replace the stock bindings on the <strong>Desktop</strong> and <strong>Window</strong> tabs—no manual JSON edits needed.
+        </div>
+
+        <h3 id="verify-no-conflicts">Verifying No Conflicts</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — check bindings and health</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --check &amp;&amp; python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py doctor</code></pre>
+        </div>
+
+        <div class="callout">
+          <span class="callout-title">Continue to Custom Herdr</span>
+          With <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> freed from Hyprland, head to <a href="herdr.html">Custom Herdr &amp; Patches</a> to wire Herdr's keyboard-first config, 10-step workspace jumps, and shell helpers.
+        </div>
+      </section>
+
+      <footer class="manual-footer">
+        <span><a href="index.html">← Back to Omarchy Cheatsheet Manual</a></span>
+        <span>
+          <a href="herdr.html">Custom Herdr &amp; Patches →</a>
+        </span>
+      </footer>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul id="toc-list"></ul>
+    </aside>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search advanced keyboard guide">
+    <div class="modal">
+      <div class="modal-head">
+        <input id="search-input" class="search-input" type="search" placeholder="Search namespaces, rebinds, or checks…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="search-results" class="search-results"></div>
+      <div class="modal-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> jump</span>
+        <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Picker Modal -->
+  <div id="theme-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Choose theme">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Choose Manual Theme</strong>
+        <kbd>Esc</kbd>
+      </div>
+      <div id="theme-grid" class="theme-grid"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

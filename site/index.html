@@ -48,32 +48,22 @@
       </div>
 
       <div class="nav-group">
-        <p class="nav-group-title">Chord Architecture</p>
-        <ul class="nav-list">
-          <li><a href="#rebinding-chords">Rebinding Chords</a></li>
-          <li><a href="#modifier-namespaces">Layered Modifier Namespaces</a></li>
-          <li><a href="#shared-keyboard-lua">shared-keyboard.lua Overlay</a></li>
-          <li><a href="#verify-no-conflicts">Verifying No Conflicts</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <p class="nav-group-title">Herdr</p>
-        <ul class="nav-list">
-          <li><a href="#custom-herdr">Herdr Basics</a></li>
-          <li><a href="#herdr-multi-window">Multi-Window Pane Tracking</a></li>
-          <li><a href="herdr.html">Custom Herdr Guide →</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
         <p class="nav-group-title">Personalization &amp; Apps</p>
         <ul class="nav-list">
           <li><a href="#app-shortcuts">App Shortcuts &amp; Maintenance</a></li>
           <li><a href="#personalization">Panel Preferences</a></li>
           <li><a href="#personal-overrides">Personal Overrides</a></li>
           <li><a href="#update-app-keys">Updating App Keys</a></li>
+          <li><a href="#herdr-multi-window">Multi-Window Herdr Tracking</a></li>
           <li><a href="#validation-and-ci">Validation &amp; CI</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <p class="nav-group-title">Advanced</p>
+        <ul class="nav-list">
+          <li><a href="keyboard.html">Better Omarchy Keyboard →</a></li>
+          <li><a href="herdr.html">Custom Herdr &amp; Patches →</a></li>
         </ul>
       </div>
     </nav>
@@ -87,8 +77,8 @@
         </p>
         <div class="hero-actions">
           <a class="btn-primary" href="#install">Install Plugin</a>
-          <a class="btn-secondary" href="#rebinding-chords">Rebinding Chords</a>
-          <a class="btn-secondary" href="herdr.html">Custom Herdr Guide</a>
+          <a class="btn-secondary" href="keyboard.html">Better Omarchy Keyboard</a>
+          <a class="btn-secondary" href="herdr.html">Custom Herdr &amp; Patches</a>
         </div>
       </section>
 
@@ -273,113 +263,25 @@
         </ul>
       </section>
 
-      <!-- SECTION 3: REBINDING CHORDS -->
-      <section id="rebinding-chords" class="manual-section">
-        <h2>Rebinding Chords</h2>
+      <!-- SECTION 3: ADVANCED GUIDES CALLOUT -->
+      <section id="advanced" class="manual-section">
+        <h2>Advanced Guides</h2>
         <p>
-          When you run terminal coding agents inside a multiplexer (Herdr or tmux) on Hyprland, default keybindings collide constantly: Hyprland claims <span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span> and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, tmux/Herdr defaults claim <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>B</kbd></span>, and editors or agents expect bare <kbd>Ctrl</kbd> and <kbd>Alt</kbd> chords.
+          Out of the box, <code>ntw.cheatsheet</code> works with stock Omarchy keybindings and stock Herdr. When you want to eliminate hotkey collisions across Hyprland, Herdr, Neovim, and terminal coding agents, explore the two companion advanced guides:
         </p>
 
-        <h3 id="modifier-namespaces">Layered Modifier Namespaces</h3>
-        <p>
-          The cleanest fix is to assign each layer of the stack its own non-overlapping modifier namespace:
-        </p>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Layer</th>
-                <th>Modifier Namespace</th>
-                <th>Responsibilities</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Desktop (Hyprland)</strong></td>
-                <td><span class="chord"><kbd>SUPER</kbd></span> (+ <kbd>Shift</kbd> / <kbd>Ctrl</kbd> / <kbd>Alt</kbd>)</td>
-                <td>Window cycling, workspace &amp; monitor switching, group ordering, tiling layout, window resize, close all</td>
-              </tr>
-              <tr>
-                <td><strong>Cheat sheet</strong></td>
-                <td><span class="chord"><kbd>SUPER</kbd><span class="chord-sep">+</span><kbd>CTRL</kbd><span class="chord-sep">+</span><kbd>ALT</kbd></span></td>
-                <td>Toggle, search, tabs, paging, edge cycling, resize, transparency, guide toggles</td>
-              </tr>
-              <tr>
-                <td><strong>Multiplexer (Herdr)</strong></td>
-                <td><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> (direct) &amp; <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> (prefix)</td>
-                <td>Workspaces, tabs, pane focus/swap/split/zoom/close, 10-step workspace jumps, resize mode</td>
-              </tr>
-              <tr>
-                <td><strong>Terminal, editor &amp; agent</strong></td>
-                <td><kbd>Ctrl</kbd>, <kbd>Alt</kbd>, bare keys</td>
-                <td>Shell readline, Neovim, Codex/Claude/Grok/Pi—completely unblocked by Hyprland or Herdr</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 id="shared-keyboard-lua">shared-keyboard.lua Overlay</h3>
-        <p>
-          Preview or apply the Hyprland rebind overlay with <code>cheatsheet-setup.py</code>:
-        </p>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — preview Hyprland chord rebinds</span>
-            <button class="copy-btn" type="button">Copy</button>
+        <div class="card-grid">
+          <div class="card">
+            <h4 class="card-title"><a href="keyboard.html">Making the Keyboard on Omarchy Even Better →</a></h4>
+            <p>Layered modifier namespaces (<code>SUPER</code> / <code>SUPER+CTRL+ALT</code> / <code>Ctrl+Alt</code> + <code>Ctrl+Space</code>) and the <code>shared-keyboard.lua</code> overlay.</p>
           </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --dry-run</code></pre>
-        </div>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — apply Hyprland chord rebinds and reload</span>
-            <button class="copy-btn" type="button">Copy</button>
+          <div class="card">
+            <h4 class="card-title"><a href="herdr.html">Custom Herdr &amp; Keyboard Control →</a></h4>
+            <p>Five standalone Herdr patches (<a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches</a>), keyboard-first <code>config.toml</code>, and helper scripts.</p>
           </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --apply &amp;&amp; hyprctl reload</code></pre>
         </div>
 
-        <p>
-          This creates the overlay file below and loads it at the end of <code>~/.config/hypr/bindings.lua</code>—releasing <span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Tab</kbd></span>, and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Del</kbd></span> for apps and Herdr, and moving window cycling, workspace/monitor <kbd>PgUp</kbd>/<kbd>PgDn</kbd>, group reorder, and 20&nbsp;px repeating resize onto <kbd>SUPER</kbd>. Open it directly to inspect or customize any chord:
-        </p>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>Overlay file path</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>~/.config/hypr/shared-keyboard.lua</code></pre>
-        </div>
-
-        <div class="callout tip">
-          <span class="callout-title">Automatic Cheat Sheet Sync</span>
-          Because <code>ntw.cheatsheet</code> reads live Hyprland bindings and matches actions by description, your remapped <kbd>SUPER</kbd> chords automatically replace the stock bindings on the <strong>Desktop</strong> and <strong>Window</strong> tabs—no manual JSON edits needed.
-        </div>
-
-        <h3 id="verify-no-conflicts">Verifying No Conflicts</h3>
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — check bindings and health</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --check &amp;&amp; python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py doctor</code></pre>
-        </div>
-      </section>
-
-      <!-- SECTION 4: HERDR BASICS & CUSTOM HERDR LINK -->
-      <section id="custom-herdr" class="manual-section">
-        <h2>Herdr Basics &amp; Custom Patches</h2>
-        <p>
-          <code>ntw.cheatsheet</code> detects Herdr panes automatically when a single Herdr terminal window is open, showing tabs for both Herdr and the foreground program running inside the focused pane. Once <a href="#rebinding-chords">Hyprland chords are moved onto <code>SUPER</code></a>, Herdr can own <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Alt</kbd></span> (direct) and <span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>Space</kbd></span> (prefix) without colliding with editors or coding agents.
-        </p>
-
-        <div class="callout tip">
-          <span class="callout-title">Custom Herdr Patches &amp; Keyboard-Control Guide</span>
-          For deeper keyboard control—including Home/End/PageUp/PageDown keybinding support, 10-step workspace jumps and reordering, sidebar follow-on-move, per-client pane selection, a keyboard-first <code>config.toml</code>, and helper scripts—see the dedicated <a href="herdr.html">Custom Herdr &amp; Keyboard Control Guide</a> and <a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">github.com/ntwest/omarchy-herdr-patches</a>.
-        </div>
-
-        <h3 id="herdr-multi-window">Multi-Window Pane Tracking</h3>
+        <h3 id="herdr-multi-window">Multi-Window Herdr Tracking</h3>
         <p>
           For a single Herdr window, stock Omarchy works out of the box. When you keep two or more Herdr terminal windows open against the same server, switch Omarchy's Herdr launcher to the bundled per-window tracker (<code>cheatsheet-herdr</code>) without modifying <code>/usr/share/omarchy/</code>:
         </p>
