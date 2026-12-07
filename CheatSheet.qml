@@ -174,6 +174,7 @@ Item {
   HeldKeys {
     id: heldKeys
     listening: root.active && root.highlightPressedKeys
+    altGrLayout: root.boundRightModifiers.altgr === true
   }
 
   function toggleKeyHighlights() {

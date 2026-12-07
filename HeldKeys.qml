@@ -10,6 +10,7 @@ Item {
   property var keys: ({})
   property string heldCodes: ""
   property string layoutFamily: "qwerty"
+  property bool altGrLayout: false
   property string sample: ""
   property bool pausedForLock: false
   property int epoch: 0
@@ -22,7 +23,7 @@ Item {
   readonly property string stopExpression: "hl._ntwCheatSheetHeld and hl._ntwCheatSheetHeld.stop()"
 
   function labels(codes) {
-    return HyprctlLua.labelsForCodes(codes, root.layoutFamily);
+    return HyprctlLua.labelsForCodes(codes, root.layoutFamily, root.altGrLayout);
   }
 
   function refreshLayout() {

@@ -48,14 +48,15 @@ function parseActiveKeymap(devicesJson) {
   return "";
 }
 
-function labelsForCodes(codes, layout) {
+function labelsForCodes(codes, layout, isAltGr) {
   var family = layout === "azerty" || layout === "qwertz" ? layout : "qwerty";
   var result = {};
   var special = {
     9: ["⎋"], 22: ["⌫"], 23: ["⇥"], 36: ["⏎"],
     37: ["⌃", "L⌃"], 50: ["⇧", "L⇧"], 62: ["⇧", "R⇧"],
     64: ["⌥", "L⌥"], 65: ["SPACE"], 66: ["CAPSLOCK"],
-    94: ["<"], 104: ["⏎"], 105: ["⌃", "R⌃"], 108: ["⌥", "R⌥", "⇨", "ALTGR"],
+    94: ["<"], 104: ["⏎"], 105: ["⌃", "R⌃"],
+    108: isAltGr ? ["⇨", "ALTGR"] : ["⌥", "R⌥"],
     110: ["HOME"], 111: ["↑"], 112: ["PG↑"], 113: ["←"], 114: ["→"],
     115: ["END"], 116: ["↓"], 117: ["PG↓"], 118: ["INS"], 119: ["DEL"],
     133: ["❖", "L❖"], 134: ["❖", "R❖"]
