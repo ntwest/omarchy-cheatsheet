@@ -39,8 +39,8 @@ Item {
     : keys.split(/\s+\/\s+/)
   readonly property bool grouped: alternatives.length > 1
   readonly property real chordPadding: 0
-  readonly property real chordHorizontalPadding: 2
-  readonly property real dividerSpace: 3
+  readonly property real chordHorizontalPadding: 3
+  readonly property real dividerSpace: 5
   readonly property real keysWidth: {
     if (!grouped)
       return keysLabel.implicitWidth;

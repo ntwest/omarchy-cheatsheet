@@ -116,10 +116,12 @@ test('media, volume, brightness, and touchpad hardware keys group into compact r
   ]);
 });
 
-test('workspace layout, scratchpad/Quake toggles, and window destinations group into compact rows', () => {
+test('workspace layout, input language, scratchpad/Quake toggles, and window destinations group into compact rows', () => {
   const input = [
     row('Cycle workspace layout', 'SUPER + L'),
     row('Cycle workspace layout back', 'SUPER ALT + L'),
+    row('Switch input language', 'SUPER + I'),
+    row('Switch input language back', 'SUPER SHIFT + I'),
     row('Toggle scratchpad', 'SUPER + S'),
     row('Toggle Quake console', 'SUPER + ~'),
     row('Minimize window to the dock', 'SUPER + M'),
@@ -128,6 +130,7 @@ test('workspace layout, scratchpad/Quake toggles, and window destinations group 
   ];
   assert.deepEqual(combine(input, false), [
     row('Cycle workspace layout / back', 'SUPER + (L/ALT + L)'),
+    row('Switch input language / back', 'SUPER + (I/SHIFT + I)'),
     row('Toggle scratchpad / Quake console', 'SUPER + (S/~)'),
     row('Move window to dock / scratchpad / Quake', 'SUPER + (M/ALT + S/SHIFT + ~)'),
   ]);

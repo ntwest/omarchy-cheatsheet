@@ -63,7 +63,7 @@ Item {
   }
   function tokenWidth(token) {
     if (token.separator && token.label === "|")
-      return 1;
+      return 3;
     if (token.gap)
       return token.label === "\u202f" ? 0 : 3;
     var text = displayLabel(token.label);
