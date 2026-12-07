@@ -190,10 +190,16 @@ BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
         "Cheat sheet: toggle transparency",
         "omarchy-shell shell call ntw.cheatsheet toggleTransparency '{}'",
     ),
+    (
+        "SHIFT + SLASH",
+        "Cheat sheet: open manual",
+        "omarchy-shell shell call ntw.cheatsheet openManual '{}'",
+    ),
 )
 
 ISO_KEY_OVERRIDES: dict[str, str] = {
     "SLASH": "S",
+    "SHIFT + SLASH": "SHIFT + S",
     "equal": "RIGHT",
     "minus": "LEFT",
     "0": "HOME",

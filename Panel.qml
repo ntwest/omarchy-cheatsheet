@@ -316,6 +316,10 @@ Item {
     sheet.updateAppKeysWithAgent();
   }
 
+  function openManual() {
+    sheet.openCheatsheetManual();
+  }
+
   // Read-only diagnostics for shell IPC and live verification.
   function status() {
     var screenWidth = root.activeScreenWidth();

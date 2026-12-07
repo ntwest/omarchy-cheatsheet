@@ -337,6 +337,7 @@ Item {
   property string searchKeys: ""
   property string keepTabKeys: ""
   property string updateAppKeysKeys: ""
+  property string manualKeys: ""
   property string transparencyKeys: ""
   property var boundRightModifiers: ({})
   property var boundRightModifierActions: ({})
@@ -360,7 +361,7 @@ Item {
     { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide", "action": "help" },
     { "keys": dockEdge !== "" ? transparencyKeys : "", "label": "Toggle Transparency", "transparency": dockEdge !== "", "action": dockEdge !== "" ? "transparency" : "" },
     { "keys": app ? updateAppKeysKeys : "", "label": status === "pending" ? "Updating Keys…" : "Update App Keys", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" },
-    { "keys": "", "label": "Cheatsheet Manual", "manualLink": true, "action": "cheatsheetManual" }
+    { "keys": dockEdge !== "" ? manualKeys : "", "label": "Cheatsheet Manual", "manualLink": true, "action": "cheatsheetManual" }
   ]
   readonly property var filteredSheetHints: {
     if (!searching || searchQuery.trim() === "")
@@ -432,7 +433,11 @@ Item {
     else if (action === "updateAppKeys")
       root.updateAppKeysWithAgent();
     else if (action === "cheatsheetManual")
-      root.openManualUrl(root.cheatsheetManualUrl);
+      root.openCheatsheetManual();
+  }
+
+  function openCheatsheetManual() {
+    root.openManualUrl(root.cheatsheetManualUrl);
   }
 
   function toggleAllChords() {
@@ -553,6 +558,7 @@ Item {
     searchKeys = keysFor(rawHyprland, "Cheat sheet: search", "");
     keepTabKeys = keysFor(rawHyprland, "Cheat sheet: keep tab", "");
     updateAppKeysKeys = keysFor(rawHyprland, "Cheat sheet: update app keys", "");
+    manualKeys = keysFor(rawHyprland, "Cheat sheet: open manual", "");
     transparencyKeys = keysFor(rawHyprland, "Cheat sheet: toggle transparency", "");
     var claimedRight = {};
     var claimedActions = {};
@@ -1180,10 +1186,11 @@ Item {
               textFormat: Text.PlainText
               text: parent.pagingHints ? (root.pagingHintsVisible ? "Hide Paging Hints" : "Show Paging Hints")
                 : String(parent.modelData.label)
-              color: root.foreground
-              opacity: 0.65
+              color: parent.manualLinkEntry && hintMouse.containsMouse ? root.accent : root.foreground
+              opacity: parent.manualLinkEntry ? (hintMouse.containsMouse ? 1.0 : 0.78) : 0.65
               font.family: root.fontFamily
               font.pixelSize: Commons.Style.font.caption
+              font.underline: parent.manualLinkEntry
               horizontalAlignment: root.horizontal ? Text.AlignLeft : Text.AlignRight
               wrapMode: root.horizontal ? Text.NoWrap : Text.WordWrap
               maximumLineCount: wrapMode === Text.WordWrap ? 2 : 1
@@ -1191,12 +1198,35 @@ Item {
             }
 
             MouseArea {
+              id: hintMouse
               objectName: parent.pagingHints ? "pagingHintToggle" : ""
               anchors.fill: parent
               readonly property string hintAction: String(parent.modelData.action || "")
               enabled: hintAction !== ""
+              hoverEnabled: parent.manualLinkEntry
               cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
               onClicked: root.runSheetHintAction(hintAction)
+            }
+
+            ToolTip {
+              visible: parent.manualLinkEntry && hintMouse.containsMouse
+              delay: 300
+              text: root.cheatsheetManualUrl
+              padding: 0
+              background: Rectangle {
+                color: Commons.Color.tooltip ? Commons.Color.tooltip.background : Commons.Color.menu.background
+                border.color: root.accent
+                border.width: 1
+                radius: 4
+              }
+              contentItem: Text {
+                text: root.cheatsheetManualUrl
+                textFormat: Text.PlainText
+                color: Commons.Color.tooltip ? Commons.Color.tooltip.text : root.foreground
+                font.family: root.fontFamily
+                font.pixelSize: Commons.Style.font.caption
+                padding: 6
+              }
             }
           }
         }

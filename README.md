@@ -85,6 +85,7 @@ o.bind("SUPER + CTRL + ALT + A", "Cheat sheet: keep tab", "omarchy-shell shell c
 o.bind("SUPER + CTRL + ALT + BACKSPACE", "Cheat sheet: toggle transparency", "omarchy-shell shell call ntw.cheatsheet toggleTransparency '{}'")
 o.bind("SUPER + CTRL + ALT + U", "Cheat sheet: update app keys", "omarchy-shell shell call ntw.cheatsheet updateAppKeys '{}'")
 o.bind("SUPER + CTRL + ALT + SLASH", "Cheat sheet: search", "omarchy-shell shell call ntw.cheatsheet toggleSearch '{}'")
+o.bind("SUPER + CTRL + ALT + SHIFT + SLASH", "Cheat sheet: open manual", "omarchy-shell shell call ntw.cheatsheet openManual '{}'")
 ```
 
 Or use the bundled setup helper to add bindings, manage user overrides, inspect preferences, or run diagnostics:
