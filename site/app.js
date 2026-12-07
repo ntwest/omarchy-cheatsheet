@@ -496,7 +496,7 @@
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next section</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>←</kbd> / <kbd>→</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Choose manual theme</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>T</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Show these keyboard shortcuts</span><span class="chord"><kbd>?</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Show these keyboard shortcuts</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Close modal or drawer</span><span class="chord"><kbd>Esc</kbd></span></div>',
     '  </div>',
     '</div>',
@@ -523,7 +523,7 @@
     const hintBtn = document.createElement("button");
     hintBtn.type = "button";
     hintBtn.className = "sidebar-kbd-btn";
-    hintBtn.innerHTML = '<span>Navigate with keyboard!</span><kbd>?</kbd>';
+    hintBtn.innerHTML = '<span>Navigate with keyboard!</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span>';
     hintBtn.addEventListener("click", openKbdModal);
     hintWrap.appendChild(hintBtn);
     sidebar.appendChild(hintWrap);
