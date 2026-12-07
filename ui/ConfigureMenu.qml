@@ -75,7 +75,7 @@ PanelWindow {
       id: "keep-tab",
       kind: "Toggle",
       label: keepSelectedTab ? "Keep Tab on Switch: On" : "Keep Tab on Switch: Off",
-      detail: "When On, switching windows stays on the current tab instead of resetting to tab 1.",
+      detail: "Default On. Keeps Desktop/System or a shared nested tab (like Herdr) selected; main app tabs still follow focus.",
       toggle: "keepTab"
     },
     {
