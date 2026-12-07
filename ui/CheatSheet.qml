@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Controls
+import Quickshell
 import Quickshell.Io
 import qs.Commons as Commons
 import "../lib/TabMemory.js" as TabMemory
@@ -7,6 +9,7 @@ import "../lib/HelperResponse.js" as Response
 import "../lib/ViewportPaging.js" as Paging
 import "../lib/ColumnPages.js" as Columns
 import "../lib/DisplayLabels.js" as Labels
+import "../lib/ManualLinks.js" as ManualLinks
 import "../lib/Search.js" as Search
 import "../lib/WindowChrome.js" as WindowChrome
 import "../service" as Service
@@ -166,11 +169,26 @@ Item {
         hideXf86Keys: hideXf86Keys,
         allChords: allChords || keyQuery || found.keyMatch,
         ungrouped: ungroupedOptions
-      })).forEach(function(section) {
-        out.push({ title: (found.related ? "Related: " : "") + found.tab + " › " + section.title, shortcuts: section.shortcuts });
+      }), found.appKey === "" ? ManualLinks : null).forEach(function(section) {
+        out.push({
+          title: (found.related ? "Related: " : "") + found.tab + " › " + section.title,
+          shortcuts: section.shortcuts,
+          manualUrl: String(section.manualUrl || ""),
+          manualTopic: String(section.manualTopic || "")
+        });
       });
     });
     return out;
+  }
+
+  function openManualUrl(url) {
+    var target = String(url || "").trim();
+    if (!target)
+      return;
+    if (typeof Quickshell !== "undefined" && typeof Quickshell.execDetached === "function")
+      Quickshell.execDetached(["omarchy-launch-webapp", target]);
+    else
+      Qt.openUrlExternally(target);
   }
 
   HeldKeys {
@@ -627,7 +645,7 @@ Item {
       hideXf86Keys: hideXf86Keys,
       allChords: allChords,
       ungrouped: ungroupedOptions
-    }));
+    }), showingApp ? null : ManualLinks);
   }
 
   // Bottom and top sheets share one measured row height so a gap toggle,
@@ -1395,6 +1413,7 @@ Item {
         }
 
         delegate: Item {
+          id: rowDelegate
           required property var modelData
           required property int index
           readonly property bool lastInGroup: index + 1 >= root.rows.length || root.rows[index + 1].header
@@ -1439,7 +1458,42 @@ Item {
             font.family: root.fontFamily
             font.pixelSize: Commons.Style.font.caption
             font.bold: true
+            font.underline: verticalHeaderLinkMouse.containsMouse && String(rowDelegate.modelData.manualUrl || "") !== ""
             elide: Text.ElideRight
+
+            MouseArea {
+              id: verticalHeaderLinkMouse
+              anchors.fill: parent
+              enabled: headerLabel.visible && String(rowDelegate.modelData.manualUrl || "") !== ""
+              hoverEnabled: enabled
+              cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+              onClicked: root.openManualUrl(String(rowDelegate.modelData.manualUrl || ""))
+            }
+
+            ToolTip {
+              visible: verticalHeaderLinkMouse.containsMouse && String(rowDelegate.modelData.manualUrl || "") !== ""
+              delay: 350
+              text: String(rowDelegate.modelData.manualTopic || "") !== ""
+                ? "Omarchy manual: " + String(rowDelegate.modelData.manualTopic)
+                : "Open Omarchy manual"
+              padding: 0
+              background: Rectangle {
+                color: Commons.Color.tooltip ? Commons.Color.tooltip.background : Commons.Color.menu.background
+                border.color: Commons.Color.tooltip ? Commons.Color.tooltip.border : root.accent
+                border.width: 1
+                radius: 4
+              }
+              contentItem: Text {
+                text: String(rowDelegate.modelData.manualTopic || "") !== ""
+                  ? "Omarchy manual: " + String(rowDelegate.modelData.manualTopic)
+                  : "Open Omarchy manual"
+                textFormat: Text.PlainText
+                color: Commons.Color.tooltip ? Commons.Color.tooltip.text : root.foreground
+                font.family: root.fontFamily
+                font.pixelSize: Commons.Style.font.caption
+                padding: 6
+              }
+            }
           }
 
           Item {
@@ -1495,7 +1549,14 @@ Item {
             anchors.verticalCenterOffset: -parent.tail / 2
             keys: String(parent.modelData.keys)
             action: String(parent.modelData.action)
+            manualUrl: String(parent.modelData.manualUrl || "")
+            manualTopic: String(parent.modelData.manualTopic || "")
             foreground: root.foreground
+            linkHoverColor: root.accent
+            tooltipBackground: Commons.Color.tooltip ? Commons.Color.tooltip.background : Commons.Color.menu.background
+            tooltipForeground: Commons.Color.tooltip ? Commons.Color.tooltip.text : root.foreground
+            tooltipBorder: Commons.Color.tooltip ? Commons.Color.tooltip.border : root.accent
+            onLinkActivated: function(url) { root.openManualUrl(url); }
             fontFamily: root.fontFamily
             keyFontFamily: Commons.Style.font.monoFamily || root.fontFamily
             fontSize: Commons.Style.font.caption
@@ -1679,8 +1740,43 @@ Item {
                       font.family: root.fontFamily
                       font.pixelSize: root.horizontalFontSize
                       font.bold: true
+                      font.underline: horizontalHeaderLinkMouse.containsMouse && String(cell.modelData.manualUrl || "") !== ""
                       wrapMode: headerMeasure.implicitWidth > parent.width ? Text.WordWrap : Text.NoWrap
                       elide: Text.ElideNone
+
+                      MouseArea {
+                        id: horizontalHeaderLinkMouse
+                        anchors.fill: parent
+                        enabled: parent.visible && String(cell.modelData.manualUrl || "") !== ""
+                        hoverEnabled: enabled
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: root.openManualUrl(String(cell.modelData.manualUrl || ""))
+                      }
+
+                      ToolTip {
+                        visible: horizontalHeaderLinkMouse.containsMouse && String(cell.modelData.manualUrl || "") !== ""
+                        delay: 350
+                        text: String(cell.modelData.manualTopic || "") !== ""
+                          ? "Omarchy manual: " + String(cell.modelData.manualTopic)
+                          : "Open Omarchy manual"
+                        padding: 0
+                        background: Rectangle {
+                          color: Commons.Color.tooltip ? Commons.Color.tooltip.background : Commons.Color.menu.background
+                          border.color: Commons.Color.tooltip ? Commons.Color.tooltip.border : root.accent
+                          border.width: 1
+                          radius: 4
+                        }
+                        contentItem: Text {
+                          text: String(cell.modelData.manualTopic || "") !== ""
+                            ? "Omarchy manual: " + String(cell.modelData.manualTopic)
+                            : "Open Omarchy manual"
+                          textFormat: Text.PlainText
+                          color: Commons.Color.tooltip ? Commons.Color.tooltip.text : root.foreground
+                          font.family: root.fontFamily
+                          font.pixelSize: root.horizontalFontSize
+                          padding: 6
+                        }
+                      }
                     }
 
                     Text {
@@ -1712,7 +1808,14 @@ Item {
                       sizeToText: true
                       keys: String(cell.modelData.keys)
                       action: String(cell.modelData.action)
+                      manualUrl: String(cell.modelData.manualUrl || "")
+                      manualTopic: String(cell.modelData.manualTopic || "")
                       foreground: root.foreground
+                      linkHoverColor: root.accent
+                      tooltipBackground: Commons.Color.tooltip ? Commons.Color.tooltip.background : Commons.Color.menu.background
+                      tooltipForeground: Commons.Color.tooltip ? Commons.Color.tooltip.text : root.foreground
+                      tooltipBorder: Commons.Color.tooltip ? Commons.Color.tooltip.border : root.accent
+                      onLinkActivated: function(url) { root.openManualUrl(url); }
                       fontFamily: root.fontFamily
                       keyFontFamily: Commons.Style.font.monoFamily || root.fontFamily
                       fontSize: root.horizontalFontSize

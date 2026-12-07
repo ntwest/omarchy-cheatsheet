@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import "../lib/ShortcutTransforms.js" as Shortcuts
 
 // Shared key/action geometry. Hosts supply their typography and spacing.
@@ -7,10 +8,17 @@ Item {
   id: root
   property string keys: ""
   property string action: ""
+  property string manualUrl: ""
+  property string manualTopic: ""
   property color foreground: "white"
+  property color linkHoverColor: root.foreground
+  property color tooltipBackground: "#1e1e2e"
+  property color tooltipForeground: root.foreground
+  property color tooltipBorder: root.linkHoverColor
   property color pressedColor: root.foreground
   property color chordPressedColor: root.pressedColor
   property var pressedKeys: ({})
+  signal linkActivated(string url)
   property string layoutFamily: "qwerty"
   property string fontFamily: "sans-serif"
   property string keyFontFamily: "monospace"
@@ -160,14 +168,47 @@ Item {
       : Math.max(0, root.width - x)
     textFormat: Text.PlainText
     text: root.action
-    color: root.foreground
-    opacity: 0.72
+    color: actionLinkMouse.containsMouse && root.manualUrl !== "" ? root.linkHoverColor : root.foreground
+    opacity: actionLinkMouse.containsMouse && root.manualUrl !== "" ? 1.0 : 0.72
     font.family: root.fontFamily
     font.pixelSize: root.fontSize
+    font.underline: actionLinkMouse.containsMouse && root.manualUrl !== ""
     wrapMode: root.sizeToText
       ? (width + 1 < actionMeasure.implicitWidth ? Text.WordWrap : Text.NoWrap)
       : root.singleLine ? Text.NoWrap : Text.WordWrap
     elide: !root.sizeToText && root.singleLine ? Text.ElideRight : Text.ElideNone
     maximumLineCount: !root.sizeToText && root.singleLine ? 1 : 100
+
+    MouseArea {
+      id: actionLinkMouse
+      objectName: "manualLinkArea"
+      anchors.fill: parent
+      enabled: root.manualUrl !== ""
+      hoverEnabled: enabled
+      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+      onClicked: root.linkActivated(root.manualUrl)
+    }
+
+    ToolTip {
+      objectName: "manualLinkTooltip"
+      visible: actionLinkMouse.containsMouse && root.manualUrl !== ""
+      delay: 350
+      text: root.manualTopic !== "" ? "Omarchy manual: " + root.manualTopic : "Open Omarchy manual"
+      padding: 0
+      background: Rectangle {
+        color: root.tooltipBackground
+        border.color: root.tooltipBorder
+        border.width: 1
+        radius: 4
+      }
+      contentItem: Text {
+        text: root.manualTopic !== "" ? "Omarchy manual: " + root.manualTopic : "Open Omarchy manual"
+        textFormat: Text.PlainText
+        color: root.tooltipForeground
+        font.family: root.fontFamily
+        font.pixelSize: root.fontSize
+        padding: 6
+      }
+    }
   }
 }
