@@ -124,7 +124,7 @@ search, can come later.
 
 Search is three pieces. `Search.js` is new and holds matching and ranking, with no QML, so Node
 tests cover it and it can move to the shared plugin unchanged.
-[`CheatSheet.qml`](../../CheatSheet.qml) holds the search state, the field, and the commands-box
+[`CheatSheet.qml`](../../ui/CheatSheet.qml) holds the search state, the field, and the commands-box
 entry, and swaps the current tab for result sections while search is open.
 [`Panel.qml`](../../Panel.qml) switches keyboard focus and exposes the search commands to Hyprland.
 

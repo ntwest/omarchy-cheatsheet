@@ -3,11 +3,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const Search = require('../Search.js');
-const { compactKeys } = require('../ShortcutTransforms.js');
+const Search = require('../lib/Search.js');
+const { compactKeys } = require('../lib/ShortcutTransforms.js');
 
 const root = path.join(__dirname, '..');
-const words = JSON.parse(fs.readFileSync(path.join(root, 'SearchWords.json'), 'utf8'));
+const words = JSON.parse(fs.readFileSync(path.join(root, 'ui', 'SearchWords.json'), 'utf8'));
 const stock = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'omarchy-default-bindings.json'), 'utf8')).bindings;
 const row = (action, appKey) => ({ tab: 'T', section: 'S', subgroup: '', label: action, action, keys: 'X', appKey: appKey || '' });
 
@@ -41,8 +41,8 @@ test('report app actions with no search words', t => {
 });
 
 test('"width" finds the whole Adjust Width subgroup through the shipped words', () => {
-  const { groupDesktopBindings, buildSections } = require('../ShortcutTransforms.js');
-  const { displayAction, displaySections, subgroupFor } = require('../DisplayLabels.js');
+  const { groupDesktopBindings, buildSections } = require('../lib/ShortcutTransforms.js');
+  const { displayAction, displaySections, subgroupFor } = require('../lib/DisplayLabels.js');
   const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'desktop-bindings.json'), 'utf8'));
   const rows = Search.rows(groupDesktopBindings(fixture), 'Desktop', '', displayAction, subgroupFor);
   const built = displaySections(buildSections(Search.search('width', rows, words, compactKeys), { hideXf86Keys: true }));

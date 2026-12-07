@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
-import "../.."
-import "../../ShortcutTransforms.js" as Shortcuts
+import "../../ui"
+import "../../lib/ShortcutTransforms.js" as Shortcuts
 
 TestCase {
   name: "KeyCombo"

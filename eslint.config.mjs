@@ -6,9 +6,9 @@ const correctness = {
 };
 
 export default [
-  { ignores: ["**/.*", "TabMemory.js"] }, // TabMemory uses Qt's .pragma syntax.
+  { ignores: ["**/.*", "lib/TabMemory.js"] }, // TabMemory uses Qt's .pragma syntax.
   {
-    files: ["*.js"],
+    files: ["lib/*.js"],
     languageOptions: {
       sourceType: "script",
       globals: { module: "readonly" },

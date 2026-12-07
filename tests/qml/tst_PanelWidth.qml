@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../WindowChrome.js" as WindowChrome
+import "../../lib/WindowChrome.js" as WindowChrome
 
 TestCase {
   name: "PanelWidth"

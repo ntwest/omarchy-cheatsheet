@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const Search = require('../Search.js');
-const { groupDesktopBindings, buildSections, compactKeys } = require('../ShortcutTransforms.js');
-const { displayAction, displaySections, subgroupFor } = require('../DisplayLabels.js');
+const Search = require('../lib/Search.js');
+const { groupDesktopBindings, buildSections, compactKeys } = require('../lib/ShortcutTransforms.js');
+const { displayAction, displaySections, subgroupFor } = require('../lib/DisplayLabels.js');
 
 const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'desktop-bindings.json'), 'utf8'));
 const desktopRows = groupDesktopBindings(fixture).flatMap(group =>

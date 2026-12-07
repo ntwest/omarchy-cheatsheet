@@ -6,8 +6,8 @@ const test = require('node:test');
 const {
   groupDesktopBindings, buildSections, compactKeys, canonicalModifiers,
   oppositePairReversed, combineRelatedShortcuts,
-} = require('../ShortcutTransforms.js');
-const { displaySections } = require('../DisplayLabels.js');
+} = require('../lib/ShortcutTransforms.js');
+const { displaySections } = require('../lib/DisplayLabels.js');
 
 const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'desktop-bindings.json'), 'utf8'));
 const row = (action, keys) => ({ action, keys });

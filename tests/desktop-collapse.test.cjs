@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { groupDesktopBindings, buildSections, flattenSections } = require('../ShortcutTransforms.js');
+const { groupDesktopBindings, buildSections, flattenSections } = require('../lib/ShortcutTransforms.js');
 const render = (input, expanded) => {
   const sections = buildSections(groupDesktopBindings(input), { allChords: expanded, ungrouped: expanded, hideXf86Keys: true });
   return { vertical: flattenSections(sections).filter(row => !row.header).map(({keys, action}) => ({keys, action})),

@@ -80,7 +80,7 @@ if command -v omarchy-plugin-validate >/dev/null; then
 	omarchy-plugin-validate "$repo"
 fi
 privacy_status=0
-grep -rnE --exclude-dir=__pycache__ '/home/ntw|omarchy-main' -- *.qml *.js *.py *.lua service/ library/ scripts/ || privacy_status=$?
+grep -rnE --exclude-dir=__pycache__ '/home/ntw|omarchy-main' -- *.qml *.py ui/ lib/ service/ library/ scripts/ || privacy_status=$?
 if [[ $privacy_status -eq 0 ]]; then
 	echo 'Privacy check failed: personal path or host reference found in runtime/bundled files' >&2
 	exit 1

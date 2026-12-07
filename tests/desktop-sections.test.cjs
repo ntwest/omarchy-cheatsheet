@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const { buildSections, groupDesktopBindings: group } = require('../ShortcutTransforms.js');
-const { displaySections } = require('../DisplayLabels.js');
+const { buildSections, groupDesktopBindings: group } = require('../lib/ShortcutTransforms.js');
+const { displaySections } = require('../lib/DisplayLabels.js');
 const row = (action, keys = 'SUPER + TEST') => ({ keys, action });
 
 test('navigation comes first, followed by desktop workspaces and groups', () => {

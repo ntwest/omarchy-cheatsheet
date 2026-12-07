@@ -2,9 +2,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { groupDesktopBindings, buildSections } = require('../ShortcutTransforms.js');
-const { displaySections } = require('../DisplayLabels.js');
-const { columnEntryLimit, splitColumns, packPages } = require('../ColumnPages.js');
+const { groupDesktopBindings, buildSections } = require('../lib/ShortcutTransforms.js');
+const { displaySections } = require('../lib/DisplayLabels.js');
+const { columnEntryLimit, splitColumns, packPages } = require('../lib/ColumnPages.js');
 
 const row = (action) => ({ keys: 'SUPER + K', action });
 const names = (column) => column.entries.map(item => item.header ? item.title : item.action);

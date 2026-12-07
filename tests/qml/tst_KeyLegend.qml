@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../.."
+import "../../ui"
 
 TestCase {
   name: "KeyLegend"
@@ -28,7 +28,7 @@ TestCase {
   }
 
   function test_reference_wraps_in_the_narrow_rail() {
-    var component = Qt.createComponent(Qt.resolvedUrl("../../KeyLegend.qml"));
+    var component = Qt.createComponent(Qt.resolvedUrl("../../ui/KeyLegend.qml"));
     compare(component.status, Component.Ready, component.errorString());
     var legend = createTemporaryObject(component, this, { width: 210, fontSize: 10 });
     verify(legend !== null);
@@ -49,7 +49,7 @@ TestCase {
   }
 
   function test_right_alt_bound_splits_alt_into_left_and_right_in_legend() {
-    var component = Qt.createComponent(Qt.resolvedUrl("../../KeyLegend.qml"));
+    var component = Qt.createComponent(Qt.resolvedUrl("../../ui/KeyLegend.qml"));
     compare(component.status, Component.Ready, component.errorString());
     var legend = createTemporaryObject(component, this, { width: 300, fontSize: 10, rightAltBound: true });
     verify(legend !== null);
@@ -77,7 +77,7 @@ TestCase {
   }
 
   function test_altgr_bound_keeps_plain_alt_and_shows_altgr_badge() {
-    var component = Qt.createComponent(Qt.resolvedUrl("../../KeyLegend.qml"));
+    var component = Qt.createComponent(Qt.resolvedUrl("../../ui/KeyLegend.qml"));
     compare(component.status, Component.Ready, component.errorString());
     var legend = createTemporaryObject(component, this, {
       width: 320,

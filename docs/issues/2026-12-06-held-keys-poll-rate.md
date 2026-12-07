@@ -22,7 +22,7 @@ Level: I2
   cheat-sheet CPU use or hyprctl traffic.
 - **Search terms:** held keys, pollTimer, 50 ms, hyprctl batch, repl, key
   highlighting, poll rate
-- **Relates to:** [HeldKeys.qml](../../HeldKeys.qml)
+- **Relates to:** [HeldKeys.qml](../../ui/HeldKeys.qml)
 
 ## Summary
 

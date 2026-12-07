@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import "HyprctlLua.js" as HyprctlLua
+import "../lib/HyprctlLua.js" as HyprctlLua
 
 Item {
   id: root

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { layerName } = require('../ShortcutTransforms.js');
+const { layerName } = require('../lib/ShortcutTransforms.js');
 const name = cls => entry => layerName(entry, cls);
 const foot = {app: {key: 'app:foot', name: 'Foot'}};
 test('Herdr profile label follows launcher identity, not the child application', () => {

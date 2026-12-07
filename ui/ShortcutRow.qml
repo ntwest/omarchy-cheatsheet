@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import "ShortcutTransforms.js" as Shortcuts
+import "../lib/ShortcutTransforms.js" as Shortcuts
 
 // Shared key/action geometry. Hosts supply their typography and spacing.
 Item {

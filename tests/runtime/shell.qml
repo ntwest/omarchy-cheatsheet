@@ -99,7 +99,7 @@ ShellRoot {
       root.windowB = windowComponent.createObject(root, { title: "Second terminal" });
       windows.toplevels = { values: [windowA, windowB] };
       windows.activeToplevel = windowA;
-      var component = Qt.createComponent("file:" + Quickshell.env("CHEATSHEET_TEST_PLUGIN_ROOT") + "/CheatSheet.qml");
+      var component = Qt.createComponent("file:" + Quickshell.env("CHEATSHEET_TEST_PLUGIN_ROOT") + "/ui/CheatSheet.qml");
       expect(component.status === Component.Ready, component.errorString());
       sheet = createTemporaryObject(component, scene, { width: 260, height: 900 });
       expect(sheet !== null, "renderer created");
@@ -163,7 +163,7 @@ ShellRoot {
       writePlan(); refresh(); eq(sheet.tab, 1, "ambiguous choice did not overwrite memory");
     }
     function test_view_state_and_lifetime_are_independent() {
-      extra = createTemporaryObject(Qt.createComponent("file:" + Quickshell.env("CHEATSHEET_TEST_PLUGIN_ROOT") + "/CheatSheet.qml"), scene, { horizontal: true, width: 900, height: 220 });
+      extra = createTemporaryObject(Qt.createComponent("file:" + Quickshell.env("CHEATSHEET_TEST_PLUGIN_ROOT") + "/ui/CheatSheet.qml"), scene, { horizontal: true, width: 900, height: 220 });
       var before = calls("current");
       extra.active = true;
       eq(calls("current"), before, "second view reuses current snapshot");

@@ -3,8 +3,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
-import "../HelperResponse.js" as Response
-import "../RuntimePaths.js" as Paths
+import "../lib/HelperResponse.js" as Response
+import "../lib/RuntimePaths.js" as Paths
 
 // One helper pipeline and event subscription for all visible renderers.
 Item {

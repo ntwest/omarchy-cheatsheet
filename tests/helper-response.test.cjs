@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { parse } = require('../HelperResponse.js');
+const { parse } = require('../lib/HelperResponse.js');
 test('invalid helper JSON values become a failure object', () => {
   for (const raw of ['', '  ', 'null', 'false', '42', '"value"', '[]', '{']) {
     const result = parse(raw);

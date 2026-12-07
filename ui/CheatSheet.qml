@@ -1,15 +1,15 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons as Commons
-import "TabMemory.js" as TabMemory
-import "ShortcutTransforms.js" as Shortcuts
-import "HelperResponse.js" as Response
-import "ViewportPaging.js" as Paging
-import "ColumnPages.js" as Columns
-import "DisplayLabels.js" as Labels
-import "Search.js" as Search
-import "WindowChrome.js" as WindowChrome
-import "service" as Service
+import "../lib/TabMemory.js" as TabMemory
+import "../lib/ShortcutTransforms.js" as Shortcuts
+import "../lib/HelperResponse.js" as Response
+import "../lib/ViewportPaging.js" as Paging
+import "../lib/ColumnPages.js" as Columns
+import "../lib/DisplayLabels.js" as Labels
+import "../lib/Search.js" as Search
+import "../lib/WindowChrome.js" as WindowChrome
+import "../service" as Service
 
 // Shared renderer for the cheat sheet rail.
 //
@@ -80,7 +80,7 @@ Item {
 
   // Personal words, never shipped. Missing is normal.
   FileView {
-    path: root.filePath("SearchWords.local.json")
+    path: root.filePath("../SearchWords.local.json")
     printErrors: false
     onLoaded: root.localWords = root.parseWords(text())
     onLoadFailed: root.localWords = ({})

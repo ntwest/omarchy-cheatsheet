@@ -5,7 +5,8 @@ import Quickshell.Wayland
 import QtQuick
 import qs.Commons as Commons
 import qs.Ui
-import "WindowChrome.js" as WindowChrome
+import "ui"
+import "lib/WindowChrome.js" as WindowChrome
 
 // Standalone shortcut panel, docked along a screen edge.
 //

@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const HyprctlLua = require('../HyprctlLua.js');
+const HyprctlLua = require('../lib/HyprctlLua.js');
 
-const path = '/home/test/.config/omarchy/plugins/ntw.cheatsheet/HeldKeys.lua';
+const path = '/home/test/.config/omarchy/plugins/ntw.cheatsheet/ui/HeldKeys.lua';
 
 // Hyprland parses each `hyprctl --batch` command on its own. A command that
 // contains "/" has every letter before its first space read as a flag, so

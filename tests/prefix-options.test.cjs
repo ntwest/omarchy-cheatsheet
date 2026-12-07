@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { preferredShortcuts: select } = require('../ShortcutTransforms.js');
+const { preferredShortcuts: select } = require('../lib/ShortcutTransforms.js');
 test('direct bindings replace prefix alternatives without losing prefix-only actions', () => {
   const rows = [
     { keys: 'Ctrl + Space then C / Ctrl + Alt + T', action: 'New tab' },

@@ -2,8 +2,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { groupDesktopBindings, buildSections } = require('../ShortcutTransforms.js');
-const { displayAction, displayTitle, displaySections } = require('../DisplayLabels.js');
+const { groupDesktopBindings, buildSections } = require('../lib/ShortcutTransforms.js');
+const { displayAction, displayTitle, displaySections } = require('../lib/DisplayLabels.js');
 
 const input = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'desktop-bindings.json'), 'utf8'));
 

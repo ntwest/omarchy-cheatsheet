@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../TabMemory.js" as TabMemory
+import "../../lib/TabMemory.js" as TabMemory
 
 TestCase {
   name: "TabMemory"

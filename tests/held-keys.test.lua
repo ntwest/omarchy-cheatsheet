@@ -33,7 +33,7 @@ local function advance(ms)
   end
 end
 
-local held = dofile("HeldKeys.lua")
+local held = dofile("ui/HeldKeys.lua")
 assert(held.pushEvents == true)
 assert(held.poll() == "held:")
 assert(#events == 0, "initial poll emits no redundant event")

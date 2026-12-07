@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { combineRelatedShortcuts: combine } = require('../ShortcutTransforms.js');
+const { combineRelatedShortcuts: combine } = require('../lib/ShortcutTransforms.js');
 const row = (action, keys) => ({ action, keys });
 test('creation actions share modifiers and preserve action order despite source order', () => {
   const input = [row('Close tab', 'Ctrl + Alt + W'), row('Other', 'Q'), row('New tab', 'Ctrl + Alt + T'), row('Rename tab', 'Ctrl + Alt + R')];

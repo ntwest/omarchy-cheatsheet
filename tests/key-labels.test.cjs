@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { compactKeys: compact, buildSections } = require('../ShortcutTransforms.js');
+const { compactKeys: compact, buildSections } = require('../lib/ShortcutTransforms.js');
 
 test('Insert, Delete and all installed Page Up/Down spellings are compact', () => {
   assert.equal(compact('Insert / Delete'), 'Ins / Del');
@@ -53,7 +53,7 @@ test('mouse wheel bindings read as wheel directions', () => {
 });
 
 test('a space between two chords marks a two-step sequence', () => {
-  const { markSequences } = require('../ShortcutTransforms.js');
+  const { markSequences } = require('../lib/ShortcutTransforms.js');
   assert.equal(markSequences('Ctrl + X Ctrl + K'), 'Ctrl + X then Ctrl + K');
   assert.equal(markSequences('Ctrl + X Enter'), 'Ctrl + X then Enter');
   assert.equal(markSequences('Shift + Page Up / Ctrl + Space then C'), 'Shift + Page Up / Ctrl + Space then C');

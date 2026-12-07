@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { pagePosition } = require('../ViewportPaging.js');
+const { pagePosition } = require('../lib/ViewportPaging.js');
 
 for (const originY of [0, 154.796875, -87.5]) {
   test(`rail paging respects a scroll origin of ${originY}`, () => {

@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
-const { visibleShortcuts } = require('../ShortcutTransforms.js');
+const { visibleShortcuts } = require('../lib/ShortcutTransforms.js');
 const filter = hidden => rows => visibleShortcuts(rows, hidden);
 
 test('tower hides dedicated XF86 rows, including modified media keys', () => {

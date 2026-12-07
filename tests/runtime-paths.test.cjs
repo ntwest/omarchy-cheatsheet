@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const Paths = require('../RuntimePaths.js');
+const Paths = require('../lib/RuntimePaths.js');
 const helper = (env, pluginUrl) => Paths.helper(env.HOME, env.XDG_CONFIG_HOME, pluginUrl, env.CHEATSHEET_HELPER);
 
 test('runtime resolves helper relative to plugin directory even when XDG_CONFIG_HOME differs', () => {

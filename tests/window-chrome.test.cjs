@@ -17,7 +17,7 @@ const {
   serializePrefs,
   layoutAppTabs,
   balancedFlowWidth,
-} = require('../WindowChrome.js');
+} = require('../lib/WindowChrome.js');
 
 test('gaps follow every side hyprctl reports', () => {
   assert.deepEqual(parseGaps('{"css":"10 20 30 40"}'), {
@@ -152,7 +152,7 @@ test('parsePrefs and serializePrefs keep separate L/R, T/B, keepSelectedTab, and
 });
 
 test('CheatSheet.qml shows resize hints for both vertical and horizontal edges', () => {
-  const sheet = fs.readFileSync(path.join(__dirname, '..', 'CheatSheet.qml'), 'utf8');
+  const sheet = fs.readFileSync(path.join(__dirname, '..', 'ui', 'CheatSheet.qml'), 'utf8');
   assert.match(sheet, /horizontal \? "Taller Cheatsheet" : "Widen Cheatsheet"/);
   assert.match(sheet, /horizontal \? "Shorter Cheatsheet" : "Narrow Cheatsheet"/);
 });

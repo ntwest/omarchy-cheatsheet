@@ -3,8 +3,9 @@ mode = "observe"
 base = "master"
 dup_min_lines = 8
 source = [
-  "*.js",
-  "*.lua",
+  "lib/*.js",
+  "ui/*.lua",
+  "ui/*.qml",
   "*.qml",
   "*.sh",
   "shortcuts.py",
@@ -45,14 +46,14 @@ reason = "Set by sprawl init 2026-11-29: current size plus 15%. Owner to review.
 
 [[module]]
 name = "panel-ui"
-paths = ["*.qml", "*.lua"]
+paths = ["*.qml", "ui/*.qml", "ui/*.lua"]
 budget_lines = 2643
 owns = "QML rendering, docking/window chrome, IPC surface, and held-key highlighting."
 reason = "Current source size plus 15 percent after splitting panel into UI and logic."
 
 [[module]]
 name = "panel-logic"
-paths = ["*.js"]
+paths = ["lib/*.js"]
 budget_lines = 1371
 owns = "Pure JS shortcut transforms, search, display labels, column paging, and sizing math."
 reason = "Current source size plus 15 percent after splitting panel into UI and logic."
