@@ -1764,6 +1764,7 @@ def render_desktop_app_entry(plugin_root: Path) -> str:
         "Exec=omarchy-shell shell call ntw.cheatsheet configure '{}'\n"
         f"{icon_line}\n"
         "Terminal=false\n"
+        "StartupNotify=false\n"
         "Type=Application\n"
         "Categories=System;Settings;\n"
         "Keywords=cheatsheet;shortcuts;hotkeys;keybindings;omarchy;\n"
