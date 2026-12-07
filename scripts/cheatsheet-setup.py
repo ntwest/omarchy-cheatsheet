@@ -1729,12 +1729,12 @@ MENU_ACTIONS: tuple[tuple[str, str], ...] = (
     ("rebinds", "Apply layered chord rebinds (shared-keyboard.lua)"),
     ("herdr-apply", "Enable multi-window Herdr tracking (cheatsheet-herdr)"),
     ("herdr-restore", "Restore stock Omarchy Herdr launcher"),
-    ("desktop-app", "Install Cheatsheet Setup in the Omarchy app launcher"),
+    ("desktop-app", "Install Cheatsheet Configuration in the Omarchy app launcher"),
     ("prefs", "Show current panel preferences"),
     ("quit", "Quit"),
 )
 
-DESKTOP_APP_FILENAME = "Cheatsheet Setup.desktop"
+DESKTOP_APP_FILENAME = "Cheatsheet Configuration.desktop"
 DESKTOP_APP_MARKER = "# >>> ntw.cheatsheet.desktop-app"
 
 
@@ -1754,7 +1754,7 @@ def render_desktop_app_entry(plugin_root: Path) -> str:
         f"{DESKTOP_APP_MARKER}\n"
         "[Desktop Entry]\n"
         "Version=1.0\n"
-        "Name=Cheatsheet Setup\n"
+        "Name=Cheatsheet Configuration\n"
         "Comment=Configure Omarchy Cheatsheet bindings, preferences, and Herdr tracking\n"
         "Exec=omarchy-shell shell call ntw.cheatsheet configure '{}'\n"
         f"{icon_line}\n"
@@ -2181,11 +2181,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_app = sub.add_parser(
         "desktop-app",
-        help="Install or remove the Cheatsheet Setup app launcher entry.",
+        help="Install or remove the Cheatsheet Configuration app launcher entry.",
     )
     app_mode = p_app.add_mutually_exclusive_group()
     app_mode.add_argument(
-        "--apply", action="store_true", help="Write Cheatsheet Setup.desktop"
+        "--apply", action="store_true", help="Write Cheatsheet Configuration.desktop"
     )
     app_mode.add_argument(
         "--dry-run",

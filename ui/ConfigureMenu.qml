@@ -32,7 +32,7 @@ PanelWindow {
     { id: "rebinds", label: "Apply Layered Chord Rebinds", detail: "Write shared-keyboard.lua (SUPER desktop, Ctrl+Alt Herdr)", cmd: ["rebinds", "--apply"], reload: true },
     { id: "herdr-apply", label: "Enable Multi-Window Herdr Tracking", detail: "Switch Omarchy Herdr launcher to cheatsheet-herdr", cmd: ["herdr", "--apply"], reload: true },
     { id: "herdr-restore", label: "Restore Stock Omarchy Herdr", detail: "Undo cheatsheet-herdr launcher & binding", cmd: ["herdr", "--restore"], reload: true },
-    { id: "desktop-app", label: "Install in Omarchy App Launcher", detail: "Add Cheatsheet Setup to Super+Space app launcher", cmd: ["desktop-app", "--apply"], reload: false },
+    { id: "desktop-app", label: "Install in Omarchy App Launcher", detail: "Add Cheatsheet Configuration to Super+Space app launcher", cmd: ["desktop-app", "--apply"], reload: false },
     { id: "keep-tab", label: keepSelectedTab ? "Keep Tab on Switch: On" : "Keep Tab on Switch: Off", detail: "Stay on the current app tab when focus changes", toggle: "keepTab" },
     { id: "hide-xf86", label: hideXf86Keys ? "Hide XF86 Media Keys: On" : "Hide XF86 Media Keys: Off", detail: "Hide dedicated hardware media rows on Desktop/System", toggle: "hideXf86" },
     { id: "transparent", label: transparent ? "Panel Transparency: On" : "Panel Transparency: Off", detail: "Toggle translucent card background", toggle: "transparent" },
@@ -182,7 +182,7 @@ PanelWindow {
         spacing: Commons.Style.space(8)
 
         Text {
-          text: "Cheatsheet Setup"
+          text: "Cheatsheet Configuration"
           textFormat: Text.PlainText
           color: Commons.Color.accent
           font.family: Commons.Style.font.family
