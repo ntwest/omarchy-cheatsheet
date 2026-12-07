@@ -331,8 +331,12 @@ Item {
     sheet.openCheatsheetManual();
   }
 
-  function configure() {
-    root.configureOpen = !root.configureOpen;
+  function configure(payloadJson) {
+    var payload = WindowChrome.parsePayload(payloadJson);
+    if (typeof payload.open === "boolean")
+      root.configureOpen = payload.open;
+    else
+      root.configureOpen = !root.configureOpen;
   }
 
   // Read-only diagnostics for shell IPC and live verification.
@@ -489,11 +493,9 @@ Item {
     setupScript: String(Qt.resolvedUrl("scripts/cheatsheet-setup.py")).replace(/^file:\/\//, "")
     keepSelectedTab: root.keepSelectedTab
     hideXf86Keys: root.hideXf86Keys
-    transparent: root.transparent
     onCloseRequested: root.configureOpen = false
     onToggleKeepTabRequested: root.toggleKeepTab()
     onToggleHideXf86Requested: root.toggleHideXf86()
-    onToggleTransparencyRequested: root.toggleTransparency()
     onOpenManualRequested: root.openManual()
   }
 

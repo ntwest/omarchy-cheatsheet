@@ -11,30 +11,98 @@ PanelWindow {
   property string setupScript: ""
   property bool keepSelectedTab: true
   property bool hideXf86Keys: false
-  property bool transparent: false
   signal closeRequested()
   signal toggleKeepTabRequested()
   signal toggleHideXf86Requested()
-  signal toggleTransparencyRequested()
   signal openManualRequested()
 
   property int selectedIndex: 0
+  property bool preserveSelection: false
   property string statusLine: ""
   property bool statusError: false
 
   readonly property var items: [
-    { id: "bindings", label: "Install Default Hyprland Bindings", detail: "Add SUPER+CTRL+ALT hotkeys to bindings.lua & reload", cmd: "bindings --apply && hyprctl reload" },
-    { id: "bindings-dock", label: "Install Default + Dock Bindings", detail: "Include Omarchy Dock visibility & position hotkeys", cmd: "bindings --include-dock --apply && hyprctl reload" },
-    { id: "doctor", label: "Check Bindings & Run Doctor", detail: "Open full diagnostics report in a floating terminal", cmd: "bindings --check; echo; python3 {script} doctor" },
-    { id: "rebinds", label: "Apply Layered Chord Rebinds", detail: "Write shared-keyboard.lua (SUPER desktop, Ctrl+Alt Herdr)", cmd: "rebinds --apply && hyprctl reload" },
-    { id: "herdr-apply", label: "Enable Multi-Window Herdr Tracking", detail: "Switch Omarchy Herdr launcher to cheatsheet-herdr", cmd: "herdr --apply && hyprctl reload" },
-    { id: "herdr-restore", label: "Restore Stock Omarchy Herdr", detail: "Undo cheatsheet-herdr launcher & binding", cmd: "herdr --restore && hyprctl reload" },
-    { id: "desktop-app", label: "Install in Omarchy App Launcher", detail: "Add Cheatsheet Configuration to Super+Space app launcher", cmd: "desktop-app --apply" },
-    { id: "keep-tab", label: keepSelectedTab ? "Keep Tab on Switch: On" : "Keep Tab on Switch: Off", detail: "Stay on the current app tab when focus changes", toggle: "keepTab" },
-    { id: "hide-xf86", label: hideXf86Keys ? "Hide XF86 Media Keys: On" : "Hide XF86 Media Keys: Off", detail: "Hide dedicated hardware media rows on Desktop/System", toggle: "hideXf86" },
-    { id: "transparent", label: transparent ? "Panel Transparency: On" : "Panel Transparency: Off", detail: "Toggle translucent card background", toggle: "transparent" },
-    { id: "manual", label: "Open Cheatsheet Manual", detail: "https://ntwest.github.io/omarchy-cheatsheet/", toggle: "manual" }
+    {
+      id: "bindings",
+      kind: "Terminal",
+      label: "Install Default Hyprland Bindings",
+      detail: "Writes managed SUPER+CTRL+ALT cheat sheet hotkeys to ~/.config/hypr/bindings.lua and reloads Hyprland.",
+      cmd: "bindings --apply && hyprctl reload"
+    },
+    {
+      id: "bindings-dock",
+      kind: "Terminal",
+      label: "Install Default + Dock Bindings",
+      detail: "Installs the default hotkeys plus SUPER+CTRL+ALT shortcuts to toggle, move, and focus the Omarchy Dock.",
+      cmd: "bindings --include-dock --apply && hyprctl reload"
+    },
+    {
+      id: "doctor",
+      kind: "Terminal",
+      label: "Check Bindings & Run Doctor",
+      detail: "Verifies plugin link, bindings, Herdr, preferences, and user overrides; prints a full diagnostic report.",
+      cmd: "bindings --check; echo; python3 {script} doctor"
+    },
+    {
+      id: "rebinds",
+      kind: "Terminal",
+      label: "Apply Layered Chord Rebinds",
+      detail: "Writes ~/.config/hypr/shared-keyboard.lua for collision-free chords (SUPER desktop, Ctrl+Alt Herdr).",
+      cmd: "rebinds --apply && hyprctl reload"
+    },
+    {
+      id: "herdr-apply",
+      kind: "Terminal",
+      label: "Enable Multi-Window Herdr Tracking",
+      detail: "Switches the Omarchy Herdr launcher to cheatsheet-herdr so multiple Herdr windows track the active pane.",
+      cmd: "herdr --apply && hyprctl reload"
+    },
+    {
+      id: "herdr-restore",
+      kind: "Terminal",
+      label: "Restore Stock Omarchy Herdr",
+      detail: "Reverts the Herdr launcher and Hyprland binding back to stock Omarchy Herdr.",
+      cmd: "herdr --restore && hyprctl reload"
+    },
+    {
+      id: "desktop-app",
+      kind: "Terminal",
+      label: "Install in Omarchy App Launcher",
+      detail: "Adds a 'Cheatsheet Configuration' entry to your Super+Space Omarchy app launcher.",
+      cmd: "desktop-app --apply"
+    },
+    {
+      id: "keep-tab",
+      kind: "Toggle",
+      label: keepSelectedTab ? "Keep Tab on Switch: On" : "Keep Tab on Switch: Off",
+      detail: "When On, switching windows stays on the current tab instead of resetting to tab 1.",
+      toggle: "keepTab"
+    },
+    {
+      id: "hide-xf86",
+      kind: "Toggle",
+      label: hideXf86Keys ? "Hide XF86 Media Keys: On" : "Hide XF86 Media Keys: Off",
+      detail: "When On, hides hardware XF86 media and brightness rows on Desktop and System tabs.",
+      toggle: "hideXf86"
+    },
+    {
+      id: "manual",
+      kind: "Manual",
+      label: "Open Cheatsheet Manual",
+      detail: "Opens the online manual covering setup, hotkeys, layered keyboard chords, and Herdr patches.",
+      toggle: "manual"
+    }
   ]
+
+  function moveSelection(delta) {
+    if (items.length === 0)
+      return;
+    if (Math.abs(delta) === 1) {
+      selectedIndex = (selectedIndex + delta + items.length) % items.length;
+    } else {
+      selectedIndex = Math.max(0, Math.min(items.length - 1, selectedIndex + delta));
+    }
+  }
 
   visible: root.open
   anchors {
@@ -51,7 +119,9 @@ PanelWindow {
 
   onOpenChanged: {
     if (open) {
-      selectedIndex = 0;
+      if (!preserveSelection)
+        selectedIndex = 0;
+      preserveSelection = false;
       statusLine = "";
       statusError = false;
       Qt.callLater(function() { keyScope.forceActiveFocus(); });
@@ -74,12 +144,6 @@ PanelWindow {
       statusLine = "Updated XF86 visibility preference.";
       return;
     }
-    if (item.toggle === "transparent") {
-      root.toggleTransparencyRequested();
-      statusError = false;
-      statusLine = "Updated panel transparency.";
-      return;
-    }
     if (item.toggle === "manual") {
       root.closeRequested();
       root.openManualRequested();
@@ -88,7 +152,9 @@ PanelWindow {
     if (!item.cmd || root.setupScript === "")
       return;
     var quoted = "'" + root.setupScript.replace(/'/g, "'\\''") + "'";
-    var shellCmd = "python3 " + quoted + " " + String(item.cmd).replace(/\{script\}/g, quoted);
+    var reopenHook = "trap 'nohup omarchy-shell shell call ntw.cheatsheet configure \"{\\\"open\\\":true}\" >/dev/null 2>&1 &' EXIT; trap 'exit 130' HUP TERM; ";
+    var shellCmd = reopenHook + "python3 " + quoted + " " + String(item.cmd).replace(/\{script\}/g, quoted);
+    root.preserveSelection = true;
     root.closeRequested();
     Quickshell.execDetached([
       "omarchy-launch-floating-terminal-with-presentation",
@@ -106,8 +172,27 @@ PanelWindow {
     anchors.fill: parent
     focus: root.open
     Keys.onEscapePressed: root.closeRequested()
-    Keys.onUpPressed: root.selectedIndex = (root.selectedIndex - 1 + root.items.length) % root.items.length
-    Keys.onDownPressed: root.selectedIndex = (root.selectedIndex + 1) % root.items.length
+    Keys.onUpPressed: function(event) {
+      root.moveSelection((event.modifiers & Qt.ShiftModifier) ? -5 : -1);
+    }
+    Keys.onDownPressed: function(event) {
+      root.moveSelection((event.modifiers & Qt.ShiftModifier) ? 5 : 1);
+    }
+    Keys.onPressed: function(event) {
+      if (event.key === Qt.Key_PageUp) {
+        root.moveSelection(-5);
+        event.accepted = true;
+      } else if (event.key === Qt.Key_PageDown) {
+        root.moveSelection(5);
+        event.accepted = true;
+      } else if (event.key === Qt.Key_Home) {
+        root.selectedIndex = 0;
+        event.accepted = true;
+      } else if (event.key === Qt.Key_End && root.items.length > 0) {
+        root.selectedIndex = root.items.length - 1;
+        event.accepted = true;
+      }
+    }
     Keys.onReturnPressed: root.runSelected()
     Keys.onEnterPressed: root.runSelected()
   }
@@ -115,7 +200,7 @@ PanelWindow {
   Rectangle {
     id: card
     anchors.centerIn: parent
-    width: Math.min(Commons.Style.space(520), Math.max(Commons.Style.space(320), parent.width - Commons.Style.space(48)))
+    width: Math.min(Commons.Style.space(580), Math.max(Commons.Style.space(340), parent.width - Commons.Style.space(48)))
     height: Math.min(cardCol.implicitHeight + Commons.Style.space(24), parent.height - Commons.Style.space(64))
     radius: Commons.Style.cornerRadius
     color: Commons.Color.background
@@ -157,7 +242,7 @@ PanelWindow {
           id: titleHint
           anchors.right: parent.right
           anchors.verticalCenter: parent.verticalCenter
-          text: "↑↓ move · ⏎ run · Esc close"
+          text: "↑↓ · ⇧↑↓/PgUpDn ×5 · ⏎ run · Esc close"
           textFormat: Text.PlainText
           color: Commons.Color.foreground
           opacity: 0.55
@@ -205,15 +290,36 @@ PanelWindow {
             anchors.rightMargin: Commons.Style.space(10)
             spacing: Commons.Style.space(1)
 
-            Text {
+            Item {
               width: parent.width
-              text: String(rowItem.modelData.label || "")
-              textFormat: Text.PlainText
-              color: rowItem.selected ? Commons.Color.accent : Commons.Color.foreground
-              font.family: Commons.Style.font.family
-              font.pixelSize: Commons.Style.font.body
-              font.bold: rowItem.selected
-              elide: Text.ElideRight
+              height: Math.max(rowLabel.implicitHeight, rowKind.implicitHeight)
+
+              Text {
+                id: rowLabel
+                anchors.left: parent.left
+                anchors.right: rowKind.left
+                anchors.rightMargin: Commons.Style.space(8)
+                anchors.verticalCenter: parent.verticalCenter
+                text: String(rowItem.modelData.label || "")
+                textFormat: Text.PlainText
+                color: rowItem.selected ? Commons.Color.accent : Commons.Color.foreground
+                font.family: Commons.Style.font.family
+                font.pixelSize: Commons.Style.font.body
+                font.bold: rowItem.selected
+                elide: Text.ElideRight
+              }
+
+              Text {
+                id: rowKind
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: String(rowItem.modelData.kind || "")
+                textFormat: Text.PlainText
+                color: rowItem.selected ? Commons.Color.accent : Commons.Color.foreground
+                opacity: rowItem.selected ? 0.85 : 0.45
+                font.family: Commons.Style.font.monoFamily || Commons.Style.font.family
+                font.pixelSize: Commons.Style.font.caption
+              }
             }
 
             Text {
@@ -221,9 +327,11 @@ PanelWindow {
               text: String(rowItem.modelData.detail || "")
               textFormat: Text.PlainText
               color: Commons.Color.foreground
-              opacity: 0.62
+              opacity: 0.68
               font.family: Commons.Style.font.family
               font.pixelSize: Commons.Style.font.caption
+              wrapMode: Text.WordWrap
+              maximumLineCount: 2
               elide: Text.ElideRight
             }
           }
