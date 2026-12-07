@@ -134,7 +134,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--topbar-h) + 22px);
 }
 

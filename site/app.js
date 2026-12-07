@@ -109,7 +109,7 @@
       ev.preventDefault();
       const url = window.location.origin + window.location.pathname + "#" + id;
       window.history.replaceState(null, "", "#" + id);
-      (document.getElementById(id) || heading).scrollIntoView({ behavior: "smooth" });
+      (document.getElementById(id) || heading).scrollIntoView({ behavior: "instant" });
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(() => showToast("Link copied")).catch(() => {});
       }
@@ -317,7 +317,7 @@
     const target = document.getElementById(match.id);
     if (target) {
       window.history.replaceState(null, "", "#" + match.id);
-      target.scrollIntoView({ behavior: "smooth" });
+      target.scrollIntoView({ behavior: "instant" });
     }
   }
 
@@ -462,7 +462,7 @@
     lockedTargetId = id;
     setActiveId(id);
     window.history.replaceState(null, "", "#" + id);
-    (document.getElementById(id) || targetHeading).scrollIntoView({ behavior: "smooth" });
+    (document.getElementById(id) || targetHeading).scrollIntoView({ behavior: "instant" });
     window.clearTimeout(lockTimer);
     lockTimer = window.setTimeout(() => {
       lockedTargetId = "";
