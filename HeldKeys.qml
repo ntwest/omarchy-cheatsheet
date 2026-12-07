@@ -9,6 +9,7 @@ Item {
   property bool listening: false
   property var keys: ({})
   property string heldCodes: ""
+  property string layoutFamily: "qwerty"
   property string sample: ""
   property bool pausedForLock: false
   property int epoch: 0
@@ -20,44 +21,13 @@ Item {
   readonly property string pollExpression: HyprctlLua.pollExpression(sourcePath)
   readonly property string stopExpression: "hl._ntwCheatSheetHeld and hl._ntwCheatSheetHeld.stop()"
 
-  // XKB keycodes for the English (US) layout. Modifier and navigation
-  // positions are shared by the usual evdev layouts.
   function labels(codes) {
-    var result = {};
-    var special = {
-      9: "⎋", 22: "⌫", 23: "⇥", 36: "⏎", 37: "⌃", 50: "⇧", 62: "⇧",
-      64: "⌥", 65: "SPACE", 66: "CAPSLOCK", 104: "⏎", 105: "⌃", 108: "⌥",
-      110: "HOME", 111: "↑", 112: "PG↑", 113: "←", 114: "→", 115: "END",
-      116: "↓", 117: "PG↓", 118: "INS", 119: "DEL", 133: "❖", 134: "❖"
-    };
-    var rows = [
-      [10, "1234567890-=", "!@#$%^&*()_+"],
-      [24, "QWERTYUIOP[]", "          {}"],
-      [38, "ASDFGHJKL;'", "         :\""],
-      [49, "`", "~"],
-      [51, "\\ZXCVBNM,./", "|       <>?"]
-    ];
-    var shifted = codes.includes(50) || codes.includes(62);
-    for (var code of codes) {
-      if (special[code])
-        result[special[code]] = true;
-      else if (code >= 67 && code <= 76)
-        result["F" + (code - 66)] = true;
-      else if (code === 95 || code === 96)
-        result["F" + (code - 84)] = true;
-      else {
-        for (var row of rows) {
-          var offset = code - row[0];
-          if (offset < 0 || offset >= row[1].length)
-            continue;
-          result[row[1][offset]] = true;
-          if (shifted && row[2][offset] !== " ")
-            result[row[2][offset]] = true;
-          break;
-        }
-      }
-    }
-    return result;
+    return HyprctlLua.labelsForCodes(codes, root.layoutFamily);
+  }
+
+  function refreshLayout() {
+    if (!layoutReader.running)
+      layoutReader.exec(["hyprctl", "devices", "-j"]);
   }
 
   function query() {
@@ -83,6 +53,8 @@ Item {
     pausedForLock = false;
     consecutiveFailures = 0;
     backedOff = false;
+    if (listening)
+      refreshLayout();
     query();
   }
 
@@ -90,12 +62,31 @@ Item {
     target: Hyprland
     enabled: root.listening && !root.pausedForLock && !root.backedOff
     function onRawEvent(event) {
+      if (event.name === "activelayout") {
+        var comma = event.data.indexOf(",");
+        if (comma >= 0)
+          root.layoutFamily = HyprctlLua.layoutFamily(event.data.slice(comma + 1));
+        return;
+      }
       if (event.name !== "custom")
         return;
       var prefix = "ntw.cheatsheet:held:";
       if (event.data.indexOf(prefix) !== 0)
         return;
       root.showCodes(event.data.slice(prefix.length));
+    }
+  }
+
+  Process {
+    id: layoutReader
+    property string output: ""
+    stdout: StdioCollector { onStreamFinished: layoutReader.output = text }
+    onExited: function(exitCode) {
+      if (exitCode === 0) {
+        var keymap = HyprctlLua.parseActiveKeymap(layoutReader.output);
+        if (keymap !== "")
+          root.layoutFamily = HyprctlLua.layoutFamily(keymap);
+      }
     }
   }
 

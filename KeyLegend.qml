@@ -38,10 +38,11 @@ Item {
         var items = [];
         for (var i = 0; i < modifiers.length; i++) {
           var mod = modifiers[i];
-          var rightClaimed = claimed[mod.id] === true || (mod.id === "alt" && root.rightAltBound);
+          var altGrClaimed = mod.id === "alt" && claimed.altgr === true;
+          var rightClaimed = claimed[mod.id] === true || altGrClaimed || (mod.id === "alt" && root.rightAltBound);
           items.push({ key: mod.key, name: rightClaimed ? "L-" + mod.name : mod.name, locked: false });
           if (rightClaimed)
-            items.push({ key: mod.rightKey, name: "R-" + mod.name, locked: true });
+            items.push({ key: altGrClaimed ? "AltGr" : mod.rightKey, name: altGrClaimed ? "AltGr" : "R-" + mod.name, locked: true });
         }
         return items.concat([
           { key: "⇥", name: "Tab", locked: false },

@@ -458,6 +458,8 @@ Item {
           claimedRight.ctrl = true;
         if (/\bAlt_R\b/i.test(chord))
           claimedRight.alt = true;
+        if (/\bISO_Level3_Shift\b/i.test(chord))
+          claimedRight.altgr = true;
         if (/\bShift_R\b/i.test(chord))
           claimedRight.shift = true;
         if (/\b(?:Super|Meta)_R\b/i.test(chord))

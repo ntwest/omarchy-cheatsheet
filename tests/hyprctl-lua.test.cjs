@@ -24,3 +24,28 @@ test('poll command for the batch has no slash, so Hyprland reads no flags', () =
   assert.match(command, /dofile\("\\047home\\047test\\047/);
   assert.match(command, /\)\)\.poll\(\)$/);
 });
+
+test('layoutFamily classifies QWERTY, QWERTZ, and AZERTY keymaps', () => {
+  assert.equal(HyprctlLua.layoutFamily('English (US)'), 'qwerty');
+  assert.equal(HyprctlLua.layoutFamily('English (UK)'), 'qwerty');
+  assert.equal(HyprctlLua.layoutFamily('Swedish'), 'qwerty');
+  assert.equal(HyprctlLua.layoutFamily('German'), 'qwertz');
+  assert.equal(HyprctlLua.layoutFamily('German (Switzerland)'), 'qwertz');
+  assert.equal(HyprctlLua.layoutFamily('French'), 'azerty');
+  assert.equal(HyprctlLua.layoutFamily('Belgian'), 'azerty');
+  assert.equal(HyprctlLua.layoutFamily('French (BÉPO)'), 'qwerty');
+});
+
+test('labelsForCodes handles QWERTZ, AZERTY, ISO < key, and Right Alt / AltGr', () => {
+  assert.equal(HyprctlLua.labelsForCodes([29], 'qwerty').Y, true);
+  assert.equal(HyprctlLua.labelsForCodes([29], 'qwertz').Z, true);
+  assert.equal(HyprctlLua.labelsForCodes([52], 'qwertz').Y, true);
+  assert.equal(HyprctlLua.labelsForCodes([24], 'azerty').A, true);
+  assert.equal(HyprctlLua.labelsForCodes([38], 'azerty').Q, true);
+  assert.equal(HyprctlLua.labelsForCodes([94], 'qwertz')['<'], true);
+  assert.equal(HyprctlLua.labelsForCodes([50, 94], 'qwertz')['>'], true);
+  const rAlt = HyprctlLua.labelsForCodes([108], 'qwertz');
+  assert.equal(rAlt['⌥'], true);
+  assert.equal(rAlt['R⌥'], true);
+  assert.equal(rAlt.ALTGR, true);
+});

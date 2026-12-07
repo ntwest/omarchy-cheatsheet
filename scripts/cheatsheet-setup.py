@@ -177,6 +177,14 @@ BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
     ),
 )
 
+ISO_KEY_OVERRIDES: dict[str, str] = {
+    "SLASH": "S",
+    "equal": "RIGHT",
+    "minus": "LEFT",
+}
+
+ANSI_LAYOUTS: frozenset[str] = frozenset({"us", "gb", "uk", "ie"})
+
 DOCK_BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
     (
         "V",
@@ -405,21 +413,48 @@ def combine_prefix_and_key(prefix: str, key_spec: str) -> str:
     return " + ".join([*ordered_mods, suffix_tokens[-1]])
 
 
+def detect_keyboard_layout(config_home: Path | None = None) -> str:
+    candidates: list[Path] = []
+    if config_home is not None:
+        candidates.append(config_home / "omarchy" / "keyboard-layouts")
+    candidates.append(Path("/etc/vconsole.conf"))
+    for path in candidates:
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            match = re.match(r"^\s*XKBLAYOUT\s*=\s*['\"]?([A-Za-z0-9_-]+)", line)
+            if match:
+                primary = match.group(1).split(",")[0].lower()
+                return "us" if primary in ANSI_LAYOUTS else "iso"
+    return "us"
+
+
+def resolve_layout_choice(choice: str, config_home: Path | None = None) -> str:
+    if choice == "auto":
+        return detect_keyboard_layout(config_home)
+    return "iso" if choice == "iso" else "us"
+
+
 def generate_bindings(
-    prefix: str, *, include_dock: bool = False
+    prefix: str, *, include_dock: bool = False, layout: str = "us"
 ) -> list[tuple[str, str, str]]:
     specs = (*BINDING_SPECS, *DOCK_BINDING_SPECS) if include_dock else BINDING_SPECS
-    return [
-        (combine_prefix_and_key(prefix, key_spec), desc, cmd)
-        for key_spec, desc, cmd in specs
-    ]
+    result: list[tuple[str, str, str]] = []
+    for key_spec, desc, cmd in specs:
+        effective_key = (
+            ISO_KEY_OVERRIDES.get(key_spec, key_spec) if layout == "iso" else key_spec
+        )
+        result.append((combine_prefix_and_key(prefix, effective_key), desc, cmd))
+    return result
 
 
-def render_managed_block(prefix: str, *, include_dock: bool = False) -> str:
-    entries = generate_bindings(prefix, include_dock=include_dock)
+def render_managed_block(
+    prefix: str, *, include_dock: bool = False, layout: str = "us"
+) -> str:
+    entries = generate_bindings(prefix, include_dock=include_dock, layout=layout)
     lines = [
         BLOCK_START,
-        f"-- Managed by scripts/cheatsheet-setup.py (prefix: {prefix.strip()})",
+        f"-- Managed by scripts/cheatsheet-setup.py (prefix: {prefix.strip()}, layout: {layout})",
     ]
     lines.extend(
         f'o.bind("{chord}", "{desc}", "{cmd}")' for chord, desc, cmd in entries
@@ -690,12 +725,15 @@ def cmd_bindings(args: argparse.Namespace) -> int:
         print(message)
         return 0 if ok else 1
 
+    layout = resolve_layout_choice(args.layout, paths.config_home)
     try:
-        block = render_managed_block(args.prefix, include_dock=args.include_dock)
+        block = render_managed_block(
+            args.prefix, include_dock=args.include_dock, layout=layout
+        )
         chords = [
             chord
             for chord, _, _ in generate_bindings(
-                args.prefix, include_dock=args.include_dock
+                args.prefix, include_dock=args.include_dock, layout=layout
             )
         ]
     except ValueError as exc:
@@ -729,8 +767,17 @@ def render_rebinds_hook(overlay_file: Path) -> str:
     )
 
 
+def render_recommended_rebinds(layout: str = "us") -> str:
+    if layout == "iso":
+        return RECOMMENDED_REBINDS_LUA.replace(
+            '"SUPER + bracketleft"', '"SUPER + code:34"'
+        ).replace('"SUPER + bracketright"', '"SUPER + code:35"')
+    return RECOMMENDED_REBINDS_LUA
+
+
 def cmd_rebinds(args: argparse.Namespace) -> int:
     paths = default_paths()
+    layout = resolve_layout_choice(args.layout, paths.config_home)
     bindings_file = (
         Path(args.bindings_file) if args.bindings_file else paths.bindings_file
     )
@@ -740,6 +787,7 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         else bindings_file.parent / "shared-keyboard.lua"
     )
     hook = render_rebinds_hook(overlay_file)
+    overlay_text = render_recommended_rebinds(layout)
 
     if args.remove:
         changed = False
@@ -781,7 +829,7 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         return 1
 
     if args.apply:
-        atomic_write_text(overlay_file, RECOMMENDED_REBINDS_LUA)
+        atomic_write_text(overlay_file, overlay_text)
         current = (
             bindings_file.read_text(encoding="utf-8") if bindings_file.is_file() else ""
         )
@@ -793,7 +841,7 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         return 0
 
     print(f"-- Overlay file: {overlay_file}")
-    print(RECOMMENDED_REBINDS_LUA.rstrip())
+    print(overlay_text.rstrip())
     print()
     print(f"-- Loader block for {bindings_file}:")
     print(hook)
@@ -1388,6 +1436,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Also include optional Omarchy dock visibility, position, and exclusive hotkeys",
     )
     p_bind.add_argument(
+        "--layout",
+        choices=("us", "iso", "auto"),
+        default="us",
+        help="Key layout profile: us (default), iso (avoids shifted /, =, - on Euro layouts), or auto",
+    )
+    p_bind.add_argument(
         "--force",
         action="store_true",
         help="Write even when binding conflicts are detected",
@@ -1405,6 +1459,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--overlay-file",
         default="",
         help="Path to write shared-keyboard.lua (defaults next to bindings.lua)",
+    )
+    p_reb.add_argument(
+        "--layout",
+        choices=("us", "iso", "auto"),
+        default="us",
+        help="Key layout profile: us (default), iso (uses physical code:34/35 for group reorder), or auto",
     )
     reb_mode = p_reb.add_mutually_exclusive_group()
     reb_mode.add_argument(

@@ -350,6 +350,40 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertFalse(overlay.exists())
         self.assertEqual(self.bindings_file.read_text(encoding="utf-8"), original)
 
+    def test_iso_layout_avoids_shifted_us_punctuation(self):
+        proc = self.run_cli(
+            "bindings",
+            "--dry-run",
+            "--layout",
+            "iso",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn(
+            'o.bind("SUPER + CTRL + ALT + S", "Cheat sheet: search"', proc.stdout
+        )
+        self.assertIn(
+            'o.bind("SUPER + CTRL + ALT + RIGHT", "Cheat sheet: widen"', proc.stdout
+        )
+        self.assertIn(
+            'o.bind("SUPER + CTRL + ALT + LEFT", "Cheat sheet: narrow"', proc.stdout
+        )
+
+        reb = self.run_cli(
+            "rebinds",
+            "--dry-run",
+            "--layout",
+            "iso",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(reb.returncode, 0, reb.stderr)
+        self.assertIn('"SUPER + code:34"', reb.stdout)
+        self.assertIn('"SUPER + code:35"', reb.stdout)
+
     # ---- override tests -----------------------------------------------------
 
     def test_override_copies_library_and_marks_checked(self):

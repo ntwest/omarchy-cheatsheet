@@ -81,3 +81,11 @@ test('left and right modifier keys render as compact L/R modifier caps without d
   assert.equal(compact('SUPER + Super_L'), 'L❖');
   assert.equal(compact('ISO_Level3_Shift'), 'AltGr');
 });
+
+test('ISO/Euro punctuation, keypad keys, and Omarchy code binds compact cleanly', () => {
+  assert.equal(compact('SUPER + Less / SUPER + Greater'), '❖\u202f< / ❖\u202f>');
+  assert.equal(compact('CTRL + KP_Add / CTRL + KP_Subtract'), '⌃\u202fNum+ / ⌃\u202fNum-');
+  assert.equal(compact('SUPER + CTRL + code:61'), '❖\u202f⌃\u202f/');
+  assert.equal(compact('SUPER + CTRL + code:60'), '❖\u202f⌃\u202f.');
+  assert.equal(compact('SUPER + NumberSign / SUPER + AsciiTilde'), '❖\u202f# / ❖\u202f~');
+});

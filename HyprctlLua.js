@@ -21,5 +21,99 @@ function pollExpression(sourcePath) {
     "and hl._ntwCheatSheetHeld or dofile(" + luaString(sourcePath) + ")).poll()";
 }
 
+function layoutFamily(keymapName) {
+  var name = String(keymapName || "").toLowerCase();
+  if (/\b(?:french|belgian|azerty)\b/.test(name) && !/\b(?:bepo|bépo|canadian|swiss|qwerty)\b/.test(name))
+    return "azerty";
+  if (/\b(?:german|austrian|swiss|czech|slovak|hungarian|croatian|slovenian|serbian|bosnian|qwertz)\b/.test(name) && !/\bqwerty\b/.test(name))
+    return "qwertz";
+  return "qwerty";
+}
+
+function parseActiveKeymap(devicesJson) {
+  try {
+    var parsed = JSON.parse(String(devicesJson || ""));
+    var boards = parsed && Array.isArray(parsed.keyboards) ? parsed.keyboards : [];
+    for (var i = 0; i < boards.length; i++) {
+      if (boards[i] && boards[i].main && boards[i].active_keymap)
+        return String(boards[i].active_keymap);
+    }
+    for (var j = 0; j < boards.length; j++) {
+      if (boards[j] && boards[j].active_keymap)
+        return String(boards[j].active_keymap);
+    }
+  } catch (e) {
+    return "";
+  }
+  return "";
+}
+
+function labelsForCodes(codes, layout) {
+  var family = layout === "azerty" || layout === "qwertz" ? layout : "qwerty";
+  var result = {};
+  var special = {
+    9: ["⎋"], 22: ["⌫"], 23: ["⇥"], 36: ["⏎"],
+    37: ["⌃", "L⌃"], 50: ["⇧", "L⇧"], 62: ["⇧", "R⇧"],
+    64: ["⌥", "L⌥"], 65: ["SPACE"], 66: ["CAPSLOCK"],
+    94: ["<"], 104: ["⏎"], 105: ["⌃", "R⌃"], 108: ["⌥", "R⌥", "ALTGR"],
+    110: ["HOME"], 111: ["↑"], 112: ["PG↑"], 113: ["←"], 114: ["→"],
+    115: ["END"], 116: ["↓"], 117: ["PG↓"], 118: ["INS"], 119: ["DEL"],
+    133: ["❖", "L❖"], 134: ["❖", "R❖"]
+  };
+  var rowsByFamily = {
+    qwerty: [
+      [10, "1234567890-=", "!@#$%^&*()_+"],
+      [24, "QWERTYUIOP[]", "          {}"],
+      [38, "ASDFGHJKL;'", "         :\""],
+      [49, "`", "~"],
+      [51, "\\ZXCVBNM,./", "|       <>?"]
+    ],
+    qwertz: [
+      [10, "1234567890ß´", "!\"§$%&/()=?`"],
+      [24, "QWERTZUIOPÜ+", "           *"],
+      [38, "ASDFGHJKLÖÄ", "           "],
+      [49, "^", "°"],
+      [51, "#YXCVBNM,.-", "'       ;:_"]
+    ],
+    azerty: [
+      [10, "&é\"'(-è_çà)=", "1234567890°+"],
+      [24, "AZERTYUIOP^$", "          ¨£"],
+      [38, "QSDFGHJKLMù", "          %"],
+      [49, "²", " "],
+      [51, "*WXCVBN,;:!", "µ      ?./§"]
+    ]
+  };
+  var rows = rowsByFamily[family];
+  var list = Array.isArray(codes) ? codes : [];
+  var shifted = list.indexOf(50) >= 0 || list.indexOf(62) >= 0;
+  for (var i = 0; i < list.length; i++) {
+    var code = list[i];
+    if (special[code]) {
+      for (var s = 0; s < special[code].length; s++)
+        result[special[code][s]] = true;
+      if (code === 94 && shifted)
+        result[">"] = true;
+    } else if (code >= 67 && code <= 76) {
+      result["F" + (code - 66)] = true;
+    } else if (code === 95 || code === 96) {
+      result["F" + (code - 84)] = true;
+    } else {
+      for (var r = 0; r < rows.length; r++) {
+        var row = rows[r];
+        var offset = code - row[0];
+        if (offset < 0 || offset >= row[1].length)
+          continue;
+        var base = row[1][offset];
+        if (base !== " ")
+          result[base] = true;
+        if (shifted && row[2][offset] !== " ")
+          result[row[2][offset]] = true;
+        break;
+      }
+    }
+  }
+  return result;
+}
+
 if (typeof module !== "undefined")
-  module.exports = { luaString, pollExpression };
+  module.exports = { luaString, pollExpression, layoutFamily, parseActiveKeymap, labelsForCodes };
