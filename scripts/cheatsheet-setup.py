@@ -33,6 +33,8 @@ BLOCK_START = "-- >>> ntw.cheatsheet"
 BLOCK_END = "-- <<< ntw.cheatsheet"
 REBINDS_BLOCK_START = "-- >>> ntw.cheatsheet.rebinds"
 REBINDS_BLOCK_END = "-- <<< ntw.cheatsheet.rebinds"
+REBINDS_OVERLAY_BLOCK_START = "-- >>> ntw.cheatsheet.rebinds.overlay"
+REBINDS_OVERLAY_BLOCK_END = "-- <<< ntw.cheatsheet.rebinds.overlay"
 HERDR_BLOCK_START = "-- >>> ntw.cheatsheet.herdr"
 HERDR_BLOCK_END = "-- <<< ntw.cheatsheet.herdr"
 HERDR_MANAGED_MARKER = "# >>> ntw.cheatsheet.herdr"
@@ -881,6 +883,179 @@ def _is_managed_rebinds_overlay(overlay_file: Path) -> bool:
     return bool(first_line and first_line[0].strip() == REBINDS_OVERLAY_HEADER)
 
 
+RECOMMENDED_REBINDS_UNBINDS: tuple[str, ...] = (
+    "ALT + TAB",
+    "ALT + SHIFT + TAB",
+    "CTRL + ALT + TAB",
+    "CTRL + ALT + SHIFT + TAB",
+    "CTRL + ALT + DELETE",
+)
+
+
+def _recommended_rebind_entries(layout: str = "us") -> tuple[tuple[str, str], ...]:
+    left_key = "SUPER + code:34" if layout == "iso" else "SUPER + bracketleft"
+    right_key = "SUPER + code:35" if layout == "iso" else "SUPER + bracketright"
+    return (
+        (
+            "SUPER + TAB",
+            '_cs_bind("SUPER + TAB", "Next window in current workspace", _cs_cycle(true))',
+        ),
+        (
+            "SUPER + SHIFT + TAB",
+            '_cs_bind("SUPER + SHIFT + TAB", "Previous window in current workspace", _cs_cycle(false))',
+        ),
+        (
+            "SUPER + Page_Up",
+            '_cs_bind("SUPER + Page_Up", "Previous workspace", hl.dsp.focus({ workspace = "e-1" }))',
+        ),
+        (
+            "SUPER + Page_Down",
+            '_cs_bind("SUPER + Page_Down", "Next workspace", hl.dsp.focus({ workspace = "e+1" }))',
+        ),
+        (
+            "SUPER + CTRL + Page_Up",
+            '_cs_bind("SUPER + CTRL + Page_Up", "Previous monitor", hl.dsp.focus({ monitor = "-1" }))',
+        ),
+        (
+            "SUPER + CTRL + Page_Down",
+            '_cs_bind("SUPER + CTRL + Page_Down", "Next monitor", hl.dsp.focus({ monitor = "+1" }))',
+        ),
+        (
+            "SUPER + ALT + DELETE",
+            '_cs_bind("SUPER + ALT + DELETE", "Close all windows", "omarchy-hyprland-window-close-all")',
+        ),
+        (
+            left_key,
+            f'_cs_bind("{left_key}", "Move window earlier within group",\n'
+            "  hl.dsp.group.move_window({ forward = false }))",
+        ),
+        (
+            right_key,
+            f'_cs_bind("{right_key}", "Move window later within group",\n'
+            "  hl.dsp.group.move_window({ forward = true }))",
+        ),
+        (
+            "SUPER + CTRL + SHIFT + LEFT",
+            '_cs_bind("SUPER + CTRL + SHIFT + LEFT", "Resize window left by 20 pixels",\n'
+            "  hl.dsp.window.resize({ x = -20, y = 0, relative = true }), { repeating = true })",
+        ),
+        (
+            "SUPER + CTRL + SHIFT + RIGHT",
+            '_cs_bind("SUPER + CTRL + SHIFT + RIGHT", "Resize window right by 20 pixels",\n'
+            "  hl.dsp.window.resize({ x = 20, y = 0, relative = true }), { repeating = true })",
+        ),
+        (
+            "SUPER + CTRL + SHIFT + UP",
+            '_cs_bind("SUPER + CTRL + SHIFT + UP", "Resize window up by 20 pixels",\n'
+            "  hl.dsp.window.resize({ x = 0, y = -20, relative = true }), { repeating = true })",
+        ),
+        (
+            "SUPER + CTRL + SHIFT + DOWN",
+            '_cs_bind("SUPER + CTRL + SHIFT + DOWN", "Resize window down by 20 pixels",\n'
+            "  hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { repeating = true })",
+        ),
+    )
+
+
+def _extract_lua_quoted_chords(text: str) -> set[tuple[frozenset[str], str]]:
+    found: set[tuple[frozenset[str], str]] = set()
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("--"):
+            continue
+        code = stripped.split("--", 1)[0]
+        for match in re.finditer(r"""(['"])([^'"\n]+)\1""", code):
+            candidate = match.group(2).strip()
+            if "+" not in candidate:
+                continue
+            mods, key = normalize_chord(candidate)
+            if mods and key:
+                found.add((mods, key))
+    return found
+
+
+def _inspect_rebinds_overlay(
+    text: str, layout: str = "us"
+) -> tuple[list[str], list[tuple[str, str]]]:
+    present = _extract_lua_quoted_chords(text)
+    missing_unbinds = [
+        chord
+        for chord in RECOMMENDED_REBINDS_UNBINDS
+        if normalize_chord(chord) not in present
+    ]
+    missing_binds = [
+        (chord, snippet)
+        for chord, snippet in _recommended_rebind_entries(layout)
+        if normalize_chord(chord) not in present
+    ]
+    return missing_unbinds, missing_binds
+
+
+def _render_missing_rebinds_block(
+    missing_unbinds: list[str], missing_binds: list[tuple[str, str]]
+) -> str:
+    lines: list[str] = [
+        REBINDS_OVERLAY_BLOCK_START,
+        REBINDS_OVERLAY_HEADER,
+    ]
+    if missing_binds:
+        lines.extend(
+            [
+                "local function _cs_bind(keys, description, action, options)",
+                "  hl.unbind(keys)",
+                "  o.bind(keys, description, action, options)",
+                "end",
+            ]
+        )
+        if any("_cs_cycle(" in snippet for _, snippet in missing_binds):
+            lines.extend(
+                [
+                    "local function _cs_cycle(next_window)",
+                    "  return function()",
+                    "    hl.dispatch(hl.dsp.window.cycle_next({ next = next_window }))",
+                    "    hl.dispatch(hl.dsp.window.bring_to_top())",
+                    "  end",
+                    "end",
+                ]
+            )
+    if missing_unbinds:
+        quoted = ", ".join(f'"{chord}"' for chord in missing_unbinds)
+        lines.extend(
+            [
+                f"for _, keys in ipairs({{ {quoted} }}) do",
+                "  hl.unbind(keys)",
+                "end",
+            ]
+        )
+    for _, snippet in missing_binds:
+        lines.append(snippet)
+    lines.append(REBINDS_OVERLAY_BLOCK_END)
+    return "\n".join(lines)
+
+
+def _bindings_loads_overlay(bindings_text: str, overlay_file: Path, hook: str) -> bool:
+    lines = bindings_text.splitlines()
+    span = find_block_span(lines, REBINDS_BLOCK_START, REBINDS_BLOCK_END)
+    if span is not None:
+        expected_lines = [
+            line for line in hook.splitlines() if line.startswith("dofile(")
+        ]
+        if expected_lines and expected_lines[0] in lines[span[0] : span[1] + 1]:
+            return True
+    resolved = str(overlay_file.expanduser().resolve())
+    home = str(Path.home().resolve())
+    rel_home = resolved[len(home) :] if resolved.startswith(home) else ""
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("--") or "dofile(" not in stripped:
+            continue
+        if resolved in stripped:
+            return True
+        if rel_home and rel_home in stripped and 'os.getenv("HOME")' in stripped:
+            return True
+    return False
+
+
 def render_recommended_rebinds(layout: str = "us") -> str:
     if layout == "iso":
         return RECOMMENDED_REBINDS_LUA.replace(
@@ -937,6 +1112,18 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 overlay_file.unlink()
                 changed = True
             else:
+                try:
+                    existing_overlay = overlay_file.read_text(encoding="utf-8")
+                except UnicodeDecodeError:
+                    existing_overlay = ""
+                stripped, removed_overlay_block = remove_block(
+                    existing_overlay,
+                    REBINDS_OVERLAY_BLOCK_START,
+                    REBINDS_OVERLAY_BLOCK_END,
+                )
+                if removed_overlay_block:
+                    atomic_write_text(overlay_file, stripped)
+                    changed = True
                 print(
                     f"Preserved unmanaged overlay file (missing managed header): {overlay_file}"
                 )
@@ -948,22 +1135,27 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         return 0
 
     if args.check:
-        has_overlay = overlay_file.is_file() and _is_managed_rebinds_overlay(
-            overlay_file
-        )
+        has_overlay = False
+        if overlay_file.is_file():
+            if _is_managed_rebinds_overlay(overlay_file):
+                has_overlay = True
+            else:
+                existing_overlay = overlay_file.read_text(
+                    encoding="utf-8", errors="ignore"
+                )
+                missing_u, missing_b = _inspect_rebinds_overlay(
+                    existing_overlay, layout
+                )
+                has_overlay = (
+                    bool(existing_overlay.strip()) and not missing_u and not missing_b
+                )
         has_hook = False
         if bindings_file.is_file():
-            lines = bindings_file.read_text(
-                encoding="utf-8", errors="ignore"
-            ).splitlines()
-            span = find_block_span(lines, REBINDS_BLOCK_START, REBINDS_BLOCK_END)
-            if span is not None:
-                expected_lines = [
-                    line for line in hook.splitlines() if line.startswith("dofile(")
-                ]
-                has_hook = bool(expected_lines) and (
-                    expected_lines[0] in lines[span[0] : span[1] + 1]
-                )
+            has_hook = _bindings_loads_overlay(
+                bindings_file.read_text(encoding="utf-8", errors="ignore"),
+                overlay_file,
+                hook,
+            )
         if has_overlay and has_hook:
             print(f"Recommended rebinds active ({overlay_file}).")
             return 0
@@ -973,16 +1165,6 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         return 1
 
     if args.apply:
-        if (
-            overlay_file.is_file()
-            and not _is_managed_rebinds_overlay(overlay_file)
-            and not args.force
-        ):
-            print(
-                f"Refusing to overwrite unmanaged overlay file: {overlay_file} (pass --force to overwrite).",
-                file=sys.stderr,
-            )
-            return 1
         if bindings_file.is_file():
             try:
                 current = bindings_file.read_text(encoding="utf-8")
@@ -994,11 +1176,72 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 return 1
         else:
             current = ""
+        if (
+            overlay_file.is_file()
+            and not _is_managed_rebinds_overlay(overlay_file)
+            and not args.force
+        ):
+            try:
+                existing_overlay = overlay_file.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                print(
+                    f"Refusing to modify non-UTF-8 overlay file: {overlay_file}",
+                    file=sys.stderr,
+                )
+                return 1
+            base_overlay, _ = remove_block(
+                existing_overlay,
+                REBINDS_OVERLAY_BLOCK_START,
+                REBINDS_OVERLAY_BLOCK_END,
+            )
+            missing_unbinds, missing_binds = _inspect_rebinds_overlay(
+                base_overlay, layout
+            )
+            already_loaded = _bindings_loads_overlay(current, overlay_file, hook)
+            if not missing_unbinds and not missing_binds:
+                if not already_loaded:
+                    atomic_write_text(
+                        bindings_file,
+                        apply_block(
+                            current, hook, REBINDS_BLOCK_START, REBINDS_BLOCK_END
+                        ),
+                    )
+                    print(
+                        f"All recommended layered chord rebinds are already present in {overlay_file} "
+                        f"(preserved existing file and registered loader in {bindings_file})."
+                    )
+                else:
+                    print(
+                        f"All recommended layered chord rebinds are already present in {overlay_file} "
+                        f"and loaded by {bindings_file} (no changes needed)."
+                    )
+                return 0
+            extra_block = _render_missing_rebinds_block(missing_unbinds, missing_binds)
+            atomic_write_text(
+                overlay_file,
+                apply_block(
+                    base_overlay,
+                    extra_block,
+                    REBINDS_OVERLAY_BLOCK_START,
+                    REBINDS_OVERLAY_BLOCK_END,
+                ),
+            )
+            if not already_loaded:
+                atomic_write_text(
+                    bindings_file,
+                    apply_block(current, hook, REBINDS_BLOCK_START, REBINDS_BLOCK_END),
+                )
+            print(
+                f"Preserved existing {overlay_file} and added {len(missing_unbinds)} missing unbind(s) "
+                f"and {len(missing_binds)} missing binding(s)."
+            )
+            return 0
         atomic_write_text(overlay_file, overlay_text)
-        atomic_write_text(
-            bindings_file,
-            apply_block(current, hook, REBINDS_BLOCK_START, REBINDS_BLOCK_END),
-        )
+        if not _bindings_loads_overlay(current, overlay_file, hook):
+            atomic_write_text(
+                bindings_file,
+                apply_block(current, hook, REBINDS_BLOCK_START, REBINDS_BLOCK_END),
+            )
         print(f"Wrote {overlay_file} and registered loader in {bindings_file}.")
         return 0
 

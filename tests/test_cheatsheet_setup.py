@@ -387,11 +387,15 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertIn('"SUPER + code:34"', reb.stdout)
         self.assertIn('"SUPER + code:35"', reb.stdout)
 
-        # Unmanaged hand-written overlay is preserved on --remove and refused on --apply without --force.
+        # Unmanaged hand-written overlay is preserved: missing rebinds are appended in a managed block
+        # and cleanly stripped on --remove while keeping custom lines intact.
         manual_overlay = self.bindings_file.parent / "manual-keyboard.lua"
         manual_overlay.parent.mkdir(parents=True, exist_ok=True)
-        manual_overlay.write_text("-- hand-written overlay\n", encoding="utf-8")
-        refuse = self.run_cli(
+        manual_content = (
+            '-- hand-written overlay\nbind("SUPER + TAB", "Custom cycle", fn)\n'
+        )
+        manual_overlay.write_text(manual_content, encoding="utf-8")
+        merged = self.run_cli(
             "rebinds",
             "--apply",
             "--bindings-file",
@@ -399,11 +403,58 @@ class CheatsheetSetupTests(unittest.TestCase):
             "--overlay-file",
             str(manual_overlay),
         )
-        self.assertEqual(refuse.returncode, 1)
-        self.assertIn("unmanaged overlay", refuse.stderr)
-        self.assertEqual(
-            manual_overlay.read_text(encoding="utf-8"), "-- hand-written overlay\n"
+        self.assertEqual(merged.returncode, 0, merged.stderr)
+        self.assertIn("Preserved existing", merged.stdout)
+        self.assertIn("5 missing unbind(s) and 12 missing binding(s)", merged.stdout)
+        merged_text = manual_overlay.read_text(encoding="utf-8")
+        self.assertTrue(merged_text.startswith(manual_content.rstrip("\n")))
+        self.assertIn("-- >>> ntw.cheatsheet.rebinds.overlay", merged_text)
+        self.assertNotIn('_cs_bind("SUPER + TAB"', merged_text)
+        self.assertIn('_cs_bind("SUPER + Page_Up"', merged_text)
+        merged_check = self.run_cli(
+            "rebinds",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(manual_overlay),
         )
+        self.assertEqual(merged_check.returncode, 0, merged_check.stderr)
+        rem_manual = self.run_cli(
+            "rebinds",
+            "--remove",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(manual_overlay),
+        )
+        self.assertEqual(rem_manual.returncode, 0, rem_manual.stderr)
+        self.assertIn("Preserved unmanaged overlay", rem_manual.stdout)
+        self.assertEqual(manual_overlay.read_text(encoding="utf-8"), manual_content)
+
+        # Unmanaged overlay that already has all recommended chords is left untouched.
+        complete_overlay = self.bindings_file.parent / "complete-keyboard.lua"
+        complete_text = (
+            "-- Custom user overlay\n"
+            + "\n".join(
+                self.run_cli(
+                    "rebinds", "--bindings-file", str(self.bindings_file)
+                ).stdout.splitlines()[2:48]
+            )
+            + '\no.window("^herdr-foot$", { tag = "+terminal" })\n'
+        )
+        complete_overlay.write_text(complete_text, encoding="utf-8")
+        noop = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(complete_overlay),
+        )
+        self.assertEqual(noop.returncode, 0, noop.stderr)
+        self.assertIn("already present", noop.stdout)
+        self.assertEqual(complete_overlay.read_text(encoding="utf-8"), complete_text)
 
         # --overlay-file pointing to --bindings-file is rejected with exit 2.
         same_path = self.run_cli(
