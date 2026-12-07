@@ -11,12 +11,14 @@ ShellRoot {
   property bool testsReady: false
   property var service: null
   property int saves: 0
-  Window {
-    width: 1
-    height: 1
+  PanelWindow {
+    implicitWidth: 1
+    implicitHeight: 1
     visible: true
     color: "transparent"
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Background
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     Item { id: scene; width: 1000; height: 1000 }
   }
   property var windowA: null
@@ -63,7 +65,11 @@ ShellRoot {
       return { layers: (keys || chain).map(function(key) {
         return { app: { key: key, name: key, kind: "tui" }, status: "ready",
           sections: [{ title: "Keys", shortcuts: [{ keys: "Ctrl + PageDown", action: "Next page" }] }] };
-      }), hyprland: [{ shortcuts: [{ keys: "SUPER + K", action: "Cheat sheet" }] }] };
+      }), hyprland: [{ shortcuts: [
+        { keys: "SUPER + K", action: "Cheat sheet" },
+        { keys: "SUPER CTRL ALT + PAGE_UP", action: "Cheat sheet: page up" },
+        { keys: "SUPER CTRL ALT + PAGE_DOWN", action: "Cheat sheet: page down" }
+      ] }] };
     }
     function writePlan(current, pane) {
       planFile.setText(JSON.stringify({
@@ -327,7 +333,7 @@ ShellRoot {
         { keys: "Ctrl + PageDown", action: i % 3 === 0 ? "Short action" :
           "A long shortcut description that must wrap across several lines in the rail. ".repeat(i % 3 + 1) }
       ] });
-      root.service.publishCurrent(JSON.stringify({ layers: [{ app: { key: "app:test" }, sections: sections }] }), windowA, "");
+      root.service.publishCurrent(JSON.stringify({ layers: [{ app: { key: "app:test" }, sections: sections }], hyprland: data().hyprland }), windowA, "");
       var viewport = findChild(sheet, row.horizontal ? "shortcutBlocks" : "shortcutList");
       expect(viewport !== null, "real scroll viewport found");
       until(function() { return viewport.contentHeight > viewport.height && viewport.height > 0; }, function() {
@@ -344,6 +350,12 @@ ShellRoot {
       var below = findChild(sheet, "moreBelow");
       expect(above !== null && below !== null, "both paging overlays exist");
       expect(!above.visible && below.visible, "only more below is shown at the start");
+      var belowKeys = findChild(below, "pagingHintKeys");
+      expect(belowKeys !== null && belowKeys.visible, "more below shows its keycaps when the guide is on");
+      sheet.helpVisible = false;
+      expect(!belowKeys.visible, "more below hides its keycaps when the guide is off");
+      sheet.helpVisible = true;
+      expect(belowKeys.visible, "more below restores its keycaps when the guide is on");
       if (row.horizontal) {
         var group = findChild(viewport, "shortcutGroup");
         expect(group !== null && group.height > 0 && group.border.width > 0,
@@ -433,12 +445,21 @@ ShellRoot {
           var items = buttons();
           var perRow = tabs.globalPerRow;
           expect(width === 185 ? perRow === 2 : perRow === sheet.globalTabs.length, "global tabs use one row only when their names fit");
+          if (width === 185 && count > 0)
+            expect(items[0].width >= Math.min(tabs.width, tabs.appNaturalWidths[0]), "long app names expand to fit instead of eliding into thirds");
           for (var i = 0; i < items.length; i++) {
             var globalTab = i >= count;
-            var column = globalTab ? (i - count) % perRow : i % 3;
-            var row = globalTab ? Math.ceil(count / 3) + Math.floor((i - count) / perRow) : Math.floor(i / 3);
-            eq(items[i].x, column * (items[i].width + tabs.gap), "column");
-            eq(items[i].y, row * (items[i].height + tabs.gap), "row");
+            if (globalTab) {
+              var column = (i - count) % perRow;
+              var row = tabs.appRows + Math.floor((i - count) / perRow);
+              eq(items[i].x, column * (items[i].width + tabs.gap), "column");
+              eq(items[i].y, row * (items[i].height + tabs.gap), "row");
+            } else {
+              var place = tabs.appLayout.placements[i];
+              eq(items[i].x, place.x, "app tab x");
+              eq(items[i].width, place.width, "app tab width");
+              eq(items[i].y, place.row * (items[i].height + tabs.gap), "app tab row");
+            }
           }
         }
       }
@@ -580,6 +601,11 @@ ShellRoot {
       expect(JSON.parse(panel.status()).pagingHintsVisible, "panel shortcut restores paging hints");
       panel.toggleHelp();
       expect(!JSON.parse(panel.status()).helpVisible, "panel shortcut hides the guide");
+      expect(JSON.parse(panel.status()).keyReferenceVisible, "hiding the guide leaves key reference visible");
+      panel.toggleKeyReference();
+      expect(!JSON.parse(panel.status()).keyReferenceVisible, "panel shortcut hides key reference independently");
+      panel.toggleKeyReference();
+      expect(JSON.parse(panel.status()).keyReferenceVisible, "panel shortcut restores key reference");
       panel.toggleHelp();
       expect(JSON.parse(panel.status()).helpVisible, "panel shortcut restores the guide");
     }
@@ -660,6 +686,7 @@ ShellRoot {
         "Show All Chords",
         "Ungroup Options",
         "Highlight Keys",
+        "Hide Key Reference",
         "Hide Cheatsheet Guide"
       ];
       eq(JSON.stringify(labels), JSON.stringify(expected), "panel commands appear in expected order");

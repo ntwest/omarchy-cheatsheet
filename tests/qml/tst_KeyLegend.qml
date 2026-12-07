@@ -47,4 +47,31 @@ TestCase {
     legend.width = 650;
     tryVerify(function() { return legend.implicitHeight < narrowHeight; });
   }
+
+  function test_right_alt_bound_splits_alt_into_left_and_right_in_legend() {
+    var component = Qt.createComponent(Qt.resolvedUrl("../../KeyLegend.qml"));
+    compare(component.status, Component.Ready, component.errorString());
+    var legend = createTemporaryObject(component, this, { width: 300, fontSize: 10, rightAltBound: true });
+    verify(legend !== null);
+    var entries = [];
+    for (var i = 0; i < legend.children[0].children.length; i++) {
+      var entry = legend.children[0].children[i];
+      if (entry.modelData !== undefined)
+        entries.push(entry.modelData.key + ":" + entry.modelData.name);
+    }
+    compare(entries.length, 9);
+    verify(entries.indexOf("⌥:L-Alt") >= 0);
+    verify(entries.indexOf("R⌥:R-Alt") >= 0);
+    var rAltRow = null;
+    for (var j = 0; j < legend.children[0].children.length; j++) {
+      var row = legend.children[0].children[j];
+      if (row.modelData && row.modelData.key === "R⌥")
+        rAltRow = row;
+    }
+    verify(rAltRow !== null && rAltRow.modelData.locked === true);
+    var badge = findChild(rAltRow, "reservedBadge");
+    verify(badge !== null);
+    compare(badge.text, "\uf071");
+    verify(badge.width > 0);
+  }
 }

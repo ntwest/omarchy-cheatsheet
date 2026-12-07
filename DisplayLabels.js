@@ -7,7 +7,7 @@ var titles = {
   "Window controls": "Window",
   "Window size": "Window size",
   "Window layout": "Window layout",
-  "Keys sent to the app": "App keys",
+  "Keys sent to the app": "Universal keys",
   "Shortcut help": "Help",
   "Apps and shortcut help": "Apps",
   "Clipboard and capture": "Capture and tools",

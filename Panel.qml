@@ -30,9 +30,10 @@ Item {
   readonly property int maxHeight: Commons.Style.space(640)
   readonly property int heightStep: Commons.Style.space(40)
   // Fraction of the screen the rail takes, clamped to something readable.
-  property real widthFraction: 0.10
+  property real widthFraction: 0.13
   property int widthOverride: 0
   readonly property int minWidth: Commons.Style.space(210)
+  readonly property int defaultMinWidth: Commons.Style.space(240)
   readonly property int defaultMaxWidth: Commons.Style.space(420)
   readonly property int maxWidth: Commons.Style.space(640)
   readonly property int widthStep: Commons.Style.space(40)
@@ -64,6 +65,7 @@ Item {
       fraction: root.widthFraction,
       override: root.widthOverride,
       min: root.minWidth,
+      defaultMin: root.defaultMinWidth,
       max: root.maxWidth,
       defaultMax: root.defaultMaxWidth
     });
@@ -223,6 +225,10 @@ Item {
     root.stepActiveAxis(-step);
   }
 
+  function resetSize() {
+    root.resetSizeAxis("");
+  }
+
   function adjustSize(payloadJson) {
     var payload = WindowChrome.parsePayload(payloadJson);
     if (payload.reset === true) {
@@ -290,6 +296,10 @@ Item {
     sheet.toggleHelp();
   }
 
+  function toggleKeyReference() {
+    sheet.toggleKeyReference();
+  }
+
   function toggleKeepTab() {
     root.keepSelectedTab = !root.keepSelectedTab;
     root.savePrefs();
@@ -316,6 +326,7 @@ Item {
       rowCount: sheet.rows.length,
       highlightPressedKeys: sheet.highlightPressedKeys,
       helpVisible: sheet.helpVisible,
+      keyReferenceVisible: sheet.keyReferenceVisible,
       keepSelectedTab: root.keepSelectedTab,
       hideXf86Keys: root.hideXf86Keys,
       searching: sheet.searching,
@@ -408,6 +419,11 @@ Item {
     keepSelectedTab: root.keepSelectedTab
     hideXf86Keys: root.hideXf86Keys
     onToggleKeepTabRequested: root.toggleKeepTab()
+    onCloseRequested: root.close()
+    onCycleEdgeRequested: root.cycleEdge()
+    onWidenRequested: root.widen("{}")
+    onNarrowRequested: root.narrow("{}")
+    onResetSizeRequested: root.resetSize()
   }
 
   // general:gaps_out as CSS-style "top right bottom left", and

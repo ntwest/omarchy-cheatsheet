@@ -15,8 +15,29 @@ function columnEntryLimit(pageHeight, rowHeight, rowSpacing) {
   return Math.max(1, Math.floor((budget + gap) / (row + gap)));
 }
 
-function splitColumns(sections, maxEntries) {
+function entryHeight(item, metrics) {
+  if (!metrics)
+    return 1;
+  var base = metrics.rowHeight;
+  if (item.header)
+    return base;
+  if (item.subheader)
+    return base + metrics.subgroupPadding;
+  if (/\([^()]*\/[^()]*\)/.test(String(item.keys || "")))
+    return metrics.choiceRowHeight;
+  return base;
+}
+
+function splitColumns(sections, maxEntries, options) {
   var limit = Math.max(1, maxEntries | 0);
+  var opts = options && typeof options === "object" ? options : null;
+  var metrics = opts && Number(opts.budget) > 0 ? {
+    budget: Number(opts.budget),
+    rowHeight: Math.max(1, Number(opts.rowHeight) || 1),
+    choiceRowHeight: Math.max(1, Number(opts.choiceRowHeight) || Number(opts.rowHeight) || 1),
+    rowSpacing: Math.max(0, Number(opts.rowSpacing) || 0),
+    subgroupPadding: Math.max(0, Number(opts.subgroupPadding) || 0)
+  } : null;
   var columns = [];
   (sections || []).forEach(function(section, sectionIndex) {
     var shortcuts = section.shortcuts || [];
@@ -26,19 +47,34 @@ function splitColumns(sections, maxEntries) {
     var opening = true;
     while (opening || index < shortcuts.length) {
       var entries = [];
+      var used = 0;
       if (opening) {
-        entries.push(entry({
+        var hdr = entry({
           header: true, title: String(section.title || ""), keys: "", action: ""
-        }));
+        });
+        entries.push(hdr);
+        used = entryHeight(hdr, metrics);
         opening = false;
       }
-      while (index < shortcuts.length && entries.length < limit) {
-        entries.push(entry({
+      while (index < shortcuts.length) {
+        var next = entry({
           header: false, subheader: shortcuts[index].subheader === true,
           subgroup: String(shortcuts[index].subgroup || ""),
           title: String(shortcuts[index].title || ""), keys: String(shortcuts[index].keys || ""),
           action: String(shortcuts[index].action || "")
-        }));
+        });
+        if (metrics) {
+          var step = (entries.length > 0 ? metrics.rowSpacing : 0) + entryHeight(next, metrics);
+          var lookahead = next.subheader && index + 1 < shortcuts.length
+            ? metrics.rowSpacing + entryHeight(shortcuts[index + 1], metrics)
+            : 0;
+          if (entries.length > 0 && used + step + lookahead > metrics.budget)
+            break;
+          used += step;
+        } else if (entries.length >= limit) {
+          break;
+        }
+        entries.push(next);
         index++;
       }
       if (entries.length === 0)

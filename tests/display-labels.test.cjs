@@ -39,7 +39,7 @@ test('desktop sections draw the short titles and actions', () => {
   }));
   assert.deepEqual(shown.map(section => section.title), [
     'Focus', 'Workspaces', 'Groups', 'Window', 'Window size', 'Window layout', 'Capture and tools', 'Apps',
-    'Notifications', 'Bar and look', 'Monitors', 'System', 'App keys', 'Help'
+    'Notifications', 'Bar and look', 'Monitors', 'System', 'Universal keys', 'Help'
   ]);
   const actions = shown.flatMap(section => section.shortcuts.map(row => row.action));
   assert.ok(actions.includes('Window gaps'));

@@ -33,7 +33,7 @@ Item {
       });
       return tokens;
     }
-    var labels = String(value || "").match(/Pg[↑↓]|[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]|\u202f|\s+|[^\s⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]+/g) || [];
+    var labels = String(value || "").match(/Pg[↑↓]|[LR][⌃⌥⇧❖]|[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]|\u202f|\s+|[^\s⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]+/g) || [];
     var multiple = labels.some(function(label, index) {
       return label === "/" && index > 0 && index < labels.length - 1;
     });
@@ -53,15 +53,47 @@ Item {
           (tokens[index + 1].label === "|" || tokens[index + 1].label === ",")));
     });
   }
+  function displayLabel(label) {
+    return String(label || "").replace(/([\ue000-\uf8ff])(?=[+-])/, "$1 ");
+  }
   function tokenWidth(token) {
     if (token.separator && token.label === "|")
       return 9;
     if (token.gap)
       return token.label === "\u202f" ? 0 : 3;
-    var fontMetrics = token.label === "⏎" ? returnMetrics :
-      /^[⌃⌥⇧❖⇥⌫⎋←↑↓→]$/.test(token.label) ? symbolMetrics : textMetrics;
-    var measured = fontMetrics.font.pixelSize > 0 ? fontMetrics.advanceWidth(token.label) : 0;
-    return Math.ceil(measured) + (token.separator ? 0 : 4);
+    var text = displayLabel(token.label);
+    var hasNerdIcon = /[\ue000-\uf8ff]/.test(text);
+    var fontMetrics = text === "⏎" ? returnMetrics :
+      /^[⌃⌥⇧❖⇥⌫⎋←↑↓→\ue000-\uf8ff]$/.test(text) ? symbolMetrics : textMetrics;
+    var measured = 0;
+    if (fontMetrics.font.pixelSize > 0) {
+      measured = fontMetrics.advanceWidth(text);
+      if (hasNerdIcon) {
+        var br = fontMetrics.boundingRect(text);
+        var tbr = fontMetrics.tightBoundingRect(text);
+        var visual = Math.max(br.width, tbr.width, br.x + br.width, tbr.x + tbr.width);
+        if (br.x < 0)
+          visual += -br.x;
+        else if (tbr.x < 0)
+          visual += -tbr.x;
+        measured = Math.max(measured, visual);
+      }
+    }
+    return Math.ceil(measured) + (token.separator ? 0 : (hasNerdIcon ? 8 : 4));
+  }
+  function iconOffsetX(token) {
+    if (!token || token.gap || token.separator || !/[\ue000-\uf8ff]/.test(token.label))
+      return 0;
+    var text = displayLabel(token.label);
+    var fontMetrics = text === "⏎" ? returnMetrics :
+      /^[⌃⌥⇧❖⇥⌫⎋←↑↓→\ue000-\uf8ff]$/.test(text) ? symbolMetrics : textMetrics;
+    if (fontMetrics.font.pixelSize <= 0)
+      return 0;
+    var adv = fontMetrics.advanceWidth(text);
+    var tbr = fontMetrics.tightBoundingRect(text);
+    if (tbr.width <= 0)
+      return 0;
+    return -Math.round((tbr.x + tbr.width / 2) - (adv / 2));
   }
   function chordModifiersMatch(tokenIndex) {
     const list = root.tokens;
@@ -153,7 +185,8 @@ Item {
         readonly property bool divider: separator && modelData.label === "|"
         readonly property bool grouping: separator && (modelData.label === "(" || modelData.label === ")")
         readonly property bool isReturn: modelData.label === "⏎"
-        readonly property bool symbol: /^[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→]$/.test(modelData.label)
+        readonly property bool hasNerdIcon: /[\ue000-\uf8ff]/.test(modelData.label)
+        readonly property bool symbol: /^[⌃⌥⇧❖⇥⏎⌫⎋←↑↓→\ue000-\uf8ff]$/.test(modelData.label)
         readonly property bool modifier: /^[⌃⌥⇧❖]$/.test(modelData.label)
         readonly property bool pressed: !gap && !separator && root.pressedKeys[modelData.label.toUpperCase()] === true
         readonly property bool chordMatched: modifier && pressed && root.chordModifiersMatch(index)
@@ -165,24 +198,27 @@ Item {
           anchors.fill: parent
           visible: !fragment.gap && !fragment.separator
           radius: 3
-          color: fragment.pressed ? Qt.rgba(fragment.highlightColor.r, fragment.highlightColor.g, fragment.highlightColor.b, 0.35)
+          color: fragment.pressed ? Qt.rgba(fragment.highlightColor.r, fragment.highlightColor.g, fragment.highlightColor.b, fragment.chordMatched ? 0.35 : 0.28)
             : Qt.rgba(root.color.r, root.color.g, root.color.b, 0.10)
           border.width: 1
-          border.color: fragment.pressed ? fragment.highlightColor : Qt.rgba(root.color.r, root.color.g, root.color.b, 0.35)
+          border.color: fragment.pressed ? Qt.rgba(fragment.highlightColor.r, fragment.highlightColor.g, fragment.highlightColor.b, fragment.chordMatched ? 1.0 : 0.80)
+            : Qt.rgba(root.color.r, root.color.g, root.color.b, 0.35)
         }
         Text {
           id: label
           visible: !fragment.gap && !fragment.divider
           width: Math.max(0, parent.width - (fragment.separator ? 0 : 4))
           anchors.horizontalCenter: parent.horizontalCenter
+          anchors.horizontalCenterOffset: fragment.hasNerdIcon ? root.iconOffsetX(fragment.modelData) : 0
           anchors.verticalCenter: parent.verticalCenter
           anchors.verticalCenterOffset: fragment.isReturn ? root.returnOffset : 0
-          text: fragment.modelData.label
+          horizontalAlignment: Text.AlignHCenter
+          text: root.displayLabel(fragment.modelData.label)
           textFormat: Text.PlainText
           color: root.color
           font.family: root.fontFamily
           font.pixelSize: fragment.grouping ? Math.max(root.fontSize, root.symbolSize, root.returnSize) + 4 : fragment.isReturn ? root.returnSize : fragment.symbol ? root.symbolSize : root.fontSize
-          wrapMode: Text.Wrap
+          wrapMode: fragment.hasNerdIcon ? Text.NoWrap : Text.Wrap
         }
         Rectangle {
           objectName: "choiceDivider"

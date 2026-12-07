@@ -3,9 +3,42 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const net = require('node:net');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const { once } = require('node:events');
 const test = require('node:test');
+
+async function startHeadlessWayland(tmp) {
+  if (process.env.CHEATSHEET_RUNTIME_USE_LIVE === '1')
+    return null;
+  if (spawnSync('which', ['sway'], { stdio: 'ignore' }).status !== 0)
+    return null;
+  const runtimeDir = path.join(tmp, 'xdg-runtime');
+  fs.mkdirSync(runtimeDir, { mode: 0o700, recursive: true });
+  const swayConf = path.join(tmp, 'sway.conf');
+  fs.writeFileSync(swayConf, 'output HEADLESS-1 resolution 1920x1080\n');
+  const env = {
+    ...process.env,
+    XDG_RUNTIME_DIR: runtimeDir,
+    WLR_BACKENDS: 'headless',
+    WLR_LIBINPUT_NO_DEVICES: '1',
+    SWAYSOCK: path.join(runtimeDir, 'sway.sock'),
+  };
+  delete env.WAYLAND_DISPLAY;
+  delete env.DISPLAY;
+  delete env.HYPRLAND_INSTANCE_SIGNATURE;
+  const compositor = spawn('sway', ['-c', swayConf], { env, stdio: 'ignore' });
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline && compositor.exitCode === null) {
+    const entries = fs.readdirSync(runtimeDir);
+    const sock = entries.find(name => /^wayland-\d+$/.test(name));
+    if (sock)
+      return { compositor, runtimeDir, waylandDisplay: sock };
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  if (compositor.exitCode === null)
+    compositor.kill();
+  return null;
+}
 
 test('real QML service and view contracts', async () => {
   const repo = path.resolve(__dirname, '..');
@@ -17,7 +50,9 @@ test('real QML service and view contracts', async () => {
     socket.on('close', () => sockets.delete(socket));
   });
   let child;
+  let headless = null;
   try {
+    headless = await startHeadlessWayland(tmp);
     const socketPath = path.join(tmp, 'events.sock');
     server.listen(socketPath);
     await once(server, 'listening');
@@ -34,7 +69,7 @@ test('real QML service and view contracts', async () => {
     fs.symlinkSync(repo, path.join(tmp, 'Plugin'));
     for (const name of ['Commons', 'Ui', 'Services']) fs.symlinkSync(path.join(shell, name), path.join(tmp, name));
     fs.copyFileSync(path.join(__dirname, 'runtime/shell.qml'), path.join(tmp, 'shell.qml'));
-    child = spawn('qs', ['-p', tmp, '--no-color'], { env: {
+    const qsEnv = {
       ...process.env, XDG_CONFIG_HOME: config, HERDR_SOCKET_PATH: socketPath,
       CHEATSHEET_HELPER: helper,
       PATH: path.join(tmp, 'bin') + ':' + process.env.PATH,
@@ -42,7 +77,13 @@ test('real QML service and view contracts', async () => {
       CHEATSHEET_TEST_FIXTURE: path.join(__dirname, 'runtime/fixture.cjs'),
       CHEATSHEET_TEST_HELPER: helper, CHEATSHEET_TEST_NOT_EXECUTABLE: path.join(tmp, 'not-executable'),
       CHEATSHEET_TEST_PLUGIN_ROOT: path.join(tmp, 'Plugin'),
-    }, stdio: ['ignore', 'pipe', 'pipe'] });
+    };
+    if (headless) {
+      qsEnv.XDG_RUNTIME_DIR = headless.runtimeDir;
+      qsEnv.WAYLAND_DISPLAY = headless.waylandDisplay;
+      delete qsEnv.DISPLAY;
+    }
+    child = spawn('qs', ['-p', tmp, '--no-color'], { env: qsEnv, stdio: ['ignore', 'pipe', 'pipe'] });
     let output = '';
     child.stdout.on('data', data => { output += data; });
     child.stderr.on('data', data => { output += data; });
@@ -54,9 +95,16 @@ test('real QML service and view contracts', async () => {
     const problems = output.split('\n').filter(line => /RUNTIME_FAILURE|TypeError|ReferenceError|Unable to assign|Binding loop|Failed to load configuration/.test(line));
     assert.deepEqual(problems, [], output);
     const result = output.match(/RUNTIME_TESTS_PASSED (\d+)/);
-    console.log(`Runtime QML checks passed: ${result[1]}`);
+    console.log(`Runtime QML checks passed: ${result[1]}${headless ? ' (headless sway)' : ''}`);
   } finally {
     if (child && child.exitCode === null) child.kill();
+    if (headless && headless.compositor.exitCode === null) {
+      headless.compositor.kill();
+      await Promise.race([
+        once(headless.compositor, 'exit').catch(() => {}),
+        new Promise(resolve => setTimeout(resolve, 1000)),
+      ]);
+    }
     for (const socket of sockets) socket.destroy();
     await new Promise(resolve => server.close(resolve));
     fs.rmSync(tmp, { recursive: true, force: true });

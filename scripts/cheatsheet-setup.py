@@ -86,6 +86,11 @@ BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
         "omarchy-shell shell call ntw.cheatsheet narrow '{}'",
     ),
     (
+        "0",
+        "Cheat sheet: reset size",
+        "omarchy-shell shell call ntw.cheatsheet resetSize '{}'",
+    ),
+    (
         "O",
         "Cheat sheet: all chords",
         "omarchy-shell shell call ntw.cheatsheet toggleAllChords '{}'",
@@ -106,6 +111,11 @@ BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
         "omarchy-shell shell call ntw.cheatsheet toggleHelp '{}'",
     ),
     (
+        "SHIFT + I",
+        "Cheat sheet: show or hide key reference",
+        "omarchy-shell shell call ntw.cheatsheet toggleKeyReference '{}'",
+    ),
+    (
         "P",
         "Cheat sheet: toggle paging hints",
         "omarchy-shell shell call ntw.cheatsheet togglePagingHints '{}'",
@@ -114,6 +124,24 @@ BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
         "A",
         "Cheat sheet: keep tab",
         "omarchy-shell shell call ntw.cheatsheet toggleKeepTab '{}'",
+    ),
+)
+
+DOCK_BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
+    (
+        "V",
+        "Dock: toggle visibility",
+        "bash -c 'case $(omarchy dock visibility) in hidden) omarchy dock visibility always ;; *) omarchy dock visibility hidden ;; esac'",
+    ),
+    (
+        "J",
+        "Dock: cycle position",
+        "bash -c 'case $(omarchy dock position) in bottom) omarchy dock position left ;; left) omarchy dock position top ;; top) omarchy dock position right ;; *) omarchy dock position bottom ;; esac'",
+    ),
+    (
+        "X",
+        "Dock: toggle exclusive",
+        "bash -c 'case $(omarchy dock exclusive) in on) omarchy dock exclusive off ;; *) omarchy dock exclusive on ;; esac'",
     ),
 )
 
@@ -327,15 +355,18 @@ def combine_prefix_and_key(prefix: str, key_spec: str) -> str:
     return " + ".join([*ordered_mods, suffix_tokens[-1]])
 
 
-def generate_bindings(prefix: str) -> list[tuple[str, str, str]]:
+def generate_bindings(
+    prefix: str, *, include_dock: bool = False
+) -> list[tuple[str, str, str]]:
+    specs = (*BINDING_SPECS, *DOCK_BINDING_SPECS) if include_dock else BINDING_SPECS
     return [
         (combine_prefix_and_key(prefix, key_spec), desc, cmd)
-        for key_spec, desc, cmd in BINDING_SPECS
+        for key_spec, desc, cmd in specs
     ]
 
 
-def render_managed_block(prefix: str) -> str:
-    entries = generate_bindings(prefix)
+def render_managed_block(prefix: str, *, include_dock: bool = False) -> str:
+    entries = generate_bindings(prefix, include_dock=include_dock)
     lines = [
         BLOCK_START,
         f"-- Managed by scripts/cheatsheet-setup.py (prefix: {prefix.strip()})",
@@ -592,8 +623,13 @@ def cmd_bindings(args: argparse.Namespace) -> int:
         return 0 if ok else 1
 
     try:
-        block = render_managed_block(args.prefix)
-        chords = [chord for chord, _, _ in generate_bindings(args.prefix)]
+        block = render_managed_block(args.prefix, include_dock=args.include_dock)
+        chords = [
+            chord
+            for chord, _, _ in generate_bindings(
+                args.prefix, include_dock=args.include_dock
+            )
+        ]
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -1194,6 +1230,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     mode.add_argument(
         "--remove", action="store_true", help="Remove only the managed block"
+    )
+    p_bind.add_argument(
+        "--include-dock",
+        action="store_true",
+        help="Also include optional Omarchy dock visibility, position, and exclusive hotkeys",
     )
     p_bind.add_argument(
         "--force",

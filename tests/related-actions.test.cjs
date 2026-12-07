@@ -73,3 +73,33 @@ test('collapsing actions with alternate bindings shares only modifiers common to
   ];
   assert.deepEqual(combine(input, false), [row('Previous / next tab', 'Ctrl + (Alt + Left/Shift + Tab/Alt + Right/Tab)')]);
 });
+
+test('media, volume, brightness, and touchpad hardware keys group into compact rows', () => {
+  const input = [
+    row('Volume up', 'XF86AudioRaiseVolume'),
+    row('Volume down', 'XF86AudioLowerVolume'),
+    row('Mute', 'XF86AudioMute'),
+    row('Volume down precise', 'ALT + XF86AudioLowerVolume'),
+    row('Volume up precise', 'ALT + XF86AudioRaiseVolume'),
+    row('Play', 'XF86AudioPlay'),
+    row('Pause', 'XF86AudioPause'),
+    row('Previous track', 'XF86AudioPrev'),
+    row('Next track', 'XF86AudioNext'),
+    row('Brightness down', 'XF86MonBrightnessDown'),
+    row('Brightness up', 'XF86MonBrightnessUp'),
+    row('Keyboard brightness down', 'XF86KbdBrightnessDown'),
+    row('Keyboard brightness up', 'XF86KbdBrightnessUp'),
+    row('Disable touchpad', 'XF86TouchpadOff'),
+    row('Enable touchpad', 'XF86TouchpadOn'),
+    row('Toggle touchpad', 'XF86TouchpadToggle'),
+  ];
+  assert.deepEqual(combine(input, false), [
+    row('Volume down / up / mute', 'XF86AudioLowerVolume / XF86AudioRaiseVolume / XF86AudioMute'),
+    row('Volume down / up precise', 'ALT + (XF86AudioLowerVolume/XF86AudioRaiseVolume)'),
+    row('Play / pause', 'XF86AudioPlay / XF86AudioPause'),
+    row('Previous / next track', 'XF86AudioPrev / XF86AudioNext'),
+    row('Brightness down / up', 'XF86MonBrightnessDown / XF86MonBrightnessUp'),
+    row('Keyboard brightness down / up', 'XF86KbdBrightnessDown / XF86KbdBrightnessUp'),
+    row('Touchpad off / on / toggle', 'XF86TouchpadOff / XF86TouchpadOn / XF86TouchpadToggle'),
+  ]);
+});

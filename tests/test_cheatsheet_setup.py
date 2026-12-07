@@ -255,6 +255,36 @@ class CheatsheetSetupTests(unittest.TestCase):
         )
         self.assertEqual(post_check.returncode, 1)
 
+    def test_bindings_include_dock_adds_optional_dock_hotkeys(self):
+        proc = self.run_cli(
+            "bindings",
+            "--dry-run",
+            "--include-dock",
+            "--prefix",
+            "SUPER + ALT",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn(
+            'o.bind("SUPER + ALT + V", "Dock: toggle visibility"', proc.stdout
+        )
+        self.assertIn('o.bind("SUPER + ALT + J", "Dock: cycle position"', proc.stdout)
+        self.assertIn('o.bind("SUPER + ALT + X", "Dock: toggle exclusive"', proc.stdout)
+
+        without_dock = self.run_cli(
+            "bindings",
+            "--dry-run",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(without_dock.returncode, 0, without_dock.stderr)
+        self.assertNotIn("Dock: toggle visibility", without_dock.stdout)
+
     # ---- override tests -----------------------------------------------------
 
     def test_override_copies_library_and_marks_checked(self):

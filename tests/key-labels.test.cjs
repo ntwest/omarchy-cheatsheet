@@ -59,3 +59,25 @@ test('a space between two chords marks a two-step sequence', () => {
   assert.equal(markSequences('Shift + Page Up / Ctrl + Space then C'), 'Shift + Page Up / Ctrl + Space then C');
   assert.equal(markSequences('Ctrl + Shift + Z'), 'Ctrl + Shift + Z');
 });
+
+test('XF86 hardware keys render as Nerd Font icons instead of XF86 names', () => {
+  assert.equal(compact('XF86AudioRaiseVolume'), '\uf028');
+  assert.equal(compact('ALT + XF86AudioLowerVolume'), '⌥\u202f\uf027');
+  assert.equal(compact('XF86AudioMute'), '\ueee8');
+  assert.equal(compact('XF86AudioMicMute'), '\uf131');
+  assert.equal(compact('SHIFT ALT + XF86AudioPlay'), '⌥\u202f⇧\u202f\uf04b');
+  assert.equal(compact('XF86MonBrightnessUp / XF86MonBrightnessDown'), '\uf185+ / \uf185-');
+  assert.equal(compact('XF86KbdBrightnessUp'), '\uf11c+');
+  assert.equal(compact('XF86PowerOff'), '\uf011');
+  assert.equal(compact('XF86UnknownKey'), 'UnknownKey');
+});
+
+test('left and right modifier keys render as compact L/R modifier caps without duplicate prefixes', () => {
+  assert.equal(compact('ALT + Alt_R'), 'R⌥');
+  assert.equal(compact('Alt_L'), 'L⌥');
+  assert.equal(compact('CTRL + Control_R'), 'R⌃');
+  assert.equal(compact('Control_L'), 'L⌃');
+  assert.equal(compact('SHIFT + Shift_R'), 'R⇧');
+  assert.equal(compact('SUPER + Super_L'), 'L❖');
+  assert.equal(compact('ISO_Level3_Shift'), 'AltGr');
+});

@@ -20,15 +20,17 @@ test('navigation comes first, followed by desktop workspaces and groups', () => 
 test('cheat sheet bindings are left to the commands box and tools sit with apps', () => {
   const groups = group([{ shortcuts: [
     row('Cheat sheet'), row('Cheat sheet: next tab'), row('Transcode'), row('Share'),
-    row('Show time'), row('Toggle top bar'), row('Toggle scratchpad'), row('Select all'),
+    row('Show time'), row('Toggle top bar'), row('Dock: toggle visibility'),
+    row('Toggle scratchpad'), row('Select all'),
     row('Keybindings'), row('Brightness up'), row('Keyboard brightness up'),
   ] }]);
   const placed = Object.fromEntries(groups.flatMap(section =>
     section.shortcuts.map(shortcut => [shortcut.action, (section.tab || 'Desktop') + ': ' + section.title])));
   assert.deepEqual(placed, {
     Transcode: 'Apps: Clipboard and capture', Share: 'Apps: Clipboard and capture',
-    'Show time': 'System: Notifications and reminders', 'Toggle top bar': 'System: Bar, menus and look',
-    'Toggle scratchpad': 'Desktop: Window layout', 'Select all': 'System: Keys sent to the app',
+    'Show time': 'Desktop: Notifications and reminders', 'Toggle top bar': 'Desktop: Bar, menus and look',
+    'Dock: toggle visibility': 'Desktop: Bar, menus and look',
+    'Toggle scratchpad': 'Desktop: Window layout', 'Select all': 'Apps: Keys sent to the app',
     Keybindings: 'Apps: Shortcut help', 'Brightness up': 'System: Monitors and zoom',
     'Keyboard brightness up': 'System: Monitors and system',
   });
@@ -117,21 +119,21 @@ test('stock Omarchy 4.6 default bindings group into standard tabs cleanly', () =
     );
   }
 
-  for (const action of ['Focus window', 'Split direction', 'Window gaps', 'Close all windows']) {
+  for (const action of ['Focus window', 'Split direction', 'Window gaps', 'Close all windows', 'Theme menu']) {
     assert.ok(displayedByTab.Desktop.has(action), `missing Desktop action: ${action}`);
   }
   for (const action of ['Close window', 'Full screen', 'Float / tile', 'Resize window']) {
     assert.ok(displayedByTab.Window.has(action), `missing Window action: ${action}`);
   }
-  for (const action of ['Terminal', 'Browser', 'File manager', 'Keybindings']) {
+  for (const action of ['Terminal', 'Browser', 'File manager', 'Keybindings', 'Copy / cut / paste', 'Select all']) {
     assert.ok(displayedByTab.Apps.has(action), `missing Apps action: ${action}`);
   }
-  for (const action of ['Audio', 'Bluetooth', 'Theme menu', 'Copy / cut / paste', 'Select all']) {
+  for (const action of ['Audio', 'Bluetooth']) {
     assert.ok(displayedByTab.System.has(action), `missing System action: ${action}`);
   }
 });
 
-test('dictation bindings appear in a Dictation section on System only when bound', () => {
+test('dictation bindings appear in a Dictation section on Apps only when bound', () => {
   const withDictation = group([{
     shortcuts: [
       row('Toggle dictation', 'ALT + SPACE'),
@@ -142,7 +144,7 @@ test('dictation bindings appear in a Dictation section on System only when bound
   }]);
   const dictation = withDictation.find(section => section.title === 'Dictation');
   assert.ok(dictation, 'expected Dictation section when dictation bindings exist');
-  assert.equal(dictation.tab, 'System');
+  assert.equal(dictation.tab, 'Apps');
   assert.deepEqual(
     dictation.shortcuts.map(item => item.action),
     ['Toggle dictation', 'Start dictation (push-to-talk)', 'Stop dictation (push-to-talk)'],

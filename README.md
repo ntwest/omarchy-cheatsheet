@@ -89,6 +89,7 @@ Update with `omarchy plugin update ntw.cheatsheet`. The plugin folder must pass 
 
 - **Required:** `omarchy-shell` (Quickshell), `python3`, and `hyprctl` / Hyprland 0.56+ (for desktop bindings, window gaps/borders, and held-key highlighting).
 - **Optional:** `herdr` (for live terminal multiplexer pane focus) and `omarchy-default-agent` (for grounded shortcut lookups on apps outside the bundled `library/`).
+- **Development / tests:** `just`, `node`, `uv`, `lua`, `shellcheck`, `shfmt`, Qt 6 `qmllint`/`qmltestrunner`, `qs`, and `sway` (used by `tests/runtime.cjs` via `WLR_BACKENDS=headless` to run Quickshell Wayland tests completely off-screen).
 
 ## Dock and notifications
 
@@ -97,11 +98,12 @@ Because `ntw.cheatsheet` reserves a tiled strip (`ExclusionMode.Auto`) so Hyprla
 - **Dock on the same edge:** Because `omarchy-dock` floats without an exclusive zone, Hyprland pushes it inward when `ntw.cheatsheet` is open on the same edge. Move the dock to another edge (`omarchy dock position left`), hide it (`omarchy dock visibility off`), or cycle the cheat sheet to another edge (`Super+Ctrl+Alt+L`).
 - **Notifications:** `omarchy-notifications` overlays the top-right corner, so docking the cheat sheet on `left`, `top`, or `bottom` avoids overlap.
 
-Optional `~/.config/hypr/bindings.lua` additions to toggle or move the Omarchy dock on the fly:
+Optional `~/.config/hypr/bindings.lua` additions to toggle or move the Omarchy dock on the fly (or add them automatically with `python3 scripts/cheatsheet-setup.py bindings --include-dock --apply`):
 
 ```lua
 o.bind("SUPER + CTRL + ALT + V", "Dock: toggle visibility", "bash -c 'case $(omarchy dock visibility) in hidden) omarchy dock visibility always ;; *) omarchy dock visibility hidden ;; esac'")
 o.bind("SUPER + CTRL + ALT + J", "Dock: cycle position", "bash -c 'case $(omarchy dock position) in bottom) omarchy dock position left ;; left) omarchy dock position top ;; top) omarchy dock position right ;; *) omarchy dock position bottom ;; esac'")
+o.bind("SUPER + CTRL + ALT + X", "Dock: toggle exclusive", "bash -c 'case $(omarchy dock exclusive) in on) omarchy dock exclusive off ;; *) omarchy dock exclusive on ;; esac'")
 ```
 
 ## Remove
@@ -159,13 +161,13 @@ Page down and page up move the rail by most of its height, and move the top or b
 
 ## Desktop rows
 
-Desktop shows focus, groups, workspaces, then Window for the focused window (state, then where it goes), Window size, and Window layout for general tiling controls. Apps shows capture and tools such as Screenshot, Transcode, Share, and Emojis, then launchers, then shortcut help. System shows notifications and reminders, the bar, menus and look, monitors and zoom, hardware controls such as Bluetooth, networking, audio, and power, and App keys, the universal keys sent to the focused app. The cheat sheet's own bindings appear only in its Cheatsheet commands box. Anything no rule matches goes to Other on Desktop. Empty groups are omitted.
+Desktop shows focus, groups, workspaces, window layout, notifications and reminders, and bar, dock, menus and look. Window shows controls for the focused window (state, then where it goes) and Window size. Apps shows capture and tools such as Screenshot, Transcode, Share, and Emojis, launchers, dictation, universal keys, and shortcut help. System shows monitors and zoom and hardware controls such as Bluetooth, networking, audio, and power. The cheat sheet's own bindings appear only in its Cheatsheet commands box. Anything no rule matches goes to Other on Desktop. Empty groups are omitted.
 
 The list starts collapsed. A complete family that shares one modifier prefix becomes one row, such as a digit range or a set of arrows. Move-window-to-monitor and move-workspace-to-monitor use one keycap whose arrows are left, right, up, then down. Scale down and scale up stay two rows, with scale down first, because those chords do not share one prefix. Ungroup Options shows every original action on its own row again. Show Most Common Chord, the default, shows one chord for an action that has several: it skips two-step chords, then mouse wheel bindings, then bare letter keys, and otherwise keeps the first. An action named as a pair, such as "Previous / next slide", keeps one key per action. Show All Chords shows every chord. Names that start with `XF86` stay visible unless the running service turns that filter on.
 
 ## Check
 
-`just ci` and `just check` run the native tests, Agent Practice Docs and Sprawl. The full gate needs both `agent-practice-docs` and `agent-practice-sprawl` on PATH. `just test` runs `./verify.sh` for the Node logic tests, Python unit tests (`tests/cheatsheet-herdr.test.py`, `tests/test_*.py`), bundled library validation (`scripts/check-shortcuts.py library`), offscreen QML, installer, and whitespace checks. `just test-desktop` adds the Quickshell tests, which need `qs`, the Omarchy shell, and a desktop session. Run them inside `gui-sandbox` as [EXTRACTION.md](EXTRACTION.md#work-in-this-checkout) describes, not in your own session.
+`just ci` and `just check` run the native tests, Agent Practice Docs and Sprawl. The full gate needs both `agent-practice-docs` and `agent-practice-sprawl` on PATH. `just test` runs `./verify.sh` for the Node logic tests, Python unit tests (`tests/cheatsheet-herdr.test.py`, `tests/test_*.py`), bundled library validation (`scripts/check-shortcuts.py library`), offscreen QML, installer, and whitespace checks. `just test-desktop` adds the Quickshell tests, which need `qs` and the Omarchy shell; `tests/runtime.cjs` automatically uses a headless `sway` compositor when `sway` is installed so it stays off-screen (set `CHEATSHEET_RUNTIME_USE_LIVE=1` to force the live session, or run inside `gui-sandbox` as [EXTRACTION.md](EXTRACTION.md#work-in-this-checkout) describes).
 
 Use `just test-node tests/key-labels.test.cjs` for a focused Node test run. A test checks that every stock Omarchy binding has search words. After an Omarchy update, run `scripts/stock-bindings > tests/fixtures/omarchy-default-bindings.json` and add words for any new binding it lists. `just install` runs the installer and `just install --check` verifies the installed link.
 

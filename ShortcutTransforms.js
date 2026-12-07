@@ -1,9 +1,10 @@
 // Pure shortcut transformations, shared by QML and Node tests.
 function groupDesktopBindings(sections) {
   // First match wins, so narrow groups come before broad ones. Desktop holds
-  // focus, workspaces, groups and the tiling layout; Window holds controls for
-  // the focused window; Apps holds what you launch or use; System holds the
-  // machine, the shell and notifications.
+  // focus, workspaces, groups, the tiling layout, the bar/dock and
+  // notifications; Window holds controls for the focused window; Apps holds
+  // launchers, capture tools, dictation and universal keys; System holds
+  // monitors, hardware, audio and power.
   var groups = [
     // The panel's own commands box lists these.
     { title: "Cheat sheet", skip: true, match: /^Cheat sheet\b/ },
@@ -28,12 +29,12 @@ function groupDesktopBindings(sections) {
     { title: "Shortcut help", tab: "Apps", match: /^(Keybindings|Tmux keybindings|Herdr keybindings)$/ },
     { title: "Clipboard and capture", tab: "Apps", match: /clipboard|screenshot|screenrecord|capture|color picker|OCR|webcam overlay|Web App|^Transcode$|^Share$|^Emojis$/i },
     { title: "Apps and shortcut help", tab: "Apps", match: /^(Apps$|Calculator$|Activity$|World clock$|Launch |Open app |Terminal|Browser|File manager|Herdr|Tmux|Omarchy menu|Apps menu|Editor|Obsidian|ChatGPT|Grok|Agent|Email|New email|Calendar|Signal|WhatsApp|Google|Music|YouTube|Docker|Passwords|Omawrite|X$|X Post)/ },
-    { title: "Notifications and reminders", tab: "System", match: /notification|^Dismiss$|reminder|^Show time$|^Toggle weather$/i },
-    { title: "Bar, menus and look", tab: "System", match: /^(Toggle top bar|Bar panel|Toggle menu$|Theme menu|Background switcher|Toggle full screen desktop)/ },
+    { title: "Notifications and reminders", match: /notification|^Dismiss$|reminder|^Show time$|^Toggle weather$/i },
+    { title: "Bar, menus and look", match: /^(Toggle top bar|Bar panel|Dock:|Toggle menu$|Theme menu|Background switcher|Toggle full screen desktop)/ },
     { title: "Monitors and zoom", tab: "System", match: /^(?!Keyboard ).*(?:monitor|display|brightness|zoom|scaling)/i },
     { title: "Monitors and system", tab: "System", match: /bluetooth|hardware|network|wi-fi|system menu|input language|webcam|audio|volume|mute|track|play|pause|media|keyboard|touchpad|power|lock|idle|battery|nightlight/i },
-    { title: "Dictation", tab: "System", match: /\bdictation\b/i },
-    { title: "Keys sent to the app", tab: "System", match: /^(Universal (?:copy|cut|paste)|Select all$|Direct input for the terminal prefix)/ },
+    { title: "Dictation", tab: "Apps", match: /\bdictation\b/i },
+    { title: "Keys sent to the app", tab: "Apps", match: /^(Universal (?:copy|cut|paste)|Select all$|Direct input for the terminal prefix)/ },
     { title: "Other desktop actions", match: /.*/ }
   ];
   for (var g = 0; g < groups.length; g++)
@@ -85,8 +86,50 @@ function layerName(entry, terminalWindowClass) {
   return a ? String(a.name || a.key) : "No window";
 }
 
+var xf86Icons = {
+  xf86audioraisevolume: "\uf028",
+  xf86audiolowervolume: "\uf027",
+  xf86audiomute: "\ueee8",
+  xf86audiomicmute: "\uf131",
+  xf86audioplay: "\uf04b",
+  xf86audiopause: "\uf04c",
+  xf86audionext: "\uf051",
+  xf86audioprev: "\uf048",
+  xf86audiostop: "\uf04d",
+  xf86eject: "\uf052",
+  xf86monbrightnessup: "\uf185+",
+  xf86monbrightnessdown: "\uf185-",
+  xf86kbdbrightnessup: "\uf11c+",
+  xf86kbdbrightnessdown: "\uf11c-",
+  xf86kbdlightonoff: "\uf11c",
+  xf86poweroff: "\uf011",
+  xf86sleep: "\uf186",
+  xf86screensaver: "\uf023",
+  xf86calculator: "\uf1ec",
+  xf86display: "\uf108",
+  xf86touchpadtoggle: "\uf245",
+  xf86touchpadon: "\uf245+",
+  xf86touchpadoff: "\uf245-",
+  xf86copy: "\uf0c5",
+  xf86cut: "\uf0c4",
+  xf86paste: "\uf0ea"
+};
+
 function compactKeys(value) {
   var keys = String(value || "")
+    .replace(/\bXF86([A-Za-z0-9_]+)\b/gi, function(match, rest) {
+      var mapped = xf86Icons[match.toLowerCase()];
+      return mapped !== undefined ? mapped : rest;
+    })
+    .replace(/\b(?:Alt|Mod1)\s*\+\s*Alt_([LR])\b/gi, "$1⌥")
+    .replace(/\b(?:Ctrl|Control)\s*\+\s*(?:Ctrl|Control)_([LR])\b/gi, "$1⌃")
+    .replace(/\bShift\s*\+\s*Shift_([LR])\b/gi, "$1⇧")
+    .replace(/\b(?:Super|Meta|Mod4)\s*\+\s*(?:Super|Meta)_([LR])\b/gi, "$1❖")
+    .replace(/\bAlt_([LR])\b/gi, "$1⌥")
+    .replace(/\b(?:Ctrl|Control)_([LR])\b/gi, "$1⌃")
+    .replace(/\bShift_([LR])\b/gi, "$1⇧")
+    .replace(/\b(?:Super|Meta)_([LR])\b/gi, "$1❖")
+    .replace(/\bISO_Level3_Shift\b/gi, "AltGr")
     .replace(/\b(?:Ctrl|Control)\b/gi, "⌃")
     .replace(/\b(?:Alt|Mod1)\b/gi, "⌥")
     .replace(/\bShift\b/gi, "⇧")
@@ -398,7 +441,16 @@ function combineRelatedShortcuts(shortcuts, ungrouped, appKey) {
     [["Reorder space earlier", "Reorder space later"], "Reorder space earlier / later"],
     [["Previous agent", "Next agent"], "Previous / next agent"],
     [["Split right", "Split down"], "Split right / down"],
-    [["Focus pane left", "Focus pane down", "Focus pane up", "Focus pane right"], "Focus pane"]
+    [["Focus pane left", "Focus pane down", "Focus pane up", "Focus pane right"], "Focus pane"],
+    [["Volume down", "Volume up", "Mute"], "Volume down / up / mute"],
+    [["Volume down precise", "Volume up precise"], "Volume down / up precise"],
+    [["Play", "Pause"], "Play / pause"],
+    [["Previous track", "Next track"], "Previous / next track"],
+    [["Brightness down", "Brightness up"], "Brightness down / up"],
+    [["Brightness down precise", "Brightness up precise"], "Brightness down / up precise"],
+    [["Brightness minimum", "Brightness maximum"], "Brightness min / max"],
+    [["Keyboard brightness down", "Keyboard brightness up"], "Keyboard brightness down / up"],
+    [["Disable touchpad", "Enable touchpad", "Toggle touchpad"], "Touchpad off / on / toggle"]
   ];
   for (var g = 0; g < groups.length; g++) {
     var actions = groups[g][0];
@@ -469,6 +521,8 @@ function buildSections(sections, options) {
 }
 
 function equivalentKeyRank(chord) {
+  if (/\bXF86[A-Za-z0-9_]+\b/i.test(String(chord || "")))
+    return 60;
   var key = compactKeys(chord).replace(/^[❖⌃⌥⇧\u202f]+/, "").trim().toUpperCase();
   var functionKey = key.match(/^F([1-9]|[12][0-9]|3[0-5])$/);
   if (functionKey)
@@ -478,8 +532,6 @@ function equivalentKeyRank(chord) {
   var position = special.indexOf(key);
   if (position >= 0)
     return position === 0 ? 0 : 40 + position;
-  if (/^XF86[A-Z0-9_]+$/.test(key))
-    return 60;
   if (/^[!-~]$/.test(key))
     return (/^[0-9A-Z]$/.test(key) ? 200 : 70) + key.charCodeAt(0);
   position = ["LMB", "MMB", "RMB"].indexOf(key);

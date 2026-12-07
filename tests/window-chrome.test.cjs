@@ -15,6 +15,8 @@ const {
   parseStep,
   parsePrefs,
   serializePrefs,
+  layoutAppTabs,
+  balancedFlowWidth,
 } = require('../WindowChrome.js');
 
 test('gaps follow every side hyprctl reports', () => {
@@ -53,9 +55,11 @@ test('the card does not force the border line to stay visible', () => {
 });
 
 test('default width follows widthFraction clamped to readable defaults', () => {
+  assert.equal(resolveWidth(1440, { fraction: 0.13, override: 0, min: 210, defaultMin: 240, max: 640, defaultMax: 420 }), 240);
+  assert.equal(resolveWidth(1920, { fraction: 0.13, override: 0, min: 210, defaultMin: 240, max: 640, defaultMax: 420 }), 250);
+  assert.equal(resolveWidth(2560, { fraction: 0.13, override: 0, min: 210, defaultMin: 240, max: 640, defaultMax: 420 }), 333);
+  assert.equal(resolveWidth(5120, { fraction: 0.13, override: 0, min: 210, defaultMin: 240, max: 640, defaultMax: 420 }), 420);
   assert.equal(resolveWidth(1920, { fraction: 0.10, override: 0, min: 210, max: 640, defaultMax: 420 }), 210);
-  assert.equal(resolveWidth(2560, { fraction: 0.10, override: 0, min: 210, max: 640, defaultMax: 420 }), 256);
-  assert.equal(resolveWidth(5120, { fraction: 0.10, override: 0, min: 210, max: 640, defaultMax: 420 }), 420);
 });
 
 test('explicit width override allows widening up to maxWidth and screen cap', () => {
@@ -151,4 +155,40 @@ test('CheatSheet.qml shows resize hints for both vertical and horizontal edges',
   const sheet = fs.readFileSync(path.join(__dirname, '..', 'CheatSheet.qml'), 'utf8');
   assert.match(sheet, /horizontal \? "Taller Cheatsheet" : "Widen Cheatsheet"/);
   assert.match(sheet, /horizontal \? "Shorter Cheatsheet" : "Narrow Cheatsheet"/);
+});
+
+test('layoutAppTabs lets wider main app tabs expand while keeping short siblings on one row', () => {
+  // Antigravity (96px), Herdr (52px), Foot (44px) on a 250px vertical rail:
+  // all three fit on one row and expand cleanly to fill 250px without truncating Antigravity.
+  const rail = layoutAppTabs([96, 52, 44], 250, 4, 3, true);
+  assert.equal(rail.rows, 1);
+  assert.equal(rail.firstRowRight, 250);
+  assert.ok(rail.placements[0].width >= 96, 'main tab gets at least its full natural width');
+  assert.ok(rail.placements[0].width > rail.placements[1].width, 'main tab stays wider than shorter siblings');
+  assert.equal(rail.placements[1].x, rail.placements[0].width + 4);
+  assert.equal(rail.placements[2].x + rail.placements[2].width, 250);
+
+  // Horizontal mode keeps natural widths compact so app context fits beside them.
+  const bar = layoutAppTabs([96, 52, 44], 1200, 4, 3, false);
+  assert.equal(bar.rows, 1);
+  assert.deepEqual(bar.placements.map(p => p.width), [96, 52, 44]);
+  assert.equal(bar.firstRowRight, 96 + 4 + 52 + 4 + 44);
+
+  // Wraps to a second row only when natural widths + gaps exceed available width.
+  const narrow = layoutAppTabs([130, 60, 50], 185, 4, 3, true);
+  assert.equal(narrow.rows, 2);
+  assert.equal(narrow.placements[0].row, 0);
+  assert.equal(narrow.placements[0].width, 130);
+  assert.equal(narrow.placements[1].row, 1);
+  assert.equal(narrow.placements[2].row, 1);
+  assert.equal(narrow.placements[2].x + narrow.placements[2].width, 185);
+});
+
+test('balancedFlowWidth keeps single-line flows compact and folds multi-line flows evenly', () => {
+  // Fits on one line: returns exact natural width.
+  assert.equal(balancedFlowWidth([100, 100, 100], 500, 10), 320);
+  // 10 items of 100px with 10px gap (1090px total) in a 900px container:
+  // greedy flow wraps 8 + 2; balanced flow folds evenly to 5 + 5 (540px).
+  const widths = Array.from({ length: 10 }, () => 100);
+  assert.equal(balancedFlowWidth(widths, 900, 10), 540);
 });

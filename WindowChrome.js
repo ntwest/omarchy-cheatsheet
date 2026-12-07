@@ -77,13 +77,17 @@ function resolveWidth(screenWidth, opts) {
   var overrideW = finiteNumber(o.override);
   if (overrideW > 0)
     return Math.round(Math.max(minW, Math.min(hardMax, overrideW)));
+  var rawDefaultMin = finiteNumber(o.defaultMin);
+  var autoMin = o.defaultMin !== undefined && rawDefaultMin > 0
+    ? Math.max(minW, Math.min(hardMax, Math.round(rawDefaultMin)))
+    : minW;
   var rawDefaultMax = finiteNumber(o.defaultMax);
   var autoMax = o.defaultMax !== undefined && rawDefaultMax > 0
-    ? Math.max(minW, Math.min(hardMax, Math.round(rawDefaultMax)))
+    ? Math.max(autoMin, Math.min(hardMax, Math.round(rawDefaultMax)))
     : hardMax;
   var rawFraction = finiteNumber(o.fraction);
-  var fraction = rawFraction > 0 ? rawFraction : 0.10;
-  return Math.round(Math.max(minW, Math.min(autoMax, screen * fraction)));
+  var fraction = rawFraction > 0 ? rawFraction : 0.13;
+  return Math.round(Math.max(autoMin, Math.min(autoMax, screen * fraction)));
 }
 
 function resolveHeight(screenHeight, opts) {
@@ -155,6 +159,87 @@ function serializePrefs(railWidth, horizontalHeight, keepSelectedTab, hideXf86Ke
   return JSON.stringify(payload, null, 2) + "\n";
 }
 
+function layoutAppTabs(naturalWidths, availableWidth, gap, maxPerRow, expandToFit) {
+  var count = Array.isArray(naturalWidths) ? naturalWidths.length : 0;
+  var maxCols = Math.max(1, Number(maxPerRow) || 3);
+  var maxWidth = Math.max(0, Number(availableWidth) || 0);
+  var spacing = Math.max(0, Number(gap) || 0);
+  var rows = [];
+  for (var i = 0; i < count; i++) {
+    var w = Math.min(maxWidth, Math.max(0, Math.ceil(Number(naturalWidths[i]) || 0)));
+    var row = rows.length > 0 ? rows[rows.length - 1] : null;
+    if (row && row.items.length < maxCols && row.sum + spacing + w <= maxWidth) {
+      row.items.push({ index: i, width: w });
+      row.sum += spacing + w;
+    } else {
+      rows.push({ items: [{ index: i, width: w }], sum: w });
+    }
+  }
+  var placements = new Array(count);
+  var firstRowRight = 0;
+  for (var r = 0; r < rows.length; r++) {
+    var current = rows[r];
+    var shouldExpand = expandToFit && current.items.length > 1 && maxWidth > current.sum;
+    var extra = shouldExpand ? (maxWidth - current.sum) / current.items.length : 0;
+    var x = 0;
+    for (var c = 0; c < current.items.length; c++) {
+      var item = current.items[c];
+      var isLast = c === current.items.length - 1;
+      var itemWidth = shouldExpand && isLast
+        ? Math.max(0, maxWidth - x)
+        : Math.floor(item.width + extra);
+      placements[item.index] = { row: r, col: c, x: x, width: itemWidth };
+      x += itemWidth + spacing;
+    }
+    if (r === 0 && current.items.length > 0) {
+      var last = placements[current.items[current.items.length - 1].index];
+      firstRowRight = last.x + last.width;
+    }
+  }
+  return {
+    rows: rows.length,
+    firstRowRight: firstRowRight,
+    placements: placements
+  };
+}
+
+function flowLineCount(widths, maxWidth, spacing) {
+  var lines = 1;
+  var x = 0;
+  for (var i = 0; i < widths.length; i++) {
+    var w = Math.min(maxWidth, Math.max(0, Number(widths[i]) || 0));
+    if (x > 0 && x + spacing + w > maxWidth) {
+      lines++;
+      x = w;
+    } else {
+      x = x > 0 ? x + spacing + w : w;
+    }
+  }
+  return lines;
+}
+
+function balancedFlowWidth(widths, maxWidth, spacing) {
+  var list = Array.isArray(widths) ? widths.filter(function(w) { return Number(w) > 0; }) : [];
+  var limit = Math.max(0, Math.floor(Number(maxWidth) || 0));
+  var gap = Math.max(0, Number(spacing) || 0);
+  if (list.length === 0 || limit <= 0)
+    return 0;
+  var total = list.reduce(function(sum, w) { return sum + w; }, 0) + Math.max(0, list.length - 1) * gap;
+  if (total <= limit)
+    return Math.ceil(total);
+  var targetLines = flowLineCount(list, limit, gap);
+  var lo = Math.min(limit, Math.ceil(Math.max.apply(null, list)));
+  var hi = limit;
+  while (lo < hi) {
+    var mid = Math.floor((lo + hi) / 2);
+    if (flowLineCount(list, mid, gap) <= targetLines)
+      hi = mid;
+    else
+      lo = mid + 1;
+  }
+  return hi;
+}
+
 if (typeof module !== "undefined")
   module.exports = {
     parseGaps,
@@ -168,5 +253,7 @@ if (typeof module !== "undefined")
     stepHeight,
     parseStep,
     parsePrefs,
-    serializePrefs
+    serializePrefs,
+    layoutAppTabs,
+    balancedFlowWidth
   };

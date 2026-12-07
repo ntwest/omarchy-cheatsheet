@@ -80,3 +80,30 @@ test('window gaps stays in the Window layout column', () => {
   assert.equal(layout.entries.filter(item => item.header).length, 1);
   assert.ok(layout.entries.some(item => item.action === 'Window gaps'));
 });
+
+test('height-aware splitColumns wraps tall choice-box subgroups before they overflow and keeps subheaders with their first row', () => {
+  const section = {
+    title: 'Window size',
+    shortcuts: [
+      { keys: 'SUPER + RMB', action: 'Resize window' },
+      { subheader: true, subgroup: 'Adjust Width', title: 'Adjust Width', keys: '', action: '' },
+      { subgroup: 'Adjust Width', keys: 'SUPER + (-/=)', action: '± 100 px' },
+      { subgroup: 'Adjust Width', keys: 'SUPER + ALT + (-/=)', action: '± 25 px' },
+      { subheader: true, subgroup: 'Adjust Height', title: 'Adjust Height', keys: '', action: '' },
+      { subgroup: 'Adjust Height', keys: 'SUPER + SHIFT + (-/=)', action: '± 100 px' },
+      { subgroup: 'Adjust Height', keys: 'SUPER + CTRL + (-/=)', action: '± 25 px' },
+    ],
+  };
+  // Plain entry count would allow 6 items, but choice-box rows + subgroup padding are taller,
+  // so Adjust Height moves cleanly to column 2 with its first row instead of being cut off.
+  const columns = splitColumns([section], 6, {
+    budget: 145,
+    rowHeight: 20,
+    choiceRowHeight: 28,
+    rowSpacing: 2,
+    subgroupPadding: 10,
+  });
+  assert.equal(columns.length, 2);
+  assert.equal(columns[1].entries[0].subheader, true);
+  assert.equal(columns[1].entries[0].title, 'Adjust Height');
+});

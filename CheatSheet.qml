@@ -8,6 +8,7 @@ import "ViewportPaging.js" as Paging
 import "ColumnPages.js" as Columns
 import "DisplayLabels.js" as Labels
 import "Search.js" as Search
+import "WindowChrome.js" as WindowChrome
 import "service" as Service
 
 // Shared renderer for the cheat sheet rail.
@@ -40,10 +41,16 @@ Item {
   onUngroupedOptionsChanged: rebuild()
   property bool highlightPressedKeys: false
   property bool helpVisible: true
+  property bool keyReferenceVisible: true
   property bool pagingHintsVisible: true
   property bool keepSelectedTab: true
   property string pinnedTabKey: ""
   signal toggleKeepTabRequested()
+  signal closeRequested()
+  signal cycleEdgeRequested()
+  signal widenRequested()
+  signal narrowRequested()
+  signal resetSizeRequested()
   // Search replaces the current tab with matches from every tab. It is the
   // only time the panel takes the keyboard; Panel.qml binds focus to this.
   property bool searching: false
@@ -183,6 +190,12 @@ Item {
       scrollReset.restart();
   }
 
+  function toggleKeyReference() {
+    keyReferenceVisible = !keyReferenceVisible;
+    if (keyReferenceVisible)
+      scrollReset.restart();
+  }
+
   // Apply the reset after the host and inline guide have updated their geometry.
   Timer {
     id: scrollReset
@@ -237,7 +250,8 @@ Item {
 
   property color foreground: Commons.Color.menu.text
   property color accent: Commons.Color.accent
-  property color chordAccent: Commons.Color.urgent
+  property color partialPressedColor: root.foreground
+  property color chordAccent: root.accent
   property string fontFamily: Commons.Style.font.menuFamily
 
   // The rail's own keys, read back out of the Hyprland bindings it just
@@ -258,30 +272,72 @@ Item {
   property string cycleEdgeKeys: ""
   property string widenKeys: ""
   property string narrowKeys: ""
+  property string resetSizeKeys: ""
   property string chordKeys: ""
   property string groupKeys: ""
   property string highlightKeys: ""
   property string pagingHintKeys: ""
   property string helpKeys: ""
+  property string keyReferenceKeys: ""
   property string searchKeys: ""
   property string keepTabKeys: ""
+  property var boundRightModifiers: ({})
   readonly property var sheetHints: [
-    { "keys": toggleKeys, "label": "Toggle Cheatsheet" },
-    { "keys": searchKeys, "label": "Search Cheatsheet", "search": true },
-    { "keys": dockEdge !== "" ? cycleEdgeKeys : "", "label": "Position" },
-    { "keys": dockEdge !== "" ? widenKeys : "", "label": horizontal ? "Taller Cheatsheet" : "Widen Cheatsheet" },
-    { "keys": dockEdge !== "" ? narrowKeys : "", "label": horizontal ? "Shorter Cheatsheet" : "Narrow Cheatsheet" },
-    { "keys": tabs.length > 1 ? switchKeys : "", "label": "Next Cheatsheet Tab", "nextTab": true },
-    { "keys": tabs.length > 1 ? previousTabKeys : "", "label": "Prev Cheatsheet Tab", "previousTab": true },
-    { "keys": pageDownKeys, "label": "Page Down" },
-    { "keys": pageUpKeys, "label": "Page Up" },
-    { "keys": dockEdge !== "" ? pagingHintKeys : "", "pagingHints": true },
-    { "keys": keepTabKeys, "label": keepSelectedTab ? "Follow App Focus" : "Keep Tab on Switch", "keepTab": true },
-    { "keys": chordKeys, "label": allChords ? "Show Most Common Chord" : "Show All Chords", "chords": true },
-    { "keys": groupKeys, "label": ungroupedOptions ? "Group Options" : "Ungroup Options", "grouping": true },
-    { "keys": dockEdge !== "" ? highlightKeys : "", "label": highlightPressedKeys ? "Stop Highlighting" : "Highlight Keys", "highlight": dockEdge !== "" },
-    { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide" }
+    { "keys": toggleKeys, "label": "Toggle Cheatsheet", "action": dockEdge !== "" ? "close" : "" },
+    { "keys": searchKeys, "label": "Search Cheatsheet", "search": true, "action": "search" },
+    { "keys": dockEdge !== "" ? cycleEdgeKeys : "", "label": "Position", "action": dockEdge !== "" ? "cycleEdge" : "" },
+    { "keys": dockEdge !== "" ? widenKeys : "", "label": horizontal ? "Taller Cheatsheet" : "Widen Cheatsheet", "action": dockEdge !== "" ? "widen" : "" },
+    { "keys": dockEdge !== "" ? narrowKeys : "", "label": horizontal ? "Shorter Cheatsheet" : "Narrow Cheatsheet", "action": dockEdge !== "" ? "narrow" : "" },
+    { "keys": dockEdge !== "" ? resetSizeKeys : "", "label": "Reset Size", "action": dockEdge !== "" ? "resetSize" : "" },
+    { "keys": tabs.length > 1 ? switchKeys : "", "label": "Next Cheatsheet Tab", "nextTab": true, "action": "nextTab" },
+    { "keys": tabs.length > 1 ? previousTabKeys : "", "label": "Prev Cheatsheet Tab", "previousTab": true, "action": "previousTab" },
+    { "keys": pageDownKeys, "label": "Page Down", "action": "pageDown" },
+    { "keys": pageUpKeys, "label": "Page Up", "action": "pageUp" },
+    { "keys": dockEdge !== "" ? pagingHintKeys : "", "pagingHints": true, "action": "pagingHints" },
+    { "keys": keepTabKeys, "label": keepSelectedTab ? "Follow App Focus" : "Keep Tab on Switch", "keepTab": true, "action": "keepTab" },
+    { "keys": chordKeys, "label": allChords ? "Show Most Common Chord" : "Show All Chords", "chords": true, "action": "chords" },
+    { "keys": groupKeys, "label": ungroupedOptions ? "Group Options" : "Ungroup Options", "grouping": true, "action": "grouping" },
+    { "keys": dockEdge !== "" ? highlightKeys : "", "label": highlightPressedKeys ? "Stop Highlighting" : "Highlight Keys", "highlight": dockEdge !== "", "action": dockEdge !== "" ? "highlight" : "" },
+    { "keys": dockEdge !== "" ? keyReferenceKeys : "", "label": keyReferenceVisible ? "Hide Key Reference" : "Show Key Reference", "keyReference": true, "action": "keyReference" },
+    { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide", "action": "help" }
   ]
+
+  function runSheetHintAction(action) {
+    if (action === "close")
+      root.closeRequested();
+    else if (action === "search")
+      root.openSearch();
+    else if (action === "cycleEdge")
+      root.cycleEdgeRequested();
+    else if (action === "widen")
+      root.widenRequested();
+    else if (action === "narrow")
+      root.narrowRequested();
+    else if (action === "resetSize")
+      root.resetSizeRequested();
+    else if (action === "nextTab")
+      root.switchTab();
+    else if (action === "previousTab")
+      root.previousTab();
+    else if (action === "pageDown")
+      root.pageDown();
+    else if (action === "pageUp")
+      root.pageUp();
+    else if (action === "pagingHints")
+      root.togglePagingHints();
+    else if (action === "keepTab")
+      root.toggleKeepTab();
+    else if (action === "chords")
+      root.toggleAllChords();
+    else if (action === "grouping")
+      root.toggleGrouping();
+    else if (action === "highlight")
+      root.toggleKeyHighlights();
+    else if (action === "keyReference")
+      root.toggleKeyReference();
+    else if (action === "help")
+      root.toggleHelp();
+  }
 
   function toggleAllChords() {
     root.allChords = !root.allChords;
@@ -356,9 +412,11 @@ Item {
 
   // Look a binding up by the description it carries in bindings.lua. Matching
   // on the description, not the key, is what makes the hints survive a rebind.
-  function keysFor(label, fallback) {
-    for (var i = 0; i < hyprSections.length; i++) {
-      var list = hyprSections[i].shortcuts || [];
+  // Search the raw Hyprland sections before groupDesktopBindings() drops
+  // "Cheat sheet*" entries from the Desktop tab.
+  function keysFor(rawSections, label, fallback) {
+    for (var i = 0; i < rawSections.length; i++) {
+      var list = rawSections[i].shortcuts || [];
       for (var j = 0; j < list.length; j++) {
         if (String(list[j].action || "") === label)
           return String(list[j].keys || fallback);
@@ -372,22 +430,41 @@ Item {
     var changedContext = displayedWindow !== window || displayedPaneId !== paneId;
     refreshError = !data.app && data.status === "failed" ? String(data.error || "Lookup failed") : "";
     terminalWindowClass = String((data.window || {}).class || "");
-    hyprSections = Shortcuts.groupDesktopBindings(Array.isArray(data.hyprland) ? data.hyprland : []);
-    toggleKeys = keysFor("Cheat sheet", "SUPER CTRL ALT + K");
-    switchKeys = keysFor("Cheat sheet: next tab", "SUPER CTRL ALT + TAB");
-    previousTabKeys = keysFor("Cheat sheet: previous tab", "");
-    pageUpKeys = keysFor("Cheat sheet: page up", "");
-    pageDownKeys = keysFor("Cheat sheet: page down", "");
-    cycleEdgeKeys = keysFor("Cheat sheet: cycle edge", "SUPER CTRL ALT + L");
-    widenKeys = keysFor("Cheat sheet: widen", "");
-    narrowKeys = keysFor("Cheat sheet: narrow", "");
-    chordKeys = keysFor("Cheat sheet: all chords", "SUPER CTRL ALT + O");
-    groupKeys = keysFor("Cheat sheet: group options", "SUPER CTRL ALT + G");
-    highlightKeys = keysFor("Cheat sheet: highlight keys", "SUPER CTRL ALT + H");
-    pagingHintKeys = keysFor("Cheat sheet: toggle paging hints", "");
-    helpKeys = keysFor("Cheat sheet: show or hide guide", "SUPER CTRL ALT + I");
-    searchKeys = keysFor("Cheat sheet: search", "");
-    keepTabKeys = keysFor("Cheat sheet: keep tab", "");
+    var rawHyprland = Array.isArray(data.hyprland) ? data.hyprland : [];
+    hyprSections = Shortcuts.groupDesktopBindings(rawHyprland);
+    toggleKeys = keysFor(rawHyprland, "Cheat sheet", "SUPER CTRL ALT + K");
+    switchKeys = keysFor(rawHyprland, "Cheat sheet: next tab", "SUPER CTRL ALT + TAB");
+    previousTabKeys = keysFor(rawHyprland, "Cheat sheet: previous tab", "");
+    pageUpKeys = keysFor(rawHyprland, "Cheat sheet: page up", "");
+    pageDownKeys = keysFor(rawHyprland, "Cheat sheet: page down", "");
+    cycleEdgeKeys = keysFor(rawHyprland, "Cheat sheet: cycle edge", "SUPER CTRL ALT + L");
+    widenKeys = keysFor(rawHyprland, "Cheat sheet: widen", "");
+    narrowKeys = keysFor(rawHyprland, "Cheat sheet: narrow", "");
+    resetSizeKeys = keysFor(rawHyprland, "Cheat sheet: reset size", "");
+    chordKeys = keysFor(rawHyprland, "Cheat sheet: all chords", "SUPER CTRL ALT + O");
+    groupKeys = keysFor(rawHyprland, "Cheat sheet: group options", "SUPER CTRL ALT + G");
+    highlightKeys = keysFor(rawHyprland, "Cheat sheet: highlight keys", "SUPER CTRL ALT + H");
+    pagingHintKeys = keysFor(rawHyprland, "Cheat sheet: toggle paging hints", "");
+    helpKeys = keysFor(rawHyprland, "Cheat sheet: show or hide guide", "SUPER CTRL ALT + I");
+    keyReferenceKeys = keysFor(rawHyprland, "Cheat sheet: show or hide key reference", "");
+    searchKeys = keysFor(rawHyprland, "Cheat sheet: search", "");
+    keepTabKeys = keysFor(rawHyprland, "Cheat sheet: keep tab", "");
+    var claimedRight = {};
+    for (var r = 0; r < rawHyprland.length; r++) {
+      var list = rawHyprland[r].shortcuts || [];
+      for (var s = 0; s < list.length; s++) {
+        var chord = String(list[s].keys || "");
+        if (/\b(?:Ctrl|Control)_R\b/i.test(chord))
+          claimedRight.ctrl = true;
+        if (/\bAlt_R\b/i.test(chord))
+          claimedRight.alt = true;
+        if (/\bShift_R\b/i.test(chord))
+          claimedRight.shift = true;
+        if (/\b(?:Super|Meta)_R\b/i.test(chord))
+          claimedRight["super"] = true;
+      }
+    }
+    boundRightModifiers = claimedRight;
     layers = Response.layers(data);
 
     TabMemory.prune(shortcutService.windowSource.toplevels.values);
@@ -482,10 +559,16 @@ Item {
   // which resizes the sheet, cannot leave wrapped lines overlapping.
   readonly property int packedSpacing: Commons.Style.space(10)
   readonly property int packedRowSpacing: Commons.Style.space(2)
+  readonly property real columnBudgetHeight: Math.max(0, horizontalList.height - horizontalList.firstPageInset - 2 * sectionPadding)
   readonly property int entriesPerColumn: horizontal && horizontalList.height > 0 && measureRow.implicitHeight > 0
-    ? Columns.columnEntryLimit(horizontalList.height - horizontalList.firstPageInset - 2 * sectionPadding,
-        Math.ceil(measureRow.implicitHeight), packedRowSpacing) : 0
-  readonly property var flowColumns: entriesPerColumn > 0 ? Columns.splitColumns(sections, entriesPerColumn) : []
+    ? Columns.columnEntryLimit(columnBudgetHeight, Math.ceil(measureRow.implicitHeight), packedRowSpacing) : 0
+  readonly property var flowColumns: entriesPerColumn > 0 ? Columns.splitColumns(sections, entriesPerColumn, {
+    budget: columnBudgetHeight,
+    rowHeight: Math.ceil(measureRow.implicitHeight),
+    choiceRowHeight: Math.ceil(Math.max(measureRow.implicitHeight, measureChoiceRow.implicitHeight)),
+    rowSpacing: packedRowSpacing,
+    subgroupPadding: Commons.Style.space(10)
+  }) : []
   property var flowFrames: []
   property int pageCount: 1
   readonly property int horizontalFontSize: Commons.Style.font.caption
@@ -625,21 +708,46 @@ Item {
     actionGap: Commons.Style.space(5)
   }
 
+  ShortcutRow {
+    id: measureChoiceRow
+    visible: false
+    width: 800
+    sizeToText: true
+    keys: "SUPER + CTRL + (Left/Right)"
+    action: "Window width"
+    foreground: root.foreground
+    fontFamily: root.fontFamily
+    keyFontFamily: Commons.Style.font.monoFamily || root.fontFamily
+    fontSize: root.horizontalFontSize
+    symbolSize: root.horizontalSymbolSize
+    returnSize: root.horizontalReturnSize
+    returnOffset: Commons.Style.space(2)
+    keyHorizontalPadding: Commons.Style.space(8)
+    keyVerticalPadding: Commons.Style.space(2)
+    actionGap: Commons.Style.space(5)
+  }
+
   component HeaderGroup: Rectangle {
     id: group
     default property alias contents: entries.data
     required property string title
+    property real maxWidth: 0
 
     implicitWidth: {
-      var total = entries.leftPadding + entries.rightPadding;
-      var count = 0;
+      var pad = entries.leftPadding + entries.rightPadding;
+      var widths = [];
       for (var child of entries.children) {
-        if (child.visible && child.naturalWidth > 0) {
-          total += child.naturalWidth;
-          count++;
-        }
+        if (child.visible && child.naturalWidth > 0)
+          widths.push(child.naturalWidth);
       }
-      return Math.ceil(total + Math.max(0, count - 1) * entries.spacing);
+      if (widths.length === 0)
+        return Math.ceil(pad);
+      if (root.horizontal && group.maxWidth > pad)
+        return Math.ceil(pad + WindowChrome.balancedFlowWidth(widths, group.maxWidth - pad, entries.spacing));
+      var total = pad;
+      for (var i = 0; i < widths.length; i++)
+        total += widths[i];
+      return Math.ceil(total + Math.max(0, widths.length - 1) * entries.spacing);
     }
     implicitHeight: entries.implicitHeight
     radius: Math.min(Commons.Style.cornerRadius, Commons.Style.space(5))
@@ -698,6 +806,7 @@ Item {
       spacing: Commons.Style.space(4)
 
       Text {
+        anchors.verticalCenter: parent.verticalCenter
         text: pagingHint.above ? "▴" : "▾"
         textFormat: Text.PlainText
         color: root.accent
@@ -706,9 +815,11 @@ Item {
       }
 
       KeyCombo {
-        visible: pagingHint.keys !== ""
+        objectName: "pagingHintKeys"
+        anchors.verticalCenter: parent.verticalCenter
+        visible: root.helpVisible && pagingHint.keys !== ""
         pressedKeys: heldKeys.keys
-        pressedColor: root.accent
+        pressedColor: root.partialPressedColor
         chordPressedColor: root.chordAccent
         text: Shortcuts.compactKeys(pagingHint.keys)
         color: root.foreground
@@ -719,6 +830,7 @@ Item {
       }
 
       Text {
+        anchors.verticalCenter: parent.verticalCenter
         text: pagingHint.above ? "more above" : "more below"
         textFormat: Text.PlainText
         color: root.foreground
@@ -760,8 +872,9 @@ Item {
 
       HeaderGroup {
         objectName: "keyReference"
-        visible: root.helpVisible
+        visible: root.keyReferenceVisible
         title: "Key reference"
+        maxWidth: parent.width
         width: root.horizontal ? Math.min(parent.width, implicitWidth) : parent.width
 
         KeyLegend {
@@ -769,6 +882,7 @@ Item {
           readonly property real naturalWidth: implicitWidth
           pressedKeys: heldKeys.keys
           pressedColor: root.accent
+          boundRightModifiers: root.boundRightModifiers
           width: root.horizontal ? Math.min(parent.availableWidth, implicitWidth) : parent.availableWidth
           color: root.foreground
           opacity: 0.7
@@ -781,6 +895,7 @@ Item {
         objectName: "panelCommands"
         visible: root.helpVisible
         title: "Cheatsheet commands"
+        maxWidth: parent.width
         width: root.horizontal ? Math.min(parent.width, implicitWidth) : parent.width
 
         Repeater {
@@ -797,9 +912,10 @@ Item {
             readonly property bool pagingHints: modelData.pagingHints === true
             readonly property bool keepTab: modelData.keepTab === true
             readonly property bool searchEntry: modelData.search === true
+            readonly property bool keyReferenceEntry: modelData.keyReference === true
             readonly property bool hasKeys: hintKeys.text !== ""
             readonly property real naturalWidth: hintLabel.implicitWidth + (hasKeys ? hintKeys.implicitWidth + labelGap : 0)
-            visible: options || highlight || pagingHints || keepTab || searchEntry || hasKeys
+            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || hasKeys
             width: root.horizontal
               ? Math.min(parent.availableWidth, naturalWidth)
               : parent.availableWidth
@@ -809,7 +925,7 @@ Item {
               id: hintKeys
               visible: text !== ""
               pressedKeys: heldKeys.keys
-              pressedColor: root.accent
+              pressedColor: root.partialPressedColor
               chordPressedColor: root.chordAccent
               anchors.verticalCenter: parent.verticalCenter
               text: Shortcuts.compactKeys(parent.modelData.keys)
@@ -843,26 +959,10 @@ Item {
             MouseArea {
               objectName: parent.pagingHints ? "pagingHintToggle" : ""
               anchors.fill: parent
-              enabled: parent.options || parent.highlight || parent.pagingHints || parent.keepTab || parent.nextTab || parent.previousTab || parent.searchEntry
-              cursorShape: Qt.PointingHandCursor
-              onClicked: {
-                if (parent.searchEntry)
-                  root.openSearch();
-                else if (parent.nextTab)
-                  root.switchTab();
-                else if (parent.previousTab)
-                  root.previousTab();
-                else if (parent.pagingHints)
-                  root.togglePagingHints();
-                else if (parent.keepTab)
-                  root.toggleKeepTab();
-                else if (parent.highlight)
-                  root.toggleKeyHighlights();
-                else if (parent.grouping)
-                  root.toggleGrouping();
-                else
-                  root.toggleAllChords();
-              }
+              readonly property string hintAction: String(parent.modelData.action || "")
+              enabled: hintAction !== ""
+              cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+              onClicked: root.runSheetHintAction(hintAction)
             }
           }
         }
@@ -980,9 +1080,17 @@ Item {
         var maxCap = root.horizontal ? Commons.Style.space(260) : Commons.Style.space(200);
         return Math.min(maxCap, Math.ceil(widest + Commons.Style.space(16)));
       }
-      readonly property int appRows: Math.ceil(root.layers.length / 3)
+      readonly property int appCount: root.layers.length
+      readonly property var appNaturalWidths: {
+        var maxCap = root.horizontal ? Commons.Style.space(260) : Commons.Style.space(200);
+        var widths = [];
+        for (var i = 0; i < appCount; i++)
+          widths.push(Math.min(maxCap, Math.ceil(tabFont.advanceWidth(root.tabs[i] || "") + Commons.Style.space(16))));
+        return widths;
+      }
+      readonly property var appLayout: WindowChrome.layoutAppTabs(appNaturalWidths, width, gap, 3, !root.horizontal)
+      readonly property int appRows: appLayout.rows
       readonly property int rowCount: appRows + Math.ceil(globalCount / globalPerRow)
-      readonly property real tabWidth: Math.max(0, Math.min(preferredWidth, (width - 2 * gap) / 3))
       // The global tabs sit below the apps: one row when their names fit, else rows of two.
       readonly property int globalCount: root.globalTabs.length
       readonly property real globalNameWidth: {
@@ -993,9 +1101,10 @@ Item {
       }
       readonly property int globalPerRow: (width - (globalCount - 1) * gap) / globalCount >= globalNameWidth ? globalCount : 2
       readonly property real globalTabWidth: Math.max(0, Math.min(preferredWidth, (width - (globalPerRow - 1) * gap) / globalPerRow))
-      readonly property int firstRowCount: appRows > 0 ? Math.min(3, root.layers.length) : Math.min(globalPerRow, globalCount)
-      readonly property real firstRowTabWidth: appRows > 0 ? tabWidth : globalTabWidth
-      readonly property real firstRowRight: firstRowCount > 0 ? firstRowCount * firstRowTabWidth + (firstRowCount - 1) * gap : 0
+      readonly property int firstRowGlobalCount: Math.min(globalPerRow, globalCount)
+      readonly property real firstRowRight: appRows > 0
+        ? appLayout.firstRowRight
+        : (firstRowGlobalCount > 0 ? firstRowGlobalCount * globalTabWidth + (firstRowGlobalCount - 1) * gap : 0)
 
       Repeater {
         model: root.tabs
@@ -1005,10 +1114,13 @@ Item {
           required property int index
           readonly property bool globalTab: index >= root.layers.length
           readonly property int position: globalTab ? index - root.layers.length : index
-          readonly property int row: globalTab ? appTabs.appRows + Math.floor(position / appTabs.globalPerRow) : Math.floor(index / 3)
-          x: (globalTab ? position % appTabs.globalPerRow : position % 3) * (width + appTabs.gap)
+          readonly property var appPlacement: !globalTab && appTabs.appLayout.placements[index]
+            ? appTabs.appLayout.placements[index]
+            : ({ row: 0, col: 0, x: 0, width: 0 })
+          readonly property int row: globalTab ? appTabs.appRows + Math.floor(position / appTabs.globalPerRow) : appPlacement.row
+          x: globalTab ? (position % appTabs.globalPerRow) * (width + appTabs.gap) : appPlacement.x
           y: row * (height + appTabs.gap)
-          width: globalTab ? appTabs.globalTabWidth : appTabs.tabWidth
+          width: globalTab ? appTabs.globalTabWidth : appPlacement.width
           height: appTabs.tabHeight
           radius: Commons.Style.cornerRadius > 0 ? height / 2 : 0
           clip: true
@@ -1202,7 +1314,7 @@ Item {
           ShortcutRow {
             id: rowColumn
             pressedKeys: heldKeys.keys
-            pressedColor: root.accent
+            pressedColor: root.partialPressedColor
             chordPressedColor: root.chordAccent
             visible: !parent.modelData.header && parent.modelData.subheader !== true
             anchors.left: parent.left
@@ -1416,7 +1528,7 @@ Item {
                     ShortcutRow {
                       id: actionRow
                       pressedKeys: heldKeys.keys
-                      pressedColor: root.accent
+                      pressedColor: root.partialPressedColor
                       chordPressedColor: root.chordAccent
                       visible: !cell.modelData.header && cell.modelData.subheader !== true
                       x: cell.inset
