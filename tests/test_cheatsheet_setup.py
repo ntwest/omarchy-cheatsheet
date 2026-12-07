@@ -436,6 +436,32 @@ class CheatsheetSetupTests(unittest.TestCase):
         )
         self.assertEqual(mismatch.returncode, 1)
 
+        # Truncated/unmanaged overlay fails --check even when the hook exists.
+        default_overlay = self.bindings_file.parent / "shared-keyboard.lua"
+        default_overlay.write_text("", encoding="utf-8")
+        empty_check = self.run_cli(
+            "rebinds",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(empty_check.returncode, 1)
+
+        # Non-UTF-8 bindings.lua is refused instead of silently stripping bytes.
+        bad_bindings = self.bindings_file.parent / "non-utf8-bindings.lua"
+        bad_bindings.write_bytes(b"-- \xff\xfe\n")
+        bad_apply = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--bindings-file",
+            str(bad_bindings),
+            "--overlay-file",
+            str(self.bindings_file.parent / "bad-overlay.lua"),
+        )
+        self.assertEqual(bad_apply.returncode, 1)
+        self.assertIn("non-UTF-8", bad_apply.stderr)
+        self.assertEqual(bad_bindings.read_bytes(), b"-- \xff\xfe\n")
+
         rem = self.run_cli(
             "rebinds",
             "--remove",

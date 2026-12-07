@@ -64,7 +64,9 @@ test('isAltGrKeymap distinguishes English (US) from UK and European AltGr layout
   assert.equal(HyprctlLua.isAltGrKeymap('English (UK, extended, Windows)'), true);
   assert.equal(HyprctlLua.isAltGrKeymap('German'), true);
   assert.equal(HyprctlLua.isAltGrKeymap('French'), true);
-  assert.equal(HyprctlLua.isAltGrKeymap(''), false);
+  assert.equal(HyprctlLua.isAltGrKeymap('Romanian'), true);
+  assert.equal(HyprctlLua.isAltGrKeymap('Custom Unknown Layout'), null);
+  assert.equal(HyprctlLua.isAltGrKeymap(''), null);
 });
 
 test('parseMainKeyboard extracts main keyboard name and active keymap', () => {

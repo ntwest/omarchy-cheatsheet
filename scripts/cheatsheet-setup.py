@@ -830,7 +830,14 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
     if args.remove:
         changed = False
         if bindings_file.is_file():
-            current = bindings_file.read_text(encoding="utf-8", errors="ignore")
+            try:
+                current = bindings_file.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                print(
+                    f"Refusing to modify non-UTF-8 bindings file: {bindings_file}",
+                    file=sys.stderr,
+                )
+                return 1
             updated, removed = remove_block(
                 current, REBINDS_BLOCK_START, REBINDS_BLOCK_END
             )
@@ -853,7 +860,9 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         return 0
 
     if args.check:
-        has_overlay = overlay_file.is_file()
+        has_overlay = overlay_file.is_file() and _is_managed_rebinds_overlay(
+            overlay_file
+        )
         has_hook = False
         if bindings_file.is_file():
             lines = bindings_file.read_text(
@@ -886,12 +895,18 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
             return 1
+        if bindings_file.is_file():
+            try:
+                current = bindings_file.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                print(
+                    f"Refusing to modify non-UTF-8 bindings file: {bindings_file}",
+                    file=sys.stderr,
+                )
+                return 1
+        else:
+            current = ""
         atomic_write_text(overlay_file, overlay_text)
-        current = (
-            bindings_file.read_text(encoding="utf-8", errors="ignore")
-            if bindings_file.is_file()
-            else ""
-        )
         atomic_write_text(
             bindings_file,
             apply_block(current, hook, REBINDS_BLOCK_START, REBINDS_BLOCK_END),

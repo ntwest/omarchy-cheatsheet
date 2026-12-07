@@ -824,7 +824,7 @@ Item {
         pressedKeys: heldKeys.keys
         pressedColor: root.partialPressedColor
         chordPressedColor: root.chordAccent
-        text: Shortcuts.compactKeys(pagingHint.keys)
+        text: Shortcuts.compactKeys(pagingHint.keys, heldKeys.layoutFamily)
         color: root.foreground
         fontFamily: Commons.Style.font.monoFamily || root.fontFamily
         fontSize: root.horizontalFontSize
@@ -931,7 +931,7 @@ Item {
               pressedColor: root.partialPressedColor
               chordPressedColor: root.chordAccent
               anchors.verticalCenter: parent.verticalCenter
-              text: Shortcuts.compactKeys(parent.modelData.keys)
+              text: Shortcuts.compactKeys(parent.modelData.keys, heldKeys.layoutFamily)
               color: root.foreground
               opacity: 0.7
               fontFamily: Commons.Style.font.monoFamily || root.fontFamily
@@ -981,7 +981,7 @@ Item {
           id: restoreKeys
           anchors.verticalCenter: parent.verticalCenter
           width: Math.min(implicitWidth, parent.width)
-          text: Shortcuts.compactKeys(root.helpKeys)
+          text: Shortcuts.compactKeys(root.helpKeys, heldKeys.layoutFamily)
           color: root.foreground
           opacity: 0.7
           pressedKeys: heldKeys.keys

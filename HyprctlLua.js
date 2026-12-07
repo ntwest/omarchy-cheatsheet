@@ -33,12 +33,14 @@ function layoutFamily(keymapName) {
 function isAltGrKeymap(keymapName) {
   var name = String(keymapName || "").toLowerCase();
   if (!name)
-    return false;
+    return null;
   if (/\b(?:altgr|intl|international)\b/.test(name) || /\benglish\s*\(\s*uk\b/.test(name))
     return true;
   if (/\benglish\s*\(\s*us\s*\)/.test(name))
     return false;
-  return /\b(?:german|austrian|swiss|switzerland|french|belgian|swedish|norwegian|danish|finnish|spanish|italian|portuguese|czech|slovak|polish|hungarian|dutch|croatian|slovenian|serbian|bosnian|estonian|latvian|lithuanian|icelandic|irish)\b/.test(name);
+  if (/\b(?:german|austrian|swiss|switzerland|french|belgian|swedish|norwegian|danish|finnish|spanish|italian|portuguese|czech|slovak|polish|hungarian|dutch|croatian|slovenian|serbian|bosnian|estonian|latvian|lithuanian|icelandic|irish|romanian|turkish|greek|bulgarian)\b/.test(name))
+    return true;
+  return null;
 }
 
 function parseMainKeyboard(devicesJson) {

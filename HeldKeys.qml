@@ -12,11 +12,10 @@ Item {
   property string layoutFamily: "qwerty"
   property string mainKeyboardName: ""
   property bool altGrLayout: false
-  property bool keymapLoaded: false
-  property bool keymapHasAltGr: false
+  property var keymapHasAltGr: null
   property int layoutEpoch: 0
   property int layoutRequestEpoch: 0
-  readonly property bool effectiveAltGr: keymapLoaded ? keymapHasAltGr : altGrLayout
+  readonly property bool effectiveAltGr: keymapHasAltGr !== null ? keymapHasAltGr : altGrLayout
   property string sample: ""
   property bool pausedForLock: false
   property int epoch: 0
@@ -43,7 +42,6 @@ Item {
   function applyKeymap(keymapName) {
     if (!keymapName)
       return;
-    root.keymapLoaded = true;
     root.layoutFamily = HyprctlLua.layoutFamily(keymapName);
     root.keymapHasAltGr = HyprctlLua.isAltGrKeymap(keymapName);
   }
@@ -91,9 +89,11 @@ Item {
         var comma = event.data.indexOf(",");
         if (comma >= 0) {
           var boardName = event.data.slice(0, comma);
-          if (root.mainKeyboardName === "" || boardName === root.mainKeyboardName) {
+          if (root.mainKeyboardName !== "" && boardName === root.mainKeyboardName) {
             root.layoutEpoch++;
             root.applyKeymap(event.data.slice(comma + 1));
+          } else if (root.mainKeyboardName === "") {
+            root.refreshLayout();
           }
         }
         return;
@@ -112,11 +112,11 @@ Item {
     property string output: ""
     stdout: StdioCollector { onStreamFinished: layoutReader.output = text }
     onExited: function(exitCode) {
-      if (exitCode === 0 && root.layoutRequestEpoch === root.layoutEpoch) {
+      if (exitCode === 0) {
         var info = HyprctlLua.parseMainKeyboard(layoutReader.output);
         if (info.name !== "")
           root.mainKeyboardName = info.name;
-        if (info.keymap !== "")
+        if (root.layoutRequestEpoch === root.layoutEpoch && info.keymap !== "")
           root.applyKeymap(info.keymap);
       }
     }
