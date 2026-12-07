@@ -1239,6 +1239,28 @@ class FreshInstallTest(TestCase):
                 ),
                 encoding="utf-8",
             )
+            # 2a. Unknown app stays missing by default (autoLookup is off by default).
+            proc_unknown_default = subprocess.run(
+                [sys.executable, "-B", str(script), "current"],
+                env=no_agent_env,
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            self.assertEqual(
+                proc_unknown_default.returncode, 0, proc_unknown_default.stderr
+            )
+            unknown_default = json.loads(proc_unknown_default.stdout)
+            self.assertEqual(unknown_default["app"]["key"], "app:unknownfreshapp")
+            self.assertEqual(unknown_default["status"], "missing")
+
+            # 2b. When autoLookup is opted in, unknown app spawns background lookup and records failure.
+            cfg_path = data_home / "omarchy-cheatsheet/config.json"
+            cfg_data = json.loads(cfg_path.read_text(encoding="utf-8"))
+            cfg_data["autoLookup"] = True
+            cfg_path.write_text(json.dumps(cfg_data), encoding="utf-8")
+
             proc_unknown = subprocess.run(
                 [sys.executable, "-B", str(script), "current"],
                 env=no_agent_env,

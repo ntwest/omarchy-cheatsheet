@@ -803,7 +803,9 @@ Item {
     if (!app)
       return "Nothing focused";
     if (status === "missing")
-      return "No shortcuts stored yet";
+      return updateAppKeysKeys !== ""
+        ? "No shortcuts yet — press " + Shortcuts.compactKeys(updateAppKeysKeys, heldKeys.layoutFamily) + " to look up"
+        : "No shortcuts stored yet";
     var key = String(app.key || "");
     if (app.kind === "web")
       return "Web app · " + key.replace(/^web:/, "");

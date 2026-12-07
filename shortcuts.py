@@ -94,6 +94,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "agent": "auto",
     "agentPath": "",
     "model": "",
+    "autoLookup": False,
     "concurrency": 3,
     "timeoutSeconds": 180,
     "retryFailedHours": 24,
@@ -2335,10 +2336,13 @@ def resolve(
     if app["key"] in NATIVE and native_stale(app["key"]):
         refresh_native(app["key"])
     payload = payload_for(app)
-    if payload["status"] == "missing" or (
-        payload["status"] != "pending"
-        and app["key"] not in NATIVE
-        and needs_lookup(app["key"], config, app)
+    if bool(config.get("autoLookup", False)) and (
+        payload["status"] == "missing"
+        or (
+            payload["status"] != "pending"
+            and app["key"] not in NATIVE
+            and needs_lookup(app["key"], config, app)
+        )
     ):
         start_background_lookup(app["key"])
         payload["status"] = "pending"
