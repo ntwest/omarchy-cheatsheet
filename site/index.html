@@ -54,7 +54,6 @@
           <li><a href="#personalization">Panel Preferences</a></li>
           <li><a href="#personal-overrides">Personal Overrides</a></li>
           <li><a href="#update-app-keys">Updating App Keys</a></li>
-          <li><a href="#herdr-multi-window">Multi-Window Herdr Tracking</a></li>
           <li><a href="#validation-and-ci">Validation &amp; CI</a></li>
         </ul>
       </div>
@@ -62,6 +61,8 @@
       <div class="nav-group">
         <p class="nav-group-title">Advanced</p>
         <ul class="nav-list">
+          <li><a href="#advanced">Advanced Guides</a></li>
+          <li><a href="#herdr-multi-window">Multi-Window Herdr Tracking</a></li>
           <li><a href="keyboard.html">Better Omarchy Keyboard →</a></li>
           <li><a href="herdr.html">Custom Herdr &amp; Patches →</a></li>
         </ul>
@@ -271,68 +272,7 @@
         </ul>
       </section>
 
-      <!-- SECTION 3: ADVANCED GUIDES CALLOUT -->
-      <section id="advanced" class="manual-section">
-        <h2>Advanced Guides</h2>
-        <p>
-          Out of the box, <code>ntw.cheatsheet</code> works with stock Omarchy keybindings and stock Herdr. When you want to eliminate hotkey collisions across Hyprland, Herdr, Neovim, and terminal coding agents, explore the two companion advanced guides:
-        </p>
-
-        <div class="card-grid">
-          <div class="card">
-            <h4 class="card-title"><a href="keyboard.html">Making the Keyboard on Omarchy Even Better →</a></h4>
-            <p>Layered modifier namespaces (<code>SUPER</code> / <code>SUPER+CTRL+ALT</code> / <code>Ctrl+Alt</code> + <code>Ctrl+Space</code>) and the <code>shared-keyboard.lua</code> overlay.</p>
-          </div>
-          <div class="card">
-            <h4 class="card-title"><a href="herdr.html">Custom Herdr &amp; Keyboard Control →</a></h4>
-            <p>Five standalone Herdr patches (<a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches</a>), keyboard-first <code>config.toml</code>, and helper scripts.</p>
-          </div>
-        </div>
-
-        <h3 id="herdr-multi-window">Multi-Window Herdr Tracking</h3>
-        <p>
-          For a single Herdr window, stock Omarchy works out of the box. When you keep two or more Herdr terminal windows open against the same server, switch Omarchy's Herdr launcher to the bundled per-window tracker (<code>cheatsheet-herdr</code>) without modifying <code>/usr/share/omarchy/</code>:
-        </p>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — preview per-window Herdr tracking</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --dry-run</code></pre>
-        </div>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — enable per-window Herdr tracking and reload</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --apply &amp;&amp; hyprctl reload</code></pre>
-        </div>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — check Herdr tracking status</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --check</code></pre>
-        </div>
-
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — restore stock Omarchy Herdr</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --restore &amp;&amp; hyprctl reload</code></pre>
-        </div>
-
-        <div class="callout">
-          <span class="callout-title">Custom Herdr Binary</span>
-          If you run a locally built Herdr binary (for example <code>/usr/local/bin/herdr</code> patched with <a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches</a>) alongside packaged <code>/usr/bin/herdr</code>, set <code>CHEATSHEET_HERDR_BIN=/usr/local/bin/herdr</code> so <code>cheatsheet-herdr</code> always wraps your patched build.
-        </div>
-      </section>
-
-      <!-- SECTION 5: APP SHORTCUTS & MAINTENANCE -->
+      <!-- SECTION 3: APP SHORTCUTS & MAINTENANCE -->
       <section id="app-shortcuts" class="manual-section">
         <h2>App Shortcuts &amp; Maintenance</h2>
         <p>
@@ -424,6 +364,67 @@
             <button class="copy-btn" type="button">Copy</button>
           </div>
           <pre><code>just test-desktop</code></pre>
+        </div>
+      </section>
+
+      <!-- SECTION 4: ADVANCED GUIDES -->
+      <section id="advanced" class="manual-section">
+        <h2>Advanced Guides</h2>
+        <p>
+          Out of the box, <code>ntw.cheatsheet</code> works with stock Omarchy keybindings and stock Herdr. When you want to eliminate hotkey collisions across Hyprland, Herdr, Neovim, and terminal coding agents, explore the two companion advanced guides:
+        </p>
+
+        <div class="card-grid">
+          <div class="card">
+            <h4 class="card-title"><a href="keyboard.html">Making the Keyboard on Omarchy Even Better →</a></h4>
+            <p>Layered modifier namespaces (<code>SUPER</code> / <code>SUPER+CTRL+ALT</code> / <code>Ctrl+Alt</code> + <code>Ctrl+Space</code>) and the <code>shared-keyboard.lua</code> overlay.</p>
+          </div>
+          <div class="card">
+            <h4 class="card-title"><a href="herdr.html">Custom Herdr &amp; Keyboard Control →</a></h4>
+            <p>Five standalone Herdr patches (<a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches</a>), keyboard-first <code>config.toml</code>, and helper scripts.</p>
+          </div>
+        </div>
+
+        <h3 id="herdr-multi-window">Multi-Window Herdr Tracking</h3>
+        <p>
+          For a single Herdr window, stock Omarchy works out of the box. When you keep two or more Herdr terminal windows open against the same server, switch Omarchy's Herdr launcher to the bundled per-window tracker (<code>cheatsheet-herdr</code>) without modifying <code>/usr/share/omarchy/</code>:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — preview per-window Herdr tracking</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --dry-run</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — enable per-window Herdr tracking and reload</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --apply &amp;&amp; hyprctl reload</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — check Herdr tracking status</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --check</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — restore stock Omarchy Herdr</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --restore &amp;&amp; hyprctl reload</code></pre>
+        </div>
+
+        <div class="callout">
+          <span class="callout-title">Custom Herdr Binary</span>
+          If you run a locally built Herdr binary (for example <code>/usr/local/bin/herdr</code> patched with <a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches</a>) alongside packaged <code>/usr/bin/herdr</code>, set <code>CHEATSHEET_HERDR_BIN=/usr/local/bin/herdr</code> so <code>cheatsheet-herdr</code> always wraps your patched build.
         </div>
       </section>
 
