@@ -88,7 +88,13 @@ o.bind("SUPER + CTRL + ALT + SLASH", "Cheat sheet: search", "omarchy-shell shell
 o.bind("SUPER + CTRL + ALT + SHIFT + SLASH", "Cheat sheet: open manual", "omarchy-shell shell call ntw.cheatsheet openManual '{}'")
 ```
 
-Or use the bundled setup helper to add bindings, manage user overrides, inspect preferences, or run diagnostics:
+Or launch the interactive setup menu (to install bindings, chord rebinds, Herdr tracking, or run diagnostics without copy-pasting):
+
+```bash
+omarchy-shell shell call ntw.cheatsheet configure '{}'
+```
+
+You can also click **Configure Cheatsheet** inside **Cheatsheet commands** anytime, or run the setup helper directly:
 
 ```bash
 python3 scripts/cheatsheet-setup.py bindings --apply

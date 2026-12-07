@@ -57,6 +57,7 @@ Item {
   signal widenRequested()
   signal narrowRequested()
   signal resetSizeRequested()
+  signal configureRequested()
   // Search replaces the current tab with matches from every tab. It is the
   // only time the panel takes the keyboard; Panel.qml binds focus to this.
   property bool searching: false
@@ -361,7 +362,8 @@ Item {
     { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide", "action": "help" },
     { "keys": dockEdge !== "" ? transparencyKeys : "", "label": "Toggle Transparency", "transparency": dockEdge !== "", "action": dockEdge !== "" ? "transparency" : "" },
     { "keys": app ? updateAppKeysKeys : "", "label": status === "pending" ? "Updating Keys…" : "Update App Keys", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" },
-    { "keys": dockEdge !== "" ? manualKeys : "", "label": "Cheatsheet Manual", "manualLink": true, "action": "cheatsheetManual" }
+    { "keys": dockEdge !== "" ? manualKeys : "", "label": "Cheatsheet Manual", "manualLink": true, "action": "cheatsheetManual" },
+    { "keys": "", "label": "Configure Cheatsheet", "configureEntry": dockEdge !== "", "action": dockEdge !== "" ? "configure" : "" }
   ]
   readonly property var filteredSheetHints: {
     if (!searching || searchQuery.trim() === "")
@@ -434,6 +436,8 @@ Item {
       root.updateAppKeysWithAgent();
     else if (action === "cheatsheetManual")
       root.openCheatsheetManual();
+    else if (action === "configure")
+      root.configureRequested();
   }
 
   function openCheatsheetManual() {
@@ -1154,10 +1158,11 @@ Item {
             readonly property bool transparencyEntry: modelData.transparency === true
             readonly property bool agentUpdate: modelData.agentUpdate === true
             readonly property bool manualLinkEntry: modelData.manualLink === true
+            readonly property bool configureEntry: modelData.configureEntry === true
             readonly property bool hasKeys: hintKeys.text !== ""
             readonly property real naturalWidth: hintLabel.implicitWidth + (hasKeys ? hintKeys.implicitWidth + labelGap : 0)
-            objectName: agentUpdate ? "agentUpdateEntry" : manualLinkEntry ? "cheatsheetManualEntry" : ""
-            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || transparencyEntry || agentUpdate || manualLinkEntry || hasKeys
+            objectName: agentUpdate ? "agentUpdateEntry" : manualLinkEntry ? "cheatsheetManualEntry" : configureEntry ? "configureEntry" : ""
+            visible: options || highlight || pagingHints || keepTab || searchEntry || keyReferenceEntry || transparencyEntry || agentUpdate || manualLinkEntry || configureEntry || hasKeys
             width: root.horizontal
               ? Math.min(parent.availableWidth, panelCommandsGroup.cellWidth > 0 ? panelCommandsGroup.cellWidth : naturalWidth)
               : parent.availableWidth

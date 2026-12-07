@@ -321,6 +321,12 @@ Item {
     sheet.openCheatsheetManual();
   }
 
+  function configure() {
+    var scriptPath = String(Qt.resolvedUrl("scripts/cheatsheet-setup.py")).replace(/^file:\/\//, "");
+    var quoted = "'" + scriptPath.replace(/'/g, "'\\''") + "'";
+    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "python3 " + quoted + " menu"]);
+  }
+
   // Read-only diagnostics for shell IPC and live verification.
   function status() {
     var screenWidth = root.activeScreenWidth();
@@ -466,6 +472,7 @@ Item {
     onWidenRequested: root.widen("{}")
     onNarrowRequested: root.narrow("{}")
     onResetSizeRequested: root.resetSize()
+    onConfigureRequested: root.configure()
   }
 
   // general:gaps_out as CSS-style "top right bottom left", and

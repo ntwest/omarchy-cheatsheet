@@ -1722,6 +1722,137 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 # ---- CLI parser -------------------------------------------------------------
 
 
+MENU_ACTIONS: tuple[tuple[str, str], ...] = (
+    ("bindings", "Install default Hyprland bindings"),
+    ("bindings-dock", "Install default + Omarchy Dock bindings"),
+    ("doctor", "Check bindings & run doctor diagnostics"),
+    ("rebinds", "Apply layered chord rebinds (shared-keyboard.lua)"),
+    ("herdr-apply", "Enable multi-window Herdr tracking (cheatsheet-herdr)"),
+    ("herdr-restore", "Restore stock Omarchy Herdr launcher"),
+    ("prefs", "Show current panel preferences"),
+    ("quit", "Quit"),
+)
+
+
+def _menu_choose(header: str, choices: Sequence[str]) -> str | None:
+    gum = shutil.which("gum")
+    if gum and sys.stdin.isatty() and sys.stdout.isatty():
+        proc = subprocess.run(
+            [gum, "choose", "--header", header, *choices],
+            check=False,
+            text=True,
+            stdout=subprocess.PIPE,
+        )
+        if proc.returncode != 0:
+            return None
+        return proc.stdout.strip() or None
+    print(f"\n{header}")
+    for idx, label in enumerate(choices, 1):
+        print(f"  {idx}. {label}")
+    try:
+        raw = input("Select an option (number or Enter to quit): ").strip()
+    except (EOFError, KeyboardInterrupt):
+        return None
+    if not raw or not raw.isdigit():
+        return None
+    pos = int(raw)
+    if 1 <= pos <= len(choices):
+        return choices[pos - 1]
+    return None
+
+
+def _menu_confirm(prompt: str) -> bool:
+    gum = shutil.which("gum")
+    if gum and sys.stdin.isatty() and sys.stdout.isatty():
+        proc = subprocess.run([gum, "confirm", prompt], check=False)
+        return proc.returncode == 0
+    try:
+        raw = input(f"{prompt} [y/N]: ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        return False
+    return raw in {"y", "yes"}
+
+
+def _reload_hyprland() -> None:
+    hyprctl = shutil.which("hyprctl")
+    if not hyprctl:
+        return
+    proc = subprocess.run(
+        [hyprctl, "reload"], capture_output=True, text=True, check=False
+    )
+    if proc.returncode == 0:
+        print("Reloaded Hyprland configuration.")
+
+
+def _run_menu_action(action_id: str) -> int:
+    if action_id == "bindings":
+        main(["bindings", "--dry-run"])
+        if _menu_confirm("Apply default Hyprland bindings?"):
+            rc = main(["bindings", "--apply"])
+            if rc == 0:
+                _reload_hyprland()
+            return rc
+        return 0
+    if action_id == "bindings-dock":
+        main(["bindings", "--include-dock", "--dry-run"])
+        if _menu_confirm("Apply default + Omarchy Dock bindings?"):
+            rc = main(["bindings", "--include-dock", "--apply"])
+            if rc == 0:
+                _reload_hyprland()
+            return rc
+        return 0
+    if action_id == "doctor":
+        main(["bindings", "--check"])
+        return main(["doctor"])
+    if action_id == "rebinds":
+        main(["rebinds", "--dry-run"])
+        if _menu_confirm("Apply layered chord rebinds (shared-keyboard.lua)?"):
+            rc = main(["rebinds", "--apply"])
+            if rc == 0:
+                _reload_hyprland()
+            return rc
+        return 0
+    if action_id == "herdr-apply":
+        main(["herdr", "--dry-run"])
+        if _menu_confirm("Enable multi-window Herdr tracking (cheatsheet-herdr)?"):
+            rc = main(["herdr", "--apply"])
+            if rc == 0:
+                _reload_hyprland()
+            return rc
+        return 0
+    if action_id == "herdr-restore":
+        if _menu_confirm("Restore stock Omarchy Herdr launcher and binding?"):
+            rc = main(["herdr", "--restore"])
+            if rc == 0:
+                _reload_hyprland()
+            return rc
+        return 0
+    if action_id == "prefs":
+        return main(["prefs", "--show"])
+    return 0
+
+
+def cmd_menu(args: argparse.Namespace) -> int:
+    if getattr(args, "list_actions", False):
+        for action_id, label in MENU_ACTIONS:
+            if action_id != "quit":
+                print(f"{action_id}\t{label}")
+        return 0
+    label_to_id = {label: action_id for action_id, label in MENU_ACTIONS}
+    labels = [label for _, label in MENU_ACTIONS]
+    while True:
+        choice = _menu_choose("Omarchy Cheatsheet Setup", labels)
+        if choice is None or label_to_id.get(choice) == "quit":
+            return 0
+        action_id = label_to_id[choice]
+        print()
+        _run_menu_action(action_id)
+        if not (sys.stdin.isatty() and sys.stdout.isatty()):
+            return 0
+        if not _menu_confirm("Return to setup menu?"):
+            return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cheatsheet-setup.py",
@@ -1966,6 +2097,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--plugin-link", default="", help="Path to installed plugin symlink"
     )
     p_doc.set_defaults(func=cmd_doctor)
+
+    p_menu = sub.add_parser(
+        "menu", help="Launch the interactive setup menu (gum/terminal)."
+    )
+    p_menu.add_argument(
+        "--list-actions",
+        action="store_true",
+        help="List available interactive menu actions and exit",
+    )
+    p_menu.set_defaults(func=cmd_menu)
 
     return parser
 

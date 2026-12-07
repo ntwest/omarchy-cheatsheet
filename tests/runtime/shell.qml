@@ -519,7 +519,7 @@ ShellRoot {
 
     function test_header_groups_commands_and_key_reference() {
       sheet.horizontal = true;
-      sheet.width = 2400;
+      sheet.width = 3200;
       sheet.height = 360;
       sheet.dockEdge = "top";
       sheet.helpVisible = true;
@@ -726,7 +726,8 @@ ShellRoot {
         "Hide Cheatsheet Guide",
         "Toggle Transparency",
         "Update App Keys",
-        "Cheatsheet Manual"
+        "Cheatsheet Manual",
+        "Configure Cheatsheet"
       ];
       eq(JSON.stringify(labels), JSON.stringify(expected), "panel commands appear in expected order");
       // Searching filters Cheatsheet commands too.

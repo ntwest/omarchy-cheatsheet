@@ -977,6 +977,20 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertEqual(res.status, "FAIL")
         self.assertIn("hideXf86Keys", res.detail)
 
+    def test_menu_lists_interactive_actions(self):
+        proc = self.run_cli("menu", "--list-actions")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        for action_id in (
+            "bindings",
+            "bindings-dock",
+            "doctor",
+            "rebinds",
+            "herdr-apply",
+            "herdr-restore",
+            "prefs",
+        ):
+            self.assertIn(f"{action_id}\t", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
