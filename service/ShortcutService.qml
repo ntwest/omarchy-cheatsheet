@@ -139,6 +139,12 @@ Item {
     pollTimer.start();
   }
 
+  function interactiveUpdate(key) {
+    if (!key)
+      return;
+    Quickshell.execDetached([helper, "interactive-update", key]);
+  }
+
   onActiveChanged: {
     contextGeneration++;
     herdrEvents.connected = active;

@@ -752,7 +752,12 @@ class AgentCommandTest(TestCase):
                     "",
                 ],
             ),
-            ("grok", {"model": ""}, True, ["-p", "PROMPT", "--tools", ""]),
+            (
+                "grok",
+                {"model": ""},
+                True,
+                ["-p", "PROMPT", "--allowed-tools", "WebSearch,WebFetch"],
+            ),
             (
                 "agy",
                 {"model": "claude-sonnet-5"},

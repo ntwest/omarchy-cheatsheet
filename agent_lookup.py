@@ -455,6 +455,37 @@ def prompt_for(
     )
 
 
+def interactive_update_prompt(
+    app: dict[str, Any],
+    output_path: Path | str,
+    plugin_dir: Path | str,
+) -> str:
+    """Build a self-contained prompt for launching Omarchy's default agent interactively."""
+    key = str(app.get("key") or "")
+    name = str(app.get("name") or key)
+    kind = str(app.get("kind") or "gui")
+    target = str(app.get("command") or app.get("package") or name)
+    details = [f"- Key: {key}", f"- Name: {name}", f"- Kind: {kind}"]
+    for label, field in (
+        ("Website", "url"),
+        ("Command", "command"),
+        ("Arch package", "package"),
+        ("Window class", "windowClass"),
+    ):
+        if app.get(field):
+            details.append(f"- {label}: {app[field]}")
+    pdir = Path(plugin_dir)
+    return (
+        f"Update the Omarchy Cheatsheet keyboard shortcuts for {name} ({key}).\n\n"
+        "App details:\n" + "\n".join(details) + f"\n- Output file: {output_path}\n\n"
+        "Steps:\n"
+        f"1. Run `python3 {pdir / 'shortcut_extractor.py'} {target!r} --json` first to inspect local configs, manpages, and help text.\n"
+        "2. Verify any missing shortcuts and the app's official keyboard-shortcuts/docs URL (`docsUrl`, https://) from official docs or source code. Never invent or guess keys.\n"
+        f'3. Write valid JSON to `{output_path}` with `key`, `name`, optional `docsUrl`, `source: "user"`, `checked` (today\'s YYYY-MM-DD date), and `sections` (2-8 sections, <= 60 shortcuts total, actions <= 60 chars). Use explicit `(Left/Right/Up/Down)` instead of `Arrows`, en-dash ranges (`1\u20139`), and `Hold <chord>` for push-to-talk keys.\n'
+        f"4. Validate the saved file with `python3 {pdir / 'scripts/check-shortcuts.py'} {output_path}` and fix any findings."
+    )
+
+
 def build_agent_command(
     agent: str,
     binary: str,
@@ -524,9 +555,11 @@ def build_agent_command(
             "--no-memory",
             "--no-plan",
             "--no-subagents",
-            "--tools",
-            "",
         ]
+        if allow_web:
+            cmd += ["--allowed-tools", "WebSearch,WebFetch"]
+        else:
+            cmd += ["--tools", "", "--disable-web-search"]
         if model:
             cmd += ["-m", model]
         return cmd
@@ -601,9 +634,9 @@ def build_agent_command(
             "json",
             "--json-schema",
             schema_json,
-            "--max-tool-calls",
-            "0",
         ]
+        if not allow_web:
+            cmd += ["--max-tool-calls", "0"]
         if model:
             cmd += ["-m", model]
         cmd += ["-p", prompt]

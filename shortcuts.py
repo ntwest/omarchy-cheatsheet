@@ -2462,6 +2462,37 @@ def cmd_sync(args: argparse.Namespace) -> None:
         )
 
 
+def cmd_interactive_update(args: argparse.Namespace) -> None:
+    key = str(args.key or "").strip()
+    if not key:
+        emit({"status": "failed", "error": "missing key"})
+        return
+    apps = load_apps()
+    app = apps.get(key)
+    if app is None:
+        kind = key.split(":", 1)[0] if ":" in key else "gui"
+        name = key.split(":", 1)[-1] if ":" in key else key
+        app = {"key": key, "name": name, "kind": kind}
+    launcher = shutil.which("omarchy-agent-prompt")
+    if launcher:
+        prompt = agent_lookup.interactive_update_prompt(
+            app,
+            shortcuts_path(key),
+            Path(__file__).resolve().parent,
+        )
+        subprocess.Popen(
+            [launcher, prompt],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        emit({"status": "launched", "key": key, "launcher": "omarchy-agent-prompt"})
+        return
+    start_background_lookup(key, force=True)
+    emit({"status": "pending", "key": key, "launcher": "headless"})
+
+
 def cmd_list(_args: argparse.Namespace) -> None:
     rows: list[dict[str, Any]] = []
     for key, app in load_apps().items():
@@ -2493,6 +2524,9 @@ def main() -> None:
     look.add_argument("--force", action="store_true")
     look.add_argument("--background", action="store_true")
     look.set_defaults(func=cmd_lookup)
+    interactive = sub.add_parser("interactive-update")
+    interactive.add_argument("key")
+    interactive.set_defaults(func=cmd_interactive_update)
     sync = sub.add_parser("sync")
     sync.add_argument("--no-lookup", action="store_true")
     sync.set_defaults(func=cmd_sync)

@@ -667,8 +667,12 @@ Item {
   }
 
   function updateAppKeysWithAgent() {
-    if (app && status !== "pending")
-      shortcutService.relookup(String(app.key || ""));
+    if (app && status !== "pending") {
+      if (typeof shortcutService.interactiveUpdate === "function")
+        shortcutService.interactiveUpdate(String(app.key || ""));
+      else
+        shortcutService.relookup(String(app.key || ""));
+    }
   }
 
   readonly property string currentAppDocsUrl: showingApp && layers[tab] ? String(layers[tab].docsUrl || "") : ""
