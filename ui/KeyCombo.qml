@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 
 // Keep glyph placement independent of font baselines and rich-text line height.
 Item {
@@ -17,6 +18,48 @@ Item {
   property real dividerOverhang: 0
   property string sharedPrefix: ""
   property string sharedSuffix: ""
+  property bool showKeyTooltips: false
+  property color tooltipBackground: "#1e1e2e"
+  property color tooltipForeground: root.color
+  property color tooltipBorder: root.chordPressedColor
+
+  function tooltipForToken(label) {
+    var raw = String(label || "").trim();
+    if (!raw)
+      return "";
+    var map = {
+      "❖": "Super",
+      "L❖": "Left Super",
+      "R❖": "Right Super",
+      "⌃": "Ctrl",
+      "L⌃": "Left Ctrl",
+      "R⌃": "Right Ctrl",
+      "⌥": "Alt",
+      "L⌥": "Left Alt",
+      "R⌥": "Right Alt / AltGr",
+      "⇧": "Shift",
+      "L⇧": "Left Shift",
+      "R⇧": "Right Shift",
+      "⇨": "AltGr",
+      "⇥": "Tab",
+      "⏎": "Return / Enter",
+      "⌫": "Backspace",
+      "⎋": "Escape",
+      "←": "Left Arrow",
+      "→": "Right Arrow",
+      "↑": "Up Arrow",
+      "↓": "Down Arrow",
+      "Pg↑": "Page Up",
+      "Pg↓": "Page Down",
+      "Del": "Delete",
+      "Ins": "Insert",
+      "Space": "Spacebar",
+      "Arrows": "Arrow Keys"
+    };
+    if (map[raw])
+      return map[raw];
+    return raw;
+  }
   function keyTokens(value) {
     var groups = String(value || "").split(/(\([^()]*\/[^()]*\))/);
     if (groups.length > 1) {
@@ -272,6 +315,7 @@ Item {
         readonly property bool pressed: !gap && !separator && root.isTokenPressed(modelData.label)
         readonly property bool chordMatched: pressed && root.chordModifiersMatch(index)
         readonly property color highlightColor: chordMatched ? root.chordPressedColor : root.pressedColor
+        readonly property string tooltipText: (!gap && !separator) ? root.tooltipForToken(modelData.label) : ""
         implicitWidth: root.tokenWidth(modelData)
         width: Math.min(implicitWidth, flow.width)
         height: Math.max(metrics.height, label.implicitHeight) + (gap || (separator && !divider) ? 0 : 2)
@@ -311,6 +355,34 @@ Item {
           height: parent.height + 2 * root.dividerOverhang
           color: root.color
           opacity: 0.65
+        }
+        MouseArea {
+          id: keyHoverArea
+          anchors.fill: parent
+          visible: root.showKeyTooltips && !fragment.gap && !fragment.separator
+          enabled: visible
+          hoverEnabled: true
+          acceptedButtons: Qt.NoButton
+        }
+        ToolTip {
+          visible: keyHoverArea.visible && keyHoverArea.containsMouse && fragment.tooltipText !== ""
+          delay: 120
+          text: fragment.tooltipText
+          padding: 0
+          background: Rectangle {
+            color: root.tooltipBackground
+            border.color: root.tooltipBorder
+            border.width: 1
+            radius: 3
+          }
+          contentItem: Text {
+            text: fragment.tooltipText
+            textFormat: Text.PlainText
+            color: root.tooltipForeground
+            font.family: root.fontFamily
+            font.pixelSize: root.fontSize
+            padding: 5
+          }
         }
       }
     }

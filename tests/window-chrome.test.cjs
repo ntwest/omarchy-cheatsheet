@@ -140,19 +140,19 @@ test('horizontal height follows heightFraction by default and steps within bound
   assert.equal(height, 540);
 });
 
-test('parsePrefs and serializePrefs keep separate L/R, T/B, keepSelectedTab, hideXf86Keys, transparent, and edge preferences safely', () => {
-  assert.deepEqual(parsePrefs(''), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, edge: '' });
-  assert.deepEqual(parsePrefs('not json'), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, edge: '' });
-  assert.deepEqual(parsePrefs('{"railWidth":330}'), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, edge: '' });
-  assert.deepEqual(parsePrefs('{"horizontalHeight":350,"keepSelectedTab":false,"hideXf86Keys":true,"transparent":true,"edge":"left"}'),
-    { railWidth: 0, horizontalHeight: 350, keepSelectedTab: false, hideXf86Keys: true, transparent: true, edge: 'left' });
-  assert.deepEqual(parsePrefs('{"railWidth":true,"horizontalHeight":false,"keepSelectedTab":"no","hideXf86Keys":"yes","transparent":"yes","edge":"center"}'),
-    { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, edge: '' });
-  const saved = serializePrefs(330, 350, false, true, true, 'top');
-  assert.deepEqual(parsePrefs(saved), { railWidth: 330, horizontalHeight: 350, keepSelectedTab: false, hideXf86Keys: true, transparent: true, edge: 'top' });
+test('parsePrefs and serializePrefs keep separate L/R, T/B, keepSelectedTab, hideXf86Keys, transparent, keyHoverTooltips, and edge preferences safely', () => {
+  assert.deepEqual(parsePrefs(''), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '' });
+  assert.deepEqual(parsePrefs('not json'), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '' });
+  assert.deepEqual(parsePrefs('{"railWidth":330}'), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '' });
+  assert.deepEqual(parsePrefs('{"horizontalHeight":350,"keepSelectedTab":false,"hideXf86Keys":true,"transparent":true,"keyHoverTooltips":true,"edge":"left"}'),
+    { railWidth: 0, horizontalHeight: 350, keepSelectedTab: false, hideXf86Keys: true, transparent: true, keyHoverTooltips: true, edge: 'left' });
+  assert.deepEqual(parsePrefs('{"railWidth":true,"horizontalHeight":false,"keepSelectedTab":"no","hideXf86Keys":"yes","transparent":"yes","keyHoverTooltips":"yes","edge":"center"}'),
+    { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '' });
+  const saved = serializePrefs(330, 350, false, true, true, 'top', true);
+  assert.deepEqual(parsePrefs(saved), { railWidth: 330, horizontalHeight: 350, keepSelectedTab: false, hideXf86Keys: true, transparent: true, keyHoverTooltips: true, edge: 'top' });
   const partial = serializePrefs(330, 0);
   assert.deepEqual(JSON.parse(partial), { railWidth: 330, horizontalHeight: null });
-  assert.deepEqual(parsePrefs(partial), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, edge: '' });
+  assert.deepEqual(parsePrefs(partial), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '' });
 });
 
 test('CheatSheet.qml shows resize hints for both vertical and horizontal edges', () => {

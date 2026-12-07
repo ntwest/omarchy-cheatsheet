@@ -964,6 +964,56 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* Key symbol grid & hover tooltips */
+.symbol-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 16px 0 22px;
+}
+
+.symbol-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 13px;
+  color: var(--fg);
+}
+
+.key-tip {
+  position: relative;
+  min-width: 30px;
+  text-align: center;
+  cursor: help;
+}
+
+.key-tip::after {
+  content: attr(data-key-name);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-code);
+  color: var(--fg-strong);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.12s ease;
+}
+
+.key-tip:hover::after,
+.key-tip:focus-visible::after {
+  opacity: 1;
+}
+
 /* Screenshots */
 .shot {
   margin: 18px 0 22px;

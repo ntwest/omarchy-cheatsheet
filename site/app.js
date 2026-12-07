@@ -469,6 +469,7 @@
     { file: "use.html", title: "Using the Panel" },
     { file: "apps.html", title: "App Shortcuts & Updates" },
     { file: "chords.html", title: "What's a Chord?" },
+    { file: "symbols.html", title: "Key Symbols" },
     { file: "advanced.html", title: "Advanced" },
     { file: "keyboard.html", title: "Even Better Omarchy Keyboard" },
     { file: "herdr.html", title: "Custom Herdr & Patches" },

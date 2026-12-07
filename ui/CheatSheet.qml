@@ -49,6 +49,7 @@ Item {
   property bool pagingHintsVisible: true
   property bool keepSelectedTab: true
   property bool transparent: false
+  property bool keyHoverTooltips: false
   property string pinnedTabKey: ""
   signal toggleKeepTabRequested()
   signal toggleTransparencyRequested()
@@ -1144,6 +1145,10 @@ Item {
               fontSize: Commons.Style.font.caption
               symbolSize: Commons.Style.font.caption + Commons.Style.space(2)
               returnSize: Commons.Style.font.caption + Commons.Style.space(4)
+              showKeyTooltips: root.keyHoverTooltips
+              tooltipBackground: Commons.Color.tooltip ? Commons.Color.tooltip.background : Commons.Color.menu.background
+              tooltipForeground: Commons.Color.tooltip ? Commons.Color.tooltip.text : root.foreground
+              tooltipBorder: Commons.Color.tooltip ? Commons.Color.tooltip.border : root.accent
             }
 
             Text {
@@ -1690,6 +1695,7 @@ Item {
             tooltipBackground: Commons.Color.tooltip ? Commons.Color.tooltip.background : Commons.Color.menu.background
             tooltipForeground: Commons.Color.tooltip ? Commons.Color.tooltip.text : root.foreground
             tooltipBorder: Commons.Color.tooltip ? Commons.Color.tooltip.border : root.accent
+            showKeyTooltips: root.keyHoverTooltips
             onLinkActivated: function(url) { root.openManualUrl(url); }
             fontFamily: root.fontFamily
             keyFontFamily: Commons.Style.font.monoFamily || root.fontFamily
@@ -1949,6 +1955,7 @@ Item {
                       tooltipBackground: Commons.Color.tooltip ? Commons.Color.tooltip.background : Commons.Color.menu.background
                       tooltipForeground: Commons.Color.tooltip ? Commons.Color.tooltip.text : root.foreground
                       tooltipBorder: Commons.Color.tooltip ? Commons.Color.tooltip.border : root.accent
+                      showKeyTooltips: root.keyHoverTooltips
                       onLinkActivated: function(url) { root.openManualUrl(url); }
                       fontFamily: root.fontFamily
                       keyFontFamily: Commons.Style.font.monoFamily || root.fontFamily

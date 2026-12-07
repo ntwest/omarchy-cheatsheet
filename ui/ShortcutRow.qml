@@ -33,6 +33,7 @@ Item {
   // over the next row. sizeToText keeps the full line so a column can match it.
   property bool singleLine: false
   property bool sizeToText: false
+  property bool showKeyTooltips: false
   readonly property var sharedChoices: keys.match(/^([^()]+?)\s*\(([^()]*\/[^()]*)\)$/)
   readonly property var alternatives: sharedChoices
     ? [sharedChoices[1].replace(/\s*\+\s*$/, "").trim(), "(" + sharedChoices[2] + ")"]
@@ -94,6 +95,10 @@ Item {
       symbolSize: root.symbolSize
       returnSize: root.returnSize
       returnOffset: root.returnOffset
+      showKeyTooltips: root.showKeyTooltips
+      tooltipBackground: root.tooltipBackground
+      tooltipForeground: root.tooltipForeground
+      tooltipBorder: root.tooltipBorder
     }
     Flow {
       id: choiceFlow
@@ -149,6 +154,10 @@ Item {
             symbolSize: root.symbolSize
             returnSize: root.returnSize
             returnOffset: root.returnOffset
+            showKeyTooltips: root.showKeyTooltips
+            tooltipBackground: root.tooltipBackground
+            tooltipForeground: root.tooltipForeground
+            tooltipBorder: root.tooltipBorder
             dividerOverhang: choice.outlined ? 2 : 0
             sharedPrefix: (root.sharedChoices && choice.index > 0) ? Shortcuts.compactKeys(root.alternatives[0], root.layoutFamily) : ""
             sharedSuffix: (root.sharedChoices && choice.index === 0 && root.alternatives.length > 1) ? Shortcuts.compactKeys(root.alternatives[1], root.layoutFamily) : ""

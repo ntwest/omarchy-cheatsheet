@@ -44,6 +44,7 @@ Item {
   property bool keepSelectedTab: true
   property bool hideXf86Keys: false
   property bool transparent: false
+  property bool keyHoverTooltips: false
   property bool configureOpen: false
   property string pendingPrefsText: ""
   property bool prefsDirRetried: false
@@ -86,7 +87,7 @@ Item {
   }
 
   function savePrefs() {
-    var serialized = WindowChrome.serializePrefs(root.widthOverride, root.heightOverride, root.keepSelectedTab, root.hideXf86Keys, root.transparent, root.edge);
+    var serialized = WindowChrome.serializePrefs(root.widthOverride, root.heightOverride, root.keepSelectedTab, root.hideXf86Keys, root.transparent, root.edge, root.keyHoverTooltips);
     root.pendingPrefsText = serialized;
     root.prefsDirRetried = false;
     prefsFile.setText(serialized);
@@ -323,6 +324,11 @@ Item {
     root.savePrefs();
   }
 
+  function toggleKeyHoverTooltips() {
+    root.keyHoverTooltips = !root.keyHoverTooltips;
+    root.savePrefs();
+  }
+
   function updateAppKeys() {
     sheet.updateAppKeysWithAgent();
   }
@@ -364,6 +370,7 @@ Item {
       keepSelectedTab: root.keepSelectedTab,
       hideXf86Keys: root.hideXf86Keys,
       transparent: root.transparent,
+      keyHoverTooltips: root.keyHoverTooltips,
       searching: sheet.searching,
       keyboardFocus: root.keyboardFocusMode,
       pagingHintsVisible: sheet.pagingHintsVisible,
@@ -477,6 +484,7 @@ Item {
     keepSelectedTab: root.keepSelectedTab
     hideXf86Keys: root.hideXf86Keys
     transparent: root.transparent
+    keyHoverTooltips: root.keyHoverTooltips
     onToggleKeepTabRequested: root.toggleKeepTab()
     onToggleTransparencyRequested: root.toggleTransparency()
     onCloseRequested: root.dismiss()
@@ -493,9 +501,11 @@ Item {
     setupScript: String(Qt.resolvedUrl("scripts/cheatsheet-setup.py")).replace(/^file:\/\//, "")
     keepSelectedTab: root.keepSelectedTab
     hideXf86Keys: root.hideXf86Keys
+    keyHoverTooltips: root.keyHoverTooltips
     onCloseRequested: root.configureOpen = false
     onToggleKeepTabRequested: root.toggleKeepTab()
     onToggleHideXf86Requested: root.toggleHideXf86()
+    onToggleKeyHoverTooltipsRequested: root.toggleKeyHoverTooltips()
     onOpenManualRequested: root.openManual()
   }
 
@@ -553,6 +563,7 @@ Item {
       root.keepSelectedTab = prefs.keepSelectedTab;
       root.hideXf86Keys = prefs.hideXf86Keys;
       root.transparent = prefs.transparent;
+      root.keyHoverTooltips = prefs.keyHoverTooltips;
       if (prefs.edge !== "" && !root.explicitEdgeSet)
         root.edge = prefs.edge;
     }

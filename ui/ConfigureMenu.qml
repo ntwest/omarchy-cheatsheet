@@ -11,9 +11,11 @@ PanelWindow {
   property string setupScript: ""
   property bool keepSelectedTab: true
   property bool hideXf86Keys: false
+  property bool keyHoverTooltips: false
   signal closeRequested()
   signal toggleKeepTabRequested()
   signal toggleHideXf86Requested()
+  signal toggleKeyHoverTooltipsRequested()
   signal openManualRequested()
 
   property int selectedIndex: 0
@@ -86,6 +88,13 @@ PanelWindow {
       toggle: "hideXf86"
     },
     {
+      id: "key-hover-tooltips",
+      kind: "Toggle",
+      label: keyHoverTooltips ? "Key Symbol Hover Tooltips: On" : "Key Symbol Hover Tooltips: Off",
+      detail: "Default Off. When On, hovering any keycap symbol in the panel shows the key's full name.",
+      toggle: "keyHoverTooltips"
+    },
+    {
       id: "manual",
       kind: "Manual",
       label: "Open Cheatsheet Manual",
@@ -142,6 +151,12 @@ PanelWindow {
       root.toggleHideXf86Requested();
       statusError = false;
       statusLine = "Updated XF86 visibility preference.";
+      return;
+    }
+    if (item.toggle === "keyHoverTooltips") {
+      root.toggleKeyHoverTooltipsRequested();
+      statusError = false;
+      statusLine = "Updated key symbol hover tooltips.";
       return;
     }
     if (item.toggle === "manual") {
