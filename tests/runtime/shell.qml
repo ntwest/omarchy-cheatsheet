@@ -365,11 +365,11 @@ ShellRoot {
       expect(above !== null && below !== null, "both paging overlays exist");
       expect(!above.visible && below.visible, "only more below is shown at the start");
       var belowKeys = findChild(below, "pagingHintKeys");
-      expect(belowKeys !== null && belowKeys.visible, "more below shows its keycaps when the guide is on");
+      var aboveKeys = findChild(above, "pagingHintKeys");
+      expect(belowKeys !== null && belowKeys.visible, "more below shows its keycaps");
       sheet.helpVisible = false;
-      expect(!belowKeys.visible, "more below hides its keycaps when the guide is off");
+      expect(belowKeys.visible, "more below keeps its keycaps even when the guide is off");
       sheet.helpVisible = true;
-      expect(belowKeys.visible, "more below restores its keycaps when the guide is on");
       if (row.horizontal) {
         var group = findChild(viewport, "shortcutGroup");
         expect(group !== null && group.height > 0 && group.border.width > 0,
@@ -379,6 +379,10 @@ ShellRoot {
       sheet.pageDown(); expect(viewport.contentY > 0, "page down moves content: " + row.tag + " height=" + viewport.height + " content=" + viewport.contentHeight);
       expect(boxes.mapToItem(viewport, 0, 0).y < guideY, "guide scrolls with shortcuts");
       expect(above.visible && below.visible, "both overlays show between the ends");
+      expect(aboveKeys !== null && aboveKeys.visible, "more above shows its keycaps once scrolled");
+      sheet.helpVisible = false;
+      expect(aboveKeys.visible && belowKeys.visible, "both paging hints keep their keycaps when the guide is off");
+      sheet.helpVisible = true;
       var pagingToggle = findChild(boxes, "pagingHintToggle");
       expect(pagingToggle !== null, "panel commands include the overlay toggle");
       pagingToggle.clicked(null);

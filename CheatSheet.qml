@@ -839,7 +839,7 @@ Item {
       KeyCombo {
         objectName: "pagingHintKeys"
         anchors.verticalCenter: parent.verticalCenter
-        visible: root.helpVisible && pagingHint.keys !== ""
+        visible: pagingHint.keys !== ""
         pressedKeys: heldKeys.keys
         pressedColor: root.partialPressedColor
         chordPressedColor: root.chordAccent
