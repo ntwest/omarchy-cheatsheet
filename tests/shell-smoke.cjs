@@ -43,14 +43,14 @@ test('two real QML views share one helper pipeline and release it independently'
 import Quickshell
 import QtQuick
 import qs.Commons
-import "Plugin" as Plugin
+import "Plugin/ui" as Ui
 import "Plugin/service" as Service
 ShellRoot {
   id: root
   property int phase: 0
   property int attempts: 0
-  Plugin.CheatSheet { id: first; width: 260; height: 900; foreground: "white"; accent: "cyan" }
-  Plugin.CheatSheet { id: second; width: 900; height: 220; horizontal: true; foreground: "white"; accent: "cyan" }
+  Ui.CheatSheet { id: first; width: 260; height: 900; foreground: "white"; accent: "cyan" }
+  Ui.CheatSheet { id: second; width: 900; height: 220; horizontal: true; foreground: "white"; accent: "cyan" }
   function check(value, message) {
     if (!value) { console.error("SMOKE_FAILED: " + message); Qt.exit(1); }
   }
@@ -133,5 +133,34 @@ ShellRoot {
     for (const socket of sockets) socket.destroy();
     await new Promise(resolve => server.close(resolve));
     fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('live desktop shell toggleSearch stays open after focus settles and closes cleanly', async () => {
+  const { execFileSync } = require('node:child_process');
+  function shellCall(method) {
+    return execFileSync('omarchy-shell', ['shell', 'call', 'ntw.cheatsheet', method, '{}'], {
+      encoding: 'utf8',
+      timeout: 5000,
+    }).trim();
+  }
+  const before = JSON.parse(shellCall('status'));
+  try {
+    shellCall('toggleSearch');
+    await new Promise(resolve => setTimeout(resolve, 350));
+    const during = JSON.parse(shellCall('status'));
+    assert.equal(during.opened, true, 'toggleSearch opens the cheatsheet');
+    assert.equal(during.searching, true, 'search must stay open after compositor focus settles');
+    assert.equal(during.keyboardFocus, 'exclusive', 'search holds keyboard focus');
+
+    shellCall('closeSearch');
+    await new Promise(resolve => setTimeout(resolve, 100));
+    const afterClose = JSON.parse(shellCall('status'));
+    assert.equal(afterClose.searching, false, 'closeSearch ends search');
+    assert.equal(afterClose.keyboardFocus, 'none', 'closeSearch releases keyboard focus');
+  } finally {
+    if (!before.opened) {
+      try { shellCall('close'); } catch { /* ignore */ }
+    }
   }
 });

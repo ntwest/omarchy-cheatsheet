@@ -1,5 +1,4 @@
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
@@ -414,22 +413,33 @@ Item {
     }
   }
 
+  // Click-outside catcher while searching: sits beneath the docked cheatsheet
+  // without taking keyboard focus or reserving screen space.
+  PanelWindow {
+    id: searchDismissBackdrop
+    visible: root.opened && sheet.searching
+    anchors {
+      top: true
+      bottom: true
+      left: true
+      right: true
+    }
+    color: "transparent"
+    WlrLayershell.namespace: "ntw-cheatsheet-backdrop"
+    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    exclusionMode: ExclusionMode.Ignore
+
+    MouseArea {
+      anchors.fill: parent
+      onClicked: sheet.closeSearch()
+    }
+  }
+
   DockSurface { id: rightDock; dockEdge: "right" }
   DockSurface { id: topDock; dockEdge: "top" }
   DockSurface { id: leftDock; dockEdge: "left" }
   DockSurface { id: bottomDock; dockEdge: "bottom" }
-
-  // Cancel search when clicking outside the cheatsheet panel, matching Esc.
-  HyprlandFocusGrab {
-    id: searchFocusGrab
-    active: root.opened && sheet.searching
-    windows: [
-      root.edge === "top" ? topDock
-        : root.edge === "left" ? leftDock
-        : root.edge === "bottom" ? bottomDock : rightDock
-    ]
-    onCleared: sheet.closeSearch()
-  }
 
   CheatSheet {
     id: sheet

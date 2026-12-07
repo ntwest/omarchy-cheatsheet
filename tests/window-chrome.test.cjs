@@ -112,6 +112,9 @@ test('Panel.qml exposes widen, narrow, adjustSize, adjustWidth, persists prefs, 
   assert.match(panel, /cheatsheet-prefs\.json/);
   assert.match(panel, /widthOverride:\s*root\.widthOverride\s*>\s*0\s*\?\s*root\.widthOverride\s*:\s*null/);
   assert.match(panel, /heightOverride:\s*root\.heightOverride\s*>\s*0\s*\?\s*root\.heightOverride\s*:\s*null/);
+  // Never combine HyprlandFocusGrab with WlrKeyboardFocus.Exclusive: Hyprland
+  // immediately clears the grab on Exclusive layer surfaces, closing search.
+  assert.doesNotMatch(panel, /HyprlandFocusGrab\s*\{/);
 });
 
 test('horizontal height follows heightFraction by default and steps within bounds', () => {
