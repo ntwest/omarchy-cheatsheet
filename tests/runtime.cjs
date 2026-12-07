@@ -7,6 +7,23 @@ const { spawn, spawnSync } = require('node:child_process');
 const { once } = require('node:events');
 const test = require('node:test');
 
+async function stopCompositor(compositor) {
+  if (!compositor || compositor.exitCode !== null)
+    return;
+  compositor.kill('SIGTERM');
+  const exited = await Promise.race([
+    once(compositor, 'exit').then(() => true).catch(() => true),
+    new Promise(resolve => setTimeout(() => resolve(false), 1000)),
+  ]);
+  if (!exited && compositor.exitCode === null) {
+    compositor.kill('SIGKILL');
+    await Promise.race([
+      once(compositor, 'exit').catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, 1000)),
+    ]);
+  }
+}
+
 async function startHeadlessWayland(tmp) {
   if (process.env.CHEATSHEET_RUNTIME_USE_LIVE === '1')
     return null;
@@ -35,8 +52,7 @@ async function startHeadlessWayland(tmp) {
       return { compositor, runtimeDir, waylandDisplay: sock };
     await new Promise(resolve => setTimeout(resolve, 25));
   }
-  if (compositor.exitCode === null)
-    compositor.kill();
+  await stopCompositor(compositor);
   return null;
 }
 
@@ -98,13 +114,8 @@ test('real QML service and view contracts', async () => {
     console.log(`Runtime QML checks passed: ${result[1]}${headless ? ' (headless sway)' : ''}`);
   } finally {
     if (child && child.exitCode === null) child.kill();
-    if (headless && headless.compositor.exitCode === null) {
-      headless.compositor.kill();
-      await Promise.race([
-        once(headless.compositor, 'exit').catch(() => {}),
-        new Promise(resolve => setTimeout(resolve, 1000)),
-      ]);
-    }
+    if (headless)
+      await stopCompositor(headless.compositor);
     for (const socket of sockets) socket.destroy();
     await new Promise(resolve => server.close(resolve));
     fs.rmSync(tmp, { recursive: true, force: true });

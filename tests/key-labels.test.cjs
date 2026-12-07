@@ -80,6 +80,8 @@ test('left and right modifier keys render as compact L/R modifier caps without d
   assert.equal(compact('SHIFT + Shift_R'), 'R⇧');
   assert.equal(compact('SUPER + Super_L'), 'L❖');
   assert.equal(compact('ISO_Level3_Shift'), '⇨');
+  assert.equal(compact('ISO_Level3_Shift + A'), '⇨\u202fA');
+  assert.equal(compact('Alt_r'), 'R⌥');
 });
 
 test('ISO/Euro punctuation, keypad keys, and Omarchy code binds compact cleanly', () => {
@@ -87,5 +89,14 @@ test('ISO/Euro punctuation, keypad keys, and Omarchy code binds compact cleanly'
   assert.equal(compact('CTRL + KP_Add / CTRL + KP_Subtract'), '⌃\u202fNum+ / ⌃\u202fNum-');
   assert.equal(compact('SUPER + CTRL + code:61'), '❖\u202f⌃\u202f/');
   assert.equal(compact('SUPER + CTRL + code:60'), '❖\u202f⌃\u202f.');
+  assert.equal(compact('SUPER + code:34 / SUPER + code:35'), '❖\u202f[ / ❖\u202f]');
   assert.equal(compact('SUPER + NumberSign / SUPER + AsciiTilde'), '❖\u202f# / ❖\u202f~');
+});
+
+test('equivalentKeyRank keeps XF86 keys ranked after icons are mapped', () => {
+  const rows = [
+    { keys: 'Ctrl + C / A / XF86Copy / F2', action: 'Copy', equivalentKeys: true },
+  ];
+  const [section] = buildSections([{ shortcuts: rows }], { allChords: true, ungrouped: true });
+  assert.equal(section.shortcuts[0].keys, 'Ctrl + C / F2 / XF86Copy / A');
 });

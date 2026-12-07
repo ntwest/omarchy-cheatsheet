@@ -419,7 +419,7 @@ Item {
     keepSelectedTab: root.keepSelectedTab
     hideXf86Keys: root.hideXf86Keys
     onToggleKeepTabRequested: root.toggleKeepTab()
-    onCloseRequested: root.close()
+    onCloseRequested: root.dismiss()
     onCycleEdgeRequested: root.cycleEdge()
     onWidenRequested: root.widen("{}")
     onNarrowRequested: root.narrow("{}")

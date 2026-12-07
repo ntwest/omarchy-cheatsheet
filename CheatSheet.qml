@@ -985,7 +985,8 @@ Item {
           color: root.foreground
           opacity: 0.7
           pressedKeys: heldKeys.keys
-          pressedColor: root.accent
+          pressedColor: root.partialPressedColor
+          chordPressedColor: root.chordAccent
           fontFamily: Commons.Style.font.monoFamily || root.fontFamily
           fontSize: Commons.Style.font.caption
           symbolSize: Commons.Style.font.caption + Commons.Style.space(2)

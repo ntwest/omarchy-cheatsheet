@@ -120,4 +120,29 @@ TestCase {
     combo.pressedKeys = { "❖": true, "⌃": true, "⌥": true, "⇧": true };
     verify(!combo.chordModifiersMatch(0));
   }
+
+  function test_altgr_and_sided_modifiers_and_nerd_font_spacing() {
+    var combo = createTemporaryObject(comboComponent, this, {
+      text: Shortcuts.compactKeys("SUPER + ISO_Level3_Shift + K"),
+      pressedKeys: { "❖": true, "⇨": true }
+    });
+    verify(combo !== null);
+    verify(combo.chordModifiersMatch(0));
+    // Plain Super chord should NOT match when AltGr is also held.
+    var plainSuper = createTemporaryObject(comboComponent, this, {
+      text: Shortcuts.compactKeys("SUPER + K"),
+      pressedKeys: { "❖": true, "⇨": true }
+    });
+    verify(!plainSuper.chordModifiersMatch(0));
+    // Sided modifier chord matches only when that side is held.
+    var sided = createTemporaryObject(comboComponent, this, {
+      text: Shortcuts.compactKeys("SUPER + Alt_R + K"),
+      pressedKeys: { "❖": true, "⌥": true, "L⌥": true }
+    });
+    verify(!sided.chordModifiersMatch(0));
+    sided.pressedKeys = { "❖": true, "⌥": true, "R⌥": true };
+    verify(sided.chordModifiersMatch(0));
+    // Nerd Font icon + trailing sign gets a separating space.
+    compare(combo.displayLabel("\uf185+"), "\uf185 +");
+  }
 }

@@ -11,6 +11,8 @@ Item {
   property string heldCodes: ""
   property string layoutFamily: "qwerty"
   property bool altGrLayout: false
+  property bool keymapHasAltGr: false
+  readonly property bool effectiveAltGr: altGrLayout || keymapHasAltGr
   property string sample: ""
   property bool pausedForLock: false
   property int epoch: 0
@@ -23,7 +25,21 @@ Item {
   readonly property string stopExpression: "hl._ntwCheatSheetHeld and hl._ntwCheatSheetHeld.stop()"
 
   function labels(codes) {
-    return HyprctlLua.labelsForCodes(codes, root.layoutFamily, root.altGrLayout);
+    return HyprctlLua.labelsForCodes(codes, root.layoutFamily, root.effectiveAltGr);
+  }
+
+  function recomputeKeys() {
+    keys = heldCodes === "" ? {} : labels(heldCodes.split(",").map(Number));
+  }
+
+  onLayoutFamilyChanged: recomputeKeys()
+  onEffectiveAltGrChanged: recomputeKeys()
+
+  function applyKeymap(keymapName) {
+    if (!keymapName)
+      return;
+    root.layoutFamily = HyprctlLua.layoutFamily(keymapName);
+    root.keymapHasAltGr = HyprctlLua.isAltGrKeymap(keymapName);
   }
 
   function refreshLayout() {
@@ -66,7 +82,7 @@ Item {
       if (event.name === "activelayout") {
         var comma = event.data.indexOf(",");
         if (comma >= 0)
-          root.layoutFamily = HyprctlLua.layoutFamily(event.data.slice(comma + 1));
+          root.applyKeymap(event.data.slice(comma + 1));
         return;
       }
       if (event.name !== "custom")
@@ -86,7 +102,7 @@ Item {
       if (exitCode === 0) {
         var keymap = HyprctlLua.parseActiveKeymap(layoutReader.output);
         if (keymap !== "")
-          root.layoutFamily = HyprctlLua.layoutFamily(keymap);
+          root.applyKeymap(keymap);
       }
     }
   }

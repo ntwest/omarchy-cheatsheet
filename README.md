@@ -12,7 +12,7 @@ The plugin id is `ntw.cheatsheet`. The shell loads `Panel.qml` as a panel.
 
 ## What the panel shows
 
-The panel is its own layer. It starts on the right edge. The position shortcut cycles through right, top, left, and bottom. The side rails run the full height and take about a tenth of the screen width, clamped to a readable range. Top and bottom are full width and take about a quarter of the screen height. The widen and narrow shortcuts (`=` and `-`) resize width on the left and right edges, and resize height on the top and bottom edges. Separate size preferences for left/right and top/bottom are saved in `$XDG_STATE_HOME/omarchy/cheatsheet-prefs.json` (defaulting to `~/.local/state/omarchy/cheatsheet-prefs.json`). Hyprland retiles around the strip.
+The panel is its own layer. It starts on the right edge. The position shortcut cycles through right, top, left, and bottom. The side rails run the full height and default to 13% of the screen width (clamped to `240–420 px` automatically, with manual `Narrow` down to `210 px` and `Widen` up to `640 px`). Top and bottom are full width and take about a quarter of the screen height. The widen, narrow, and reset shortcuts (`=`, `-`, and `0`) resize width on the left and right edges, and resize height on the top and bottom edges. Separate size preferences for left/right and top/bottom are saved in `$XDG_STATE_HOME/omarchy/cheatsheet-prefs.json` (defaulting to `~/.local/state/omarchy/cheatsheet-prefs.json`). Hyprland retiles around the strip.
 
 The card follows Hyprland's outer gaps and border width. A border of zero hides the line. Until those values are read, the card uses 10 px gaps and a 2 px border.
 
@@ -24,9 +24,9 @@ The rail lists each section down the page. Top and bottom start a new column at 
 
 The Key reference box names the key glyphs. The Cheatsheet commands box below it shows the shortcuts for the next tab, changing position, paging, closing, and choosing all chords or the most common chord, and grouping or ungrouping options. On top and bottom, both boxes fit their contents. Each shortcut section has one outline across its columns on each page.
 
-The two boxes scroll with the shortcut list. Super+Ctrl+Alt+I hides or shows both. When the boxes are hidden, a Show Cheatsheet Guide line displays the shortcut. Click it or press the shortcut to restore the boxes and return to the top.
+The two boxes scroll with the shortcut list and toggle independently: `Super+Ctrl+Alt+I` hides or shows Cheatsheet commands (and the keycaps on the `more above`/`more below` hints), while `Super+Ctrl+Alt+Shift+I` hides or shows Key reference. When Cheatsheet commands is hidden, a Show Cheatsheet Guide line displays the shortcut. Click it or press the shortcut to restore the guide and return to the top.
 
-The standalone panel highlights held keys by default while the app keeps keyboard focus. Click Stop Highlighting in Cheatsheet commands or use its shortcut to turn highlighting off. Highlighting pauses when the panel closes. It uses Hyprland 0.56 or later and maps letters and punctuation for the English (US) keyboard layout.
+The standalone panel highlights held keys by default while the app keeps keyboard focus. Click Stop Highlighting in Cheatsheet commands or use its shortcut to turn highlighting off. Highlighting pauses when the panel closes. It uses Hyprland 0.56 or later and adapts held-key letters and punctuation to QWERTY, QWERTZ, AZERTY, and ISO/AltGr layouts.
 
 ## Where the rows come from
 
@@ -67,10 +67,12 @@ o.bind("SUPER + CTRL + ALT + PAGE_DOWN", "Cheat sheet: page down", "omarchy-shel
 o.bind("SUPER + CTRL + ALT + L", "Cheat sheet: cycle edge", "omarchy-shell shell call ntw.cheatsheet cycleEdge '{}'")
 o.bind("SUPER + CTRL + ALT + equal", "Cheat sheet: widen", "omarchy-shell shell call ntw.cheatsheet widen '{}'")
 o.bind("SUPER + CTRL + ALT + minus", "Cheat sheet: narrow", "omarchy-shell shell call ntw.cheatsheet narrow '{}'")
+o.bind("SUPER + CTRL + ALT + 0", "Cheat sheet: reset size", "omarchy-shell shell call ntw.cheatsheet resetSize '{}'")
 o.bind("SUPER + CTRL + ALT + O", "Cheat sheet: all chords", "omarchy-shell shell call ntw.cheatsheet toggleAllChords '{}'")
 o.bind("SUPER + CTRL + ALT + G", "Cheat sheet: group options", "omarchy-shell shell call ntw.cheatsheet toggleGrouping '{}'")
 o.bind("SUPER + CTRL + ALT + H", "Cheat sheet: highlight keys", "omarchy-shell shell call ntw.cheatsheet toggleKeyHighlights '{}'")
 o.bind("SUPER + CTRL + ALT + I", "Cheat sheet: show or hide guide", "omarchy-shell shell call ntw.cheatsheet toggleHelp '{}'")
+o.bind("SUPER + CTRL + ALT + SHIFT + I", "Cheat sheet: show or hide key reference", "omarchy-shell shell call ntw.cheatsheet toggleKeyReference '{}'")
 o.bind("SUPER + CTRL + ALT + P", "Cheat sheet: toggle paging hints", "omarchy-shell shell call ntw.cheatsheet togglePagingHints '{}'")
 o.bind("SUPER + CTRL + ALT + A", "Cheat sheet: keep tab", "omarchy-shell shell call ntw.cheatsheet toggleKeepTab '{}'")
 o.bind("SUPER + CTRL + ALT + SLASH", "Cheat sheet: search", "omarchy-shell shell call ntw.cheatsheet toggleSearch '{}'")
@@ -148,11 +150,13 @@ This plugin does not create Hyprland bindings. The hints look up these action de
 | Cheat sheet: cycle edge | `SUPER CTRL ALT + L` |
 | Cheat sheet: widen | `SUPER CTRL ALT + EQUAL` |
 | Cheat sheet: narrow | `SUPER CTRL ALT + MINUS` |
+| Cheat sheet: reset size | `SUPER CTRL ALT + 0` |
 | Cheat sheet: all chords | `SUPER CTRL ALT + O` |
 | Cheat sheet: group options | `SUPER CTRL ALT + G` |
 | Cheat sheet: toggle paging hints | `SUPER CTRL ALT + P` |
 | Cheat sheet: highlight keys | `SUPER CTRL ALT + H` |
 | Cheat sheet: show or hide guide | `SUPER CTRL ALT + I` |
+| Cheat sheet: show or hide key reference | `SUPER CTRL ALT SHIFT + I` |
 | Cheat sheet: search | `SUPER CTRL ALT + SLASH` |
 
 The clickable “more below” and “more above” hints show the available paging direction. Use the paging hint toggle in Cheatsheet commands to hide or restore them.

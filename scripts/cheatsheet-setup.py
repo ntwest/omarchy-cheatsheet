@@ -406,6 +406,9 @@ def combine_prefix_and_key(prefix: str, key_spec: str) -> str:
     seen_mods: set[str] = set()
     ordered_mods: list[str] = []
     for token in [*prefix_tokens, *suffix_tokens[:-1]]:
+        if not re.fullmatch(r"[A-Za-z0-9_]+", token):
+            msg = f"Invalid modifier token in prefix: {token!r}"
+            raise ValueError(msg)
         canonical = MODIFIER_ALIASES.get(token.upper(), token.upper())
         if canonical not in seen_mods:
             seen_mods.add(canonical)
@@ -421,7 +424,11 @@ def detect_keyboard_layout(config_home: Path | None = None) -> str:
     for path in candidates:
         if not path.is_file():
             continue
-        for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for line in text.splitlines():
             match = re.match(r"^\s*XKBLAYOUT\s*=\s*['\"]?([A-Za-z0-9_-]+)", line)
             if match:
                 primary = match.group(1).split(",")[0].lower()
@@ -452,9 +459,12 @@ def render_managed_block(
     prefix: str, *, include_dock: bool = False, layout: str = "us"
 ) -> str:
     entries = generate_bindings(prefix, include_dock=include_dock, layout=layout)
+    safe_prefix = " + ".join(
+        MODIFIER_ALIASES.get(t.upper(), t.upper()) for t in split_chord_tokens(prefix)
+    )
     lines = [
         BLOCK_START,
-        f"-- Managed by scripts/cheatsheet-setup.py (prefix: {prefix.strip()}, layout: {layout})",
+        f"-- Managed by scripts/cheatsheet-setup.py (prefix: {safe_prefix}, layout: {layout})",
     ]
     lines.extend(
         f'o.bind("{chord}", "{desc}", "{cmd}")' for chord, desc, cmd in entries
@@ -755,16 +765,34 @@ def cmd_bindings(args: argparse.Namespace) -> int:
     return 0
 
 
+REBINDS_OVERLAY_HEADER = "-- Managed by scripts/cheatsheet-setup.py rebinds"
+
+
 def render_rebinds_hook(overlay_file: Path) -> str:
-    escaped = str(overlay_file).replace("\\", "\\\\").replace('"', '\\"')
+    resolved = overlay_file.expanduser().resolve()
+    escaped = (
+        str(resolved)
+        .replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\r", "\\r")
+        .replace("\n", "\\n")
+    )
     return "\n".join(
         [
             REBINDS_BLOCK_START,
-            "-- Managed by scripts/cheatsheet-setup.py rebinds",
+            REBINDS_OVERLAY_HEADER,
             f'dofile("{escaped}")',
             REBINDS_BLOCK_END,
         ]
     )
+
+
+def _is_managed_rebinds_overlay(overlay_file: Path) -> bool:
+    try:
+        first_line = overlay_file.read_text(encoding="utf-8").splitlines()[:1]
+    except OSError:
+        return False
+    return bool(first_line and first_line[0].strip() == REBINDS_OVERLAY_HEADER)
 
 
 def render_recommended_rebinds(layout: str = "us") -> str:
@@ -782,9 +810,13 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         Path(args.bindings_file) if args.bindings_file else paths.bindings_file
     )
     overlay_file = (
-        Path(args.overlay_file)
-        if args.overlay_file
-        else bindings_file.parent / "shared-keyboard.lua"
+        (
+            Path(args.overlay_file)
+            if args.overlay_file
+            else bindings_file.parent / "shared-keyboard.lua"
+        )
+        .expanduser()
+        .resolve()
     )
     hook = render_rebinds_hook(overlay_file)
     overlay_text = render_recommended_rebinds(layout)
@@ -800,8 +832,13 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 atomic_write_text(bindings_file, updated)
                 changed = True
         if overlay_file.is_file():
-            overlay_file.unlink()
-            changed = True
+            if _is_managed_rebinds_overlay(overlay_file):
+                overlay_file.unlink()
+                changed = True
+            else:
+                print(
+                    f"Preserved unmanaged overlay file (missing managed header): {overlay_file}"
+                )
         print(
             f"Removed recommended rebinds overlay ({overlay_file})."
             if changed

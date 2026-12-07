@@ -23,7 +23,7 @@ function entryHeight(item, metrics) {
     return base;
   if (item.subheader)
     return base + metrics.subgroupPadding;
-  if (/\([^()]*\/[^()]*\)/.test(String(item.keys || "")))
+  if (/\([^()]*\/[^()]*\)|\s+\/\s+/.test(String(item.keys || "")))
     return metrics.choiceRowHeight;
   return base;
 }

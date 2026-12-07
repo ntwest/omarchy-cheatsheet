@@ -30,6 +30,17 @@ function layoutFamily(keymapName) {
   return "qwerty";
 }
 
+function isAltGrKeymap(keymapName) {
+  var name = String(keymapName || "").toLowerCase();
+  if (!name)
+    return false;
+  if (/\baltgr\b/.test(name))
+    return true;
+  if (/\benglish\s*\(\s*us\s*\)/.test(name))
+    return false;
+  return /\b(?:german|austrian|swiss|french|belgian|swedish|norwegian|danish|finnish|spanish|italian|portuguese|czech|slovak|polish|hungarian|dutch|croatian|slovenian|serbian|bosnian|estonian|latvian|lithuanian|icelandic|english\s*\(\s*uk\s*\)|irish)\b/.test(name);
+}
+
 function parseActiveKeymap(devicesJson) {
   try {
     var parsed = JSON.parse(String(devicesJson || ""));
@@ -106,9 +117,9 @@ function labelsForCodes(codes, layout, isAltGr) {
           continue;
         var base = row[1][offset];
         if (base !== " ")
-          result[base] = true;
+          result[base.toUpperCase()] = true;
         if (shifted && row[2][offset] !== " ")
-          result[row[2][offset]] = true;
+          result[row[2][offset].toUpperCase()] = true;
         break;
       }
     }
@@ -117,4 +128,4 @@ function labelsForCodes(codes, layout, isAltGr) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = { luaString, pollExpression, layoutFamily, parseActiveKeymap, labelsForCodes };
+  module.exports = { luaString, pollExpression, layoutFamily, isAltGrKeymap, parseActiveKeymap, labelsForCodes };

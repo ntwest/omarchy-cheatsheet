@@ -121,14 +121,14 @@ function compactKeys(value) {
       var mapped = xf86Icons[match.toLowerCase()];
       return mapped !== undefined ? mapped : rest;
     })
-    .replace(/\b(?:Alt|Mod1)\s*\+\s*Alt_([LR])\b/gi, "$1⌥")
-    .replace(/\b(?:Ctrl|Control)\s*\+\s*(?:Ctrl|Control)_([LR])\b/gi, "$1⌃")
-    .replace(/\bShift\s*\+\s*Shift_([LR])\b/gi, "$1⇧")
-    .replace(/\b(?:Super|Meta|Mod4)\s*\+\s*(?:Super|Meta)_([LR])\b/gi, "$1❖")
-    .replace(/\bAlt_([LR])\b/gi, "$1⌥")
-    .replace(/\b(?:Ctrl|Control)_([LR])\b/gi, "$1⌃")
-    .replace(/\bShift_([LR])\b/gi, "$1⇧")
-    .replace(/\b(?:Super|Meta)_([LR])\b/gi, "$1❖")
+    .replace(/\b(?:Alt|Mod1)\s*\+\s*Alt_([LR])\b/gi, function(_, side) { return side.toUpperCase() + "⌥"; })
+    .replace(/\b(?:Ctrl|Control)\s*\+\s*(?:Ctrl|Control)_([LR])\b/gi, function(_, side) { return side.toUpperCase() + "⌃"; })
+    .replace(/\bShift\s*\+\s*Shift_([LR])\b/gi, function(_, side) { return side.toUpperCase() + "⇧"; })
+    .replace(/\b(?:Super|Meta|Mod4)\s*\+\s*(?:Super|Meta)_([LR])\b/gi, function(_, side) { return side.toUpperCase() + "❖"; })
+    .replace(/\bAlt_([LR])\b/gi, function(_, side) { return side.toUpperCase() + "⌥"; })
+    .replace(/\b(?:Ctrl|Control)_([LR])\b/gi, function(_, side) { return side.toUpperCase() + "⌃"; })
+    .replace(/\bShift_([LR])\b/gi, function(_, side) { return side.toUpperCase() + "⇧"; })
+    .replace(/\b(?:Super|Meta)_([LR])\b/gi, function(_, side) { return side.toUpperCase() + "❖"; })
     .replace(/\bISO_Level3_Shift\b/gi, "⇨")
     .replace(/\b(?:Ctrl|Control)\b/gi, "⌃")
     .replace(/\b(?:Alt|Mod1)\b/gi, "⌥")
@@ -169,6 +169,8 @@ function compactKeys(value) {
     .replace(/\bKP_Enter\b/gi, "Num⏎")
     .replace(/\bcode:61\b/gi, "/")
     .replace(/\bcode:60\b/gi, ".")
+    .replace(/\bcode:34\b/gi, "[")
+    .replace(/\bcode:35\b/gi, "]")
     .replace(/\bTab\b/gi, "⇥")
     .replace(/\b(?:Enter|Return)\b/gi, "⏎")
     .replace(/\bBackspace\b/gi, "⌫")
@@ -182,8 +184,8 @@ function compactKeys(value) {
     .replace(/\bRight\b(?!\s*[⌃⌥⇧❖])/gi, "→")
     .replace(/\bUp\b/gi, "↑")
     .replace(/\bDown\b/gi, "↓")
-    .replace(/([⌃⌥⇧❖])\s*\+\s*/g, "$1")
-    .replace(/([⌃⌥⇧❖])\s+(?=[⌃⌥⇧❖])/g, "$1");
+    .replace(/([⌃⌥⇧❖⇨])\s*\+\s*/g, "$1")
+    .replace(/([⌃⌥⇧❖⇨])\s+(?=[⌃⌥⇧❖⇨])/g, "$1");
   var modifierOrder = "❖⌃⌥⇧";
   return keys.split(/([ \t]+\/[ \t]+)/).map(function(alternative) {
     if (/\b(?:then|prefix)\b|,\s+\S/i.test(alternative))
@@ -197,7 +199,7 @@ function compactKeys(value) {
     }).join("");
     return chord[1] + modifiers + chord[3];
   }).join("")
-    .replace(/([⌃⌥⇧❖])(?=\S)/g, "$1\u202f")
+    .replace(/([⌃⌥⇧❖⇨])(?=\S)/g, "$1\u202f")
 }
 
 // Rows that share an action become one row with alternative keys.

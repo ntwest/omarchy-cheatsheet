@@ -6,9 +6,10 @@ TestCase {
   name: "PanelWidth"
 
   function test_default_width_and_override_bounds() {
-    compare(WindowChrome.resolveWidth(1920, { fraction: 0.10, override: 0, min: 210, max: 640, defaultMax: 420 }), 210);
-    compare(WindowChrome.resolveWidth(2560, { fraction: 0.10, override: 0, min: 210, max: 640, defaultMax: 420 }), 256);
-    compare(WindowChrome.resolveWidth(5120, { fraction: 0.10, override: 0, min: 210, max: 640, defaultMax: 420 }), 420);
+    compare(WindowChrome.resolveWidth(1440, { fraction: 0.13, override: 0, min: 210, defaultMin: 240, max: 640, defaultMax: 420 }), 240);
+    compare(WindowChrome.resolveWidth(1920, { fraction: 0.13, override: 0, min: 210, defaultMin: 240, max: 640, defaultMax: 420 }), 250);
+    compare(WindowChrome.resolveWidth(2560, { fraction: 0.13, override: 0, min: 210, defaultMin: 240, max: 640, defaultMax: 420 }), 333);
+    compare(WindowChrome.resolveWidth(5120, { fraction: 0.13, override: 0, min: 210, defaultMin: 240, max: 640, defaultMax: 420 }), 420);
     compare(WindowChrome.resolveWidth(1920, { fraction: 0.10, override: 370, min: 210, max: 640, defaultMax: 420 }), 370);
     compare(WindowChrome.resolveWidth(1920, { fraction: 0.10, override: 800, min: 210, max: 640, defaultMax: 420 }), 640);
     compare(WindowChrome.resolveWidth(1200, { fraction: 0.10, override: 640, min: 210, max: 640, defaultMax: 420 }), 540);

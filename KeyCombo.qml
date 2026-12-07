@@ -106,22 +106,33 @@ Item {
     while (end + 1 < list.length && !list[end + 1].separator)
       end++;
     const chordMods = {};
+    const sidedMods = {};
     let modCount = 0;
     for (let i = start; i <= end; i++) {
       const tok = list[i];
-      if (!tok.gap && !tok.separator && /^[⌃⌥⇧❖]$/.test(tok.label)) {
+      if (tok.gap || tok.separator)
+        continue;
+      if (/^[⌃⌥⇧❖⇨]$/.test(tok.label)) {
         chordMods[tok.label] = true;
+        modCount++;
+      } else if (/^[LR][⌃⌥⇧❖]$/.test(tok.label)) {
+        chordMods[tok.label.charAt(1)] = true;
+        sidedMods[tok.label] = true;
         modCount++;
       }
     }
     if (modCount === 0)
       return false;
-    const allMods = ["❖", "⌃", "⌥", "⇧"];
+    const allMods = ["❖", "⌃", "⌥", "⇧", "⇨"];
     for (let j = 0; j < allMods.length; j++) {
       const m = allMods[j];
       const held = root.pressedKeys[m] === true;
       const inChord = chordMods[m] === true;
       if (held !== inChord)
+        return false;
+    }
+    for (const sided in sidedMods) {
+      if (root.pressedKeys[sided] !== true)
         return false;
     }
     return true;
@@ -187,7 +198,7 @@ Item {
         readonly property bool isReturn: modelData.label === "⏎"
         readonly property bool hasNerdIcon: /[\ue000-\uf8ff]/.test(modelData.label)
         readonly property bool symbol: /^[⌃⌥⇧❖⇨⇥⏎⌫⎋←↑↓→\ue000-\uf8ff]$/.test(modelData.label)
-        readonly property bool modifier: /^[⌃⌥⇧❖]$/.test(modelData.label)
+        readonly property bool modifier: /^(?:[LR]?[⌃⌥⇧❖]|⇨)$/.test(modelData.label)
         readonly property bool pressed: !gap && !separator && root.pressedKeys[modelData.label.toUpperCase()] === true
         readonly property bool chordMatched: modifier && pressed && root.chordModifiersMatch(index)
         readonly property color highlightColor: chordMatched ? root.chordPressedColor : root.pressedColor

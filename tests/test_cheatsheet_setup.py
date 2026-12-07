@@ -384,6 +384,35 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertIn('"SUPER + code:34"', reb.stdout)
         self.assertIn('"SUPER + code:35"', reb.stdout)
 
+        # Unmanaged hand-written overlay is preserved on --remove.
+        manual_overlay = self.bindings_file.parent / "manual-keyboard.lua"
+        manual_overlay.parent.mkdir(parents=True, exist_ok=True)
+        manual_overlay.write_text("-- hand-written overlay\n", encoding="utf-8")
+        rem = self.run_cli(
+            "rebinds",
+            "--remove",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--overlay-file",
+            str(manual_overlay),
+        )
+        self.assertEqual(rem.returncode, 0, rem.stderr)
+        self.assertTrue(manual_overlay.is_file())
+        self.assertIn("Preserved unmanaged overlay", rem.stdout)
+
+        # Malformed --prefix with quotes/newlines is rejected cleanly.
+        bad = self.run_cli(
+            "bindings",
+            "--dry-run",
+            "--prefix",
+            'SUPER + ")\nos.execute("bad")',
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(bad.returncode, 2)
+
     # ---- override tests -----------------------------------------------------
 
     def test_override_copies_library_and_marks_checked(self):

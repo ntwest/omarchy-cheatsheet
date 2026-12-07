@@ -74,4 +74,23 @@ TestCase {
     compare(badge.text, "\uf071");
     verify(badge.width > 0);
   }
+
+  function test_altgr_bound_keeps_plain_alt_and_shows_altgr_badge() {
+    var component = Qt.createComponent(Qt.resolvedUrl("../../KeyLegend.qml"));
+    compare(component.status, Component.Ready, component.errorString());
+    var legend = createTemporaryObject(component, this, {
+      width: 320,
+      fontSize: 10,
+      boundRightModifiers: { alt: true, altgr: true }
+    });
+    verify(legend !== null);
+    var entries = [];
+    for (var i = 0; i < legend.children[0].children.length; i++) {
+      var entry = legend.children[0].children[i];
+      if (entry.modelData !== undefined)
+        entries.push(entry.modelData.key + ":" + entry.modelData.name);
+    }
+    verify(entries.indexOf("⌥:Alt") >= 0);
+    verify(entries.indexOf("⇨:AltGr") >= 0);
+  }
 }
