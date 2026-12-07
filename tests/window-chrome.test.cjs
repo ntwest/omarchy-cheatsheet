@@ -16,6 +16,7 @@ const {
   parsePrefs,
   serializePrefs,
   layoutAppTabs,
+  layoutTabBar,
   balancedFlowWidth,
 } = require('../lib/WindowChrome.js');
 
@@ -182,6 +183,36 @@ test('layoutAppTabs lets wider main app tabs expand while keeping short siblings
   assert.equal(narrow.placements[1].row, 1);
   assert.equal(narrow.placements[2].row, 1);
   assert.equal(narrow.placements[2].x + narrow.placements[2].width, 185);
+});
+
+test('layoutTabBar flows app and global tabs onto one row when wide enough and stacks when narrow', () => {
+  const apps = [110, 54, 46];
+  const globals = [68, 62, 48, 62];
+  // Horizontal (1200px): all 7 tabs fit on row 0 with compact widths and a divider.
+  const landscape = layoutTabBar(apps, globals, 1200, 4, { groupGap: 12, maxAppPerRow: 3, expandToFit: false });
+  assert.equal(landscape.singleRow, true);
+  assert.equal(landscape.rows, 1);
+  assert.equal(landscape.placements.length, 7);
+  assert.ok(landscape.placements.every(p => p.row === 0), 'all tabs sit on row 0');
+  assert.equal(landscape.placements[3].x, landscape.placements[2].x + landscape.placements[2].width + 12);
+  assert.ok(landscape.dividerX > landscape.placements[2].x + landscape.placements[2].width);
+  assert.ok(landscape.dividerX < landscape.placements[3].x);
+  assert.equal(landscape.firstRowRight, landscape.placements[6].x + landscape.placements[6].width);
+
+  // Wide vertical rail (540px): all 7 tabs fit on row 0 and expand to fill the rail.
+  const wideRail = layoutTabBar(apps, globals, 540, 4, { groupGap: 12, maxAppPerRow: 3, expandToFit: true });
+  assert.equal(wideRail.singleRow, true);
+  assert.equal(wideRail.rows, 1);
+  assert.equal(wideRail.firstRowRight, 540);
+  assert.equal(wideRail.placements[6].x + wideRail.placements[6].width, 540);
+
+  // Narrow vertical rail (250px): stacks global tabs below app tabs.
+  const narrowRail = layoutTabBar(apps, globals, 250, 4, { groupGap: 12, maxAppPerRow: 3, expandToFit: true });
+  assert.equal(narrowRail.singleRow, false);
+  assert.equal(narrowRail.appRows, 1);
+  assert.equal(narrowRail.dividerX, -1);
+  assert.ok(narrowRail.placements.slice(0, 3).every(p => p.row === 0));
+  assert.ok(narrowRail.placements.slice(3).every(p => p.row >= 1));
 });
 
 test('balancedFlowWidth keeps single-line flows compact and folds multi-line flows evenly', () => {

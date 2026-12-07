@@ -465,22 +465,27 @@ ShellRoot {
           expect(width === 185 ? perRow === 2 : perRow === sheet.globalTabs.length, "global tabs use one row only when their names fit");
           if (width === 185 && count > 0)
             expect(items[0].width >= Math.min(tabs.width, tabs.appNaturalWidths[0]), "long app names expand to fit instead of eliding into thirds");
+          if (width === 1200 && count > 0 && count <= 3)
+            expect(tabs.singleRow && tabs.rowCount === 1, "landscape flows app and global tabs onto one row when they fit");
           for (var i = 0; i < items.length; i++) {
-            var globalTab = i >= count;
-            if (globalTab) {
-              var column = (i - count) % perRow;
-              var row = tabs.appRows + Math.floor((i - count) / perRow);
-              eq(items[i].x, column * (items[i].width + tabs.gap), "column");
-              eq(items[i].y, row * (items[i].height + tabs.gap), "row");
-            } else {
-              var place = tabs.appLayout.placements[i];
-              eq(items[i].x, place.x, "app tab x");
-              eq(items[i].width, place.width, "app tab width");
-              eq(items[i].y, place.row * (items[i].height + tabs.gap), "app tab row");
-            }
+            var place = tabs.tabLayout.placements[i];
+            eq(items[i].x, place.x, "tab x");
+            eq(items[i].width, place.width, "tab width");
+            eq(items[i].y, place.row * (items[i].height + tabs.gap), "tab row");
           }
         }
       }
+      // Wide vertical rail also flows app and global tabs onto a single row when they fit.
+      sheet.horizontal = false;
+      sheet.width = 600;
+      apply(windowA, "pane-A", ["tui:herdr", "app:foot"]);
+      until(function() { return buttons().length === 2 + sheet.globalTabs.length && tabs.singleRow; },
+        "wide vertical rail flows app and global tabs onto one row");
+      eq(tabs.rowCount, 1, "wide vertical rail uses a single tab row");
+      sheet.horizontal = true;
+      sheet.width = 1200;
+      apply(windowA, "pane-A", keys);
+      until(function() { return buttons().length === keys.length + sheet.globalTabs.length; }, "all tabs restored");
       var wide = buttons();
       var context = findChild(sheet, "appContext");
       expect(context !== null, "app context is shown");

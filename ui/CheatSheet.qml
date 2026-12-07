@@ -1207,6 +1207,7 @@ Item {
       height: rowCount * tabHeight + Math.max(0, rowCount - 1) * gap
 
       readonly property real gap: Commons.Style.space(4)
+      readonly property real groupGap: Commons.Style.space(12)
       readonly property real tabHeight: Math.max(Commons.Style.space(22),
         Commons.Style.font.caption + Commons.Style.space(10))
       readonly property real preferredWidth: {
@@ -1224,23 +1225,34 @@ Item {
           widths.push(Math.min(maxCap, Math.ceil(tabFont.advanceWidth(root.tabs[i] || "") + Commons.Style.space(16))));
         return widths;
       }
-      readonly property var appLayout: WindowChrome.layoutAppTabs(appNaturalWidths, width, gap, 3, !root.horizontal)
-      readonly property int appRows: appLayout.rows
-      readonly property int rowCount: appRows + Math.ceil(globalCount / globalPerRow)
-      // The global tabs sit below the apps: one row when their names fit, else rows of two.
-      readonly property int globalCount: root.globalTabs.length
-      readonly property real globalNameWidth: {
-        var widest = 0;
-        for (var name of root.globalTabs)
-          widest = Math.max(widest, tabFont.advanceWidth(name));
-        return Math.ceil(widest + Commons.Style.space(16));
+      readonly property var globalNaturalWidths: {
+        var widths = [];
+        for (var i = 0; i < root.globalTabs.length; i++)
+          widths.push(Math.ceil(tabFont.advanceWidth(root.globalTabs[i] || "") + Commons.Style.space(16)));
+        return widths;
       }
-      readonly property int globalPerRow: (width - (globalCount - 1) * gap) / globalCount >= globalNameWidth ? globalCount : 2
-      readonly property real globalTabWidth: Math.max(0, Math.min(preferredWidth, (width - (globalPerRow - 1) * gap) / globalPerRow))
-      readonly property int firstRowGlobalCount: Math.min(globalPerRow, globalCount)
-      readonly property real firstRowRight: appRows > 0
-        ? appLayout.firstRowRight
-        : (firstRowGlobalCount > 0 ? firstRowGlobalCount * globalTabWidth + (firstRowGlobalCount - 1) * gap : 0)
+      readonly property var tabLayout: WindowChrome.layoutTabBar(appNaturalWidths, globalNaturalWidths, width, gap, {
+        groupGap: groupGap,
+        maxAppPerRow: root.horizontal ? Math.max(1, appCount) : 3,
+        expandToFit: !root.horizontal,
+        preferredGlobalWidth: preferredWidth
+      })
+      readonly property bool singleRow: tabLayout.singleRow
+      readonly property int appRows: tabLayout.appRows
+      readonly property int rowCount: tabLayout.rows
+      readonly property int globalCount: root.globalTabs.length
+      readonly property int globalPerRow: tabLayout.globalPerRow
+      readonly property real firstRowRight: tabLayout.firstRowRight
+
+      Rectangle {
+        objectName: "appTabDivider"
+        visible: appTabs.singleRow && appTabs.tabLayout.dividerX >= 0
+        x: appTabs.tabLayout.dividerX
+        y: Math.round(appTabs.tabHeight * 0.2)
+        width: 1
+        height: Math.round(appTabs.tabHeight * 0.6)
+        color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.22)
+      }
 
       Repeater {
         model: root.tabs
@@ -1248,15 +1260,12 @@ Item {
           objectName: "appTab"
           required property var modelData
           required property int index
-          readonly property bool globalTab: index >= root.layers.length
-          readonly property int position: globalTab ? index - root.layers.length : index
-          readonly property var appPlacement: !globalTab && appTabs.appLayout.placements[index]
-            ? appTabs.appLayout.placements[index]
+          readonly property var placement: appTabs.tabLayout.placements[index]
+            ? appTabs.tabLayout.placements[index]
             : ({ row: 0, col: 0, x: 0, width: 0 })
-          readonly property int row: globalTab ? appTabs.appRows + Math.floor(position / appTabs.globalPerRow) : appPlacement.row
-          x: globalTab ? (position % appTabs.globalPerRow) * (width + appTabs.gap) : appPlacement.x
-          y: row * (height + appTabs.gap)
-          width: globalTab ? appTabs.globalTabWidth : appPlacement.width
+          x: placement.x
+          y: placement.row * (height + appTabs.gap)
+          width: placement.width
           height: appTabs.tabHeight
           radius: Commons.Style.cornerRadius > 0 ? height / 2 : 0
           clip: true
