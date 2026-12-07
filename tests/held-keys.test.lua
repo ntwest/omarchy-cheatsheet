@@ -65,4 +65,16 @@ held.poll()
 advance(150)
 assert(held.poll() == "held:", "stopping also cancels pending presses")
 assert(#events == 4, "stopping while empty emits no duplicate event")
+-- Virtual keyboard (e.g. fcitx5) forwarding synthetic press+release taps while
+-- the physical key stays held must not cancel or clear the highlight.
+keyboard(116, 0, 1) -- physical key down
+keyboard(116, 0, 1) -- virtual keyboard tap down
+keyboard(116, 0, 0) -- virtual keyboard tap up
+advance(150)
+assert(held.poll() == "held:116", "virtual tap release does not cancel physical hold")
+keyboard(116, 0, 1) -- virtual keyboard repeat tap down
+keyboard(116, 0, 0) -- virtual keyboard repeat tap up
+assert(held.poll() == "held:116", "virtual repeat release keeps physical hold highlighted")
+keyboard(116, 0, 0) -- physical key up
+assert(held.poll() == "held:", "physical release clears highlight")
 print("Held key delay and push event checks passed")

@@ -3,10 +3,11 @@
 -- tracking. Held-key changes are pushed via Hyprland's custom event dispatcher.
 local held = {}
 local pending = {}
+local downCount = {}
 local deadline = 0
 local lastEmitted = ""
 local eventPrefix = "ntw.cheatsheet:held:"
-local source = { version = 2, holdDelayMs = 150, leaseSeconds = 15, pushEvents = true }
+local source = { version = 3, holdDelayMs = 150, leaseSeconds = 15, pushEvents = true }
 
 if hl._ntwCheatSheetHeld then
   hl._ntwCheatSheetHeld.stop()
@@ -32,6 +33,7 @@ function source.stop()
   deadline = 0
   held = {}
   pending = {}
+  downCount = {}
   emit()
   return "stopped"
 end
@@ -49,18 +51,26 @@ hl.on("input.keyboard.key", function(code, _, state)
   if os.time() >= deadline then
     if deadline ~= 0 then source.stop() end
   elseif state == 1 then
-    if held[code] then return end
+    local count = (downCount[code] or 0) + 1
+    downCount[code] = count
+    if held[code] or pending[code] then return end
     local press = {}
     pending[code] = press
     hl.timer(function()
       if pending[code] ~= press then return end
       pending[code] = nil
-      if os.time() < deadline then
+      if os.time() < deadline and (downCount[code] or 0) > 0 then
         held[code] = true
         emit()
       end
     end, { timeout = source.holdDelayMs, type = "oneshot" })
   elseif state == 0 then
+    local count = (downCount[code] or 0) - 1
+    if count > 0 then
+      downCount[code] = count
+      return
+    end
+    downCount[code] = nil
     pending[code] = nil
     if held[code] then
       held[code] = nil
