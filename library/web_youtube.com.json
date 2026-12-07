@@ -1,6 +1,7 @@
 {
   "key": "web:youtube.com",
   "name": "YouTube",
+  "docsUrl": "https://support.google.com/youtube/answer/7631406?hl=en",
   "source": "bundled",
   "sections": [
     {

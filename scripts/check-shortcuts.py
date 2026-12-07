@@ -129,6 +129,17 @@ def validate_file(path: Path) -> list[str]:
     if not isinstance(name, str) or not name.strip():
         findings.append(f"{label}: 'name' must be a non-empty string")
 
+    if "docsUrl" in data:
+        docs_url = data["docsUrl"]
+        if (
+            not isinstance(docs_url, str)
+            or not docs_url.startswith("https://")
+            or any(ch.isspace() for ch in docs_url)
+        ):
+            findings.append(
+                f"{label}: 'docsUrl' must be a valid https:// URL without whitespace, got {docs_url!r}"
+            )
+
     if "source" in data:
         source = data["source"]
         if not isinstance(source, str) or source not in VALID_SOURCES:

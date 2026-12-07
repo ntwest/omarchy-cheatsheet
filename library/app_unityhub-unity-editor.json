@@ -1,6 +1,7 @@
 {
   "key": "app:unityhub-unity-editor",
   "name": "Unity Editor",
+  "docsUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/unity-editor/editor-navigating-managing/shortcuts-manager",
   "source": "bundled",
   "sections": [
     {

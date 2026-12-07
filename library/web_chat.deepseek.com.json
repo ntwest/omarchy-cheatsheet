@@ -1,6 +1,7 @@
 {
   "key": "web:chat.deepseek.com",
   "name": "DeepSeek",
+  "docsUrl": "https://static.deepseek.com/faq/index.html?lang=en",
   "source": "bundled",
   "sections": []
 }

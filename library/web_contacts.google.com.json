@@ -1,6 +1,7 @@
 {
   "key": "web:contacts.google.com",
   "name": "Google Contacts",
+  "docsUrl": "https://support.google.com/contacts/answer/6174430?hl=en",
   "source": "bundled",
   "sections": [
     {

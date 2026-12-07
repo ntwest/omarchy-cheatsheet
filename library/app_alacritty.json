@@ -1,6 +1,7 @@
 {
   "key": "app:alacritty",
   "name": "Alacritty",
+  "docsUrl": "https://alacritty.org/config-alacritty-bindings.html",
   "source": "bundled",
   "sections": [
     {

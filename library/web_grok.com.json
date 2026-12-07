@@ -1,6 +1,7 @@
 {
   "key": "web:grok.com",
   "name": "Grok",
+  "docsUrl": "https://grok.com/help",
   "source": "bundled",
   "sections": []
 }

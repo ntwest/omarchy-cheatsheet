@@ -1,6 +1,7 @@
 {
   "key": "web:photos.google.com",
   "name": "Google Photos",
+  "docsUrl": "https://support.google.com/photos/answer/6191058?hl=en",
   "source": "bundled",
   "sections": [
     {

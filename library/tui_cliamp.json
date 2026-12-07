@@ -1,6 +1,7 @@
 {
   "key": "tui:cliamp",
   "name": "Cliamp",
+  "docsUrl": "https://docs.cliamp.stream/docs/cliamp/keybindings",
   "source": "bundled",
   "sections": [
     {

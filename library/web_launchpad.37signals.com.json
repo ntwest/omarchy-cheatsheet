@@ -1,6 +1,7 @@
 {
   "key": "web:launchpad.37signals.com",
   "name": "Basecamp",
+  "docsUrl": "https://basecamp.com/keyboard",
   "source": "bundled",
   "sections": [
     {

@@ -1,6 +1,7 @@
 {
   "key": "app:libreoffice-writer",
   "name": "LibreOffice Writer",
+  "docsUrl": "https://help.libreoffice.org/latest/en-US/text/swriter/04/01020000.html",
   "source": "bundled",
   "sections": [
     {

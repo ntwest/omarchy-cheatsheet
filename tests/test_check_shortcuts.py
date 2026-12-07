@@ -419,6 +419,18 @@ class CheckShortcutsTests(unittest.TestCase):
             agent_lookup.normalize_shortcut_keys("Hold + Alt_R"),
             "Hold Alt_R",
         )
+        # docsUrl validation in check-shortcuts.py
+        p_good = self.write_json(
+            "tui_yazi.json",
+            make_valid_doc(docsUrl="https://yazi-rs.github.io/docs/quick-start"),
+        )
+        self.assertEqual(check_shortcuts.validate_file(p_good), [])
+        p_bad = self.write_json(
+            "tui_yazi.json", make_valid_doc(docsUrl="http://example.com")
+        )
+        self.assertTrue(
+            any("docsUrl" in f for f in check_shortcuts.validate_file(p_bad))
+        )
         cleaned = agent_lookup.sanitize_agent_sections(
             [
                 {

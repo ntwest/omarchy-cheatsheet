@@ -1,6 +1,7 @@
 {
   "key": "web:discord.com",
   "name": "Discord",
+  "docsUrl": "https://support.discord.com/hc/en-us/articles/31232432266647-Discord-Commands-Shortcuts-and-Navigation-Guide",
   "source": "bundled",
   "sections": [
     {

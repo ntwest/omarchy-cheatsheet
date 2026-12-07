@@ -1,6 +1,7 @@
 {
   "key": "app:org.gnome.evince",
   "name": "Document Viewer",
+  "docsUrl": "https://help.gnome.org/evince/",
   "source": "bundled",
   "sections": [
     {

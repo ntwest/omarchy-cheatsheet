@@ -1,44 +1,99 @@
 {
   "key": "app:fantasi",
   "name": "Fantasi",
+  "docsUrl": "https://github.com/omacom/fantasi#shortcuts",
   "source": "bundled",
   "sections": [
     {
       "title": "Generate & Prompt",
       "shortcuts": [
-        { "keys": "Enter / Ctrl + Enter", "action": "Generate from prompt" },
-        { "keys": "Shift + Enter", "action": "Insert new line in prompt" },
-        { "keys": "Esc", "action": "Cancel generation, exit fullscreen, or go back" },
-        { "keys": "Ctrl + R", "action": "Make another like it" },
-        { "keys": "Ctrl + E", "action": "Change shown image with a prompt" },
-        { "keys": "Ctrl + N", "action": "Start a new generation" },
-        { "keys": "Ctrl + O", "action": "Add a reference picture" }
+        {
+          "keys": "Enter / Ctrl + Enter",
+          "action": "Generate from prompt"
+        },
+        {
+          "keys": "Shift + Enter",
+          "action": "Insert new line in prompt"
+        },
+        {
+          "keys": "Esc",
+          "action": "Cancel generation, exit fullscreen, or go back"
+        },
+        {
+          "keys": "Ctrl + R",
+          "action": "Make another like it"
+        },
+        {
+          "keys": "Ctrl + E",
+          "action": "Change shown image with a prompt"
+        },
+        {
+          "keys": "Ctrl + N",
+          "action": "Start a new generation"
+        },
+        {
+          "keys": "Ctrl + O",
+          "action": "Add a reference picture"
+        }
       ]
     },
     {
       "title": "Aspect Ratio & Models",
       "shortcuts": [
-        { "keys": "Ctrl + 1 / Ctrl + 2 / Ctrl + 3", "action": "Set screen, square, or portrait aspect ratio" },
-        { "keys": "Ctrl + M", "action": "Open or close models library" }
+        {
+          "keys": "Ctrl + 1 / Ctrl + 2 / Ctrl + 3",
+          "action": "Set screen, square, or portrait aspect ratio"
+        },
+        {
+          "keys": "Ctrl + M",
+          "action": "Open or close models library"
+        }
       ]
     },
     {
       "title": "History & Output",
       "shortcuts": [
-        { "keys": "Up / Down", "action": "Step through history (unfocused or empty prompt)" },
-        { "keys": "Ctrl + Up / Ctrl + Down", "action": "Step through history from anywhere" },
-        { "keys": "Ctrl + B", "action": "Show or hide history sidebar" },
-        { "keys": "Ctrl + Shift + C", "action": "Copy shown item to clipboard" },
-        { "keys": "Ctrl + S", "action": "Save a copy somewhere else" },
-        { "keys": "Delete / Ctrl + Delete", "action": "Move shown item to Trash (asks first)" }
+        {
+          "keys": "Up / Down",
+          "action": "Step through history (unfocused or empty prompt)"
+        },
+        {
+          "keys": "Ctrl + Up / Ctrl + Down",
+          "action": "Step through history from anywhere"
+        },
+        {
+          "keys": "Ctrl + B",
+          "action": "Show or hide history sidebar"
+        },
+        {
+          "keys": "Ctrl + Shift + C",
+          "action": "Copy shown item to clipboard"
+        },
+        {
+          "keys": "Ctrl + S",
+          "action": "Save a copy somewhere else"
+        },
+        {
+          "keys": "Delete / Ctrl + Delete",
+          "action": "Move shown item to Trash (asks first)"
+        }
       ]
     },
     {
       "title": "View & Window",
       "shortcuts": [
-        { "keys": "F", "action": "Toggle full-screen frame view" },
-        { "keys": "F1 / Ctrl + ?", "action": "Show or hide shortcuts" },
-        { "keys": "Ctrl + Q", "action": "Quit Fantasi" }
+        {
+          "keys": "F",
+          "action": "Toggle full-screen frame view"
+        },
+        {
+          "keys": "F1 / Ctrl + ?",
+          "action": "Show or hide shortcuts"
+        },
+        {
+          "keys": "Ctrl + Q",
+          "action": "Quit Fantasi"
+        }
       ]
     }
   ]

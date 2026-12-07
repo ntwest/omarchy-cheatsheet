@@ -1,6 +1,7 @@
 {
   "key": "app:mpv",
   "name": "mpv",
+  "docsUrl": "https://mpv.io/manual/stable/#interactive-control",
   "source": "bundled",
   "sections": [
     {

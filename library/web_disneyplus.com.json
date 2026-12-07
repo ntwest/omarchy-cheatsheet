@@ -1,6 +1,7 @@
 {
   "key": "web:disneyplus.com",
   "name": "Disney+",
+  "docsUrl": "https://help.disneyplus.com/article/disneyplus-accessibility",
   "source": "bundled",
   "sections": [
     {

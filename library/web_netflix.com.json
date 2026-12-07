@@ -1,6 +1,7 @@
 {
   "key": "web:netflix.com",
   "name": "Netflix",
+  "docsUrl": "https://help.netflix.com/en/node/24855",
   "source": "bundled",
   "sections": [
     {

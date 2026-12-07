@@ -1,6 +1,7 @@
 {
   "key": "tui:tmux",
   "name": "tmux",
+  "docsUrl": "https://man7.org/linux/man-pages/man1/tmux.1.html#DEFAULT_KEY_BINDINGS",
   "source": "bundled",
   "sections": [
     {

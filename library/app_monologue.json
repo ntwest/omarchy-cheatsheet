@@ -1,39 +1,94 @@
 {
   "key": "app:monologue",
   "name": "Monologue",
+  "docsUrl": "https://github.com/omacom/monologue#shortcuts",
   "source": "bundled",
   "sections": [
     {
       "title": "Record & Playback",
       "shortcuts": [
-        { "keys": "Space", "action": "Record, pause, or resume; play or pause in editor" },
-        { "keys": "Enter / Ctrl + Enter", "action": "Stop recording and open editor" },
-        { "keys": "M", "action": "Toggle mirrored preview" },
-        { "keys": "Esc", "action": "Confirm discarding take and start over" },
-        { "keys": "Ctrl + S", "action": "Save take" },
-        { "keys": "? / F1 / Ctrl + ?", "action": "Show keyboard help" },
-        { "keys": "Q / Ctrl + Q / Ctrl + W", "action": "Quit (prompts if recording or unsaved)" }
+        {
+          "keys": "Space",
+          "action": "Record, pause, or resume; play or pause in editor"
+        },
+        {
+          "keys": "Enter / Ctrl + Enter",
+          "action": "Stop recording and open editor"
+        },
+        {
+          "keys": "M",
+          "action": "Toggle mirrored preview"
+        },
+        {
+          "keys": "Esc",
+          "action": "Confirm discarding take and start over"
+        },
+        {
+          "keys": "Ctrl + S",
+          "action": "Save take"
+        },
+        {
+          "keys": "? / F1 / Ctrl + ?",
+          "action": "Show keyboard help"
+        },
+        {
+          "keys": "Q / Ctrl + Q / Ctrl + W",
+          "action": "Quit (prompts if recording or unsaved)"
+        }
       ]
     },
     {
       "title": "Timeline Navigation",
       "shortcuts": [
-        { "keys": "Left / Right", "action": "Move playhead 1 second" },
-        { "keys": "Shift + Left / Shift + Right", "action": "Move playhead 5 seconds" },
-        { "keys": "Alt + Left / Alt + Right", "action": "Move playhead 0.2 seconds" },
-        { "keys": "[ / ]", "action": "Jump to previous / next pause or clip edge" },
-        { "keys": "Z", "action": "Toggle zoom to clip under playhead" }
+        {
+          "keys": "Left / Right",
+          "action": "Move playhead 1 second"
+        },
+        {
+          "keys": "Shift + Left / Shift + Right",
+          "action": "Move playhead 5 seconds"
+        },
+        {
+          "keys": "Alt + Left / Alt + Right",
+          "action": "Move playhead 0.2 seconds"
+        },
+        {
+          "keys": "[ / ]",
+          "action": "Jump to previous / next pause or clip edge"
+        },
+        {
+          "keys": "Z",
+          "action": "Toggle zoom to clip under playhead"
+        }
       ]
     },
     {
       "title": "Edit Clips",
       "shortcuts": [
-        { "keys": "S", "action": "Split clip at playhead" },
-        { "keys": "X / Delete / Backspace", "action": "Remove clip under playhead or restore gap" },
-        { "keys": "Ctrl + Space", "action": "Trim clip start to playhead" },
-        { "keys": "Ctrl + Shift + Space", "action": "Trim clip end to playhead" },
-        { "keys": "Ctrl + Z", "action": "Undo" },
-        { "keys": "Ctrl + Shift + Z / Ctrl + Y", "action": "Redo" }
+        {
+          "keys": "S",
+          "action": "Split clip at playhead"
+        },
+        {
+          "keys": "X / Delete / Backspace",
+          "action": "Remove clip under playhead or restore gap"
+        },
+        {
+          "keys": "Ctrl + Space",
+          "action": "Trim clip start to playhead"
+        },
+        {
+          "keys": "Ctrl + Shift + Space",
+          "action": "Trim clip end to playhead"
+        },
+        {
+          "keys": "Ctrl + Z",
+          "action": "Undo"
+        },
+        {
+          "keys": "Ctrl + Shift + Z / Ctrl + Y",
+          "action": "Redo"
+        }
       ]
     }
   ]

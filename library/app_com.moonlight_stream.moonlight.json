@@ -1,6 +1,7 @@
 {
   "key": "app:com.moonlight_stream.moonlight",
   "name": "Moonlight",
+  "docsUrl": "https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide#keyboardmousegamepad-input-options",
   "source": "bundled",
   "sections": [
     {

@@ -1,80 +1,228 @@
 {
   "key": "app:omasnap",
   "name": "Omasnap",
+  "docsUrl": "https://github.com/omacom/omasnap#controls",
   "source": "bundled",
   "sections": [
     {
       "title": "Capture Picker",
       "shortcuts": [
-        { "keys": "Click / Drag", "action": "Capture window or monitor, or drag region" },
-        { "keys": "Tab / Shift + Tab", "action": "Cycle region ratio: free, 1:1, 3:4, 16:9" },
-        { "keys": "S", "action": "Toggle scrolling-region mode" },
-        { "keys": "E / A", "action": "Toggle annotation editor after capture" },
-        { "keys": "R", "action": "Restore last drawn region" },
-        { "keys": "Super + (Left/Right/Up/Down)", "action": "Move among windows in window mode" },
-        { "keys": "Enter", "action": "Capture highlighted window or finish scroll" },
-        { "keys": "Ctrl + A", "action": "Select full focused monitor" },
-        { "keys": "Space", "action": "Show or hide recent captures shelf" },
-        { "keys": "Esc", "action": "Cancel drag or dismiss capture overlay" }
+        {
+          "keys": "Click / Drag",
+          "action": "Capture window or monitor, or drag region"
+        },
+        {
+          "keys": "Tab / Shift + Tab",
+          "action": "Cycle region ratio: free, 1:1, 3:4, 16:9"
+        },
+        {
+          "keys": "S",
+          "action": "Toggle scrolling-region mode"
+        },
+        {
+          "keys": "E / A",
+          "action": "Toggle annotation editor after capture"
+        },
+        {
+          "keys": "R",
+          "action": "Restore last drawn region"
+        },
+        {
+          "keys": "Super + (Left/Right/Up/Down)",
+          "action": "Move among windows in window mode"
+        },
+        {
+          "keys": "Enter",
+          "action": "Capture highlighted window or finish scroll"
+        },
+        {
+          "keys": "Ctrl + A",
+          "action": "Select full focused monitor"
+        },
+        {
+          "keys": "Space",
+          "action": "Show or hide recent captures shelf"
+        },
+        {
+          "keys": "Esc",
+          "action": "Cancel drag or dismiss capture overlay"
+        }
       ]
     },
     {
       "title": "Annotation Tools",
       "shortcuts": [
-        { "keys": "V", "action": "Select, move, resize, or marquee-select layers" },
-        { "keys": "A", "action": "Draw arrow (press again to cycle styles)" },
-        { "keys": "S", "action": "Add spotlight/loupe (press again to cycle)" },
-        { "keys": "L", "action": "Draw straight line" },
-        { "keys": "F", "action": "Draw with freehand pen" },
-        { "keys": "H", "action": "Highlight (press again for Snap / freehand)" },
-        { "keys": "C", "action": "Place numbered marker" },
-        { "keys": "R / E", "action": "Draw rectangle / ellipse" },
-        { "keys": "D", "action": "Redact (press again for pixelate / solid)" },
-        { "keys": "X / Ctrl + X", "action": "Cut out band / insert transparent band" },
-        { "keys": "T", "action": "Add text (press again to toggle pill)" },
-        { "keys": "Shift + T", "action": "Cycle text font (Neucha, JetBrains Mono, Inter)" },
-        { "keys": "I", "action": "Pick color with eyedropper in popover" },
-        { "keys": "O", "action": "OCR and copy all text in image" },
-        { "keys": "1–8", "action": "Set annotation color (7 black, 8 white)" }
+        {
+          "keys": "V",
+          "action": "Select, move, resize, or marquee-select layers"
+        },
+        {
+          "keys": "A",
+          "action": "Draw arrow (press again to cycle styles)"
+        },
+        {
+          "keys": "S",
+          "action": "Add spotlight/loupe (press again to cycle)"
+        },
+        {
+          "keys": "L",
+          "action": "Draw straight line"
+        },
+        {
+          "keys": "F",
+          "action": "Draw with freehand pen"
+        },
+        {
+          "keys": "H",
+          "action": "Highlight (press again for Snap / freehand)"
+        },
+        {
+          "keys": "C",
+          "action": "Place numbered marker"
+        },
+        {
+          "keys": "R / E",
+          "action": "Draw rectangle / ellipse"
+        },
+        {
+          "keys": "D",
+          "action": "Redact (press again for pixelate / solid)"
+        },
+        {
+          "keys": "X / Ctrl + X",
+          "action": "Cut out band / insert transparent band"
+        },
+        {
+          "keys": "T",
+          "action": "Add text (press again to toggle pill)"
+        },
+        {
+          "keys": "Shift + T",
+          "action": "Cycle text font (Neucha, JetBrains Mono, Inter)"
+        },
+        {
+          "keys": "I",
+          "action": "Pick color with eyedropper in popover"
+        },
+        {
+          "keys": "O",
+          "action": "OCR and copy all text in image"
+        },
+        {
+          "keys": "1–8",
+          "action": "Set annotation color (7 black, 8 white)"
+        }
       ]
     },
     {
       "title": "Edit & Canvas",
       "shortcuts": [
-        { "keys": "Left / Right / Up / Down / Shift + (Left/Right/Up/Down)", "action": "Nudge selected layer 1 px / 10 px (or pan)" },
-        { "keys": "Delete", "action": "Delete selected layer" },
-        { "keys": "Alt + D", "action": "Duplicate selected layer" },
-        { "keys": "Ctrl + Z", "action": "Undo" },
-        { "keys": "Ctrl + Shift + Z / Ctrl + Y", "action": "Redo" },
-        { "keys": "B / Shift + B", "action": "Cycle backdrop style / toggle drop shadow" },
-        { "keys": "G / Shift + G", "action": "Cycle canvas growth (Framed, Overflow, Image)" },
-        { "keys": "W", "action": "Toggle between fullscreen overlay and window" },
-        { "keys": "+ / - / 0", "action": "Zoom in / out / fit (also with Ctrl)" },
-        { "keys": "Ctrl + Scroll / Shift + Scroll", "action": "Zoom at cursor / scroll sideways" },
-        { "keys": "Right-click", "action": "Return to Select or cancel active drawing" },
-        { "keys": "?", "action": "Show or hide shortcuts card" }
+        {
+          "keys": "Left / Right / Up / Down / Shift + (Left/Right/Up/Down)",
+          "action": "Nudge selected layer 1 px / 10 px (or pan)"
+        },
+        {
+          "keys": "Delete",
+          "action": "Delete selected layer"
+        },
+        {
+          "keys": "Alt + D",
+          "action": "Duplicate selected layer"
+        },
+        {
+          "keys": "Ctrl + Z",
+          "action": "Undo"
+        },
+        {
+          "keys": "Ctrl + Shift + Z / Ctrl + Y",
+          "action": "Redo"
+        },
+        {
+          "keys": "B / Shift + B",
+          "action": "Cycle backdrop style / toggle drop shadow"
+        },
+        {
+          "keys": "G / Shift + G",
+          "action": "Cycle canvas growth (Framed, Overflow, Image)"
+        },
+        {
+          "keys": "W",
+          "action": "Toggle between fullscreen overlay and window"
+        },
+        {
+          "keys": "+ / - / 0",
+          "action": "Zoom in / out / fit (also with Ctrl)"
+        },
+        {
+          "keys": "Ctrl + Scroll / Shift + Scroll",
+          "action": "Zoom at cursor / scroll sideways"
+        },
+        {
+          "keys": "Right-click",
+          "action": "Return to Select or cancel active drawing"
+        },
+        {
+          "keys": "?",
+          "action": "Show or hide shortcuts card"
+        }
       ]
     },
     {
       "title": "Save & Output",
       "shortcuts": [
-        { "keys": "Enter", "action": "Copy and save (or edit selected text layer)" },
-        { "keys": "Ctrl + C", "action": "Copy PNG to clipboard" },
-        { "keys": "Ctrl + S", "action": "Save PNG" },
-        { "keys": "Ctrl + Shift + S", "action": "Save As PNG" },
-        { "keys": "Ctrl + P / P", "action": "Pin capture on screen and close editor" },
-        { "keys": "Esc / Super + W", "action": "Dismiss annotator (keeps originating pin)" }
+        {
+          "keys": "Enter",
+          "action": "Copy and save (or edit selected text layer)"
+        },
+        {
+          "keys": "Ctrl + C",
+          "action": "Copy PNG to clipboard"
+        },
+        {
+          "keys": "Ctrl + S",
+          "action": "Save PNG"
+        },
+        {
+          "keys": "Ctrl + Shift + S",
+          "action": "Save As PNG"
+        },
+        {
+          "keys": "Ctrl + P / P",
+          "action": "Pin capture on screen and close editor"
+        },
+        {
+          "keys": "Esc / Super + W",
+          "action": "Dismiss annotator (keeps originating pin)"
+        }
       ]
     },
     {
       "title": "Floating Pins (Hovered)",
       "shortcuts": [
-        { "keys": "T / Ctrl + P", "action": "Pin or unpin preview on screen" },
-        { "keys": "A / E", "action": "Open pin in annotation editor" },
-        { "keys": "C / Ctrl + C", "action": "Copy full-resolution PNG" },
-        { "keys": "L / F", "action": "Save if needed and copy file path" },
-        { "keys": "R", "action": "Save if needed and reveal in file manager" },
-        { "keys": "X / Esc / Super + W", "action": "Close pin and focus next pin" }
+        {
+          "keys": "T / Ctrl + P",
+          "action": "Pin or unpin preview on screen"
+        },
+        {
+          "keys": "A / E",
+          "action": "Open pin in annotation editor"
+        },
+        {
+          "keys": "C / Ctrl + C",
+          "action": "Copy full-resolution PNG"
+        },
+        {
+          "keys": "L / F",
+          "action": "Save if needed and copy file path"
+        },
+        {
+          "keys": "R",
+          "action": "Save if needed and reveal in file manager"
+        },
+        {
+          "keys": "X / Esc / Super + W",
+          "action": "Close pin and focus next pin"
+        }
       ]
     }
   ]

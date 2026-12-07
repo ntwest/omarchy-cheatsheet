@@ -1,6 +1,7 @@
 {
   "key": "web:maps.google.com",
   "name": "Google Maps",
+  "docsUrl": "https://support.google.com/accessibility/answer/6396990?hl=en",
   "source": "bundled",
   "sections": [
     {

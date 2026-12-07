@@ -1,6 +1,7 @@
 {
   "key": "app:system-config-printer",
   "name": "Print Settings",
+  "docsUrl": "https://github.com/OpenPrinting/system-config-printer",
   "source": "bundled",
   "sections": [
     {

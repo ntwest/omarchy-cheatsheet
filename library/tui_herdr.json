@@ -1,6 +1,7 @@
 {
   "key": "tui:herdr",
   "name": "Herdr",
+  "docsUrl": "https://herdr.dev/tui/docs/keyboard/",
   "source": "bundled",
   "sections": [
     {

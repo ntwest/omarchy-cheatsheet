@@ -1,6 +1,7 @@
 {
   "key": "app:chatgpt",
   "name": "ChatGPT",
+  "docsUrl": "https://help.openai.com/en/collections/3742473-chatgpt",
   "source": "bundled",
   "sections": [
     {

@@ -2309,6 +2309,7 @@ def payload_for(app: dict[str, Any]) -> dict[str, Any]:
         },
         "status": status,
         "sections": entry.get("sections", []) if status == "ready" else [],
+        "docsUrl": str(entry.get("docsUrl") or ""),
         "source": entry.get("source", ""),
         "updatedAt": entry.get("updatedAt", ""),
         "error": entry.get("error", "") if status == "failed" else "",

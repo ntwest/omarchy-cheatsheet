@@ -1,6 +1,7 @@
 {
   "key": "app:kitty",
   "name": "Kitty",
+  "docsUrl": "https://sw.kovidgoyal.net/kitty/conf/#keyboard-shortcuts",
   "source": "bundled",
   "sections": [
     {

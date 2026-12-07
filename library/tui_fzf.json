@@ -1,6 +1,7 @@
 {
   "key": "tui:fzf",
   "name": "fzf",
+  "docsUrl": "https://github.com/junegunn/fzf#using-the-finder",
   "source": "bundled",
   "sections": [
     {

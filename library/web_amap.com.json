@@ -1,6 +1,7 @@
 {
   "key": "web:amap.com",
   "name": "Amap",
+  "docsUrl": "https://ditu.amap.com/ssr/doc",
   "source": "bundled",
   "sections": []
 }

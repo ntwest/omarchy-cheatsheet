@@ -1,6 +1,7 @@
 {
   "key": "web:weibo.com",
   "name": "Weibo",
+  "docsUrl": "https://kefu.weibo.com/",
   "source": "bundled",
   "sections": []
 }

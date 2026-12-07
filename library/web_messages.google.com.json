@@ -1,6 +1,7 @@
 {
   "key": "web:messages.google.com",
   "name": "Google Messages",
+  "docsUrl": "https://support.google.com/messages/answer/7611075?hl=en",
   "source": "bundled",
   "sections": [
     {

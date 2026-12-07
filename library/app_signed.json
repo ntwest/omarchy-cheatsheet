@@ -1,41 +1,102 @@
 {
   "key": "app:signed",
   "name": "Signed",
+  "docsUrl": "https://github.com/omacom/signed#hotkeys",
   "source": "bundled",
   "sections": [
     {
       "title": "Place & Edit",
       "shortcuts": [
-        { "keys": "S", "action": "Place last-used signature" },
-        { "keys": "Shift + S", "action": "Open signature menu" },
-        { "keys": "T", "action": "Place text box" },
-        { "keys": "D", "action": "Place today's date" },
-        { "keys": "Enter", "action": "Edit selected text (Shift+Enter adds line)" },
-        { "keys": "Left / Right / Up / Down / Shift + (Left/Right/Up/Down)", "action": "Nudge selection 1 pt / 10 pt" },
-        { "keys": "[ / ]", "action": "Make selection smaller / larger" },
-        { "keys": "Ctrl + D", "action": "Duplicate selection" },
-        { "keys": "Delete / Backspace / X", "action": "Remove selection" },
-        { "keys": "Esc", "action": "Deselect or stop editing" },
-        { "keys": "Ctrl + Z", "action": "Undo" },
-        { "keys": "Ctrl + Shift + Z", "action": "Redo" }
+        {
+          "keys": "S",
+          "action": "Place last-used signature"
+        },
+        {
+          "keys": "Shift + S",
+          "action": "Open signature menu"
+        },
+        {
+          "keys": "T",
+          "action": "Place text box"
+        },
+        {
+          "keys": "D",
+          "action": "Place today's date"
+        },
+        {
+          "keys": "Enter",
+          "action": "Edit selected text (Shift+Enter adds line)"
+        },
+        {
+          "keys": "Left / Right / Up / Down / Shift + (Left/Right/Up/Down)",
+          "action": "Nudge selection 1 pt / 10 pt"
+        },
+        {
+          "keys": "[ / ]",
+          "action": "Make selection smaller / larger"
+        },
+        {
+          "keys": "Ctrl + D",
+          "action": "Duplicate selection"
+        },
+        {
+          "keys": "Delete / Backspace / X",
+          "action": "Remove selection"
+        },
+        {
+          "keys": "Esc",
+          "action": "Deselect or stop editing"
+        },
+        {
+          "keys": "Ctrl + Z",
+          "action": "Undo"
+        },
+        {
+          "keys": "Ctrl + Shift + Z",
+          "action": "Redo"
+        }
       ]
     },
     {
       "title": "Pages & Zoom",
       "shortcuts": [
-        { "keys": "Page Up / Page Down", "action": "Go to previous / next page" },
-        { "keys": "Ctrl + = / Ctrl + +", "action": "Zoom in (or Ctrl+Scroll)" },
-        { "keys": "Ctrl + -", "action": "Zoom out" },
-        { "keys": "Ctrl + 0", "action": "Zoom to fit" }
+        {
+          "keys": "Page Up / Page Down",
+          "action": "Go to previous / next page"
+        },
+        {
+          "keys": "Ctrl + = / Ctrl + +",
+          "action": "Zoom in (or Ctrl+Scroll)"
+        },
+        {
+          "keys": "Ctrl + -",
+          "action": "Zoom out"
+        },
+        {
+          "keys": "Ctrl + 0",
+          "action": "Zoom to fit"
+        }
       ]
     },
     {
       "title": "File & App",
       "shortcuts": [
-        { "keys": "Ctrl + O", "action": "Open a PDF" },
-        { "keys": "Ctrl + S", "action": "Save a signed copy" },
-        { "keys": "?", "action": "Show hotkeys in app" },
-        { "keys": "Q / Ctrl + Q", "action": "Quit (prompts if unsaved)" }
+        {
+          "keys": "Ctrl + O",
+          "action": "Open a PDF"
+        },
+        {
+          "keys": "Ctrl + S",
+          "action": "Save a signed copy"
+        },
+        {
+          "keys": "?",
+          "action": "Show hotkeys in app"
+        },
+        {
+          "keys": "Q / Ctrl + Q",
+          "action": "Quit (prompts if unsaved)"
+        }
       ]
     }
   ]

@@ -635,17 +635,29 @@ Item {
       shortcutService.relookup(String(app.key || ""));
   }
 
+  readonly property string currentAppDocsUrl: showingApp && layers[tab] ? String(layers[tab].docsUrl || "") : ""
+
   function rebuild() {
     if (searching && searchQuery.trim() !== "") {
       sections = searchSections();
       return;
     }
+    var linkResolver = !showingApp
+      ? ManualLinks
+      : (currentAppDocsUrl !== ""
+        ? {
+            manualLinkForSection: function() {
+              return { url: currentAppDocsUrl, topic: String(app ? app.name : "App") + " docs" };
+            },
+            manualLinkFor: function() { return null; }
+          }
+        : null);
     sections = Labels.displaySections(Shortcuts.buildSections(showingApp ? appSections : hyprSections.filter(group => (group.tab || "Desktop") === currentTabName), {
       appKey: showingApp && app ? String(app.key || "") : "",
       hideXf86Keys: hideXf86Keys,
       allChords: allChords,
       ungrouped: ungroupedOptions
-    }), showingApp ? null : ManualLinks);
+    }), linkResolver);
   }
 
   // Bottom and top sheets share one measured row height so a gap toggle,
@@ -1353,7 +1365,11 @@ Item {
       parent: besideTabs ? appTabs : appContextSlot
       x: besideTabs ? Math.max(appTabs.firstRowRight + appTabs.gap, appTabs.width - width) : 0
       y: besideTabs ? Math.max(0, (appTabs.tabHeight - height) / 2) : 0
-      width: Math.min(availableWidth, statusLabel.implicitWidth)
+      width: Math.min(
+        availableWidth,
+        (statusLabel.visible ? statusLabel.implicitWidth : 0) +
+        (appDocsLink.visible ? appDocsLink.implicitWidth + (statusLabel.visible ? appDetails.spacing : 0) : 0)
+      )
       height: appDetails.implicitHeight
       Flow {
         id: appDetails
@@ -1375,6 +1391,50 @@ Item {
           elide: Text.ElideRight
           wrapMode: root.horizontal ? Text.NoWrap : Text.WordWrap
           maximumLineCount: root.horizontal ? 1 : 2
+        }
+
+        Text {
+          id: appDocsLink
+          objectName: "appDocsLink"
+          visible: root.currentAppDocsUrl !== ""
+          verticalAlignment: Text.AlignVCenter
+          textFormat: Text.PlainText
+          text: "Docs"
+          color: appDocsMouse.containsMouse ? root.accent : root.foreground
+          opacity: appDocsMouse.containsMouse ? 1.0 : 0.65
+          font.family: root.fontFamily
+          font.pixelSize: Commons.Style.font.caption
+          font.underline: appDocsMouse.containsMouse
+
+          MouseArea {
+            id: appDocsMouse
+            anchors.fill: parent
+            z: 2
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.openManualUrl(root.currentAppDocsUrl)
+          }
+
+          ToolTip {
+            visible: appDocsMouse.containsMouse && root.currentAppDocsUrl !== ""
+            delay: 350
+            text: "Open " + String(root.app ? root.app.name : "app") + " docs"
+            padding: 0
+            background: Rectangle {
+              color: Commons.Color.tooltip ? Commons.Color.tooltip.background : Commons.Color.menu.background
+              border.color: Commons.Color.tooltip ? Commons.Color.tooltip.border : root.accent
+              border.width: 1
+              radius: 4
+            }
+            contentItem: Text {
+              text: "Open " + String(root.app ? root.app.name : "app") + " docs"
+              textFormat: Text.PlainText
+              color: Commons.Color.tooltip ? Commons.Color.tooltip.text : root.foreground
+              font.family: root.fontFamily
+              font.pixelSize: Commons.Style.font.caption
+              padding: 6
+            }
+          }
         }
       }
 

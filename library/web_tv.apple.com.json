@@ -1,6 +1,7 @@
 {
   "key": "web:tv.apple.com",
   "name": "Apple TV",
+  "docsUrl": "https://support.apple.com/guide/tvapp/welcome/web",
   "source": "bundled",
   "sections": [
     {

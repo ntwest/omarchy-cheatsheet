@@ -1,6 +1,7 @@
 {
   "key": "tui:opencode",
   "name": "OpenCode",
+  "docsUrl": "https://opencode.ai/docs/cli/keybinds/",
   "source": "bundled",
   "sections": [
     {

@@ -1,6 +1,7 @@
 {
   "key": "app:unityhub",
   "name": "Unity Hub",
+  "docsUrl": "https://docs.unity.com/en-us/hub",
   "source": "bundled",
   "sections": [
     {

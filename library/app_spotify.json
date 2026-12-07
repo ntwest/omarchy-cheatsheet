@@ -1,6 +1,7 @@
 {
   "key": "app:spotify",
   "name": "Spotify",
+  "docsUrl": "https://support.spotify.com/us/article/keyboard-shortcuts/",
   "source": "bundled",
   "sections": [
     {

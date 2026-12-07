@@ -1,6 +1,7 @@
 {
   "key": "app:foot",
   "name": "Foot",
+  "docsUrl": "https://man.archlinux.org/man/foot.1#KEYBOARD_SHORTCUTS",
   "source": "bundled",
   "sections": [
     {

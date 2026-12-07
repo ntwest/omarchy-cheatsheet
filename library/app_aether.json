@@ -1,57 +1,151 @@
 {
   "key": "app:aether",
   "name": "Aether",
+  "docsUrl": "https://github.com/omacom/aether",
   "source": "bundled",
   "sections": [
     {
       "title": "General",
       "shortcuts": [
-        { "keys": "Ctrl + P", "action": "Open command palette" },
-        { "keys": "Ctrl + K / ?", "action": "Show keyboard shortcuts" },
-        { "keys": "Ctrl + B", "action": "Toggle sidebar" },
-        { "keys": "Ctrl + Enter", "action": "Apply theme" },
-        { "keys": "Ctrl + J", "action": "Save and apply as new theme folder" },
-        { "keys": "Ctrl + S", "action": "Save blueprint" },
-        { "keys": "Ctrl + Z", "action": "Undo" },
-        { "keys": "Ctrl + Shift + Z", "action": "Redo" },
-        { "keys": "Ctrl + +", "action": "Zoom in" },
-        { "keys": "Ctrl + -", "action": "Zoom out" },
-        { "keys": "Ctrl + 0", "action": "Reset zoom" },
-        { "keys": "Esc", "action": "Close dialog, palette, or color picker" }
+        {
+          "keys": "Ctrl + P",
+          "action": "Open command palette"
+        },
+        {
+          "keys": "Ctrl + K / ?",
+          "action": "Show keyboard shortcuts"
+        },
+        {
+          "keys": "Ctrl + B",
+          "action": "Toggle sidebar"
+        },
+        {
+          "keys": "Ctrl + Enter",
+          "action": "Apply theme"
+        },
+        {
+          "keys": "Ctrl + J",
+          "action": "Save and apply as new theme folder"
+        },
+        {
+          "keys": "Ctrl + S",
+          "action": "Save blueprint"
+        },
+        {
+          "keys": "Ctrl + Z",
+          "action": "Undo"
+        },
+        {
+          "keys": "Ctrl + Shift + Z",
+          "action": "Redo"
+        },
+        {
+          "keys": "Ctrl + +",
+          "action": "Zoom in"
+        },
+        {
+          "keys": "Ctrl + -",
+          "action": "Zoom out"
+        },
+        {
+          "keys": "Ctrl + 0",
+          "action": "Reset zoom"
+        },
+        {
+          "keys": "Esc",
+          "action": "Close dialog, palette, or color picker"
+        }
       ]
     },
     {
       "title": "Palette & Color Picker",
       "shortcuts": [
-        { "keys": "Click", "action": "Open color picker" },
-        { "keys": "Ctrl + Click", "action": "Copy swatch hex value" },
-        { "keys": "Shift + Click", "action": "Toggle swatch selection" },
-        { "keys": "Shift + C", "action": "Copy hex value in color picker" },
-        { "keys": "Shift + V", "action": "Paste hex value into active swatch" }
+        {
+          "keys": "Click",
+          "action": "Open color picker"
+        },
+        {
+          "keys": "Ctrl + Click",
+          "action": "Copy swatch hex value"
+        },
+        {
+          "keys": "Shift + Click",
+          "action": "Toggle swatch selection"
+        },
+        {
+          "keys": "Shift + C",
+          "action": "Copy hex value in color picker"
+        },
+        {
+          "keys": "Shift + V",
+          "action": "Paste hex value into active swatch"
+        }
       ]
     },
     {
       "title": "Image Editor",
       "shortcuts": [
-        { "keys": "C", "action": "Toggle crop mode" },
-        { "keys": "R", "action": "Reset all adjustments" },
-        { "keys": "B / Space", "action": "Toggle before/after preview" },
-        { "keys": "Hold \\", "action": "Show original image while held" },
-        { "keys": "[ / ]", "action": "Rotate 90° counterclockwise / clockwise" },
-        { "keys": "F", "action": "Flip horizontal" },
-        { "keys": "V", "action": "Flip vertical" },
-        { "keys": "Ctrl + Z / Ctrl + Shift + Z", "action": "Undo / redo filter change" },
-        { "keys": "Ctrl + Enter", "action": "Apply edits and close" },
-        { "keys": "Esc", "action": "Exit crop mode or close editor" }
+        {
+          "keys": "C",
+          "action": "Toggle crop mode"
+        },
+        {
+          "keys": "R",
+          "action": "Reset all adjustments"
+        },
+        {
+          "keys": "B / Space",
+          "action": "Toggle before/after preview"
+        },
+        {
+          "keys": "Hold \\",
+          "action": "Show original image while held"
+        },
+        {
+          "keys": "[ / ]",
+          "action": "Rotate 90° counterclockwise / clockwise"
+        },
+        {
+          "keys": "F",
+          "action": "Flip horizontal"
+        },
+        {
+          "keys": "V",
+          "action": "Flip vertical"
+        },
+        {
+          "keys": "Ctrl + Z / Ctrl + Shift + Z",
+          "action": "Undo / redo filter change"
+        },
+        {
+          "keys": "Ctrl + Enter",
+          "action": "Apply edits and close"
+        },
+        {
+          "keys": "Esc",
+          "action": "Exit crop mode or close editor"
+        }
       ]
     },
     {
       "title": "Curves Editor",
       "shortcuts": [
-        { "keys": "Click", "action": "Add or select curve point" },
-        { "keys": "Ctrl + Click", "action": "Remove curve point" },
-        { "keys": "Left / Right / Up / Down / Shift + (Left/Right/Up/Down)", "action": "Nudge selected curve point 1× / 10×" },
-        { "keys": "Delete", "action": "Remove selected curve point" }
+        {
+          "keys": "Click",
+          "action": "Add or select curve point"
+        },
+        {
+          "keys": "Ctrl + Click",
+          "action": "Remove curve point"
+        },
+        {
+          "keys": "Left / Right / Up / Down / Shift + (Left/Right/Up/Down)",
+          "action": "Nudge selected curve point 1× / 10×"
+        },
+        {
+          "keys": "Delete",
+          "action": "Remove selected curve point"
+        }
       ]
     }
   ]

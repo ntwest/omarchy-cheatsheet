@@ -1,6 +1,7 @@
 {
   "key": "app:org.gnome.diskutility",
   "name": "Disks",
+  "docsUrl": "https://help.gnome.org/gnome-help/disk.html",
   "source": "bundled",
   "sections": [
     {

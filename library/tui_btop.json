@@ -1,6 +1,7 @@
 {
   "key": "tui:btop",
   "name": "btop",
+  "docsUrl": "https://github.com/aristocratos/btop",
   "source": "bundled",
   "sections": [
     {

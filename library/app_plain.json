@@ -1,62 +1,156 @@
 {
   "key": "app:plain",
   "name": "Plain",
+  "docsUrl": "https://github.com/omacom/plain#keyboard",
   "source": "bundled",
   "sections": [
     {
       "title": "Files & Window",
       "shortcuts": [
-        { "keys": "Ctrl + S", "action": "Save file" },
-        { "keys": "Ctrl + Shift + S", "action": "Save file as" },
-        { "keys": "Ctrl + O", "action": "Open file" },
-        { "keys": "Ctrl + N", "action": "Create new file in sidebar, or open new window" },
-        { "keys": "Ctrl + Shift + N", "action": "Create new folder in sidebar" },
-        { "keys": "Ctrl + W / Ctrl + Q", "action": "Close window" }
+        {
+          "keys": "Ctrl + S",
+          "action": "Save file"
+        },
+        {
+          "keys": "Ctrl + Shift + S",
+          "action": "Save file as"
+        },
+        {
+          "keys": "Ctrl + O",
+          "action": "Open file"
+        },
+        {
+          "keys": "Ctrl + N",
+          "action": "Create new file in sidebar, or open new window"
+        },
+        {
+          "keys": "Ctrl + Shift + N",
+          "action": "Create new folder in sidebar"
+        },
+        {
+          "keys": "Ctrl + W / Ctrl + Q",
+          "action": "Close window"
+        }
       ]
     },
     {
       "title": "Editing",
       "shortcuts": [
-        { "keys": "Ctrl + Z", "action": "Undo" },
-        { "keys": "Ctrl + Shift + Z", "action": "Redo" },
-        { "keys": "Ctrl + /", "action": "Comment or uncomment line" },
-        { "keys": "Tab / Shift + Tab", "action": "Indent or outdent" },
-        { "keys": "Page Up / Page Down", "action": "Scroll a screenful (Shift selects)" }
+        {
+          "keys": "Ctrl + Z",
+          "action": "Undo"
+        },
+        {
+          "keys": "Ctrl + Shift + Z",
+          "action": "Redo"
+        },
+        {
+          "keys": "Ctrl + /",
+          "action": "Comment or uncomment line"
+        },
+        {
+          "keys": "Tab / Shift + Tab",
+          "action": "Indent or outdent"
+        },
+        {
+          "keys": "Page Up / Page Down",
+          "action": "Scroll a screenful (Shift selects)"
+        }
       ]
     },
     {
       "title": "Find & Navigate",
       "shortcuts": [
-        { "keys": "Ctrl + F", "action": "Find (press again to close)" },
-        { "keys": "Ctrl + H", "action": "Find and replace in editor" },
-        { "keys": "Enter / Shift + Enter", "action": "Jump to next or previous match in find bar" },
-        { "keys": "F3 / Shift + F3", "action": "Jump to next or previous match" },
-        { "keys": "Ctrl + Enter", "action": "Replace all matches in replace bar" },
-        { "keys": "Ctrl + G", "action": "Go to line" },
-        { "keys": "Esc", "action": "Close find bar, overlay, or exit sidebar" }
+        {
+          "keys": "Ctrl + F",
+          "action": "Find (press again to close)"
+        },
+        {
+          "keys": "Ctrl + H",
+          "action": "Find and replace in editor"
+        },
+        {
+          "keys": "Enter / Shift + Enter",
+          "action": "Jump to next or previous match in find bar"
+        },
+        {
+          "keys": "F3 / Shift + F3",
+          "action": "Jump to next or previous match"
+        },
+        {
+          "keys": "Ctrl + Enter",
+          "action": "Replace all matches in replace bar"
+        },
+        {
+          "keys": "Ctrl + G",
+          "action": "Go to line"
+        },
+        {
+          "keys": "Esc",
+          "action": "Close find bar, overlay, or exit sidebar"
+        }
       ]
     },
     {
       "title": "Sidebar (Files)",
       "shortcuts": [
-        { "keys": "Ctrl + B", "action": "Show or hide files sidebar" },
-        { "keys": "Ctrl + Tab", "action": "Switch focus between files and text" },
-        { "keys": "Enter", "action": "Open selected file in sidebar" },
-        { "keys": "Right / Left", "action": "Expand or collapse folder in sidebar" },
-        { "keys": "F2", "action": "Rename selected file in sidebar" },
-        { "keys": "Delete", "action": "Move selected file to Trash" },
-        { "keys": "Alt + Enter", "action": "Open file menu (Rename, Duplicate, Delete)" },
-        { "keys": "Ctrl + H", "action": "Show or hide hidden files in sidebar" }
+        {
+          "keys": "Ctrl + B",
+          "action": "Show or hide files sidebar"
+        },
+        {
+          "keys": "Ctrl + Tab",
+          "action": "Switch focus between files and text"
+        },
+        {
+          "keys": "Enter",
+          "action": "Open selected file in sidebar"
+        },
+        {
+          "keys": "Right / Left",
+          "action": "Expand or collapse folder in sidebar"
+        },
+        {
+          "keys": "F2",
+          "action": "Rename selected file in sidebar"
+        },
+        {
+          "keys": "Delete",
+          "action": "Move selected file to Trash"
+        },
+        {
+          "keys": "Alt + Enter",
+          "action": "Open file menu (Rename, Duplicate, Delete)"
+        },
+        {
+          "keys": "Ctrl + H",
+          "action": "Show or hide hidden files in sidebar"
+        }
       ]
     },
     {
       "title": "View & Help",
       "shortcuts": [
-        { "keys": "Alt + Z", "action": "Toggle word wrap" },
-        { "keys": "Ctrl + + / Ctrl + =", "action": "Increase text size" },
-        { "keys": "Ctrl + -", "action": "Decrease text size" },
-        { "keys": "Ctrl + 0", "action": "Reset text size" },
-        { "keys": "F1 / Ctrl + ?", "action": "Show or hide keyboard shortcuts" }
+        {
+          "keys": "Alt + Z",
+          "action": "Toggle word wrap"
+        },
+        {
+          "keys": "Ctrl + + / Ctrl + =",
+          "action": "Increase text size"
+        },
+        {
+          "keys": "Ctrl + -",
+          "action": "Decrease text size"
+        },
+        {
+          "keys": "Ctrl + 0",
+          "action": "Reset text size"
+        },
+        {
+          "keys": "F1 / Ctrl + ?",
+          "action": "Show or hide keyboard shortcuts"
+        }
       ]
     }
   ]

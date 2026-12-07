@@ -1,6 +1,7 @@
 {
   "key": "app:blender",
   "name": "Blender",
+  "docsUrl": "https://docs.blender.org/manual/en/latest/interface/keymap/blender_default.html",
   "source": "bundled",
   "sections": [
     {

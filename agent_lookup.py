@@ -51,6 +51,7 @@ SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
         "name": {"type": "string"},
+        "docsUrl": {"type": "string"},
         "sections": {
             "type": "array",
             "items": {
@@ -437,7 +438,8 @@ def prompt_for(
         "intercepts one of this app's keys, note the conflict briefly in the action text.\n"
         "- For web apps, list ONLY the site's own shortcuts, never browser shortcuts.\n"
         "- If no verified interactive keyboard shortcuts exist, return an empty sections array.\n"
-        "- Set name to the app's product name."
+        "- Set name to the app's product name.\n"
+        "- Optionally set docsUrl to the app's verified official keyboard-shortcuts or documentation https:// URL from the evidence or web sources; omit or leave empty if not verified."
     )
     if json_only:
         rules += (
@@ -820,6 +822,15 @@ def sanitize_agent_sections(raw_sections: list[Any]) -> list[dict[str, Any]]:
     return sections
 
 
+def _valid_docs_url(raw: object) -> str:
+    url = str(raw or "").strip()
+    if not url or len(url) > 300 or any(ch.isspace() for ch in url):
+        return ""
+    if not url.startswith("https://"):
+        return ""
+    return url
+
+
 def run_agent(
     app: dict[str, Any],
     config: dict[str, Any],
@@ -907,10 +918,16 @@ def run_agent(
         ) from err
     raw_sections: list[Any] = data.get("sections") or []
     sections = sanitize_agent_sections(raw_sections)
-    return {
+    docs_url = _valid_docs_url(data.get("docsUrl")) or _valid_docs_url(
+        (evidence or {}).get("homepage")
+    )
+    payload: dict[str, Any] = {
         "name": str(data.get("name") or app.get("name") or app["key"]).strip(),
         "sections": sections,
     }
+    if docs_url:
+        payload["docsUrl"] = docs_url
+    return payload
 
 
 def run_claude(

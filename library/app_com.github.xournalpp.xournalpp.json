@@ -1,6 +1,7 @@
 {
   "key": "app:com.github.xournalpp.xournalpp",
   "name": "Xournal++",
+  "docsUrl": "https://xournalpp.github.io/",
   "source": "bundled",
   "sections": [
     {

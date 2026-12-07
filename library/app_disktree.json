@@ -1,56 +1,147 @@
 {
   "key": "app:disktree",
   "name": "Disktree",
+  "docsUrl": "https://github.com/tobi/disktree#keys",
   "source": "bundled",
   "sections": [
     {
       "title": "Navigate",
       "shortcuts": [
-        { "keys": "Left / Right / Up / Down / h/j/k/l", "action": "Move between tiles at current level" },
-        { "keys": "Tab / Shift + Tab", "action": "Select next / previous largest sibling" },
-        { "keys": "Enter", "action": "Open selected directory" },
-        { "keys": "Backspace / u", "action": "Go up one directory" },
-        { "keys": "Esc", "action": "Clear filter, stop scan, deselect, or go up" },
-        { "keys": "Alt + Left / Alt + Right", "action": "Go back / forward in history" },
-        { "keys": "v", "action": "Choose local or SSH source and root" },
-        { "keys": "Ctrl + O", "action": "Choose another folder to scan" },
-        { "keys": "g", "action": "Go to whole disk" }
+        {
+          "keys": "Left / Right / Up / Down / h/j/k/l",
+          "action": "Move between tiles at current level"
+        },
+        {
+          "keys": "Tab / Shift + Tab",
+          "action": "Select next / previous largest sibling"
+        },
+        {
+          "keys": "Enter",
+          "action": "Open selected directory"
+        },
+        {
+          "keys": "Backspace / u",
+          "action": "Go up one directory"
+        },
+        {
+          "keys": "Esc",
+          "action": "Clear filter, stop scan, deselect, or go up"
+        },
+        {
+          "keys": "Alt + Left / Alt + Right",
+          "action": "Go back / forward in history"
+        },
+        {
+          "keys": "v",
+          "action": "Choose local or SSH source and root"
+        },
+        {
+          "keys": "Ctrl + O",
+          "action": "Choose another folder to scan"
+        },
+        {
+          "keys": "g",
+          "action": "Go to whole disk"
+        }
       ]
     },
     {
       "title": "Mark & Review",
       "shortcuts": [
-        { "keys": "Space / x", "action": "Mark or unmark tile" },
-        { "keys": "Ctrl + Click", "action": "Mark tile without moving selection" },
-        { "keys": "c", "action": "Open review list for marked tiles" },
-        { "keys": "o / Ctrl + Shift + R", "action": "Show selected tile in file manager" },
-        { "keys": "Enter", "action": "Commit removal (in review)" },
-        { "keys": "m / p", "action": "Switch to trash / permanent removal (in review)" },
-        { "keys": "!", "action": "Clear all marks (in review)" },
-        { "keys": "s / e", "action": "Save delete list / delete script (in review)" },
-        { "keys": "y / a", "action": "Copy delete script / agent prompt (in review)" }
+        {
+          "keys": "Space / x",
+          "action": "Mark or unmark tile"
+        },
+        {
+          "keys": "Ctrl + Click",
+          "action": "Mark tile without moving selection"
+        },
+        {
+          "keys": "c",
+          "action": "Open review list for marked tiles"
+        },
+        {
+          "keys": "o / Ctrl + Shift + R",
+          "action": "Show selected tile in file manager"
+        },
+        {
+          "keys": "Enter",
+          "action": "Commit removal (in review)"
+        },
+        {
+          "keys": "m / p",
+          "action": "Switch to trash / permanent removal (in review)"
+        },
+        {
+          "keys": "!",
+          "action": "Clear all marks (in review)"
+        },
+        {
+          "keys": "s / e",
+          "action": "Save delete list / delete script (in review)"
+        },
+        {
+          "keys": "y / a",
+          "action": "Copy delete script / agent prompt (in review)"
+        }
       ]
     },
     {
       "title": "Filter & View",
       "shortcuts": [
-        { "keys": "/", "action": "Filter tiles by name (also s; Enter narrows)" },
-        { "keys": "t", "action": "Cycle mode: size, files, or age" },
-        { "keys": "d", "action": "Toggle disk usage or apparent size" },
-        { "keys": "i", "action": "Show or hide hidden entries" },
-        { "keys": "p", "action": "Show or hide selection line" },
-        { "keys": "[ / ]", "action": "Draw fewer / more nested levels" }
+        {
+          "keys": "/",
+          "action": "Filter tiles by name (also s; Enter narrows)"
+        },
+        {
+          "keys": "t",
+          "action": "Cycle mode: size, files, or age"
+        },
+        {
+          "keys": "d",
+          "action": "Toggle disk usage or apparent size"
+        },
+        {
+          "keys": "i",
+          "action": "Show or hide hidden entries"
+        },
+        {
+          "keys": "p",
+          "action": "Show or hide selection line"
+        },
+        {
+          "keys": "[ / ]",
+          "action": "Draw fewer / more nested levels"
+        }
       ]
     },
     {
       "title": "Zoom & App",
       "shortcuts": [
-        { "keys": "= / - / 0", "action": "Magnify, shrink, or reset treemap view" },
-        { "keys": "Shift + Scroll", "action": "Pan magnified treemap view" },
-        { "keys": "Ctrl + = / Ctrl + - / Ctrl + 0", "action": "Zoom interface in, out, or reset" },
-        { "keys": "r / Ctrl + R / F5", "action": "Refresh scan in background" },
-        { "keys": "?", "action": "Show all keyboard shortcuts" },
-        { "keys": "q / Ctrl + Q / Ctrl + W", "action": "Quit" }
+        {
+          "keys": "= / - / 0",
+          "action": "Magnify, shrink, or reset treemap view"
+        },
+        {
+          "keys": "Shift + Scroll",
+          "action": "Pan magnified treemap view"
+        },
+        {
+          "keys": "Ctrl + = / Ctrl + - / Ctrl + 0",
+          "action": "Zoom interface in, out, or reset"
+        },
+        {
+          "keys": "r / Ctrl + R / F5",
+          "action": "Refresh scan in background"
+        },
+        {
+          "keys": "?",
+          "action": "Show all keyboard shortcuts"
+        },
+        {
+          "keys": "q / Ctrl + Q / Ctrl + W",
+          "action": "Quit"
+        }
       ]
     }
   ]

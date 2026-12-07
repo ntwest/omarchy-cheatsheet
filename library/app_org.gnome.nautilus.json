@@ -1,6 +1,7 @@
 {
   "key": "app:org.gnome.nautilus",
   "name": "Files",
+  "docsUrl": "https://help.gnome.org/gnome-help/files.html",
   "source": "bundled",
   "sections": [
     {

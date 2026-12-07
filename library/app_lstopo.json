@@ -1,6 +1,7 @@
 {
   "key": "app:lstopo",
   "name": "Hardware Locality (lstopo)",
+  "docsUrl": "https://www.open-mpi.org/projects/hwloc/doc/",
   "source": "bundled",
   "sections": [
     {

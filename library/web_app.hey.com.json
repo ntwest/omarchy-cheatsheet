@@ -1,6 +1,7 @@
 {
   "key": "web:app.hey.com",
   "name": "HEY",
+  "docsUrl": "https://www.hey.com/keyboard-shortcuts/",
   "source": "bundled",
   "sections": [
     {

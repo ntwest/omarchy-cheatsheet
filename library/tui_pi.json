@@ -1,6 +1,7 @@
 {
   "key": "tui:pi",
   "name": "Pi",
+  "docsUrl": "https://docs.pi.dev/latest/keybindings",
   "source": "bundled",
   "sections": [
     {

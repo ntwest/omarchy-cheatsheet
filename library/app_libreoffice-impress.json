@@ -1,6 +1,7 @@
 {
   "key": "app:libreoffice-impress",
   "name": "LibreOffice Impress",
+  "docsUrl": "https://help.libreoffice.org/latest/en-US/text/simpress/04/01020000.html",
   "source": "bundled",
   "sections": [
     {

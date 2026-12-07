@@ -1,6 +1,7 @@
 {
   "key": "app:com.github.pintaproject.pinta",
   "name": "Pinta",
+  "docsUrl": "https://www.pinta-project.com/user-guide/shortcuts/",
   "source": "bundled",
   "sections": [
     {

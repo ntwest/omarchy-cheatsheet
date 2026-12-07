@@ -1,6 +1,7 @@
 {
   "key": "web:app.zoom.us",
   "name": "Zoom",
+  "docsUrl": "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0067050",
   "source": "bundled",
   "sections": [
     {

@@ -1,6 +1,7 @@
 {
   "key": "app:obsidian",
   "name": "Obsidian",
+  "docsUrl": "https://obsidian.md/help/Editing+shortcuts",
   "source": "bundled",
   "sections": [
     {

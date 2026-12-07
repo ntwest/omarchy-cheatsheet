@@ -1,13 +1,20 @@
 {
   "key": "app:superwhisper",
   "name": "Superwhisper",
+  "docsUrl": "https://superwhisper.com/docs/get-started/essential-settings",
   "source": "bundled",
   "sections": [
     {
       "title": "Dictation",
       "shortcuts": [
-        { "keys": "Ctrl + Alt + Space", "action": "Toggle dictation (Omarchy uses Alt+Space / Right Alt)" },
-        { "keys": "Esc", "action": "Cancel active recording without transcribing" }
+        {
+          "keys": "Ctrl + Alt + Space",
+          "action": "Toggle dictation (Omarchy uses Alt+Space / Right Alt)"
+        },
+        {
+          "keys": "Esc",
+          "action": "Cancel active recording without transcribing"
+        }
       ]
     }
   ]

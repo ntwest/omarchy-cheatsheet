@@ -1,6 +1,7 @@
 {
   "key": "app:chromium",
   "name": "Chromium",
+  "docsUrl": "https://www.chromium.org/user-experience/keyboard-access/",
   "source": "bundled",
   "sections": [
     {

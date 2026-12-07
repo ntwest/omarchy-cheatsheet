@@ -1,6 +1,7 @@
 {
   "key": "app:com.anthropic.claude",
   "name": "Claude",
+  "docsUrl": "https://support.claude.com/en/collections/16163169-claude-desktop",
   "source": "bundled",
   "sections": [
     {

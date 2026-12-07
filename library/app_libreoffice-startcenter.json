@@ -1,6 +1,7 @@
 {
   "key": "app:libreoffice-startcenter",
   "name": "LibreOffice",
+  "docsUrl": "https://help.libreoffice.org/latest/en-US/text/shared/04/01010000.html",
   "source": "bundled",
   "sections": [
     {

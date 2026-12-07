@@ -1,6 +1,7 @@
 {
   "key": "web:web.whatsapp.com",
   "name": "WhatsApp",
+  "docsUrl": "https://faq.whatsapp.com/6204576529560565/?cms_platform=web",
   "source": "bundled",
   "sections": [
     {

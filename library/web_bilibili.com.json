@@ -1,6 +1,7 @@
 {
   "key": "web:bilibili.com",
   "name": "Bilibili",
+  "docsUrl": "https://www.bilibili.com/blackboard/help.html",
   "source": "bundled",
   "sections": [
     {

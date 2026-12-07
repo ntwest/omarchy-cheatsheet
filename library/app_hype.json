@@ -1,6 +1,7 @@
 {
   "key": "app:hype",
   "name": "Hype",
+  "docsUrl": "https://github.com/omacom/hype#keyboard-shortcuts",
   "source": "bundled",
   "sections": [
     {

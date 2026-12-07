@@ -1,34 +1,74 @@
 {
   "key": "app:flowtunes",
   "name": "Flowtunes",
+  "docsUrl": "https://github.com/omacom/flowtunes#shortcuts",
   "source": "bundled",
   "sections": [
     {
       "title": "Genre Picker & Playback",
       "shortcuts": [
-        { "keys": "Left / Right / Up / Down", "action": "Move between genres" },
-        { "keys": "Enter", "action": "Play selected genre (or install model)" },
-        { "keys": "Space", "action": "Pause or play (or play selected genre)" },
-        { "keys": "N", "action": "Skip to next tune" },
-        { "keys": "G", "action": "Pick another genre" },
-        { "keys": "L", "action": "Toggle lyrics on or off" },
-        { "keys": "Esc", "action": "Toggle between player and genre picker" }
+        {
+          "keys": "Left / Right / Up / Down",
+          "action": "Move between genres"
+        },
+        {
+          "keys": "Enter",
+          "action": "Play selected genre (or install model)"
+        },
+        {
+          "keys": "Space",
+          "action": "Pause or play (or play selected genre)"
+        },
+        {
+          "keys": "N",
+          "action": "Skip to next tune"
+        },
+        {
+          "keys": "G",
+          "action": "Pick another genre"
+        },
+        {
+          "keys": "L",
+          "action": "Toggle lyrics on or off"
+        },
+        {
+          "keys": "Esc",
+          "action": "Toggle between player and genre picker"
+        }
       ]
     },
     {
       "title": "Music Model Sheet",
       "shortcuts": [
-        { "keys": "M", "action": "Open or close music model sheet" },
-        { "keys": "S", "action": "Stop running local model" },
-        { "keys": "U", "action": "Update model when available" },
-        { "keys": "Delete", "action": "Remove local model (Enter confirms)" }
+        {
+          "keys": "M",
+          "action": "Open or close music model sheet"
+        },
+        {
+          "keys": "S",
+          "action": "Stop running local model"
+        },
+        {
+          "keys": "U",
+          "action": "Update model when available"
+        },
+        {
+          "keys": "Delete",
+          "action": "Remove local model (Enter confirms)"
+        }
       ]
     },
     {
       "title": "Help & Window",
       "shortcuts": [
-        { "keys": "?", "action": "Show or hide shortcuts" },
-        { "keys": "Q", "action": "Quit Flowtunes" }
+        {
+          "keys": "?",
+          "action": "Show or hide shortcuts"
+        },
+        {
+          "keys": "Q",
+          "action": "Quit Flowtunes"
+        }
       ]
     }
   ]

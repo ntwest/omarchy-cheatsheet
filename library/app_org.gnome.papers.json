@@ -1,6 +1,7 @@
 {
   "key": "app:org.gnome.papers",
   "name": "Document Viewer",
+  "docsUrl": "https://help.gnome.org/papers/",
   "source": "bundled",
   "sections": [
     {

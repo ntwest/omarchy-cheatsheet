@@ -1,6 +1,7 @@
 {
   "key": "tui:lazygit",
   "name": "Lazygit",
+  "docsUrl": "https://github.com/jesseduffield/lazygit/blob/master/docs/keybindings/Keybindings_en.md",
   "source": "bundled",
   "sections": [
     {

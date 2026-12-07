@@ -1,6 +1,7 @@
 {
   "key": "app:imv",
   "name": "imv",
+  "docsUrl": "https://man.archlinux.org/man/imv.1",
   "source": "bundled",
   "sections": [
     {

@@ -1,6 +1,7 @@
 {
   "key": "app:iptvnator",
   "name": "IPTVnator",
+  "docsUrl": "https://github.com/4gray/iptvnator",
   "source": "bundled",
   "sections": [
     {

@@ -1,6 +1,7 @@
 {
   "key": "app:ghostty",
   "name": "Ghostty",
+  "docsUrl": "https://ghostty.org/docs/config/keybind",
   "source": "bundled",
   "sections": [
     {

@@ -1,6 +1,7 @@
 {
   "key": "app:libreoffice-base",
   "name": "LibreOffice Base",
+  "docsUrl": "https://help.libreoffice.org/latest/en-US/text/shared/04/01020000.html",
   "source": "bundled",
   "sections": [
     {
