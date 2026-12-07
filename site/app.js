@@ -479,16 +479,28 @@
     window.location.href = PAGE_ORDER[nextIdx].file;
   }
 
-  function focusVisibleContentAction() {
+  function stepContentAction(delta) {
     const controls = Array.from(document.querySelectorAll(".content button, .content a[href]")).filter((el) => {
       if (el.classList.contains("anchor-link")) return false;
       const rect = el.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 && rect.bottom >= 60 && rect.top <= window.innerHeight;
+      return rect.width > 0 && rect.height > 0;
     });
-    const target = controls[0] || document.querySelector(".content button, .content a[href]");
-    if (target) {
+    if (!controls.length) return;
+    const currentIdx = controls.indexOf(document.activeElement);
+    let target = null;
+    if (currentIdx >= 0) {
+      target = controls[(currentIdx + delta + controls.length) % controls.length];
+      target.focus();
+      target.scrollIntoView({ behavior: "instant", block: "nearest" });
+    } else {
+      const visible = controls.filter((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.bottom >= 60 && rect.top <= window.innerHeight;
+      });
+      target = visible.length
+        ? (delta < 0 ? visible[visible.length - 1] : visible[0])
+        : (delta < 0 ? controls[controls.length - 1] : controls[0]);
       target.focus({ preventScroll: true });
-      showToast("Focused content");
     }
   }
 
@@ -516,7 +528,7 @@
     '    <div class="kbd-row"><span class="kbd-row-label">Search headings &amp; shortcuts</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd> / <kbd>/</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next section</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>[</kbd> / <kbd>]</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Focus visible content button / link</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>C</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Next / prev content button or link</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>C</kbd> / <kbd>Shift</kbd><span class="chord-sep">+</span><kbd>C</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Focus sidebar navigation</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>S</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Choose manual theme</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>T</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Show these keyboard shortcuts</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span></div>',
@@ -615,7 +627,7 @@
       }
       if (ev.key.toLowerCase() === "c") {
         ev.preventDefault();
-        focusVisibleContentAction();
+        stepContentAction(ev.shiftKey ? -1 : 1);
         return;
       }
       if (ev.key.toLowerCase() === "s") {
