@@ -521,16 +521,15 @@
     btn.addEventListener("click", openKbdModal);
   });
 
-  if (sidebar) {
-    const hintWrap = document.createElement("div");
-    hintWrap.className = "sidebar-kbd-hint";
-    const hintBtn = document.createElement("button");
-    hintBtn.type = "button";
-    hintBtn.className = "sidebar-kbd-btn";
-    hintBtn.innerHTML = '<span>Keyboard nav</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span>';
-    hintBtn.addEventListener("click", openKbdModal);
-    hintWrap.appendChild(hintBtn);
-    sidebar.appendChild(hintWrap);
+  const topbarRight = document.querySelector(".topbar-right");
+  if (topbarRight && searchTrigger) {
+    const navBtn = document.createElement("button");
+    navBtn.type = "button";
+    navBtn.className = "icon-btn";
+    navBtn.setAttribute("aria-label", "Navigate with keyboard");
+    navBtn.innerHTML = '<span>Navigate</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span>';
+    navBtn.addEventListener("click", openKbdModal);
+    topbarRight.insertBefore(navBtn, searchTrigger.nextSibling);
   }
 
   // Global keyboard shortcuts (arrows move, Ctrl/Alt act — no bare-letter hijacks)
