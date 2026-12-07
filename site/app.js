@@ -349,7 +349,6 @@
     { file: "configure.html", title: "Configure" },
     { file: "use.html", title: "Using the Panel" },
     { file: "apps.html", title: "App Shortcuts & Updates" },
-    { file: "symbols.html", title: "Key Symbols" },
     { file: "keyboard.html", title: "Even Better Omarchy Keyboard" },
     { file: "herdr.html", title: "Custom Herdr & Patches" },
   ];
