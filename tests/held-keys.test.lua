@@ -1,12 +1,16 @@
 local keyboard
+local handlers = {}
 local elapsed = 0
 local timers = {}
 local events = {}
 
 hl = {
   on = function(event, callback)
-    assert(event == "input.keyboard.key")
-    keyboard = callback
+    assert(event == "input.keyboard.key" or event == "layer.opened")
+    handlers[event] = callback
+    if event == "input.keyboard.key" then
+      keyboard = callback
+    end
   end,
   timer = function(callback, options)
     assert(options.type == "oneshot")
@@ -77,4 +81,20 @@ keyboard(116, 0, 0) -- virtual keyboard repeat tap up
 assert(held.poll() == "held:116", "virtual repeat release keeps physical hold highlighted")
 keyboard(116, 0, 0) -- physical key up
 assert(held.poll() == "held:", "physical release clears highlight")
+-- Modifiers never stay stuck when duplicate state=1 presses occur before release.
+keyboard(133, 0, 1)
+keyboard(133, 0, 1)
+advance(150)
+assert(held.poll() == "held:133", "modifier highlights while held")
+keyboard(133, 0, 0)
+assert(held.poll() == "held:", "single release clears modifier even after duplicate press")
+-- Opening an external overlay (e.g. emojis/walker) clears stuck held keys.
+keyboard(37, 0, 1)
+keyboard(133, 0, 1)
+advance(150)
+assert(held.poll() == "held:37,133", "modifiers held before overlay opens")
+handlers["layer.opened"]({ namespace = "ntw-cheatsheet" })
+assert(held.poll() == "held:37,133", "cheatsheet own layer does not clear held keys")
+handlers["layer.opened"]({ namespace = "omarchy-keyboard-panel" })
+assert(held.poll() == "held:", "external overlay layer clears held keys")
 print("Held key delay and push event checks passed")

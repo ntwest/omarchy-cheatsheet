@@ -153,3 +153,35 @@ test('dictation bindings appear in a Dictation section on Apps only when bound',
   const withoutDictation = group([{ shortcuts: [row('Audio', 'SUPER + CTRL + A')] }]);
   assert.equal(withoutDictation.find(section => section.title === 'Dictation'), undefined);
 });
+
+test('sections and rows order most common actions first while keeping related actions together', () => {
+  const sections = group([{
+    shortcuts: [
+      row('Move window later within group'),
+      row('Move active window out of group'),
+      row('Next window in group'),
+      row('Toggle window grouping'),
+      row('YouTube'),
+      row('Terminal'),
+      row('Apps'),
+      row('Share'),
+      row('Screenshot'),
+      row('Toggle touchpad'),
+      row('Volume up'),
+      row('Brightness up'),
+    ],
+  }]);
+  const byTitle = Object.fromEntries(sections.map(s => [s.title, s.shortcuts.map(r => r.action)]));
+  assert.deepEqual(byTitle['Window groups'], [
+    'Toggle window grouping',
+    'Move active window out of group',
+    'Next window in group',
+    'Move window later within group',
+  ]);
+  assert.deepEqual(byTitle['Apps and shortcut help'], ['Apps', 'Terminal', 'YouTube']);
+  assert.deepEqual(byTitle['Clipboard and capture'], ['Screenshot', 'Share']);
+  assert.deepEqual(byTitle['Monitors and system'], ['Volume up', 'Toggle touchpad']);
+  const titles = sections.map(s => s.title);
+  assert.ok(titles.indexOf('Apps and shortcut help') < titles.indexOf('Clipboard and capture'));
+  assert.ok(titles.indexOf('Monitors and system') < titles.indexOf('Monitors and zoom'));
+});

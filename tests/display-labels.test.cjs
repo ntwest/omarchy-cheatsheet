@@ -38,8 +38,8 @@ test('desktop sections draw the short titles and actions', () => {
     hideXf86Keys: true
   }));
   assert.deepEqual(shown.map(section => section.title), [
-    'Focus', 'Workspaces', 'Groups', 'Window', 'Window size', 'Capture and tools', 'Apps',
-    'Notifications', 'Bar and look', 'Monitors', 'System', 'Universal keys', 'Help'
+    'Focus', 'Workspaces', 'Window', 'Window size', 'Groups', 'Apps', 'Capture and tools',
+    'Universal keys', 'Notifications', 'Bar and look', 'System', 'Monitors', 'Help'
   ]);
   const actions = shown.flatMap(section => section.shortcuts.map(row => row.action));
   assert.ok(actions.includes('Window gaps'));
