@@ -291,12 +291,12 @@
       <section id="held-keys" class="manual-section">
         <h2>Held-Key Highlighting</h2>
         <p>
-          While the panel is open, <code>ui/HeldKeys.lua</code> listens to Hyprland 0.56+ key events and lights up matching keycaps in three distinct visual states as you press keys:
+          While the panel is open, <code>ui/HeldKeys.lua</code> listens to Hyprland 0.56+ key events and lights up matching keycaps as you press keys—switching to the accent highlight as soon as <strong>all modifier keys of a chord are held</strong> (even before you tap the final key):
         </p>
 
         <figure class="shot">
-          <img src="assets/held-key-states.png" alt="Close-up comparing three held-key states: key not down, partial key down holding Super and Ctrl, and full chord pressed in accent color" loading="lazy">
-          <figcaption><strong>Three keycap states:</strong> (1) resting keycap when not pressed, (2) foreground highlight while holding part of a chord, and (3) full accent highlight once every modifier and key in the chord is matched.</figcaption>
+          <img src="assets/held-key-states.png" alt="Close-up comparing four held-key states: key not down, partial modifiers held, all chord modifiers held ready for the final key, and full chord pressed" loading="lazy">
+          <figcaption><strong>Keycap highlight states:</strong> (1) resting when not pressed, (2) foreground highlight while holding only some modifiers, (3) <strong>accent highlight as soon as all chord modifiers are held</strong> so you can scan which final key to tap, and (4) full chord matched.</figcaption>
         </figure>
 
         <p>
