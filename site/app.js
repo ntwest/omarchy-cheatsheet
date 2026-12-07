@@ -164,8 +164,13 @@
     });
   });
 
-  // Copy buttons on code blocks
+  // Copy buttons on code blocks (icon-only with checkmark feedback)
+  const COPY_ICON = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M11 5V2.5H2.5V11H5"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
   document.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.innerHTML = COPY_ICON;
+    btn.setAttribute("aria-label", "Copy to clipboard");
+    btn.setAttribute("title", "Copy");
     btn.addEventListener("click", () => {
       const block = btn.closest(".code-block");
       const code = block?.querySelector("pre code");
@@ -173,9 +178,12 @@
       const text = code.textContent || "";
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          btn.textContent = "Copied";
+          btn.innerHTML = CHECK_ICON;
+          btn.classList.add("copied");
+          showToast("Copied");
           window.setTimeout(() => {
-            btn.textContent = "Copy";
+            btn.innerHTML = COPY_ICON;
+            btn.classList.remove("copied");
           }, 1500);
         }).catch(() => showToast("Copy failed"));
       }

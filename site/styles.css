@@ -287,8 +287,8 @@ a:hover {
 /* Main shell layout */
 .shell {
   display: grid;
-  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--toc-w);
-  max-width: 1460px;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  max-width: 1220px;
   margin: 0 auto;
 }
 
@@ -561,12 +561,15 @@ kbd {
 }
 
 .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
   border: 1px solid var(--border);
   background: var(--bg-card);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 3px 8px;
+  color: var(--fg-muted);
+  padding: 0;
   border-radius: var(--radius);
   cursor: pointer;
 }
@@ -574,6 +577,11 @@ kbd {
 .copy-btn:hover {
   border-color: var(--accent);
   color: var(--fg-strong);
+}
+
+.copy-btn.copied {
+  border-color: var(--green);
+  color: var(--green);
 }
 
 .code-block pre {
