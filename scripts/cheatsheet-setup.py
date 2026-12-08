@@ -2524,7 +2524,7 @@ def _run_menu_action(action_id: str) -> int:
 
 
 PATCHED_HERDR_REPO_URL = "https://github.com/ntwest/ntw-omarchy-herdr-patches.git"
-PATCHED_HERDR_COMMIT = "0e64b1ce3f4d149866609cffd609107722dd228d"
+PATCHED_HERDR_COMMIT = "ae8b1d246070c9e99cd9c6d2e7d15a299ea81691"
 
 
 def _patched_herdr_repo_dir(override: str = "") -> Path:
