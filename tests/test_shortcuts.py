@@ -769,13 +769,6 @@ class AgentCommandTest(TestCase):
             ),
             ("agy", {"model": ""}, True, ["-p", "--mode", "plan"]),
             (
-                "opencode",
-                {"model": "openai/gpt-5"},
-                False,
-                ["run", "--archived", "--model", "openai/gpt-5"],
-            ),
-            ("opencode", {"model": ""}, True, ["run", "--archived"]),
-            (
                 "pi",
                 {"model": ""},
                 False,
@@ -787,13 +780,6 @@ class AgentCommandTest(TestCase):
                 False,
                 ["-p", "--no-session", "--model=sonnet", "--no-tools"],
             ),
-            (
-                "copilot",
-                {"model": ""},
-                False,
-                ["-p", "PROMPT", "-s", "--no-custom-instructions"],
-            ),
-            ("copilot", {"model": ""}, True, ["-p", "PROMPT", "--allow-all-urls"]),
             (
                 "cursor-agent",
                 {"model": ""},
@@ -858,6 +844,22 @@ class AgentCommandTest(TestCase):
                         forbidden.isdisjoint(cmd),
                         f"forbidden flag in {agent} (web={web}): {cmd}",
                     )
+
+    def test_headless_lookup_rejects_unrestricted_backends(self) -> None:
+        for agent in ("opencode", "copilot"):
+            self.assertNotIn(agent, shortcuts.SUPPORTED_AGENTS)
+            for web in (False, True):
+                with self.subTest(agent=agent, web=web):
+                    with self.assertRaises(RuntimeError):
+                        shortcuts.build_agent_command(
+                            agent,
+                            f"/bin/{agent}",
+                            "PROMPT",
+                            {},
+                            evidence=None if web else {},
+                            web=web,
+                            schema_file=Path("/tmp/schema.json"),
+                        )
 
 
 class JsonExtractionTest(TestCase):

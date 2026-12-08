@@ -18,10 +18,8 @@ SUPPORTED_AGENTS: tuple[str, ...] = (
     "codex",
     "grok",
     "agy",
-    "opencode",
     "pi",
     "omp",
-    "copilot",
     "cursor-agent",
     "qwen",
     "kimi",
@@ -617,11 +615,12 @@ def build_agent_command(
         return cmd
 
     if agent == "opencode":
-        cmd = [binary, "run", "--archived", "--format", "default"]
-        if model:
-            cmd += ["--model", model]
-        cmd.append(prompt)
-        return cmd
+        raise RuntimeError(
+            "Headless lookup is disabled for 'opencode' because its CLI does not "
+            "guarantee enforced tool-free/read-only permissions across versions. "
+            "Use interactive Update App Keys / Customize with Agent, or select a "
+            "tool-restricted headless agent."
+        )
 
     if agent == "pi":
         cmd = [
@@ -647,12 +646,12 @@ def build_agent_command(
         return cmd
 
     if agent == "copilot":
-        cmd = [binary, "-p", prompt, "-s", "--no-custom-instructions"]
-        if model:
-            cmd += ["--model", model]
-        if allow_web:
-            cmd.append("--allow-all-urls")
-        return cmd
+        raise RuntimeError(
+            "Headless lookup is disabled for 'copilot' because its CLI does not "
+            "guarantee enforced tool-free/read-only permissions across versions. "
+            "Use interactive Update App Keys / Customize with Agent, or select a "
+            "tool-restricted headless agent."
+        )
 
     if agent == "cursor-agent":
         cmd = [binary, "-p", "--output-format", "json", "--mode", "ask"]
