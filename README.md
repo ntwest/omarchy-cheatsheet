@@ -41,7 +41,7 @@ Getting back to the keyboard after leaving Windows or Mac can be tough. **Keyboa
 - **Follows what you are actually doing:** Detects desktop apps, Chrome/Chromium web apps by domain, and TUI tools running inside terminals, `tmux`, or `Herdr` (including nested panes like Neovim or Lazygit).
 - **Live key highlights as you hold modifiers:** Hold `Super`, `Ctrl`, `Alt`, or `Shift` and watch matching shortcuts light up in real time — no more guessing what a chord does.
 - **Instant search without leaving your workflow:** Press `Super + Ctrl + Alt + /` to search across every app and desktop shortcut by action name, key, or plain-English alias.
-- **Stays out of your way:** Docks on any edge (`right`, `top`, `left`, `bottom`), retiles windows cleanly around it, stays pinned to one monitor by default (`Shift + L` moves it to the next display, or toggle **Follow Focused Monitor**), and matches your live Omarchy theme, gaps, and border.
+- **Stays out of your way:** Docks on any edge (`right`, `top`, `left`, `bottom`), retiles windows cleanly around it, stays pinned to one monitor by default (`Super + Ctrl + Alt + Shift + L` moves it to the next display, or toggle **Follow Focused Monitor**), and matches your live Omarchy theme, gaps, and border.
 - **Built-in agent lookup & customization:** Missing an app? Press one key to let Omarchy's default agent extract shortcuts from your real configs or interactively customize any sheet.
 - **One-click Configuration Menu:** Press `Super + Ctrl + Alt + Shift + K` to install bindings, optionally take over `Super + K`, enable layered chord rebinds, set up patched Herdr, toggle preferences, or run diagnostics — no terminal gymnastics required.
 
