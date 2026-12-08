@@ -33,6 +33,7 @@ Item {
   property bool active: false
   property bool horizontal: false
   property string dockEdge: ""
+  property bool cycleMonitorEnabled: true
   // Opt-in preference (default false) to hide XF86 media/hardware keys.
   property bool hideXf86Keys: shortcutService.hideXf86Keys
   onHideXf86KeysChanged: rebuild()
@@ -351,7 +352,7 @@ Item {
     { "keys": toggleKeys, "label": "Toggle Cheatsheet", "action": dockEdge !== "" ? "close" : "" },
     { "keys": searchKeys, "label": "Search Cheatsheet", "search": true, "action": "search" },
     { "keys": dockEdge !== "" ? cycleEdgeKeys : "", "label": "Position", "action": dockEdge !== "" ? "cycleEdge" : "" },
-    { "keys": dockEdge !== "" ? cycleMonitorKeys : "", "label": "Next Monitor", "action": dockEdge !== "" ? "cycleMonitor" : "" },
+    { "keys": dockEdge !== "" && cycleMonitorEnabled ? cycleMonitorKeys : "", "label": "Next Monitor", "action": dockEdge !== "" && cycleMonitorEnabled ? "cycleMonitor" : "" },
     { "keys": dockEdge !== "" ? widenKeys : "", "label": horizontal ? "Taller Cheatsheet" : "Wider Cheatsheet", "action": dockEdge !== "" ? "widen" : "" },
     { "keys": dockEdge !== "" ? narrowKeys : "", "label": horizontal ? "Shorter Cheatsheet" : "Narrower Cheatsheet", "action": dockEdge !== "" ? "narrow" : "" },
     { "keys": dockEdge !== "" ? resetSizeKeys : "", "label": "Reset Size", "action": dockEdge !== "" ? "resetSize" : "" },

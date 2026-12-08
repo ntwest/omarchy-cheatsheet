@@ -1517,6 +1517,44 @@ class CheatsheetSetupTests(unittest.TestCase):
                     f"ConfigureMenu cmd must not call bare `exit` (bypasses omarchy-show-done): {line}",
                 )
 
+    def test_rebinds_take_over_super_k_applies_when_shared_keyboard_exists(self):
+        bindings = self.bindings_file
+        shared = bindings.parent / "shared-keyboard.lua"
+        overlay = bindings.parent / "cheatsheet-keyboard.lua"
+        bindings.parent.mkdir(parents=True, exist_ok=True)
+        shared.write_text(
+            cheatsheet_setup.render_recommended_rebinds("us", take_over_super_k=False),
+            encoding="utf-8",
+        )
+        bindings.write_text(
+            f'dofile("{shared}")\n',
+            encoding="utf-8",
+        )
+        rc = cheatsheet_setup.main(
+            [
+                "rebinds",
+                "--take-over-super-k",
+                "--apply",
+                "--bindings-file",
+                str(bindings),
+            ]
+        )
+        self.assertEqual(rc, 0)
+        self.assertTrue(overlay.is_file())
+        overlay_text = overlay.read_text(encoding="utf-8")
+        self.assertIn('bind("SUPER + K", "Cheat sheet"', overlay_text)
+        self.assertIn('menu = "learn.keybindings"', overlay_text)
+
+    def test_configure_menu_lists_take_over_super_k_before_keep_stock(self):
+        qml = (
+            Path(__file__).resolve().parent.parent / "ui" / "ConfigureMenu.qml"
+        ).read_text(encoding="utf-8")
+        take_over_pos = qml.find('id: "rebinds-super-k"')
+        keep_pos = qml.find('id: "rebinds"')
+        self.assertGreater(take_over_pos, 0)
+        self.assertGreater(keep_pos, take_over_pos)
+        self.assertIn("Don't Take Over Super+K", qml)
+
 
 if __name__ == "__main__":
     unittest.main()

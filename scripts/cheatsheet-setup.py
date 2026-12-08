@@ -1431,8 +1431,15 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 current, legacy_shared, render_rebinds_hook(legacy_shared)
             ):
                 shared_text = legacy_shared.read_text(encoding="utf-8", errors="ignore")
-                sh_u, sh_b = _inspect_rebinds_overlay(shared_text, layout)
-                if not sh_u and not sh_b:
+                sh_u, sh_b = _inspect_rebinds_overlay(
+                    shared_text, layout, take_over_super_k
+                )
+                existing_has_rebinds = (
+                    overlay_file.is_file()
+                    and REBINDS_BLOCK_START
+                    in overlay_file.read_text(encoding="utf-8", errors="ignore")
+                )
+                if not sh_u and not sh_b and not existing_has_rebinds:
                     print(
                         f"All recommended layered chord rebinds are already active via {legacy_shared} "
                         f"(no changes needed)."

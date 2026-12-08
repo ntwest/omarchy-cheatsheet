@@ -25,7 +25,13 @@ Item {
   property string edge: "bottom"
   property bool explicitEdgeSet: false
   readonly property var dockEdges: ["right", "top", "left", "bottom"]
-  readonly property bool horizontal: edge === "top" || edge === "bottom"
+  property string pinnedMonitor: ""
+  property bool followFocusedMonitor: false
+  property bool showOnAllMonitors: false
+  property var edgesByMonitor: ({})
+  readonly property bool cycleMonitorEnabled: !root.followFocusedMonitor && !root.showOnAllMonitors
+  readonly property string activeEdge: root.showOnAllMonitors ? root.edgeForMonitor(root.focusedMonitorName()) : root.edge
+  readonly property bool horizontal: activeEdge === "top" || activeEdge === "bottom"
   property real heightFraction: 0.25
   property int heightOverride: 0
   readonly property int minHeight: Commons.Style.space(180)
@@ -46,8 +52,6 @@ Item {
   property bool hideXf86Keys: false
   property bool transparent: false
   property bool keyHoverTooltips: false
-  property string pinnedMonitor: ""
-  property bool followFocusedMonitor: false
   property bool monitorRemapping: false
   property string lastMappedScreenName: ""
   property bool configureOpen: false
@@ -55,9 +59,26 @@ Item {
   property bool prefsDirRetried: false
 
   function activeDock() {
-    return root.edge === "top" ? topDock
-      : root.edge === "left" ? leftDock
-      : root.edge === "bottom" ? bottomDock : rightDock;
+    return root.activeEdge === "top" ? topDock
+      : root.activeEdge === "left" ? leftDock
+      : root.activeEdge === "bottom" ? bottomDock : rightDock;
+  }
+
+  function edgeForMonitor(name) {
+    return WindowChrome.edgeForMonitor(root.edgesByMonitor, name, root.edge);
+  }
+
+  function mirrorScreens() {
+    if (!root.showOnAllMonitors)
+      return [];
+    var activeName = root.activeMonitorName();
+    var all = root.connectedScreens();
+    var out = [];
+    for (let i = 0; i < all.length; i++) {
+      if (String(all[i].name) !== activeName)
+        out.push(all[i]);
+    }
+    return out;
   }
 
   function activeScreenWidth() {
@@ -120,7 +141,7 @@ Item {
   }
 
   readonly property var targetScreen: {
-    if (root.followFocusedMonitor)
+    if (root.followFocusedMonitor || root.showOnAllMonitors)
       return root.findScreenByName(root.focusedMonitorName());
     if (root.pinnedMonitor !== "") {
       const pinned = root.findScreenByName(root.pinnedMonitor);
@@ -171,7 +192,9 @@ Item {
       root.edge,
       root.keyHoverTooltips,
       root.pinnedMonitor,
-      root.followFocusedMonitor
+      root.followFocusedMonitor,
+      root.showOnAllMonitors,
+      root.edgesByMonitor
     );
     root.pendingPrefsText = serialized;
     root.prefsDirRetried = false;
@@ -284,20 +307,33 @@ Item {
     sheet.pageDown();
   }
   function cycleEdge() {
+    if (root.showOnAllMonitors) {
+      const mon = root.focusedMonitorName() || root.activeMonitorName();
+      if (mon !== "") {
+        const cur = root.edgeForMonitor(mon);
+        const next = dockEdges[(dockEdges.indexOf(cur) + 1) % dockEdges.length];
+        const copy = Object.assign({}, root.edgesByMonitor || {});
+        copy[mon] = next;
+        root.edgesByMonitor = copy;
+        root.savePrefs();
+        return;
+      }
+    }
     root.edge = dockEdges[(dockEdges.indexOf(root.edge) + 1) % dockEdges.length];
     root.explicitEdgeSet = true;
     root.savePrefs();
   }
 
   function cycleMonitor() {
+    if (!root.cycleMonitorEnabled)
+      return;
     var screens = root.connectedScreens();
     var names = [];
     for (let i = 0; i < screens.length; i++)
       names.push(String(screens[i].name));
     var current = root.activeMonitorName();
     var next = WindowChrome.nextScreenName(names, current);
-    var changed = root.followFocusedMonitor || (next !== "" && next !== root.pinnedMonitor);
-    root.followFocusedMonitor = false;
+    var changed = next !== "" && next !== root.pinnedMonitor;
     if (next !== "")
       root.pinnedMonitor = next;
     if (changed) {
@@ -309,7 +345,21 @@ Item {
 
   function toggleFollowFocusedMonitor() {
     root.followFocusedMonitor = !root.followFocusedMonitor;
-    if (!root.followFocusedMonitor) {
+    if (root.followFocusedMonitor) {
+      root.showOnAllMonitors = false;
+    } else {
+      const current = root.activeMonitorName();
+      if (current !== "")
+        root.pinnedMonitor = current;
+    }
+    root.savePrefs();
+  }
+
+  function toggleShowOnAllMonitors() {
+    root.showOnAllMonitors = !root.showOnAllMonitors;
+    if (root.showOnAllMonitors) {
+      root.followFocusedMonitor = false;
+    } else {
       const current = root.activeMonitorName();
       if (current !== "")
         root.pinnedMonitor = current;
@@ -485,7 +535,7 @@ Item {
     return JSON.stringify({
       version: root.manifest ? String(root.manifest.version || "") : "",
       opened: root.opened,
-      edge: root.edge,
+      edge: root.activeEdge,
       width: root.resolvedWidth(screenWidth),
       widthOverride: root.widthOverride > 0 ? root.widthOverride : null,
       minWidth: root.minWidth,
@@ -507,6 +557,9 @@ Item {
       monitor: root.activeMonitorName(),
       pinnedMonitor: root.pinnedMonitor,
       followFocusedMonitor: root.followFocusedMonitor,
+      showOnAllMonitors: root.showOnAllMonitors,
+      cycleMonitorEnabled: root.cycleMonitorEnabled,
+      edgesByMonitor: root.edgesByMonitor,
       monitorCount: root.connectedScreens().length,
       configureOpen: root.configureOpen,
       searching: sheet.searching,
@@ -536,7 +589,7 @@ Item {
     readonly property bool wide: dockEdge === "top" || dockEdge === "bottom"
     readonly property alias contentHost: inset
     screen: root.targetScreen
-    visible: root.opened && !root.monitorRemapping && root.edge === dockEdge
+    visible: root.opened && !root.monitorRemapping && root.activeEdge === dockEdge
     function captureInitialMonitor() {
       if (!panel.visible)
         return;
@@ -626,14 +679,15 @@ Item {
 
   CheatSheet {
     id: sheet
-    parent: root.edge === "top" ? topDock.contentHost
-      : root.edge === "left" ? leftDock.contentHost
-      : root.edge === "bottom" ? bottomDock.contentHost : rightDock.contentHost
+    parent: root.activeEdge === "top" ? topDock.contentHost
+      : root.activeEdge === "left" ? leftDock.contentHost
+      : root.activeEdge === "bottom" ? bottomDock.contentHost : rightDock.contentHost
     anchors.fill: parent
     active: root.opened
     highlightPressedKeys: true
     horizontal: root.horizontal
-    dockEdge: root.edge
+    dockEdge: root.activeEdge
+    cycleMonitorEnabled: root.cycleMonitorEnabled
     keepSelectedTab: root.keepSelectedTab
     hideXf86Keys: root.hideXf86Keys
     transparent: root.transparent
@@ -649,6 +703,74 @@ Item {
     onConfigureRequested: root.configure()
   }
 
+  // Additional docked panels for non-focused monitors when Display on All Monitors is enabled.
+  Variants {
+    model: root.opened && root.showOnAllMonitors ? root.mirrorScreens() : []
+    delegate: PanelWindow {
+      id: mirrorPanel
+      required property var modelData
+      readonly property string mirrorEdge: root.edgeForMonitor(modelData ? String(modelData.name || "") : "")
+      readonly property bool wide: mirrorEdge === "top" || mirrorEdge === "bottom"
+      screen: modelData
+      visible: root.opened && root.showOnAllMonitors && !root.monitorRemapping
+      anchors {
+        top: mirrorEdge === "top" || !wide
+        bottom: mirrorEdge === "bottom" || !wide
+        left: mirrorEdge === "left" || wide
+        right: mirrorEdge === "right" || wide
+      }
+      implicitWidth: wide ? 0 : root.resolvedWidth(screen && screen.width > 0 ? screen.width : 1920)
+      implicitHeight: wide ? root.resolvedHeight(screen && screen.height > 0 ? screen.height : 1080) : 0
+      color: "transparent"
+      WlrLayershell.namespace: "ntw-cheatsheet-mirror"
+      WlrLayershell.layer: WlrLayer.Top
+      WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+      exclusionMode: ExclusionMode.Auto
+
+      BorderSurface {
+        id: mirrorCard
+        anchors.fill: parent
+        anchors.topMargin: root.windowGaps.top
+        anchors.rightMargin: mirrorPanel.mirrorEdge === "left" ? 0 : root.windowGaps.right
+        anchors.bottomMargin: root.windowGaps.bottom
+        anchors.leftMargin: mirrorPanel.mirrorEdge === "right" ? 0 : root.windowGaps.left
+        radius: Commons.Style.cornerRadius
+        color: Commons.Util.alpha(Commons.Color.background, root.transparent ? 0.78 : 1.0)
+        borderSpec: Commons.Border.withWidth(Commons.Border.surfaceSpec("popups", "border", Commons.Color.popups.border, root.windowBorder), root.windowBorder)
+        padding: Commons.Style.spacing.panelPadding
+
+        Item {
+          anchors.fill: parent
+          anchors.leftMargin: mirrorCard.contentLeftInset
+          anchors.rightMargin: mirrorCard.contentRightInset
+          anchors.topMargin: mirrorCard.contentTopInset
+          anchors.bottomMargin: mirrorCard.contentBottomInset
+
+          CheatSheet {
+            anchors.fill: parent
+            active: mirrorPanel.visible
+            highlightPressedKeys: true
+            horizontal: mirrorPanel.wide
+            dockEdge: mirrorPanel.mirrorEdge
+            cycleMonitorEnabled: false
+            keepSelectedTab: root.keepSelectedTab
+            hideXf86Keys: root.hideXf86Keys
+            transparent: root.transparent
+            keyHoverTooltips: root.keyHoverTooltips
+            onToggleKeepTabRequested: root.toggleKeepTab()
+            onToggleTransparencyRequested: root.toggleTransparency()
+            onCloseRequested: root.dismiss()
+            onCycleEdgeRequested: root.cycleEdge()
+            onWidenRequested: root.widen("{}")
+            onNarrowRequested: root.narrow("{}")
+            onResetSizeRequested: root.resetSize()
+            onConfigureRequested: root.configure()
+          }
+        }
+      }
+    }
+  }
+
   ConfigureMenu {
     id: configureMenu
     objectName: "configureMenu"
@@ -658,14 +780,15 @@ Item {
     hideXf86Keys: root.hideXf86Keys
     keyHoverTooltips: root.keyHoverTooltips
     followFocusedMonitor: root.followFocusedMonitor
+    showOnAllMonitors: root.showOnAllMonitors
     activeMonitorName: root.activeMonitorName()
     monitorCount: root.connectedScreens().length
     onCloseRequested: root.configureOpen = false
     onToggleKeepTabRequested: root.toggleKeepTab()
     onToggleHideXf86Requested: root.toggleHideXf86()
     onToggleKeyHoverTooltipsRequested: root.toggleKeyHoverTooltips()
-    onCycleMonitorRequested: root.cycleMonitor()
     onToggleFollowFocusedMonitorRequested: root.toggleFollowFocusedMonitor()
+    onToggleShowOnAllMonitorsRequested: root.toggleShowOnAllMonitors()
     onOpenManualRequested: root.openManual()
   }
 
@@ -733,6 +856,8 @@ Item {
       root.keyHoverTooltips = prefs.keyHoverTooltips;
       root.pinnedMonitor = prefs.monitor;
       root.followFocusedMonitor = prefs.followFocusedMonitor;
+      root.showOnAllMonitors = prefs.showOnAllMonitors;
+      root.edgesByMonitor = prefs.edgesByMonitor;
       if (prefs.edge !== "" && !root.explicitEdgeSet)
         root.edge = prefs.edge;
     }

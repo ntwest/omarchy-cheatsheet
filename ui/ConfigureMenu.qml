@@ -13,14 +13,15 @@ PanelWindow {
   property bool hideXf86Keys: false
   property bool keyHoverTooltips: false
   property bool followFocusedMonitor: false
+  property bool showOnAllMonitors: false
   property string activeMonitorName: ""
   property int monitorCount: 1
   signal closeRequested()
   signal toggleKeepTabRequested()
   signal toggleHideXf86Requested()
   signal toggleKeyHoverTooltipsRequested()
-  signal cycleMonitorRequested()
   signal toggleFollowFocusedMonitorRequested()
+  signal toggleShowOnAllMonitorsRequested()
   signal openManualRequested()
 
   property int selectedIndex: 0
@@ -51,18 +52,18 @@ PanelWindow {
       cmd: "bindings --check; rc=$?; echo; python3 {script} doctor || rc=$?; (exit $rc)"
     },
     {
-      id: "rebinds",
-      kind: "Terminal",
-      label: "Apply Layered Chord Rebinds (Keep Stock Super+K)",
-      detail: "Optional — moves Alt+Tab, workspaces & resize onto SUPER while keeping stock Super+K (cheatsheet stays on Super+Ctrl+Alt+K).",
-      cmd: "rebinds --apply && hyprctl reload"
-    },
-    {
       id: "rebinds-super-k",
       kind: "Terminal",
       label: "Apply Layered Chord Rebinds + Take Over Super+K",
       detail: "Applies layered chord rebinds, binds Super+K to Omarchy Cheatsheet, and moves stock Keybindings to Super+Ctrl+Alt+K.",
       cmd: "rebinds --take-over-super-k --apply && hyprctl reload"
+    },
+    {
+      id: "rebinds",
+      kind: "Terminal",
+      label: "Apply Layered Chord Rebinds (Don't Take Over Super+K)",
+      detail: "Optional — moves Alt+Tab, workspaces & resize onto SUPER while keeping stock Super+K (cheatsheet stays on Super+Ctrl+Alt+K).",
+      cmd: "rebinds --apply && hyprctl reload"
     },
     {
       id: "herdr-apply",
@@ -114,20 +115,18 @@ PanelWindow {
       toggle: "keyHoverTooltips"
     },
     {
-      id: "next-monitor",
-      kind: "Action",
-      label: activeMonitorName !== "" ? "Move to Next Monitor (" + activeMonitorName + ")" : "Move to Next Monitor",
-      detail: monitorCount === 1
-        ? "Moves the panel to the next connected monitor and pins it there (1 monitor connected)."
-        : "Moves the panel to the next connected monitor and pins it there (" + monitorCount + " monitors connected).",
-      toggle: "cycleMonitor"
-    },
-    {
       id: "follow-monitor",
       kind: "Toggle",
       label: followFocusedMonitor ? "Follow Focused Monitor: On" : "Follow Focused Monitor: Off",
-      detail: "Default Off (stays pinned to one monitor). When On, the panel follows whichever monitor has focus.",
+      detail: "Default Off (pinned to one monitor; use Super+Ctrl+Alt+Shift+L to move). When On, follows focus and disables the Next Monitor key.",
       toggle: "followMonitor"
+    },
+    {
+      id: "all-monitors",
+      kind: "Toggle",
+      label: showOnAllMonitors ? "Display on All Monitors: On" : "Display on All Monitors: Off",
+      detail: "Default Off. When On, shows a docked panel on every monitor; Super+Ctrl+Alt+L moves only the panel on the focused monitor.",
+      toggle: "allMonitors"
     },
     {
       id: "manual",
@@ -231,16 +230,16 @@ PanelWindow {
       statusLine = "Updated key symbol hover tooltips.";
       return;
     }
-    if (item.toggle === "cycleMonitor") {
-      root.cycleMonitorRequested();
-      statusError = false;
-      statusLine = monitorCount > 1 ? "Moved panel to next monitor." : "Only one monitor is connected.";
-      return;
-    }
     if (item.toggle === "followMonitor") {
       root.toggleFollowFocusedMonitorRequested();
       statusError = false;
       statusLine = "Updated Follow Focused Monitor preference.";
+      return;
+    }
+    if (item.toggle === "allMonitors") {
+      root.toggleShowOnAllMonitorsRequested();
+      statusError = false;
+      statusLine = "Updated Display on All Monitors preference.";
       return;
     }
     if (item.toggle === "manual") {

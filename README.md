@@ -19,22 +19,14 @@
   <a href="https://ntwest.github.io/omarchy-cheatsheet/"><img src="https://img.shields.io/badge/Manual-Live-7aa2f7?style=flat-square&labelColor=1f2328" alt="Live Manual"></a>
 </p>
 
-<p>
-  <a href="https://ntwest.github.io/omarchy-cheatsheet/install.html">Install</a> ·
-  <a href="https://ntwest.github.io/omarchy-cheatsheet/configure.html">Configure</a> ·
-  <a href="https://ntwest.github.io/omarchy-cheatsheet/use.html">Use</a> ·
-  <a href="https://ntwest.github.io/omarchy-cheatsheet/tabs.html">Tabs</a> ·
-  <a href="https://ntwest.github.io/omarchy-cheatsheet/apps.html">Apps</a> ·
-  <a href="https://ntwest.github.io/omarchy-cheatsheet/keyboard.html">Keyboard</a> ·
-  <a href="https://ntwest.github.io/omarchy-cheatsheet/herdr.html">Patched Herdr</a>
-</p>
-
 </div>
 <!-- markdownlint-enable MD033 MD041 -->
 
 Getting back to the keyboard after leaving Windows or Mac can be tough. **Keyboard Cheatsheet** for Omarchy makes it easy and fun — it docks cleanly along any screen edge, follows whatever app, browser web app, or terminal tool you are using, and shows the exact keys right beside your work while you build muscle memory.
 
-![Keyboard Cheatsheet docked bar showing tabs, Key Reference, and grouped app shortcuts](site/assets/panel-closeup.png)
+[![Watch the 1:30 Keyboard Cheatsheet feature tour (1080p)](site/assets/panel-closeup.png)](https://ntwest.github.io/omarchy-cheatsheet/assets/demo-1080p.mp4)
+
+**▶ [Watch the 1:30 feature tour (1080p MP4)](https://ntwest.github.io/omarchy-cheatsheet/assets/demo-1080p.mp4)** ([repo copy](site/assets/demo-1080p.mp4)) · Read the **[Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatsheet/)** [\[md\]](docs/manual/index.md)
 
 ## Why you will love it
 
@@ -52,19 +44,19 @@ omarchy plugin add https://github.com/ntwest/omarchy-cheatsheet.git --enable
 ~/.config/omarchy/plugins/ntw.cheatsheet/setup
 ```
 
-Then press `Super + Space`, type **Cheatsheet**, and open **Cheatsheet Configuration** to install Hyprland bindings (and optionally take over `Super + K`). See [Install & Setup](https://ntwest.github.io/omarchy-cheatsheet/install.html) for full instructions.
+Then press `Super + Space`, type **Cheatsheet**, and open **Cheatsheet Configuration** to install Hyprland bindings (and optionally take over `Super + K`). See [Install & Setup](https://ntwest.github.io/omarchy-cheatsheet/install.html) [\[md\]](docs/manual/install.md) for full instructions.
 
 ## Full manual & guides
 
-Everything else lives in the **[Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatsheet/)**:
+Everything else lives in the **[Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatsheet/)** [\[md\]](docs/manual/index.md):
 
-- [Install & Setup](https://ntwest.github.io/omarchy-cheatsheet/install.html) — plugin install, hotkeys, and ISO/ANSI layouts
-- [Configure Menu](https://ntwest.github.io/omarchy-cheatsheet/configure.html) — all 15 menu actions, toggles, and multi-monitor options
-- [Using the Panel](https://ntwest.github.io/omarchy-cheatsheet/use.html) — every hotkey, search, resizing, and key symbols
-- [Tabs & Layout](https://ntwest.github.io/omarchy-cheatsheet/tabs.html) — nested app tabs, sticky tabs, and desktop/system tabs
-- [Customizing Apps](https://ntwest.github.io/omarchy-cheatsheet/apps.html) — built-in library, user overrides, and agent lookup
-- [Even Better Omarchy Keyboard](https://ntwest.github.io/omarchy-cheatsheet/keyboard.html) — optional layered modifier profile and `Super + K` takeover
-- [Patched Herdr (v0.9.5)](https://ntwest.github.io/omarchy-cheatsheet/herdr.html) — optional terminal multiplexer keyboard patches
+- [Install & Setup](https://ntwest.github.io/omarchy-cheatsheet/install.html) [\[md\]](docs/manual/install.md) — plugin install, hotkeys, and ISO/ANSI layouts
+- [Configure Menu](https://ntwest.github.io/omarchy-cheatsheet/configure.html) [\[md\]](docs/manual/configure.md) — all 15 menu actions, toggles, and multi-monitor options
+- [Using the Panel](https://ntwest.github.io/omarchy-cheatsheet/use.html) [\[md\]](docs/manual/use.md) — every hotkey, search, resizing, and key symbols
+- [Tabs & Layout](https://ntwest.github.io/omarchy-cheatsheet/tabs.html) [\[md\]](docs/manual/tabs.md) — nested app tabs, sticky tabs, and desktop/system tabs
+- [Customizing Apps](https://ntwest.github.io/omarchy-cheatsheet/apps.html) [\[md\]](docs/manual/apps.md) — built-in library, user overrides, and agent lookup
+- [Even Better Omarchy Keyboard](https://ntwest.github.io/omarchy-cheatsheet/keyboard.html) [\[md\]](docs/manual/keyboard.md) — optional layered modifier profile and `Super + K` takeover
+- [Patched Herdr (v0.9.5)](https://ntwest.github.io/omarchy-cheatsheet/herdr.html) [\[md\]](docs/manual/herdr.md) — optional terminal multiplexer keyboard patches
 
 ## Requirements, Update & Removal
 

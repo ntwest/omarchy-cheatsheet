@@ -135,18 +135,21 @@
       <section id="layered-rebinds" class="manual-section">
         <h2>4 &amp; 5. Apply Layered Chord Rebinds (Two Choices)</h2>
         <figure class="shot shot-narrow">
-          <img src="assets/cfg-04-rebinds.png" alt="Apply Layered Chord Rebinds row in Cheatsheet Configuration" loading="lazy">
+          <img src="assets/cfg-04b-rebinds-super-k.png" alt="Apply Layered Chord Rebinds + Take Over Super+K row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-04-rebinds.png" alt="Apply Layered Chord Rebinds (Don't Take Over Super+K) row in Cheatsheet Configuration" loading="lazy">
         </figure>
         <div class="callout warn">
           <span class="callout-title">Warning: This changes some Omarchy defaults</span>
           Applying layered chord rebinds unbinds stock Hyprland <code>Alt+Tab</code>, <code>Alt+Shift+Tab</code>, <code>Ctrl+Alt+Tab</code>, <code>Ctrl+Alt+Shift+Tab</code>, and <code>Ctrl+Alt+Delete</code>. It remaps window cycling, workspace and monitor <code>PgUp</code>/<code>PgDn</code>, group reorder, and window resize onto <code>SUPER</code>. This profile is optional, so enable it only if you want the layered layout in <a href="keyboard.html">Even Better Omarchy Keyboard</a>.
         </div>
         <p>
-          Two options appear in Cheatsheet Configuration so you can choose whether to keep Omarchy's built-in <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> keybindings menu or replace it:
+          Two options appear in Cheatsheet Configuration so you can choose whether to replace Omarchy's built-in <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> keybindings menu or keep it:
         </p>
         <ul>
-          <li><strong>Apply Layered Chord Rebinds (Keep Stock Super+K)</strong> — applies the layered chord profile while keeping stock <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> as Omarchy's Keybindings menu and keeping Keyboard Cheatsheet on <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>.</li>
           <li><strong>Apply Layered Chord Rebinds + Take Over Super+K</strong> — applies the layered chord profile, binds <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> directly to Keyboard Cheatsheet, and moves Omarchy's built-in Keybindings menu to <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>.</li>
+          <li><strong>Apply Layered Chord Rebinds (Don't Take Over Super+K)</strong> — applies the layered chord profile while keeping stock <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> as Omarchy's Keybindings menu and keeping Keyboard Cheatsheet on <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>.</li>
         </ul>
         <p>
           Both write into the managed rebinds section inside <code>~/.config/hypr/cheatsheet-keyboard.lua</code>, so switching between them is safe and reversible.
@@ -287,24 +290,13 @@ python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py reb
         </div>
       </section>
 
-      <section id="next-monitor" class="manual-section">
-        <h2>13. Move to Next Monitor</h2>
-        <p>
-          Moves the docked cheat sheet to the next connected monitor and pins it there. The panel stays on a single monitor by default, even when you focus windows on other screens. You can also press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>L</kbd></span> anytime.
-        </p>
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash — CLI equivalent</span>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <pre><code>omarchy-shell shell call ntw.cheatsheet cycleMonitor '{}'</code></pre>
-        </div>
-      </section>
-
       <section id="follow-monitor" class="manual-section">
-        <h2>14. Follow Focused Monitor</h2>
+        <h2>13. Follow Focused Monitor</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-13-follow-monitor.png" alt="Follow Focused Monitor toggle row in Cheatsheet Configuration" loading="lazy">
+        </figure>
         <p>
-          <strong>Default: Off.</strong> When <strong>Off</strong>, the panel stays pinned to one monitor until you move it with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>L</kbd></span> (falling back to the focused monitor if the pinned display is unplugged). When turned <strong>On</strong>, the panel automatically moves to whichever monitor has focus.
+          <strong>Default: Off.</strong> When <strong>Off</strong>, the panel stays pinned to one monitor and you move it with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>L</kbd></span> (falling back to the focused monitor if the pinned display is unplugged). When turned <strong>On</strong>, the panel follows whichever monitor has focus and disables the Next Monitor hotkey.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -312,6 +304,23 @@ python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py reb
             <button class="copy-btn" type="button">Copy</button>
           </div>
           <pre><code>omarchy-shell shell call ntw.cheatsheet toggleFollowFocusedMonitor '{}'</code></pre>
+        </div>
+      </section>
+
+      <section id="all-monitors" class="manual-section">
+        <h2>14. Display on All Monitors</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-14-all-monitors.png" alt="Display on All Monitors toggle row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          <strong>Default: Off.</strong> When turned <strong>On</strong>, displays a docked cheat sheet panel on every connected monitor and disables the Next Monitor hotkey. Pressing <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span> moves only the panel on the currently focused monitor, remembering each screen's edge independently.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent (toggle)</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>omarchy-shell shell call ntw.cheatsheet toggleShowOnAllMonitors '{}'</code></pre>
         </div>
       </section>
 
