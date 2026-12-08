@@ -1728,9 +1728,20 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         readonly property real guideHeight: root.horizontal && helpBoxes.height > 0
           ? helpBoxes.height + Commons.Style.space(2) : 0
+        // If the guide leaves too little room on page 1 (less than 45% of the
+        // viewport or fewer than 3 shortcut rows), give the guide its own page(s)
+        // so subsequent shortcut pages keep the full viewport height instead of
+        // shrinking every page to a single 1-row band.
+        readonly property real minFirstPageContent: Math.max(
+          height * 0.45,
+          3 * Math.ceil(measureRow.implicitHeight) + 2 * root.packedRowSpacing + 2 * root.sectionPadding + 2
+        )
         readonly property int guidePages: height > 0 && guideHeight > 0
-          ? Math.max(0, Math.ceil((guideHeight + measureRow.implicitHeight + 2 * root.sectionPadding) / height) - 1) : 0
-        readonly property real firstPageInset: Math.max(0, guideHeight - guidePages * height)
+          ? (guideHeight + minFirstPageContent > height
+              ? Math.max(1, Math.ceil(guideHeight / height))
+              : 0)
+          : 0
+        readonly property real firstPageInset: guidePages > 0 ? 0 : guideHeight
         onFirstPageInsetChanged: Qt.callLater(root.reflowColumns)
         onGuidePagesChanged: if (height > 0 && root.horizontal) Qt.callLater(root.reflowColumns)
         onWidthChanged: Qt.callLater(root.reflowColumns)
