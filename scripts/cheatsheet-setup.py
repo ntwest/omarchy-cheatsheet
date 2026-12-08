@@ -2524,7 +2524,7 @@ def _run_menu_action(action_id: str) -> int:
 
 
 PATCHED_HERDR_REPO_URL = "https://github.com/ntwest/ntw-omarchy-herdr-patches.git"
-PATCHED_HERDR_COMMIT = "ae8b1d246070c9e99cd9c6d2e7d15a299ea81691"
+PATCHED_HERDR_COMMIT = "3363b242f7d01b2e97928c0475f455cde9aa3618"
 
 
 def _patched_herdr_repo_dir(override: str = "") -> Path:
@@ -2589,11 +2589,13 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
     install_sh = repo_dir / "install.sh"
 
     if removing:
+        verified_checkout = False
         if install_sh.is_file():
             ok, err = _verify_pinned_checkout(repo_dir, pinned_commit)
             if not ok:
                 print(f"Error: {err}", file=sys.stderr)
                 return 1
+            verified_checkout = True
             cmd = [str(install_sh), "--uninstall"]
             if dry_run:
                 cmd.append("--dry-run")
@@ -2607,9 +2609,12 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
         else:
             print(f"No local ntw-omarchy-herdr-patches clone found at {repo_dir}.")
         if not dry_run and repo_dir.exists():
-            shutil.rmtree(repo_dir, ignore_errors=True)
-            print(f"Removed local repo cache: {repo_dir}")
-        elif dry_run and repo_dir.exists():
+            if verified_checkout:
+                shutil.rmtree(repo_dir, ignore_errors=True)
+                print(f"Removed local repo cache: {repo_dir}")
+            else:
+                print(f"Preserved unverified directory: {repo_dir}")
+        elif dry_run and repo_dir.exists() and verified_checkout:
             print(f"[dry-run] Would remove local repo cache: {repo_dir}")
         return 0
 
