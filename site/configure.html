@@ -193,10 +193,10 @@
         </figure>
         <div class="callout danger">
           <span class="callout-title">Do Not Report Patched-Build Issues Upstream</span>
-          Always reproduce any issue on unpatched stock <code>/usr/bin/herdr</code> before contacting the Herdr developers; report patched-build bugs on <a href="https://github.com/ntwest/omarchy-herdr-patches/issues" target="_blank" rel="noopener">ntwest/omarchy-herdr-patches</a>.
+          Always reproduce any issue on unpatched stock <code>/usr/bin/herdr</code> before contacting the Herdr developers; report patched-build bugs on <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/issues" target="_blank" rel="noopener">ntwest/ntw-omarchy-herdr-patches</a>.
         </div>
         <p>
-          Clones or updates <code>ntwest/omarchy-herdr-patches</code>, checks out upstream Herdr <code>v0.9.5</code>, applies the five patches, builds <code>~/.local/bin/herdr</code> (no root needed, leaving <code>/usr/bin/herdr</code> untouched), installs the two helpers, merges the key profile non-destructively into <code>~/.config/herdr/config.toml</code>, and installs the personal <code>tui_herdr.json</code> cheat-sheet override. See <a href="herdr.html">Custom Herdr &amp; Patches</a> for full details.
+          Clones or updates <code>ntwest/ntw-omarchy-herdr-patches</code>, checks out upstream Herdr <code>v0.9.5</code>, applies the five patches, builds <code>~/.local/bin/herdr</code> (no root needed, leaving <code>/usr/bin/herdr</code> untouched), installs the two helpers, merges the key profile non-destructively into <code>~/.config/herdr/config.toml</code>, and installs the personal <code>tui_herdr.json</code> cheat-sheet override. See <a href="herdr.html">Custom Herdr &amp; Patches</a> for full details.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -213,7 +213,7 @@
           <img src="assets/cfg-08-patched-herdr-remove.png" alt="Remove Patched Herdr and Config row in Cheatsheet Configuration" loading="lazy">
         </figure>
         <p>
-          Cleanly removes the patched <code>~/.local/bin/herdr</code> binary, both shell helpers, the managed <code># &gt;&gt;&gt; omarchy-herdr-patches</code> blocks from <code>~/.config/herdr/config.toml</code> (restoring shadowed keys), the <code>tui_herdr.json</code> override, and the local build cache—returning immediately to stock <code>/usr/bin/herdr</code>.
+          Cleanly removes the patched <code>~/.local/bin/herdr</code> binary, both shell helpers, the managed <code># &gt;&gt;&gt; ntw-omarchy-herdr-patches</code> blocks from <code>~/.config/herdr/config.toml</code> (restoring shadowed keys), the <code>tui_herdr.json</code> override, and the local build cache—returning immediately to stock <code>/usr/bin/herdr</code>.
         </p>
         <div class="code-block">
           <div class="code-header">

@@ -2408,7 +2408,7 @@ def _run_menu_action(action_id: str) -> int:
     return 0
 
 
-PATCHED_HERDR_REPO_URL = "https://github.com/ntwest/omarchy-herdr-patches.git"
+PATCHED_HERDR_REPO_URL = "https://github.com/ntwest/ntw-omarchy-herdr-patches.git"
 
 
 def _patched_herdr_repo_dir(override: str = "") -> Path:
@@ -2416,11 +2416,11 @@ def _patched_herdr_repo_dir(override: str = "") -> Path:
         return Path(override).expanduser()
     xdg_data = os.environ.get("XDG_DATA_HOME", "").strip()
     base = Path(xdg_data).expanduser() if xdg_data else Path.home() / ".local/share"
-    return base / "omarchy-herdr-patches" / "repo"
+    return base / "ntw-omarchy-herdr-patches" / "repo"
 
 
 def cmd_patched_herdr(args: argparse.Namespace) -> int:
-    """Clone/update omarchy-herdr-patches and run its --build or --uninstall flow."""
+    """Clone/update ntw-omarchy-herdr-patches and run its --build or --uninstall flow."""
     repo_dir = _patched_herdr_repo_dir(str(getattr(args, "repo_dir", "") or ""))
     repo_url = str(getattr(args, "repo_url", "") or PATCHED_HERDR_REPO_URL)
     dry_run = bool(getattr(args, "dry_run", False))
@@ -2446,7 +2446,7 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
                 f"[dry-run] No local clone at {repo_dir}; would skip install.sh --uninstall"
             )
         else:
-            print(f"No local omarchy-herdr-patches clone found at {repo_dir}.")
+            print(f"No local ntw-omarchy-herdr-patches clone found at {repo_dir}.")
         if not dry_run and repo_dir.exists():
             shutil.rmtree(repo_dir, ignore_errors=True)
             print(f"Removed local repo cache: {repo_dir}")
@@ -2459,7 +2459,7 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
         "CAUTION: Do NOT report issues from a patched Herdr build to upstream Herdr developers."
     )
     print(
-        "Reproduce on stock /usr/bin/herdr first, or report on ntwest/omarchy-herdr-patches."
+        "Reproduce on stock /usr/bin/herdr first, or report on ntwest/ntw-omarchy-herdr-patches."
     )
     print()
 
@@ -2798,7 +2798,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ph = sub.add_parser(
         "patched-herdr",
-        help="Build/install or remove patched Herdr (v0.9.5) via omarchy-herdr-patches.",
+        help="Build/install or remove patched Herdr (v0.9.5) via ntw-omarchy-herdr-patches.",
     )
     ph_mode = p_ph.add_mutually_exclusive_group()
     ph_mode.add_argument(
@@ -2806,7 +2806,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--build",
         dest="install",
         action="store_true",
-        help="Clone/update omarchy-herdr-patches, build Herdr v0.9.5 into ~/.local/bin/herdr, and install helpers/config",
+        help="Clone/update ntw-omarchy-herdr-patches, build Herdr v0.9.5 into ~/.local/bin/herdr, and install helpers/config",
     )
     ph_mode.add_argument(
         "--remove",
@@ -2823,12 +2823,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_ph.add_argument(
         "--repo-dir",
         default="",
-        help="Override local omarchy-herdr-patches checkout directory",
+        help="Override local ntw-omarchy-herdr-patches checkout directory",
     )
     p_ph.add_argument(
         "--repo-url",
         default=PATCHED_HERDR_REPO_URL,
-        help="Override omarchy-herdr-patches git URL",
+        help="Override ntw-omarchy-herdr-patches git URL",
     )
     p_ph.set_defaults(func=cmd_patched_herdr)
 

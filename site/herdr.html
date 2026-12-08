@@ -33,7 +33,7 @@
           <span class="search-label">Search page</span>
           <span class="chord" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
         </button>
-        <a class="icon-btn" href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener" aria-label="omarchy-herdr-patches on GitHub" title="omarchy-herdr-patches on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="icon-btn" href="https://github.com/ntwest/ntw-omarchy-herdr-patches" target="_blank" rel="noopener" aria-label="ntw-omarchy-herdr-patches on GitHub" title="ntw-omarchy-herdr-patches on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
       </div>
     </div>
   </header>
@@ -55,7 +55,7 @@
 
     <main class="content">
       <section class="hero">
-        <span class="hero-eyebrow">Herdr v0.9.5 · ntwest/omarchy-herdr-patches</span>
+        <span class="hero-eyebrow">Herdr v0.9.5 · ntwest/ntw-omarchy-herdr-patches</span>
         <h1>Custom Herdr &amp; Keyboard Control</h1>
         <p class="hero-lead">
           A configuration-first <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> / <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> keybinding profile for <a href="https://github.com/herdrdev/herdr/releases/tag/v0.9.5" target="_blank" rel="noopener">Herdr <code>v0.9.5</code></a> on Omarchy, plus two small shell helpers and five optional patches.
@@ -65,7 +65,7 @@
       <section id="why-patch-herdr" class="manual-section">
         <div class="callout danger">
           <span class="callout-title">Important: Do Not Report Patched-Build Issues to the Herdr Developers</span>
-          If you install these patches, <strong>DO NOT</strong> bug the upstream Herdr developers if you run into issues. Always reproduce your problem completely on full, unpatched stock Herdr <code>v0.9.5</code> before opening an issue or contacting them—otherwise report it on <a href="https://github.com/ntwest/omarchy-herdr-patches/issues" target="_blank" rel="noopener">ntwest/omarchy-herdr-patches</a> instead.
+          If you install these patches, <strong>DO NOT</strong> bug the upstream Herdr developers if you run into issues. Always reproduce your problem completely on full, unpatched stock Herdr <code>v0.9.5</code> before opening an issue or contacting them—otherwise report it on <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/issues" target="_blank" rel="noopener">ntwest/ntw-omarchy-herdr-patches</a> instead.
         </div>
 
         <h2>1. Prerequisites &amp; What Works Without Patching</h2>
@@ -95,7 +95,7 @@
       <section id="herdr-config" class="manual-section">
         <h2>2. Declarative <code>config.toml</code> Profile</h2>
         <p>
-          The complete <code>[keys]</code> profile lives in <a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/config/config.toml" target="_blank" rel="noopener"><code>omarchy-herdr-patches/config/config.toml</code></a>. Every common action has a fast direct <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> chord paired with a tmux-style <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> prefix sequence.
+          The complete <code>[keys]</code> profile lives in <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/blob/master/config/config.toml" target="_blank" rel="noopener"><code>ntw-omarchy-herdr-patches/config/config.toml</code></a>. Every common action has a fast direct <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> chord paired with a tmux-style <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> prefix sequence.
         </p>
 
         <h3 id="keys-panes">Panes &amp; General</h3>
@@ -325,32 +325,32 @@ resize_pane_right = ""</code></pre>
             <span>bash — safely merge key profile into ~/.config/herdr/config.toml</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>git clone https://github.com/ntwest/omarchy-herdr-patches.git
+          <pre><code>git clone https://github.com/ntwest/ntw-omarchy-herdr-patches.git
 
 # Preview first (no files changed):
-./omarchy-herdr-patches/install.sh --config --dry-run
+./ntw-omarchy-herdr-patches/install.sh --config --dry-run
 
 # Apply full v0.9.5 profile (or add --stock for unpatched stock Herdr v0.9.5):
-./omarchy-herdr-patches/install.sh --config
+./ntw-omarchy-herdr-patches/install.sh --config
 # Stock Herdr v0.9.5 only:
-./omarchy-herdr-patches/install.sh --config --stock
+./ntw-omarchy-herdr-patches/install.sh --config --stock
 
 # Undo cleanly anytime (restores shadowed keys):
-./omarchy-herdr-patches/install.sh --remove-config</code></pre>
+./ntw-omarchy-herdr-patches/install.sh --remove-config</code></pre>
         </div>
         <p>
-          Prefer to edit by hand? Copy the <code>[keys]</code> and <code>[[keys.command]]</code> sections directly from <a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/config/config.toml" target="_blank" rel="noopener"><code>config/config.toml</code></a> into <code>~/.config/herdr/config.toml</code>.
+          Prefer to edit by hand? Copy the <code>[keys]</code> and <code>[[keys.command]]</code> sections directly from <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/blob/master/config/config.toml" target="_blank" rel="noopener"><code>config/config.toml</code></a> into <code>~/.config/herdr/config.toml</code>.
         </p>
       </section>
 
       <section id="herdr-shell-helpers" class="manual-section">
         <h2>3. Optional Command Helpers</h2>
         <p>
-          Herdr <code>v0.9.5</code> has no built-in <code>last_tab</code> action or 1-step <code>move_workspace_up</code> / <code>move_workspace_down</code> action. Rather than patching core Rust for simple socket queries, two small shell helpers in <a href="https://github.com/ntwest/omarchy-herdr-patches/tree/master/bin" target="_blank" rel="noopener"><code>omarchy-herdr-patches/bin</code></a> fill those two bindings through Herdr's standard <code>[[keys.command]]</code> hook:
+          Herdr <code>v0.9.5</code> has no built-in <code>last_tab</code> action or 1-step <code>move_workspace_up</code> / <code>move_workspace_down</code> action. Rather than patching core Rust for simple socket queries, two small shell helpers in <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/tree/master/bin" target="_blank" rel="noopener"><code>ntw-omarchy-herdr-patches/bin</code></a> fill those two bindings through Herdr's standard <code>[[keys.command]]</code> hook:
         </p>
         <ul>
-          <li><a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/bin/herdr-last-tab" target="_blank" rel="noopener"><code>bin/herdr-last-tab</code></a> — focuses the final tab in the active workspace (<span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>0</kbd></span>). Works on stock Herdr <code>v0.9.5</code>.</li>
-          <li><a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/bin/herdr-workspace-shift" target="_blank" rel="noopener"><code>bin/herdr-workspace-shift</code></a> — moves the active workspace up or down one slot without wrapping (<span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd>; pair with Patch <span class="patch-badge">0001</span> for <code>Pg↑</code>/<code>Pg↓</code> and Patch <span class="patch-badge">0002</span> to keep the moved row visible).</li>
+          <li><a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/blob/master/bin/herdr-last-tab" target="_blank" rel="noopener"><code>bin/herdr-last-tab</code></a> — focuses the final tab in the active workspace (<span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>0</kbd></span>). Works on stock Herdr <code>v0.9.5</code>.</li>
+          <li><a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/blob/master/bin/herdr-workspace-shift" target="_blank" rel="noopener"><code>bin/herdr-workspace-shift</code></a> — moves the active workspace up or down one slot without wrapping (<span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd>; pair with Patch <span class="patch-badge">0001</span> for <code>Pg↑</code>/<code>Pg↓</code> and Patch <span class="patch-badge">0002</span> to keep the moved row visible).</li>
         </ul>
         <p>
           Both scripts talk to the Herdr socket using <code>jq</code> and <code>socat</code> (install them first if missing). Copy them straight into <code>~/.local/bin</code>:
@@ -361,18 +361,18 @@ resize_pane_right = ""</code></pre>
             <span>bash — install helpers into ~/.local/bin (or use ./install.sh --helpers)</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>install -Dm755 omarchy-herdr-patches/bin/herdr-last-tab ~/.local/bin/herdr-last-tab
-install -Dm755 omarchy-herdr-patches/bin/herdr-workspace-shift ~/.local/bin/herdr-workspace-shift
+          <pre><code>install -Dm755 ntw-omarchy-herdr-patches/bin/herdr-last-tab ~/.local/bin/herdr-last-tab
+install -Dm755 ntw-omarchy-herdr-patches/bin/herdr-workspace-shift ~/.local/bin/herdr-workspace-shift
 
 # Equivalent shortcut:
-./omarchy-herdr-patches/install.sh --helpers</code></pre>
+./ntw-omarchy-herdr-patches/install.sh --helpers</code></pre>
         </div>
       </section>
 
       <section id="herdr-patches" class="manual-section">
         <h2>4. Optional Patches for Herdr <code>v0.9.5</code></h2>
         <p>
-          Rather than maintaining a heavy fork, <a href="https://github.com/ntwest/omarchy-herdr-patches/tree/master/patches" target="_blank" rel="noopener"><code>omarchy-herdr-patches/patches</code></a> keeps five focused <code>git format-patch</code> commits targeted at upstream Herdr <code>v0.9.5</code>:
+          Rather than maintaining a heavy fork, <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/tree/master/patches" target="_blank" rel="noopener"><code>ntw-omarchy-herdr-patches/patches</code></a> keeps five focused <code>git format-patch</code> commits targeted at upstream Herdr <code>v0.9.5</code>:
         </p>
 
         <div class="table-wrap">
@@ -430,13 +430,13 @@ install -Dm755 omarchy-herdr-patches/bin/herdr-workspace-shift ~/.local/bin/herd
             <button class="copy-btn" type="button">Copy</button>
           </div>
           <pre><code># Build Herdr v0.9.5 into ~/.local/bin/herdr + install helpers, config &amp; override:
-./omarchy-herdr-patches/install.sh --build
+./ntw-omarchy-herdr-patches/install.sh --build
 
 # Or via Cheatsheet Configuration CLI:
 python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py patched-herdr --install
 
 # Remove everything cleanly and return to stock /usr/bin/herdr:
-./omarchy-herdr-patches/install.sh --uninstall
+./ntw-omarchy-herdr-patches/install.sh --uninstall
 # Or:
 python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py patched-herdr --remove</code></pre>
         </div>
@@ -455,8 +455,8 @@ cd herdr
 # Or in an existing checkout: git fetch --tags &amp;&amp; git checkout v0.9.5
 
 # Apply all five patches (either git am or the repo helper):
-git am --3way ../omarchy-herdr-patches/patches/*.patch
-# Equivalent: ../omarchy-herdr-patches/install.sh --apply-to .
+git am --3way ../ntw-omarchy-herdr-patches/patches/*.patch
+# Equivalent: ../ntw-omarchy-herdr-patches/install.sh --apply-to .
 
 # Build and install (no root needed for ~/.local/bin/herdr):
 cargo build --release
@@ -480,7 +480,7 @@ which herdr &amp;&amp; herdr --version</code></pre>
       <section id="herdr-cheatsheet-sync" class="manual-section">
         <h2>5. Mirroring in the Cheat Sheet</h2>
         <p>
-          Keep <code>library/tui_herdr.json</code> stock for upstream Herdr users and install the ready-made override from <code>omarchy-herdr-patches/config/tui_herdr.json</code> into your personal shortcuts directory (backs up any existing override first)—no hand-editing required:
+          Keep <code>library/tui_herdr.json</code> stock for upstream Herdr users and install the ready-made override from <code>ntw-omarchy-herdr-patches/config/tui_herdr.json</code> into your personal shortcuts directory (backs up any existing override first)—no hand-editing required:
         </p>
 
         <div class="code-block">
@@ -488,7 +488,7 @@ which herdr &amp;&amp; herdr --version</code></pre>
             <span>bash — install personal Herdr cheat sheet override and validate</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>./omarchy-herdr-patches/install.sh --cheatsheet
+          <pre><code>./ntw-omarchy-herdr-patches/install.sh --cheatsheet
 python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/check-shortcuts.py ~/.local/share/omarchy-cheatsheet/shortcuts/tui_herdr.json</code></pre>
         </div>
 
@@ -500,7 +500,7 @@ python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/check-shortcuts.py ~/.l
       <footer class="manual-footer">
         <span><a href="keyboard.html">← Even Better Omarchy Keyboard</a></span>
         <span>
-          <a href="https://github.com/ntwest/omarchy-herdr-patches" target="_blank" rel="noopener">omarchy-herdr-patches</a> ·
+          <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches" target="_blank" rel="noopener">ntw-omarchy-herdr-patches</a> ·
           <a href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener">omarchy-cheatsheet</a>
         </span>
       </footer>

@@ -30,7 +30,7 @@ python3 scripts/cheatsheet-setup.py bindings --prefix "SUPER + CTRL + ALT" --app
 python3 scripts/cheatsheet-setup.py herdr --apply
 python3 scripts/cheatsheet-setup.py herdr --restore
 
-# Optional: build/install or remove patched Herdr (v0.9.5) via omarchy-herdr-patches
+# Optional: build/install or remove patched Herdr (v0.9.5) via ntw-omarchy-herdr-patches
 python3 scripts/cheatsheet-setup.py patched-herdr --install
 python3 scripts/cheatsheet-setup.py patched-herdr --remove
 
@@ -147,7 +147,7 @@ resize_pane_right = ""
 ```
 
 > [!NOTE]
-> On stock Herdr `v0.9.5`, `ctrl+alt+pageup` and `ctrl+alt+pagedown` require patch `0001` from [omarchy-herdr-patches](https://github.com/ntwest/omarchy-herdr-patches) (installable via `python3 scripts/cheatsheet-setup.py patched-herdr --install`). Without patch `0001`, omit `ctrl+alt+pageup` and `ctrl+alt+pagedown` and keep `prefix+shift+p` / `prefix+shift+n` for workspace cycling. Unbinding stock `resize_pane_* = ""` prevents default arrow chords from shadowing `focus_pane_*` while keeping pane resizing on `resize_mode`.
+> On stock Herdr `v0.9.5`, `ctrl+alt+pageup` and `ctrl+alt+pagedown` require patch `0001` from [ntw-omarchy-herdr-patches](https://github.com/ntwest/ntw-omarchy-herdr-patches) (installable via `python3 scripts/cheatsheet-setup.py patched-herdr --install`). Without patch `0001`, omit `ctrl+alt+pageup` and `ctrl+alt+pagedown` and keep `prefix+shift+p` / `prefix+shift+n` for workspace cycling. Unbinding stock `resize_pane_* = ""` prevents default arrow chords from shadowing `focus_pane_*` while keeping pane resizing on `resize_mode`.
 
 ### Step 3: Mirror your custom Herdr bindings in the cheat sheet
 
