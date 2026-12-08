@@ -70,24 +70,24 @@
 
         <h2>Why Custom Herdr &amp; What It Changes</h2>
         <p>
-          Stock <a href="https://github.com/herdrdev/herdr/releases/tag/v0.9.5" target="_blank" rel="noopener">Herdr <code>v0.9.5</code></a> already works out of the box with <code>ntw.cheatsheet</code> in a single window. After you free <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> from Hyprland using <a href="keyboard.html">Even Better Omarchy Keyboard</a>, this setup adds two pieces for keyboard-driven workflows with many workspaces or multiple Herdr windows.
+          Stock <a href="https://github.com/herdrdev/herdr/releases/tag/v0.9.5" target="_blank" rel="noopener">Herdr <code>v0.9.5</code></a> already works out of the box with Keyboard Cheatsheet in a single window. After you free <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> from Hyprland using <a href="keyboard.html">Even Better Omarchy Keyboard</a>, this setup adds two pieces for keyboard-driven workflows with many workspaces or multiple Herdr windows.
         </p>
         <ul>
           <li><strong>Keyboard-first <code>config.toml</code> profile:</strong> Puts panes, tabs, and workspaces on direct <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> chords paired with a tmux-style <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> prefix. That leaves <kbd>⌃</kbd>, <kbd>⌥</kbd>, and bare keys free for Neovim, shell readline, and coding agents.</li>
-          <li><strong>Five small patches for Herdr <code>v0.9.5</code> and one last-tab helper:</strong> Adds <code>Home</code>/<code>End</code>/<code>PgUp</code>/<code>PgDn</code> key parsing, keeps keyboard-moved workspaces visible in the sidebar, and adds repeatable <code>[[keys.workspace_jump]]</code> bindings for multi-step jumps and workspace reordering (defaulting to 5-step on <kbd>Home</kbd>/<kbd>End</kbd> and 1-step reorder on <kbd>⇧</kbd><kbd>Pg↑</kbd>/<kbd>Pg↓</kbd>). The <code>herdr-last-tab</code> helper adds jump-to-last-tab, while native per-client pane lookup gives multi-window <code>ntw.cheatsheet</code> tracking without a wrapper.</li>
+          <li><strong>Five small patches for Herdr <code>v0.9.5</code> and one last-tab helper:</strong> Adds <code>Home</code>/<code>End</code>/<code>PgUp</code>/<code>PgDn</code> key parsing, keeps keyboard-moved workspaces visible in the sidebar, and adds repeatable <code>[[keys.workspace_jump]]</code> bindings for multi-step jumps and workspace reordering (defaulting to 5-step on <kbd>Home</kbd>/<kbd>End</kbd> and 1-step reorder on <kbd>⇧</kbd><kbd>Pg↑</kbd>/<kbd>Pg↓</kbd>). The <code>herdr-last-tab</code> helper adds jump-to-last-tab, while native per-client pane lookup gives multi-window Keyboard Cheatsheet tracking without a wrapper.</li>
         </ul>
 
         <div class="card-grid" id="stock-vs-patched">
           <div class="card">
             <h3 class="card-title">Stock Herdr <code>v0.9.5</code> + <code>config.toml</code></h3>
             <p>
-              Needs no compilation and works out of the box with <code>ntw.cheatsheet</code> in single-window setups. Covers pane split, focus, swap, zoom, close, and resize-mode chords, plus tab create, switch, cycle, rename, close, and reorder chords. Also includes workspace create, rename, close, prefix cycling, and <code>herdr-last-tab</code> on <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>0</kbd></span>.
+              Needs no compilation and works out of the box with Keyboard Cheatsheet in single-window setups. Covers pane split, focus, swap, zoom, close, and resize-mode chords, plus tab create, switch, cycle, rename, close, and reorder chords. Also includes workspace create, rename, close, prefix cycling, and <code>herdr-last-tab</code> on <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>0</kbd></span>.
             </p>
           </div>
           <div class="card">
             <h3 class="card-title">Patched Herdr <code>v0.9.5</code> (5 Patches)</h3>
             <p>
-              Adds <code>Home</code>/<code>End</code>/<code>PgUp</code>/<code>PgDn</code> key parsing, sidebar auto-scroll when moving workspaces, repeatable <code>[[keys.workspace_jump]]</code> jump and reorder rules with any step size (default 5), and native per-client selected-pane lookup for multi-window <code>ntw.cheatsheet</code> tracking.
+              Adds <code>Home</code>/<code>End</code>/<code>PgUp</code>/<code>PgDn</code> key parsing, sidebar auto-scroll when moving workspaces, repeatable <code>[[keys.workspace_jump]]</code> jump and reorder rules with any step size (default 5), and native per-client selected-pane lookup for multi-window Keyboard Cheatsheet tracking.
             </p>
           </div>
         </div>
