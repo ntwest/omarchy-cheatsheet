@@ -1190,13 +1190,26 @@ class CheatsheetSetupTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertIn("--build", marker.read_text(encoding="utf-8"))
 
-            # Tampering with install.sh must fail verification before running
-            (clone_dir / "install.sh").write_text(
-                "#!/bin/sh\nexit 99\n", encoding="utf-8"
-            )
+            # Dirty existing checkout must be refused BEFORE checkout, preserving local edits
+            dirty_content = "#!/bin/sh\n# local edit\nexit 99\n"
+            (clone_dir / "install.sh").write_text(dirty_content, encoding="utf-8")
             ok, err = cheatsheet_setup._verify_pinned_checkout(clone_dir, pinned_sha)
             self.assertFalse(ok)
-            self.assertIn("modified", err)
+            self.assertIn("dirty", err)
+            rc_dirty = cheatsheet_setup.main(
+                [
+                    "patched-herdr",
+                    "--install",
+                    "--repo-url",
+                    str(upstream),
+                    "--repo-dir",
+                    str(clone_dir),
+                ]
+            )
+            self.assertNotEqual(rc_dirty, 0)
+            self.assertEqual(
+                (clone_dir / "install.sh").read_text(encoding="utf-8"), dirty_content
+            )
 
             # Restore clean working tree and test --remove
             subprocess.run(

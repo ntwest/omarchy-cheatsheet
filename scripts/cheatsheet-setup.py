@@ -2535,6 +2535,23 @@ def _patched_herdr_repo_dir(override: str = "") -> Path:
     return base / "ntw-omarchy-herdr-patches" / "repo"
 
 
+def _check_clean_working_tree(repo_dir: Path) -> tuple[bool, str]:
+    status = subprocess.run(
+        ["git", "-C", str(repo_dir), "status", "--porcelain"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if status.returncode != 0:
+        return False, f"Failed to inspect working tree status in {repo_dir}."
+    if status.stdout.strip():
+        return (
+            False,
+            f"Refusing to modify or run installer from dirty working tree in {repo_dir}.",
+        )
+    return True, ""
+
+
 def _verify_pinned_checkout(repo_dir: Path, expected_commit: str) -> tuple[bool, str]:
     """Verify repo_dir is a clean git checkout at the exact expected commit SHA."""
     if not (repo_dir / ".git").exists():
@@ -2553,20 +2570,7 @@ def _verify_pinned_checkout(repo_dir: Path, expected_commit: str) -> tuple[bool,
             False,
             f"Checkout commit mismatch in {repo_dir}: expected {expected_commit}, got {actual}.",
         )
-    status = subprocess.run(
-        ["git", "-C", str(repo_dir), "status", "--porcelain"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if status.returncode != 0:
-        return False, f"Failed to inspect working tree status in {repo_dir}."
-    if status.stdout.strip():
-        return (
-            False,
-            f"Refusing to run installer from modified working tree in {repo_dir}.",
-        )
-    return True, ""
+    return _check_clean_working_tree(repo_dir)
 
 
 def cmd_patched_herdr(args: argparse.Namespace) -> int:
@@ -2626,6 +2630,10 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
 
     if not dry_run:
         if (repo_dir / ".git").exists():
+            clean, clean_err = _check_clean_working_tree(repo_dir)
+            if not clean:
+                print(f"Error: {clean_err}", file=sys.stderr)
+                return 1
             print(f"Fetching pinned commit {pinned_commit} in {repo_dir} ...")
             res = subprocess.run(
                 [
@@ -2684,7 +2692,6 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
                 str(repo_dir),
                 "checkout",
                 "--detach",
-                "--force",
                 pinned_commit,
             ],
             check=False,
