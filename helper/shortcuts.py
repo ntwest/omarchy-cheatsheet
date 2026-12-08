@@ -432,7 +432,7 @@ def terminal_command(argv: list[str], terminal_flag: bool) -> str:
     if launcher in ("omarchy-launch-tui", "omarchy-launch-or-focus-tui"):
         rest = [a for a in argv[1:] if not a.startswith("--app-id")]
         return program_name(rest)
-    if "-e" in argv:
+    if "-e" in argv and launcher in TERMINAL_LAUNCHERS:
         return program_name(argv[argv.index("-e") + 1 :])
     if terminal_flag and launcher not in TERMINAL_LAUNCHERS:
         return program_name(argv)
@@ -1840,6 +1840,8 @@ def parse_binding_file(text: str) -> list[tuple[str, str]]:
                     for m in re.split(r"[|+,]", value)
                     if MODIFIER_ONLY.match(m.strip())
                 ]
+            elif name == "chars":
+                block["action"] = "Send configured text"
             else:
                 block["action"] = value
             if block.get("key") and block.get("action"):
@@ -2282,6 +2284,11 @@ def lookup(app: dict[str, Any], config: dict[str, Any], force: bool = False) -> 
                 result = run_agent(app, config, evidence)
         except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as error:
             log(f"{key}: {error}")
+            existing_sheet = read_json(shortcuts_path(key), {})
+            if isinstance(existing_sheet, dict) and cast(
+                "dict[str, Any]", existing_sheet
+            ).get("sections"):
+                return "failed"
             write_json(
                 shortcuts_path(key),
                 {

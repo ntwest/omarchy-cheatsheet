@@ -1300,15 +1300,13 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
         .expanduser()
         .resolve()
     )
-    overlay_file = (
-        (
-            Path(args.overlay_file)
-            if args.overlay_file
-            else bindings_file.parent / CHEATSHEET_KEYBOARD_FILENAME
-        )
-        .expanduser()
-        .resolve()
-    )
+    raw_overlay_file = (
+        Path(args.overlay_file)
+        if args.overlay_file
+        else bindings_file.parent / CHEATSHEET_KEYBOARD_FILENAME
+    ).expanduser()
+    overlay_is_symlink = raw_overlay_file.is_symlink()
+    overlay_file = raw_overlay_file.resolve()
     if overlay_file == bindings_file:
         print(
             f"Refusing to use the same path for overlay and bindings file: {overlay_file}",
@@ -1347,7 +1345,11 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
             has_bindings_block = (
                 find_managed_block_span(existing_overlay.splitlines()) is not None
             )
-            if _is_managed_rebinds_overlay(overlay_file) and not has_bindings_block:
+            if (
+                not overlay_is_symlink
+                and _is_managed_rebinds_overlay(overlay_file)
+                and not has_bindings_block
+            ):
                 overlay_file.unlink()
                 unlinked_overlay = True
                 changed = True
@@ -1358,7 +1360,9 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                     REBINDS_OVERLAY_BLOCK_END,
                 )
                 if removed_overlay_block:
-                    if _keyboard_file_has_only_header(stripped):
+                    if not overlay_is_symlink and _keyboard_file_has_only_header(
+                        stripped
+                    ):
                         overlay_file.unlink()
                         unlinked_overlay = True
                     else:
@@ -2581,7 +2585,7 @@ def _run_menu_action(action_id: str) -> int:
 
 
 PATCHED_HERDR_REPO_URL = "https://github.com/ntwest/ntw-omarchy-herdr-patches.git"
-PATCHED_HERDR_COMMIT = "955a33cf852c6f61a7dbebecafd196da65c2b3a4"
+PATCHED_HERDR_COMMIT = "5f8f40e511db295e453dedb00da7a44c6f55106e"
 
 
 def _patched_herdr_repo_dir(override: str = "") -> Path:

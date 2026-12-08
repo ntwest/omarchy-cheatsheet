@@ -130,7 +130,6 @@ Item {
     watcherLocked = false;
     watcherSawLockThisRun = false;
     watcherRestartPending = false;
-    unsupportedCompositor = false;
     consecutiveFailures = 0;
     watcherFailures = 0;
     backedOff = false;

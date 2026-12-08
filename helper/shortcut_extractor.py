@@ -1521,10 +1521,12 @@ def extract_ini_conf_bindings(text: str, source: str = "") -> list[dict[str, str
         if m_cmd:
             keys_tok = m_cmd.group(1)
             action_tok = m_cmd.group(2).split("#", 1)[0].strip()
+            if re.match(r"^send_text\b", action_tok, re.IGNORECASE):
+                action_label = "Send configured text"
+            else:
+                action_label = _identifier_to_label(action_tok)
             if not is_cli_flag(keys_tok):
-                b = _make_binding(
-                    keys_tok, _identifier_to_label(action_tok), source, "conf"
-                )
+                b = _make_binding(keys_tok, action_label, source, "conf")
                 if b:
                     bindings.append(b)
             continue
@@ -1858,6 +1860,7 @@ def _discover_config_files(names: list[str]) -> list[Path]:
                     and direct_resolved.is_file()
                     and direct not in seen
                     and not SECRET_FILENAME_RE.search(direct.name)
+                    and not SECRET_FILENAME_RE.search(direct_resolved.name)
                 ):
                     seen.add(direct)
                     candidates.append(direct)
