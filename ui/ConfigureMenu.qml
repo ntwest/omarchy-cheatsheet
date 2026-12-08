@@ -20,6 +20,7 @@ PanelWindow {
 
   property int selectedIndex: 0
   property bool preserveSelection: false
+  property string searchQuery: ""
   property string statusLine: ""
   property bool statusError: false
 
@@ -110,13 +111,38 @@ PanelWindow {
     }
   ]
 
+  readonly property var filteredItems: {
+    var q = String(searchQuery || "").trim().toLowerCase();
+    if (q === "")
+      return items;
+    var words = q.split(/\s+/);
+    var out = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var hay = (String(it.label || "") + " " + String(it.detail || "") + " " + String(it.kind || "") + " " + String(it.id || "")).toLowerCase();
+      var ok = true;
+      for (var w = 0; w < words.length; w++) {
+        if (hay.indexOf(words[w]) < 0) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok)
+        out.push(it);
+    }
+    return out;
+  }
+
+  onSearchQueryChanged: selectedIndex = 0
+
   function moveSelection(delta) {
-    if (items.length === 0)
+    var listItems = filteredItems;
+    if (listItems.length === 0)
       return;
     if (Math.abs(delta) === 1) {
-      selectedIndex = (selectedIndex + delta + items.length) % items.length;
+      selectedIndex = (selectedIndex + delta + listItems.length) % listItems.length;
     } else {
-      selectedIndex = Math.max(0, Math.min(items.length - 1, selectedIndex + delta));
+      selectedIndex = Math.max(0, Math.min(listItems.length - 1, selectedIndex + delta));
     }
   }
 
@@ -135,19 +161,23 @@ PanelWindow {
 
   onOpenChanged: {
     if (open) {
-      if (!preserveSelection)
+      if (!preserveSelection) {
+        searchQuery = "";
+        searchInput.text = "";
         selectedIndex = 0;
+      }
       preserveSelection = false;
       statusLine = "";
       statusError = false;
-      Qt.callLater(function() { keyScope.forceActiveFocus(); });
+      Qt.callLater(function() { searchInput.forceActiveFocus(); });
     }
   }
 
   function runSelected() {
-    if (selectedIndex < 0 || selectedIndex >= items.length)
+    var listItems = filteredItems;
+    if (selectedIndex < 0 || selectedIndex >= listItems.length)
       return;
-    var item = items[selectedIndex];
+    var item = listItems[selectedIndex];
     if (item.toggle === "keepTab") {
       root.toggleKeepTabRequested();
       statusError = false;
@@ -192,8 +222,14 @@ PanelWindow {
   Item {
     id: keyScope
     anchors.fill: parent
-    focus: root.open
-    Keys.onEscapePressed: root.closeRequested()
+    Keys.onEscapePressed: {
+      if (searchInput.text !== "") {
+        searchInput.text = "";
+        root.searchQuery = "";
+      } else {
+        root.closeRequested();
+      }
+    }
     Keys.onUpPressed: function(event) {
       root.moveSelection((event.modifiers & Qt.ShiftModifier) ? -5 : -1);
     }
@@ -207,11 +243,11 @@ PanelWindow {
       } else if (event.key === Qt.Key_PageDown) {
         root.moveSelection(5);
         event.accepted = true;
-      } else if (event.key === Qt.Key_Home) {
+      } else if (event.key === Qt.Key_Home && searchInput.text === "") {
         root.selectedIndex = 0;
         event.accepted = true;
-      } else if (event.key === Qt.Key_End && root.items.length > 0) {
-        root.selectedIndex = root.items.length - 1;
+      } else if (event.key === Qt.Key_End && searchInput.text === "" && root.filteredItems.length > 0) {
+        root.selectedIndex = root.filteredItems.length - 1;
         event.accepted = true;
       }
     }
@@ -264,7 +300,7 @@ PanelWindow {
           id: titleHint
           anchors.right: parent.right
           anchors.verticalCenter: parent.verticalCenter
-          text: "↑↓ · ⇧↑↓/PgUpDn ×5 · ⏎ run · Esc close"
+          text: "Type to search · ↑↓ · PgUpDn ×5 · ⏎ run · Esc"
           textFormat: Text.PlainText
           color: Commons.Color.foreground
           opacity: 0.55
@@ -280,15 +316,94 @@ PanelWindow {
         opacity: 0.14
       }
 
+      Rectangle {
+        id: searchBox
+        width: parent.width
+        height: Commons.Style.space(32)
+        radius: Commons.Style.cornerRadius
+        color: Commons.Util.alpha(Commons.Color.foreground, 0.06)
+        border.width: 1
+        border.color: searchInput.activeFocus ? Commons.Color.accent : Commons.Util.alpha(Commons.Color.foreground, 0.18)
+
+        TextInput {
+          id: searchInput
+          objectName: "configureSearchInput"
+          anchors.fill: parent
+          anchors.leftMargin: Commons.Style.space(10)
+          anchors.rightMargin: Commons.Style.space(10)
+          verticalAlignment: TextInput.AlignVCenter
+          color: Commons.Color.foreground
+          selectionColor: Commons.Util.alpha(Commons.Color.accent, 0.35)
+          selectedTextColor: Commons.Color.foreground
+          font.family: Commons.Style.font.monoFamily || Commons.Style.font.family
+          font.pixelSize: Commons.Style.font.body
+          clip: true
+          onTextChanged: root.searchQuery = text
+          Keys.onEscapePressed: {
+            if (text !== "") {
+              text = "";
+              root.searchQuery = "";
+            } else {
+              root.closeRequested();
+            }
+          }
+          Keys.onUpPressed: function(event) {
+            root.moveSelection((event.modifiers & Qt.ShiftModifier) ? -5 : -1);
+          }
+          Keys.onDownPressed: function(event) {
+            root.moveSelection((event.modifiers & Qt.ShiftModifier) ? 5 : 1);
+          }
+          Keys.onPressed: function(event) {
+            if (event.key === Qt.Key_PageUp) {
+              root.moveSelection(-5);
+              event.accepted = true;
+            } else if (event.key === Qt.Key_PageDown) {
+              root.moveSelection(5);
+              event.accepted = true;
+            } else if (event.key === Qt.Key_Home && text === "") {
+              root.selectedIndex = 0;
+              event.accepted = true;
+            } else if (event.key === Qt.Key_End && text === "" && root.filteredItems.length > 0) {
+              root.selectedIndex = root.filteredItems.length - 1;
+              event.accepted = true;
+            }
+          }
+          Keys.onReturnPressed: root.runSelected()
+          Keys.onEnterPressed: root.runSelected()
+
+          Text {
+            anchors.fill: parent
+            verticalAlignment: Text.AlignVCenter
+            text: "Search configuration…"
+            textFormat: Text.PlainText
+            color: Commons.Color.foreground
+            opacity: 0.45
+            font: searchInput.font
+            visible: searchInput.text === ""
+          }
+        }
+      }
+
       ListView {
         id: list
         width: parent.width
-        height: Math.min(contentHeight, Math.max(Commons.Style.space(240), root.height - Commons.Style.space(150)))
+        height: Math.min(Math.max(contentHeight, Commons.Style.space(42)), Math.max(Commons.Style.space(240), root.height - Commons.Style.space(190)))
         clip: true
         spacing: Commons.Style.space(2)
-        model: root.items
+        model: root.filteredItems
         currentIndex: root.selectedIndex
         onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+
+        Text {
+          anchors.centerIn: parent
+          visible: root.filteredItems.length === 0
+          text: "No matching configuration items"
+          textFormat: Text.PlainText
+          color: Commons.Color.foreground
+          opacity: 0.55
+          font.family: Commons.Style.font.family
+          font.pixelSize: Commons.Style.font.body
+        }
 
         delegate: Rectangle {
           id: rowItem
