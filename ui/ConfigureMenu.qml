@@ -44,7 +44,7 @@ PanelWindow {
       kind: "Terminal",
       label: "Check Bindings & Run Doctor",
       detail: "Verifies plugin link, bindings, Herdr, preferences, and user overrides; prints a full diagnostic report.",
-      cmd: "bindings --check; rc=$?; echo; python3 {script} doctor || rc=$?; exit $rc"
+      cmd: "bindings --check; rc=$?; echo; python3 {script} doctor || rc=$?; (exit $rc)"
     },
     {
       id: "rebinds",

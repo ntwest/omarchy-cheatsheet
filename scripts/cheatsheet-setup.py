@@ -491,6 +491,16 @@ def generate_bindings(
     return result
 
 
+def _lua_quote(value: str) -> str:
+    escaped = (
+        value.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\r", "\\r")
+        .replace("\n", "\\n")
+    )
+    return f'"{escaped}"'
+
+
 def render_managed_block(
     prefix: str, *, include_dock: bool = False, layout: str = "us"
 ) -> str:
@@ -503,7 +513,8 @@ def render_managed_block(
         f"-- Managed by scripts/cheatsheet-setup.py (prefix: {safe_prefix}, layout: {layout})",
     ]
     lines.extend(
-        f'o.bind("{chord}", "{desc}", "{cmd}")' for chord, desc, cmd in entries
+        f"o.bind({_lua_quote(chord)}, {_lua_quote(desc)}, {_lua_quote(cmd)})"
+        for chord, desc, cmd in entries
     )
     lines.append(BLOCK_END)
     return "\n".join(lines)

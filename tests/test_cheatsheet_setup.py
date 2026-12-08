@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -1320,6 +1321,30 @@ class CheatsheetSetupTests(unittest.TestCase):
             str(self.default_bindings_dir),
         )
         self.assertEqual(chk_b.returncode, 0, chk_b.stdout + chk_b.stderr)
+
+    def test_rendered_dock_bindings_are_valid_lua(self):
+        proc = self.run_cli(
+            "bindings",
+            "--include-dock",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        kb_file = self.bindings_file.parent / "cheatsheet-keyboard.lua"
+        kb_text = kb_file.read_text(encoding="utf-8")
+        self.assertIn('\\"$s\\"', kb_text)
+        lua_bin = shutil.which("luac") or shutil.which("luajit")
+        if lua_bin:
+            check_cmd = (
+                [lua_bin, "-p", str(kb_file)]
+                if Path(lua_bin).name == "luac"
+                else [lua_bin, "-bl", str(kb_file)]
+            )
+            res = subprocess.run(check_cmd, capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, res.stderr)
 
 
 if __name__ == "__main__":
