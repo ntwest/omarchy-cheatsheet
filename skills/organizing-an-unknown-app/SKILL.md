@@ -45,16 +45,16 @@ Set `source` to `user` only after a person has checked the rows. When you do, se
 Run the deterministic extractor BEFORE doing any web lookup or manual guessing:
 
 ```bash
-python3 shortcut_extractor.py <target> --json
+python3 helper/shortcut_extractor.py <target> --json
 ```
 
-`shortcut_extractor.py` deterministically harvests local evidence from installed binaries, packages, and configs: QML `Shortcut`/`Keys` definitions, GTK `.ui`/`.gresource` accelerators, KXMLGUI `.rc` files, user and system config files, `/usr/share/doc`, man pages, and `--help` output.
+`helper/shortcut_extractor.py` deterministically harvests local evidence from installed binaries, packages, and configs: QML `Shortcut`/`Keys` definitions, GTK `.ui`/`.gresource` accelerators, KXMLGUI `.rc` files, user and system config files, `/usr/share/doc`, man pages, and `--help` output.
 
 Inspect its JSON output first. A user config binding wins over a default for that same action. If local evidence is incomplete or the app is a web app, search the web by the app's name, package, and homepage only. Do not send config text, help text, or a man page to a web search.
 
 When local evidence does not show the key, look it up on the web before you call the file missing. Use the project's own pages or the source file that defines the keymap. For a website, use that site's own shortcut list, not the browser's. Write every key one of those sources states. A key you cannot point at there is omitted. Memory is not a source.
 
-Do not set `source` to `user` until a person has checked the rows. `shortcuts.py` runs `shortcut_extractor.py` and web research for GUI, TUI, and web apps alike. When local extraction and web search still find no keymap, write `"sections": []` and leave `source` unset so the helper treats the app as verified with no keymap and stops repeating lookups. Any file you do write, including an empty `sections` list, is status `ready`.
+Do not set `source` to `user` until a person has checked the rows. `helper/shortcuts.py` runs `helper/shortcut_extractor.py` and web research for GUI, TUI, and web apps alike. When local extraction and web search still find no keymap, write `"sections": []` and leave `source` unset so the helper treats the app as verified with no keymap and stops repeating lookups. Any file you do write, including an empty `sections` list, is status `ready`.
 
 Replace a wrong generated file from evidence and set `source` to `user` only after a person has checked it, or delete it so the next open can look it up. `lookup <key> --force`, and a right-click on the sheet header, replace the file even when `source` is `user`. Do that only when the person asked to drop their corrections.
 
@@ -66,7 +66,7 @@ Group by the task the person is doing. Two to eight sections, short titles, most
 
 Write a chord as Linux names joined by ` + ` (`Ctrl + Shift + T`). Write a sequence as typed (`g g`, `Ctrl + Space then c`). Put alternatives for the same action on one row with ` / `. Keep an action under 60 characters and write it in full. The horizontal sheet does not ellipsize a row.
 
-A `/` that is itself a key stays on its own row. ` / ` between chords is the alternative mark, so `Super + Alt + /` and `Super + /` stay two rows or the slash key draws as a pipe. Four directions whose order matters are `Left/Right/Up/Down` (left, right, up, down), one cap. Use `Arrows` only when the order does not matter.
+A `/` that is itself a key stays on its own row. ` / ` between chords is the alternative mark, so `Super + Alt + /` and `Super + /` stay two rows or the slash key draws as a pipe. Never write `Arrows` or `Arrow key`; always write explicit directions such as `Left/Right/Up/Down`, `Left / Right / Up / Down`, or `(Left/Right/Up/Down)` inside a chord.
 
 When Foot, Herdr, or the desktop takes a key, say that in the action. Do not list the host's key as this app's. Desktop binds stay on the Desktop tab.
 
@@ -77,7 +77,7 @@ A `--help` flag such as `-z` or `--undo` is a command-line option, not a key. Om
 Do not stop after finding only the obvious top-level chords. Before finishing a sheet:
 
 1. **Check all modes, views, and menus**: inspect main menus, toolbar/context actions, navigation/search modes, playback/editing modes, and secondary panes or dialogs in the extracted output or official docs.
-2. **Cross-check extracted bindings against the final sheet**: compare every candidate from `python3 shortcut_extractor.py <target> --json` against the rows you wrote so real shortcuts are not accidentally dropped. Only omit extracted items that are CLI flags, dead/internal bindings, duplicates, or low-value entries cut to stay within the 60-shortcut cap.
+2. **Cross-check extracted bindings against the final sheet**: compare every candidate from `python3 helper/shortcut_extractor.py <target> --json` against the rows you wrote so real shortcuts are not accidentally dropped. Only omit extracted items that are CLI flags, dead/internal bindings, duplicates, or low-value entries cut to stay within the 60-shortcut cap.
 3. **Verify overrides and conflicts**: confirm that user config overrides replace defaults rather than duplicating them, and note any keys intercepted by the terminal, multiplexer, or desktop.
 
 ## Required validation gate
@@ -96,10 +96,10 @@ Fix every reported finding until the command exits `0`. Do not skip this check.
 | --- | --- |
 | "An annotator obviously has Ctrl+Z" | A conventional chord is still a guess. It was not read from this app. |
 | "verified: false keeps it honest" | The sheet has no such flag. The row is shown as the app's key. |
-| "There is no local manual, so I stopped" | Run `shortcut_extractor.py` first, then search the project's own docs or keymap on the web before concluding no keymap exists. |
+| "There is no local manual, so I stopped" | Run `helper/shortcut_extractor.py` first, then search the project's own docs or keymap on the web before concluding no keymap exists. |
 | "An empty sheet is a failure" | Invented rows stick. An empty `sections` list is a valid verified result when no keymap exists and stops repeated lookups. |
 | "source user means I wrote it" | `source: user` means a person checked it. A lookup will not replace it. |
 
 ## Signs the file is a guess
 
-A key you cannot point at in `shortcut_extractor.py` output, help, a man page, a config binding, or the project's own docs or keymap, including a page you opened on the web. A browser shortcut list used for a site. Fields named `verified`, `entries`, or `application`. `source: user` with no `checked` note. `source: user` on rows nobody has used. A source other than `user` or `bundled`. Two chords joined with ` / ` when one of the keys is `/`.
+A key you cannot point at in `helper/shortcut_extractor.py` output, help, a man page, a config binding, or the project's own docs or keymap, including a page you opened on the web. A browser shortcut list used for a site. Fields named `verified`, `entries`, or `application`. `source: user` with no `checked` note. `source: user` on rows nobody has used. A source other than `user` or `bundled`. Two chords joined with ` / ` when one of the keys is `/`.

@@ -633,6 +633,42 @@ ShellRoot {
       panel.toggleHelp();
       expect(!JSON.parse(panel.status()).helpVisible, "panel shortcut closes the guide");
     }
+    function test_configure_menu_and_panel_prefs() {
+      panel = createTemporaryObject(Qt.createComponent("file:" + Quickshell.env("CHEATSHEET_TEST_PLUGIN_ROOT") + "/Panel.qml"), scene);
+      panel.open('{"edge":"bottom"}');
+      var cfg = findChild(panel, "configureMenu");
+      expect(cfg !== null, "configureMenu instance found");
+      eq(cfg.items.length, 15, "ConfigureMenu exposes all 15 items");
+      panel.configure('{"open":true}');
+      expect(JSON.parse(panel.status()).configureOpen, "configure opens menu");
+      eq(cfg.selectedIndex, 0, "ConfigureMenu resets selection to top item on open");
+      cfg.moveSelection(5);
+      eq(cfg.selectedIndex, 5, "moveSelection jumps 5 rows");
+      cfg.searchQuery = "follow focused";
+      eq(cfg.filteredItems.length, 1, "live search narrows to Follow Focused Monitor");
+      eq(cfg.selectedIndex, 0, "search resets selectedIndex to 0");
+      var beforeFollow = JSON.parse(panel.status()).followFocusedMonitor;
+      cfg.runSelected();
+      eq(JSON.parse(panel.status()).followFocusedMonitor, !beforeFollow, "running Follow Focused Monitor toggles panel pref");
+      // Filter by "off" on Hide XF86 and toggle it so it disappears from filteredItems.
+      cfg.searchQuery = "hide xf86 media keys: off";
+      eq(cfg.filteredItems.length, 1, "matches Hide XF86 Off");
+      cfg.runSelected();
+      eq(JSON.parse(panel.status()).hideXf86Keys, true, "toggles hideXf86Keys on");
+      eq(cfg.filteredItems.length, 0, "item removed from filtered list after label flips to On");
+      eq(cfg.selectedIndex, 0, "selectedIndex stays clamped when filteredItems empties");
+      // toggleSearch closes ConfigureMenu so exclusive keyboard grabs never collide.
+      panel.toggleSearch();
+      expect(!JSON.parse(panel.status()).configureOpen, "toggleSearch closes ConfigureMenu");
+      panel.closeSearch();
+      // Panel transparency & hover tooltip toggles round-trip cleanly.
+      var beforeTrans = JSON.parse(panel.status()).transparent;
+      panel.toggleTransparency();
+      eq(JSON.parse(panel.status()).transparent, !beforeTrans, "toggleTransparency flips transparent");
+      var beforeTips = JSON.parse(panel.status()).keyHoverTooltips;
+      panel.toggleKeyHoverTooltips();
+      eq(JSON.parse(panel.status()).keyHoverTooltips, !beforeTips, "toggleKeyHoverTooltips flips tooltips");
+    }
     function test_search_finds_rows_across_tabs() {
       expect(!sheet.searching, "search starts closed");
       var field = findChild(sheet, "searchField");
@@ -703,6 +739,7 @@ ShellRoot {
         "Toggle Cheatsheet",
         "Search Cheatsheet",
         "Position",
+        "Next Monitor",
         "Next Cheatsheet Tab",
         "Page Down",
         "Page Up",
@@ -722,8 +759,8 @@ ShellRoot {
       eq(JSON.stringify(labels), JSON.stringify(expected), "panel commands appear in expected order");
       // Searching filters Cheatsheet commands too.
       sheet.openSearch();
-      sheet.searchQuery = "Hide Cheatsheet Guide";
-      expect(sheet.filteredSheetHints.length === 1 && sheet.filteredSheetHints[0].action === "help",
+      sheet.searchQuery = "Next Monitor";
+      expect(sheet.filteredSheetHints.length === 1 && sheet.filteredSheetHints[0].action === "cycleMonitor",
         "search filters cheatsheet commands");
       sheet.closeSearch();
       for (var j = 1; j < visibleEntries.length; j++) {

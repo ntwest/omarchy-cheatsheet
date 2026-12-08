@@ -49,6 +49,7 @@ Item {
   property string pinnedMonitor: ""
   property bool followFocusedMonitor: false
   property bool monitorRemapping: false
+  property string lastMappedScreenName: ""
   property bool configureOpen: false
   property string pendingPrefsText: ""
   property bool prefsDirRetried: false
@@ -121,8 +122,12 @@ Item {
   readonly property var targetScreen: {
     if (root.followFocusedMonitor)
       return root.findScreenByName(root.focusedMonitorName());
-    if (root.pinnedMonitor !== "")
-      return root.findScreenByName(root.pinnedMonitor);
+    if (root.pinnedMonitor !== "") {
+      const pinned = root.findScreenByName(root.pinnedMonitor);
+      if (pinned)
+        return pinned;
+      return root.findScreenByName(root.focusedMonitorName());
+    }
     return null;
   }
 
@@ -145,11 +150,15 @@ Item {
   }
 
   onTargetScreenChanged: {
-    if (!root.opened)
+    const nextName = root.targetScreen && root.targetScreen.name ? String(root.targetScreen.name) : "";
+    if (!root.opened) {
+      root.lastMappedScreenName = nextName;
       return;
-    var dock = activeDock();
-    if (dock && dock.screen !== root.targetScreen)
+    }
+    if (nextName !== "" && nextName !== root.lastMappedScreenName) {
+      root.lastMappedScreenName = nextName;
       root.triggerMonitorRemap();
+    }
   }
 
   function savePrefs() {
@@ -239,6 +248,8 @@ Item {
   // omarchy-shell shell call ntw.cheatsheet toggleSearch '{}' opens the sheet
   // too, so the search binding works while the sheet is closed.
   function toggleSearch() {
+    if (root.configureOpen)
+      root.configureOpen = false;
     if (!root.opened)
       root.open("{}");
     sheet.toggleSearch();
@@ -298,7 +309,7 @@ Item {
 
   function toggleFollowFocusedMonitor() {
     root.followFocusedMonitor = !root.followFocusedMonitor;
-    if (!root.followFocusedMonitor && root.pinnedMonitor === "") {
+    if (!root.followFocusedMonitor) {
       const current = root.activeMonitorName();
       if (current !== "")
         root.pinnedMonitor = current;
@@ -497,6 +508,7 @@ Item {
       pinnedMonitor: root.pinnedMonitor,
       followFocusedMonitor: root.followFocusedMonitor,
       monitorCount: root.connectedScreens().length,
+      configureOpen: root.configureOpen,
       searching: sheet.searching,
       keyboardFocus: root.keyboardFocusMode,
       pagingHintsVisible: sheet.pagingHintsVisible,
@@ -526,11 +538,14 @@ Item {
     screen: root.targetScreen
     visible: root.opened && !root.monitorRemapping && root.edge === dockEdge
     function captureInitialMonitor() {
-      if (!panel.visible || root.followFocusedMonitor || root.pinnedMonitor !== "")
+      if (!panel.visible)
         return;
       if (panel.screen && panel.screen.name && panel.screen.name !== "FALLBACK") {
-        root.pinnedMonitor = String(panel.screen.name);
-        root.savePrefs();
+        root.lastMappedScreenName = String(panel.screen.name);
+        if (!root.followFocusedMonitor && root.pinnedMonitor === "") {
+          root.pinnedMonitor = String(panel.screen.name);
+          root.savePrefs();
+        }
       }
     }
     onVisibleChanged: captureInitialMonitor()
@@ -636,6 +651,7 @@ Item {
 
   ConfigureMenu {
     id: configureMenu
+    objectName: "configureMenu"
     open: root.configureOpen
     setupScript: decodeURIComponent(String(Qt.resolvedUrl("scripts/cheatsheet-setup.py")).replace(/^file:\/\//, ""))
     keepSelectedTab: root.keepSelectedTab
@@ -709,10 +725,8 @@ Item {
     onFileChanged: reload()
     onLoaded: {
       var prefs = WindowChrome.parsePrefs(text());
-      if (prefs.railWidth > 0)
-        root.widthOverride = prefs.railWidth;
-      if (prefs.horizontalHeight > 0)
-        root.heightOverride = prefs.horizontalHeight;
+      root.widthOverride = prefs.railWidth;
+      root.heightOverride = prefs.horizontalHeight;
       root.keepSelectedTab = prefs.keepSelectedTab;
       root.hideXf86Keys = prefs.hideXf86Keys;
       root.transparent = prefs.transparent;

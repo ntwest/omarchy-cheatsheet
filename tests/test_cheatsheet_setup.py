@@ -1385,6 +1385,126 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertNotIn('bind("SUPER + K", "Cheat sheet"', kb_text2)
         self.assertNotIn('menu = "learn.keybindings"', kb_text2)
 
+    def test_bindings_and_rebinds_super_k_both_orders_and_check(self):
+        kb_file = self.bindings_file.parent / "cheatsheet-keyboard.lua"
+        lua_bin = shutil.which("luac") or shutil.which("luajit")
+
+        def assert_valid_lua(path: Path):
+            if lua_bin:
+                cmd = (
+                    [lua_bin, "-p", str(path)]
+                    if Path(lua_bin).name == "luac"
+                    else [lua_bin, "-bl", str(path)]
+                )
+                res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+                self.assertEqual(res.returncode, 0, res.stderr)
+
+        # Order A: bindings --apply -> rebinds --take-over-super-k --apply
+        r1 = self.run_cli(
+            "bindings",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(r1.returncode, 0, r1.stdout + r1.stderr)
+        r2 = self.run_cli(
+            "rebinds",
+            "--take-over-super-k",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        text = kb_file.read_text(encoding="utf-8")
+        self.assertIn('bind("SUPER + K", "Cheat sheet"', text)
+        self.assertIn(
+            'bind("SUPER + CTRL + ALT + K", "Keybindings", { menu = "learn.keybindings" })',
+            text,
+        )
+        self.assertLess(
+            text.index("-- >>> ntw.cheatsheet\n"),
+            text.index("-- >>> ntw.cheatsheet.rebinds.overlay"),
+        )
+        assert_valid_lua(kb_file)
+
+        chk_yes = self.run_cli(
+            "rebinds",
+            "--take-over-super-k",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(chk_yes.returncode, 0, chk_yes.stdout + chk_yes.stderr)
+
+        # Revert to keep stock Super+K even while bindings block is present.
+        r3 = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(r3.returncode, 0, r3.stdout + r3.stderr)
+        chk_no = self.run_cli(
+            "rebinds",
+            "--take-over-super-k",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(chk_no.returncode, 1, chk_no.stdout + chk_no.stderr)
+
+        # Order B: fresh file with rebinds --take-over-super-k --apply -> bindings --apply
+        kb_file.unlink()
+        self.bindings_file.write_text("", encoding="utf-8")
+        r4 = self.run_cli(
+            "rebinds",
+            "--take-over-super-k",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(r4.returncode, 0, r4.stdout + r4.stderr)
+        r5 = self.run_cli(
+            "bindings",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(r5.returncode, 0, r5.stdout + r5.stderr)
+        text_b = kb_file.read_text(encoding="utf-8")
+        self.assertLess(
+            text_b.index("-- >>> ntw.cheatsheet\n"),
+            text_b.index("-- >>> ntw.cheatsheet.rebinds.overlay"),
+        )
+        self.assertIn('menu = "learn.keybindings"', text_b)
+        assert_valid_lua(kb_file)
+
+    def test_doctor_ignores_nvim_and_failed_cache_entries(self):
+        shortcuts_dir = self.data_dir / "shortcuts"
+        shortcuts_dir.mkdir(parents=True, exist_ok=True)
+        (shortcuts_dir / "tui_nvim.json").write_text(
+            json.dumps(
+                {
+                    "key": "tui:nvim",
+                    "name": "Neovim",
+                    "source": "nvim",
+                    "sections": [],
+                }
+            ),
+            encoding="utf-8",
+        )
+        (shortcuts_dir / "app_unknown.json").write_text(
+            json.dumps({"key": "app:unknown", "status": "failed"}),
+            encoding="utf-8",
+        )
+        res = cheatsheet_setup.check_user_overrides(self.data_dir)
+        self.assertEqual(res.status, "OK", res.detail)
+        self.assertIn("2 cached agent lookup(s)", res.detail)
+
     def test_configure_menu_commands_do_not_exit_parent_shell(self):
         qml = (
             Path(__file__).resolve().parent.parent / "ui" / "ConfigureMenu.qml"

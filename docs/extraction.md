@@ -9,7 +9,7 @@ last_verified: 2026-12-05
 
 This checkout contains the ntw.cheatsheet panel and its tests. Six panel commits
 were extracted from machine-configuration-omarchy-main, followed by its then-uncommitted
-panel changes. Those changes are committed in this repository. Originally the helper remained a separate dependency, though `ntw.cheatsheet` is now self-contained and bundles `shortcuts.py`, `shortcut_extractor.py`, and `library/`.
+panel changes. Those changes are committed in this repository. Originally the helper remained a separate dependency, though `ntw.cheatsheet` is now self-contained and bundles `helper/shortcuts.py`, `helper/shortcut_extractor.py`, and `library/`.
 
 ## Trigger
 
@@ -49,7 +49,7 @@ The [extraction record](../provenance/source.json) identifies the original sourc
 ## Preconditions
 
 The runtime requires Omarchy shell, Quickshell, QtQuick, Hyprland, and Python for the
-bundled `shortcuts.py` helper and `library/`. A helper that returns one app and desktop bindings is sufficient. Nested tabs require layer support.
+bundled `helper/shortcuts.py` helper and `library/`. A helper that returns one app and desktop bindings is sufficient. Nested tabs require layer support.
 The QML imports qs.Commons and qs.Ui from the Omarchy shell host. Node.js is
 needed for tests and the installer's shell registration check. Herdr events are
 optional; focus changes still refresh the panel without herdr.
@@ -71,8 +71,7 @@ add that entry and bind the panel toggle described in the [panel reference](../R
 The installer links this checkout to the plugin directory under
 `${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins`. It moves an existing panel
 into a uniquely named backup directory first. Keep this checkout at a stable
-path. The checked-in `shortcuts/` directory is reference data; the bundled
-helper reads `library/` from this checkout and user overrides from `~/.local/share/omarchy-cheatsheet/shortcuts/` (falling back to `~/.local/share/funcoder-app-shortcuts/shortcuts/`).
+path. The bundled helper reads `library/` from this checkout and user overrides from `~/.local/share/omarchy-cheatsheet/shortcuts/` (falling back to `~/.local/share/funcoder-app-shortcuts/shortcuts/`).
 
 Restart the shell when ready to clear Qt's QML cache:
 
@@ -118,10 +117,9 @@ The installer backed up the previous plugin at
 The shell was restarted, and the live panel passed opening, tab, paging, and
 rendering checks. The panel was closed after verification, matching its initial state.
 
-The patch in `integration/machine-configuration.patch` records the completed
-migration. Do not reapply it. Its preparation script is for the pre-migration
-source layout. Fresh machine checkouts must also acquire this standalone
-repository and run its installer. Check current linkage with:
+The historical migration from the machine repository is complete. Fresh machine
+checkouts acquire this standalone repository and run its installer. Check current
+linkage with:
 
 ```bash
 readlink -f /mnt/work/projects/machine-configuration-omarchy-main/cheatsheet

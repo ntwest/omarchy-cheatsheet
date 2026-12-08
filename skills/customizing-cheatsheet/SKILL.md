@@ -56,8 +56,8 @@ Help the user customize `ntw.cheatsheet` safely so plugin updates never overwrit
 ### Change panel preferences or hotkeys
 
 - **Panel preferences** (stored in `~/.local/state/omarchy/cheatsheet-prefs.json`):
-  - **Cheatsheet Configuration** (`omarchy-shell shell call ntw.cheatsheet configure '{}'`) toggles `keepSelectedTab` (default `true`), `hideXf86Keys` (default `false`), and `keyHoverTooltips` (default `false`).
-  - `transparent` (default `false`), `edge` (default `"bottom"`), `railWidth`, and `horizontalHeight` are changed via panel hotkeys (`toggleTransparency`, `cycleEdge`, `widen`, `narrow`, `resetSize`) or by editing `~/.local/state/omarchy/cheatsheet-prefs.json`.
+  - **Cheatsheet Configuration** (`omarchy-shell shell call ntw.cheatsheet configure '{}'`) toggles `keepSelectedTab` (default `true`), `hideXf86Keys` (default `false`), `keyHoverTooltips` (default `false`), and `followFocusedMonitor` (default `false`), and provides **Move to Next Monitor** (`cycleMonitor`, updating `monitor`).
+  - `transparent` (default `false`), `edge` (default `"bottom"`), `monitor` (pinned monitor name, default `""`), `followFocusedMonitor` (default `false`), `railWidth`, and `horizontalHeight` are changed via panel hotkeys (`toggleTransparency`, `cycleEdge`, `cycleMonitor`, `toggleFollowFocusedMonitor`, `widen`, `narrow`, `resetSize`) or by editing `~/.local/state/omarchy/cheatsheet-prefs.json`.
 - **Custom modifier prefix** (instead of `SUPER + CTRL + ALT`):
 
   ```bash

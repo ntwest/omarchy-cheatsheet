@@ -18,7 +18,7 @@ Stock Omarchy wires Herdr in three places under `/usr/share/omarchy/`:
 2. **App launcher / dock entry** (`/usr/share/omarchy/applications/Herdr.desktop`): runs `omarchy-launch-terminal-herdr` with `StartupWMClass=org.omarchy.herdr`.
 3. **Launcher script** (`/usr/share/omarchy/bin/omarchy-launch-terminal-herdr`): runs `omarchy-launch-or-focus org.omarchy.herdr "omarchy-launch-terminal --app-id=org.omarchy.herdr herdr"`.
 
-`ntw.cheatsheet` bundles `shortcuts.py` with stock Herdr support built in. For a single Herdr window, nothing extra is needed. If you keep multiple Herdr terminal windows open at the same time, switch Omarchy's Herdr launcher to the bundled per-window tracker (`cheatsheet-herdr`).
+`ntw.cheatsheet` bundles `helper/shortcuts.py` with stock Herdr support built in. For a single Herdr window, nothing extra is needed. If you keep multiple Herdr terminal windows open at the same time, switch Omarchy's Herdr launcher to the bundled per-window tracker (`cheatsheet-herdr`).
 
 ## Switch Omarchy to the cheatsheet Herdr launcher
 

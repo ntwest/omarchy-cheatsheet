@@ -273,6 +273,7 @@ REQUIRED_PLUGIN_FILES: tuple[str, ...] = (
     "helper/shortcut_extractor.py",
     "scripts/cheatsheet-setup.py",
     "scripts/cheatsheet-herdr",
+    "scripts/check-shortcuts.py",
     "skills/customizing-cheatsheet/SKILL.md",
     "service/qmldir",
     "service/ShortcutService.qml",
@@ -908,7 +909,25 @@ def _apply_bindings(
         if keyboard_file.is_file()
         else f"{CHEATSHEET_KEYBOARD_HEADER}\n"
     )
-    atomic_write_text(keyboard_file, apply_managed_block(kb_current, block))
+    kb_lines = kb_current.splitlines()
+    if (
+        find_managed_block_span(kb_lines) is None
+        and find_block_span(
+            kb_lines, REBINDS_OVERLAY_BLOCK_START, REBINDS_OVERLAY_BLOCK_END
+        )
+        is not None
+    ):
+        reb_span = find_block_span(
+            kb_lines, REBINDS_OVERLAY_BLOCK_START, REBINDS_OVERLAY_BLOCK_END
+        )
+        assert reb_span is not None
+        prefix = "\n".join(kb_lines[: reb_span[0]]).rstrip("\n")
+        suffix = "\n".join(kb_lines[reb_span[0] :]).lstrip("\n")
+        parts = [p for p in (prefix, block.strip("\n"), suffix) if p]
+        updated_kb = "\n\n".join(parts) + "\n"
+    else:
+        updated_kb = apply_managed_block(kb_current, block)
+    atomic_write_text(keyboard_file, updated_kb)
     loader_block = render_keyboard_loader_block(keyboard_file)
     cleaned_lines = cleaned.splitlines()
     rebinds_span = find_block_span(
@@ -1025,7 +1044,24 @@ def _is_managed_rebinds_overlay(overlay_file: Path) -> bool:
     stripped, removed = remove_block(
         text, REBINDS_OVERLAY_BLOCK_START, REBINDS_OVERLAY_BLOCK_END
     )
-    return removed and _keyboard_file_has_only_header(stripped)
+    if not removed:
+        return False
+    stripped_no_bindings, _ = remove_block(stripped, BLOCK_START, BLOCK_END)
+    return _keyboard_file_has_only_header(stripped_no_bindings)
+
+
+def _is_managed_keyboard_file(overlay_file: Path) -> bool:
+    if _is_managed_rebinds_overlay(overlay_file):
+        return True
+    try:
+        text = overlay_file.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+    stripped, _ = remove_block(
+        text, REBINDS_OVERLAY_BLOCK_START, REBINDS_OVERLAY_BLOCK_END
+    )
+    stripped, _ = remove_block(stripped, BLOCK_START, BLOCK_END)
+    return _keyboard_file_has_only_header(stripped)
 
 
 RECOMMENDED_REBINDS_UNBINDS: tuple[str, ...] = (
@@ -1346,12 +1382,16 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
     if args.check:
         has_overlay = False
         if overlay_file.is_file():
+            existing_overlay = overlay_file.read_text(encoding="utf-8", errors="ignore")
             if _is_managed_rebinds_overlay(overlay_file):
-                has_overlay = True
+                if take_over_super_k:
+                    has_overlay = (
+                        'bind("SUPER + K", "Cheat sheet"' in existing_overlay
+                        and 'menu = "learn.keybindings"' in existing_overlay
+                    )
+                else:
+                    has_overlay = True
             else:
-                existing_overlay = overlay_file.read_text(
-                    encoding="utf-8", errors="ignore"
-                )
                 missing_u, missing_b = _inspect_rebinds_overlay(
                     existing_overlay, layout, take_over_super_k
                 )
@@ -1400,7 +1440,7 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                     return 0
         if (
             overlay_file.is_file()
-            and not _is_managed_rebinds_overlay(overlay_file)
+            and not _is_managed_keyboard_file(overlay_file)
             and not args.force
         ):
             try:
@@ -2158,7 +2198,7 @@ def check_prefs_and_config(prefs_file: Path, config_file: Path) -> list[CheckRes
     return [check_prefs_file(prefs_file), check_config_file(config_file)]
 
 
-CACHED_AGENT_SOURCES: frozenset[str] = (VALID_AGENTS - {"auto"}) | {"agent"}
+CACHED_AGENT_SOURCES: frozenset[str] = (VALID_AGENTS - {"auto"}) | {"agent", "nvim"}
 
 
 def is_cached_agent_lookup(path: Path) -> bool:
@@ -2166,7 +2206,10 @@ def is_cached_agent_lookup(path: Path) -> bool:
     if err is not None:
         return False
     source = obj.get("source")
-    return isinstance(source, str) and source.strip().lower() in CACHED_AGENT_SOURCES
+    if isinstance(source, str) and source.strip().lower() in CACHED_AGENT_SOURCES:
+        return True
+    status = obj.get("status")
+    return isinstance(status, str) and status.strip().lower() == "failed"
 
 
 def check_user_overrides(data_dir: Path) -> CheckResult:

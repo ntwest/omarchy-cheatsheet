@@ -4,7 +4,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="site/assets/logo-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="site/assets/logo-light.svg">
-  <img alt="Super K — Keyboard Cheatsheet" src="site/assets/logo-dark.svg" width="138" height="138">
+  <img alt="Super K — Keyboard Cheatsheet" src="site/assets/logo-dark.svg" width="189" height="189">
 </picture>
 
 # Keyboard Cheatsheet
@@ -65,6 +65,12 @@ Everything else lives in the **[Omarchy Cheatsheet Manual](https://ntwest.github
 - [Customizing Apps](https://ntwest.github.io/omarchy-cheatsheet/apps.html) — built-in library, user overrides, and agent lookup
 - [Even Better Omarchy Keyboard](https://ntwest.github.io/omarchy-cheatsheet/keyboard.html) — optional layered modifier profile and `Super + K` takeover
 - [Patched Herdr (v0.9.5)](https://ntwest.github.io/omarchy-cheatsheet/herdr.html) — optional terminal multiplexer keyboard patches
+
+## Requirements, Update & Removal
+
+- **Requirements:** `omarchy-shell` / Quickshell, `python3`, and Hyprland (`hyprctl`, 0.56+ for live held-key highlights); `herdr` and `omarchy-default-agent` are optional.
+- **Update:** `omarchy plugin update`
+- **Remove:** `omarchy plugin remove ntw.cheatsheet` (optionally remove `~/.config/hypr/cheatsheet-keyboard.lua`, `~/.local/state/omarchy/cheatsheet-prefs.json`, and `~/.local/share/omarchy-cheatsheet/`).
 
 ## License & credits
 

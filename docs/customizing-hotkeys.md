@@ -63,7 +63,10 @@ You can apply the recommended overlay automatically with `scripts/cheatsheet-set
 
 ```bash
 python3 scripts/cheatsheet-setup.py rebinds --dry-run
+# Keep stock Super + K (cheatsheet stays on Super + Ctrl + Alt + K)
 python3 scripts/cheatsheet-setup.py rebinds --apply
+# Or take over Super + K for the cheatsheet and move stock Keybindings to Super + Ctrl + Alt + K
+python3 scripts/cheatsheet-setup.py rebinds --take-over-super-k --apply
 ```
 
 Or create `~/.config/hypr/cheatsheet-keyboard.lua` manually and load it at the end of `~/.config/hypr/bindings.lua` with `dofile(os.getenv("HOME") .. "/.config/hypr/cheatsheet-keyboard.lua")`:
@@ -135,7 +138,7 @@ close_tab = ["prefix+k", "ctrl+alt+w"]
 switch_tab = ["prefix+1..9", "ctrl+alt+1..9"]
 previous_tab = ["prefix+p", "ctrl+alt+shift+tab"]
 next_tab = ["prefix+n", "ctrl+alt+tab"]
-new_workspace = ["prefix+shift+c", "ctrl+alt+shift+t"]
+new_workspace = ["prefix+shift+c", "ctrl+alt+n"]
 rename_workspace = ["prefix+shift+r", "ctrl+alt+shift+r"]
 close_workspace = ["prefix+shift+k", "ctrl+alt+shift+w"]
 previous_workspace = ["prefix+shift+p", "ctrl+alt+pageup"]

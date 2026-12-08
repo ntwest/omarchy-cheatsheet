@@ -86,7 +86,10 @@ test('real QML service and view contracts', async () => {
     for (const name of ['Commons', 'Ui', 'Services']) fs.symlinkSync(path.join(shell, name), path.join(tmp, name));
     fs.copyFileSync(path.join(__dirname, 'runtime/shell.qml'), path.join(tmp, 'shell.qml'));
     const qsEnv = {
-      ...process.env, XDG_CONFIG_HOME: config, HERDR_SOCKET_PATH: socketPath,
+      ...process.env, XDG_CONFIG_HOME: config,
+      XDG_STATE_HOME: path.join(tmp, 'state'),
+      XDG_DATA_HOME: path.join(tmp, 'data'),
+      HERDR_SOCKET_PATH: socketPath,
       CHEATSHEET_HELPER: helper,
       PATH: path.join(tmp, 'bin') + ':' + process.env.PATH,
       CHEATSHEET_TEST_PLAN: path.join(tmp, 'plan.json'), CHEATSHEET_TEST_CALLS: path.join(tmp, 'calls.jsonl'),

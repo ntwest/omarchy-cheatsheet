@@ -30,4 +30,4 @@ Search is built. The [README](../README.md) summarizes it, and the [search plan]
 
 ## Global Constraints
 
-This repository is a self-contained shareable plugin installed with `omarchy plugin add`, bundling `shortcuts.py`, `shortcut_extractor.py`, `library/`, `scripts/check-shortcuts.py`, and `skills/`. Making the GitHub repository public remains the owner's decision. Run desktop checks in the sandbox and leave the owner's shell running.
+This repository is a self-contained shareable plugin installed with `omarchy plugin add`, bundling `helper/shortcuts.py`, `helper/shortcut_extractor.py`, `library/`, `scripts/check-shortcuts.py`, and `skills/`. Making the GitHub repository public remains the owner's decision. Run desktop checks in the sandbox and leave the owner's shell running.

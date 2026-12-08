@@ -14,7 +14,7 @@ The official Omarchy plugin marketplace lives in `omacom/omarchy-plugin-marketpl
 
 `ntw.cheatsheet` runs entirely unprivileged:
 
-- No runtime path in `shortcuts.py`, `agent_lookup.py`, `shortcut_extractor.py`, `Panel.qml`, `ui/CheatSheet.qml`, `ui/ConfigureMenu.qml`, `ui/HeldKeys.qml`, `ui/HeldKeys.lua`, or `service/ShortcutService.qml` invokes `pkexec`, `sudo`, `doas`, `ssh`, `git`, or Polkit D-Bus APIs.
+- No runtime path in `helper/shortcuts.py`, `helper/agent_lookup.py`, `helper/shortcut_extractor.py`, `Panel.qml`, `ui/CheatSheet.qml`, `ui/ConfigureMenu.qml`, `ui/HeldKeys.qml`, `ui/HeldKeys.lua`, or `service/ShortcutService.qml` invokes `pkexec`, `sudo`, `doas`, `ssh`, `git`, or Polkit D-Bus APIs.
 - In `scripts/cheatsheet-setup.py`, the explicit opt-in `patched-herdr` subcommand invokes `git` to clone or pull `ntwest/ntw-omarchy-herdr-patches` and runs its local builder script. None of the setup subcommands invoke `pkexec`, `sudo`, `doas`, `ssh`, or Polkit D-Bus APIs.
 - Local Polkit or SSH askpass customizations do not affect plugin execution, and `omarchy-plugin-add` disables interactive Git/SSH prompts (`GIT_TERMINAL_PROMPT=0`, `GIT_SSH_COMMAND="ssh -oBatchMode=yes"`).
 - Note on the automated security baseline: `install.sh`, `./setup`, and `scripts/cheatsheet-setup.py` match the marketplace's `installer` filename heuristic and produce a non-blocking `review-required` outcome. Explain in **Maintainer notes** that these scripts are optional (local dev symlink, optional app-launcher entry, and opt-in hotkey/Herdr setup helper) and that standard `omarchy plugin add <repo> --enable` works without running any of them.

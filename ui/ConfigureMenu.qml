@@ -117,9 +117,9 @@ PanelWindow {
       id: "next-monitor",
       kind: "Action",
       label: activeMonitorName !== "" ? "Move to Next Monitor (" + activeMonitorName + ")" : "Move to Next Monitor",
-      detail: monitorCount > 1
-        ? "Moves the panel to the next connected monitor and pins it there (" + monitorCount + " monitors connected)."
-        : "Moves the panel to the next connected monitor and pins it there (1 monitor connected).",
+      detail: monitorCount === 1
+        ? "Moves the panel to the next connected monitor and pins it there (1 monitor connected)."
+        : "Moves the panel to the next connected monitor and pins it there (" + monitorCount + " monitors connected).",
       toggle: "cycleMonitor"
     },
     {
@@ -161,6 +161,12 @@ PanelWindow {
   }
 
   onSearchQueryChanged: selectedIndex = 0
+  onFilteredItemsChanged: {
+    if (filteredItems.length === 0)
+      selectedIndex = 0;
+    else if (selectedIndex >= filteredItems.length)
+      selectedIndex = filteredItems.length - 1;
+  }
 
   function moveSelection(delta) {
     var listItems = filteredItems;
@@ -194,6 +200,8 @@ PanelWindow {
       statusLine = "";
       statusError = false;
       Qt.callLater(function() {
+        if (!root.open)
+          return;
         list.positionViewAtBeginning();
         searchInput.forceActiveFocus();
       });

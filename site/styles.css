@@ -24,7 +24,7 @@
   --font-sans: "JetBrains Mono Variable", "JetBrains Mono", "CaskaydiaMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "CaskaydiaMono Nerd Font", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sidebar-w: 268px;
-  --content-max: 880px;
+  --content-max: 1160px;
   --shell-max: calc(var(--sidebar-w) + var(--content-max));
   --topbar-h: 56px;
 }
@@ -230,13 +230,15 @@ a:hover {
 }
 
 .hero-logo {
-  margin: 0 0 20px;
+  display: flex;
+  justify-content: center;
+  margin: 0 0 24px;
 }
 
 .hero-logo svg {
   display: block;
-  width: 115px;
-  height: 115px;
+  width: 162px;
+  height: 162px;
 }
 
 .brand-name {
@@ -469,6 +471,12 @@ a:hover {
 .manual-section + .manual-section {
   border-top: 1px solid var(--border);
   padding-top: 38px;
+}
+
+.manual-section > p,
+.manual-section > ul,
+.manual-section > ol {
+  max-width: 72ch;
 }
 
 h2 {
@@ -1306,7 +1314,7 @@ button:focus-visible {
 /* Screenshots */
 .shot {
   margin: 18px 0 22px;
-  padding: 10px;
+  padding: 6px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg-code);
@@ -1405,12 +1413,12 @@ button:focus-visible {
 }
 
 .shot.shot-narrow img {
-  max-width: 580px;
+  max-width: 780px;
   margin: 0 auto;
 }
 
 .shot.shot-rail img {
-  max-width: 340px;
+  max-width: 440px;
   margin: 0 auto;
 }
 
