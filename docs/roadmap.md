@@ -28,6 +28,11 @@ The panel uses Qt Quick in Quickshell. Node tests cover the JavaScript layout lo
 
 Search is built. The [README](../README.md) summarizes it, and the [search plan](plans/2026-12-01-cheatsheet-search.md) records the design and the choices made while building it. Fresh-install readiness and verification are tracked in [Fresh Omarchy 4.6 / RC install plan](plans/2026-12-05-fresh-omarchy-install-gaps.md).
 
+## Follow-ups
+
+- Consolidate the duplicate `❖ ⌃ ⌥ U` (`updateAppKeys`) and `❖ ⌃ ⌥ ⇧ U` (`customizeWithAgent`) bindings into a single binding (preferring `❖ ⌃ ⌥ U` for **Customize with Agent**) across `scripts/cheatsheet-setup.py`, `ui/CheatSheet.qml`, and `docs/manual/use.md`.
+- Adopt a hybrid keybinding setup: register non-conflicting default `Super+Ctrl+Alt+...` bindings at runtime via `keepLoaded: true` and `hyprctl eval` (checking `hyprctl binds` first, re-applying on `configreloaded`, and unbinding on plugin unload) so `omarchy plugin add ... --enable` works out of the box with zero `~/.config/hypr/` edits and automatic cleanup on `omarchy plugin remove`. Keep `cheatsheet-keyboard.lua` and **Cheatsheet Configuration** as the persistent dotfile override layer for users who want bindings in `~/.config/hypr/` or opt-in `Super+K` / Omarchy rebinds. Never steal `Super+K` or any already-bound user or Omarchy key at runtime.
+
 ## Global Constraints
 
 This repository is a self-contained shareable plugin installed with `omarchy plugin add`, bundling `helper/shortcuts.py`, `helper/shortcut_extractor.py`, `library/`, `scripts/check-shortcuts.py`, and `skills/`. Making the GitHub repository public remains the owner's decision. Run desktop checks in the sandbox and leave the owner's shell running.
