@@ -40,7 +40,7 @@ last_verified: 2026-12-08
 
 Getting back to the keyboard after leaving Windows or Mac can be tough. **Keyboard Cheatsheet** for Omarchy makes it easy and fun — it docks cleanly along any screen edge, follows whatever app, browser web app, or terminal tool you are using, and shows the exact keys right beside your work while you build muscle memory.
 
-![Omarchy Manual open above the docked bottom Keyboard Cheatsheet panel showing web app shortcuts and Key Reference](preview.png)
+![Keyboard Cheatsheet docked bar showing tabs, Key Reference, and grouped app shortcuts](site/assets/panel-closeup.png)
 
 ## Why you will love it
 
