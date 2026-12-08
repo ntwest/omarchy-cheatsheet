@@ -32,7 +32,7 @@ Read the **[Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatshe
 ## Why you will love it
 
 - **Follows what you are actually doing:** Detects desktop apps, Chrome/Chromium web apps by domain, and TUI tools running inside terminals, `tmux`, or `Herdr` (including nested panes like Neovim or Lazygit).
-- **Live key highlights as you hold modifiers:** Hold `Super`, `Ctrl`, `Alt`, or `Shift` and watch matching shortcuts light up in real time — no more guessing what a chord does.
+- **Live key highlights as you hold modifiers:** Hold `Super`, `Ctrl`, or `Alt`, plus `Shift` in chords, and watch matching shortcuts light up in real time — no more guessing what a chord does.
 - **Instant search without leaving your workflow:** Press `Super + Ctrl + Alt + /` to search across every app and desktop shortcut by action name, key, or plain-English alias.
 - **Stays out of your way:** Docks on any edge (`right`, `top`, `left`, `bottom`), retiles windows cleanly around it, stays pinned to one monitor by default (`Super + Ctrl + Alt + Shift + L` moves it to the next display, or toggle **Follow Focused Monitor**), and matches your live Omarchy theme, gaps, and border.
 - **Built-in agent lookup & customization:** Missing an app? Press one key to let Omarchy's default agent extract shortcuts from your real configs or interactively customize any sheet.

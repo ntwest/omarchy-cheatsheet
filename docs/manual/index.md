@@ -34,11 +34,14 @@ The panel highlights matching keycaps live as you press keys, and **this manual 
 >
 > `⌥` `⇥` `⌃` `⇧` `C` `⌃` `⌥` `Del` `❖` `⌃` `⌥` `K`
 
-In the real panel, a Hyprland Lua hook tracks keys system-wide, including `❖` Super combos that browsers cannot capture. Partial modifier holds light up in foreground white. Once **every modifier for a chord is held**, those keycaps switch to the active theme accent color (green in the Solitude screenshot below) so ready shortcuts stand out before you tap the final key.
+In the real panel, Hyprland Lua highlights held modifiers system-wide, including `❖` Super combos that browsers cannot capture. Partial modifier holds light up in foreground white. Once **every modifier for a chord is held**, those keycaps switch to the active theme accent color (green in the Solitude screenshot below) so ready shortcuts stand out before you tap the final key.
 
 ![Close-up comparing four held-key states: key not down, partial modifiers held, all chord modifiers held ready for the final key, and full chord pressed](../../site/assets/held-key-states.png)
 
 ***Four panel states:** resting key, white highlight for partial modifiers, active theme accent color (green in Solitude) when all chord modifiers are held ready for the final key, and full chord pressed.*
+
+> [!NOTE]
+> **Modifier-only highlighting on current Hyprland:** On Hyprland versions without a synchronous Lua lock-state check (including v0.57.2), the panel never attaches a global key listener. It polls only `❖` Super, `⌃` Ctrl, and `⌥` Alt, plus `⇧` Shift while one of those is held, so the final key in a chord will not light up. Full-key highlighting (state 4 above) turns on automatically if and when Hyprland exposes `hl.is_locked()` or `hl.is_session_locked()`.
 
 ## Instant Shortcut Search
 

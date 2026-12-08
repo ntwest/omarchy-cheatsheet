@@ -67,13 +67,16 @@ The panel groups related shortcuts by default into one compact row separated by 
 
 ## Held-Key Highlighting
 
-While the panel is open, `ui/HeldKeys.lua` listens to Hyprland 0.56+ key events and lights up matching keycaps as you press keys. Those keycaps switch to the accent highlight as soon as **all modifier keys of a chord are held**, before you tap the final key:
+While the panel is open, `ui/HeldKeys.lua` lights up matching keycaps in real time. Keycaps switch to the accent highlight as soon as **all modifier keys of a chord are held**, before you tap the final key:
 
 ![Close-up comparing four held-key states: key not down, partial modifiers held, all chord modifiers held ready for the final key, and full chord pressed](../../site/assets/held-key-states.png)
 
-***Keycap highlight states:** 1. resting when not pressed; 2. foreground highlight while holding only some modifiers; 3. **accent highlight as soon as all chord modifiers are held** so you can scan which final key to tap; 4. full chord matched.*
+***Keycap highlight states:** 1. resting when not pressed; 2. foreground highlight while holding only some modifiers; 3. **accent highlight as soon as all chord modifiers are held** so you can scan which final key to tap; 4. full chord matched when the compositor exposes synchronous Lua lock state.*
 
-The hook reconciles real hardware key state via `hl.is_key_down()` on layer open and close so launcher overlays like Walker or Emojis never leave stale highlights. It also ref-counts non-modifier repeats cleanly under `fcitx5` and adapts letters and punctuation for QWERTY, QWERTZ, AZERTY, and ISO/AltGr layouts.
+> [!NOTE]
+> **Final key lighting requires synchronous compositor lock state:** On Hyprland versions without `hl.is_locked()` or `hl.is_session_locked()` (including v0.57.2), `ui/HeldKeys.lua` never attaches an `input.keyboard.key` listener so lock-screen keystrokes cannot be captured. Instead, it polls `hl.is_key_down()` only for `❖` Super, `⌃` Ctrl, and `⌥` Alt (plus `⇧` Shift when held with one of them). Modifier highlights (states 1–3) work normally, while the final key in a chord will not light up until and unless Hyprland adds synchronous Lua lock-state support, at which point full-key highlighting enables automatically.
+
+On Hyprland versions that expose synchronous Lua lock state, the hook also reconciles real hardware key state via `hl.is_key_down()` on layer open and close so launcher overlays like Walker or Emojis never leave stale highlights, ref-counts non-modifier repeats cleanly under `fcitx5`, and adapts letters and punctuation for QWERTY, QWERTZ, AZERTY, and ISO/AltGr layouts.
 
 Push-to-talk and hold-to-activate bindings render with a dedicated muted Hold prefix so they stand apart from tap chords.
 

@@ -1,17 +1,19 @@
 -- Installed on demand by the cheat sheet. Keep only the current held set in
 -- compositor memory. A slow heartbeat renews the lease, so a dead shell stops
 -- tracking. Held-key changes are pushed via Hyprland's custom event dispatcher.
--- Capture and publish paths fail closed on session lock and refuse to arm when
--- the compositor does not expose a synchronous in-Lua lock check.
+-- Full key capture attaches input.keyboard.key only when the compositor exposes
+-- a synchronous in-Lua lock check (hl.is_locked / hl.is_session_locked).
+-- Otherwise, when hl.is_key_down is available, it runs in modifier-only mode
+-- with no keyboard listener and queries Shift only while Ctrl/Alt/Super is held.
 local held = {}
 local pending = {}
 local downCount = {}
 local deadline = 0
 local locked = false
 local lockGeneration = 0
+local pollTimerToken = 0
 local lastEmitted = ""
 local eventPrefix = "ntw.cheatsheet:held:"
-local source = { version = 7, holdDelayMs = 150, leaseSeconds = 6, pushEvents = true }
 -- Modifiers never auto-repeat as virtual tap pairs; a single release always clears them.
 local modifierCodes = {
   [37] = true, [105] = true, -- Ctrl L/R
@@ -19,10 +21,37 @@ local modifierCodes = {
   [64] = true, [108] = true, -- Alt L/R
   [133] = true, [134] = true -- Super L/R
 }
+local primaryModifiers = {
+  { code = 37, syms = { "Control_L" } },
+  { code = 105, syms = { "Control_R" } },
+  { code = 64, syms = { "Alt_L" } },
+  { code = 108, syms = { "Alt_R", "ISO_Level3_Shift" } },
+  { code = 133, syms = { "Super_L" } },
+  { code = 134, syms = { "Super_R" } },
+}
+local shiftModifiers = {
+  { code = 50, syms = { "Shift_L" } },
+  { code = 62, syms = { "Shift_R" } },
+}
 
 if hl._ntwCheatSheetHeld then
   hl._ntwCheatSheetHeld.stop()
 end
+
+local function hasSynchronousLockCheck()
+  return type(hl.is_locked) == "function" or type(hl.is_session_locked) == "function"
+end
+
+local fullCapture = hasSynchronousLockCheck()
+local modifierPolling = not fullCapture and type(hl.is_key_down) == "function"
+local source = {
+  version = 8,
+  holdDelayMs = 150,
+  modifierPollMs = 75,
+  leaseSeconds = 6,
+  pushEvents = true,
+  mode = fullCapture and "full" or (modifierPolling and "modifiers" or "unsupported"),
+}
 
 local function compositorLocked()
   if type(hl.is_locked) == "function" and hl.is_locked() == true then
@@ -90,11 +119,74 @@ local function reconcileHeld()
   if changed then emit() end
 end
 
+local function isKeySymDown(syms)
+  if type(hl.is_key_down) ~= "function" then return false end
+  for _, sym in ipairs(syms) do
+    if hl.is_key_down(sym) == true then
+      return true
+    end
+  end
+  return false
+end
+
+local function sampleModifiers()
+  if isLocked() then
+    source.lock()
+    return
+  end
+  if deadline == 0 or os.time() >= deadline then
+    if deadline ~= 0 then source.stop() end
+    return
+  end
+  local nextHeld = {}
+  local anyPrimary = false
+  for _, mod in ipairs(primaryModifiers) do
+    if isKeySymDown(mod.syms) then
+      nextHeld[mod.code] = true
+      anyPrimary = true
+    end
+  end
+  -- Query Shift only while Ctrl, Alt, or Super is also held so bare Shift
+  -- presses (such as uppercase password characters) are never sampled.
+  if anyPrimary then
+    for _, mod in ipairs(shiftModifiers) do
+      if isKeySymDown(mod.syms) then
+        nextHeld[mod.code] = true
+      end
+    end
+  end
+  held = nextHeld
+  emit()
+end
+
+local function startModifierPoller()
+  if not modifierPolling or type(hl.timer) ~= "function" then return end
+  pollTimerToken = pollTimerToken + 1
+  local token = pollTimerToken
+  local function tick()
+    if token ~= pollTimerToken then return end
+    if isLocked() then
+      source.lock()
+      return
+    end
+    if deadline == 0 or os.time() >= deadline then
+      if deadline ~= 0 then source.stop() end
+      return
+    end
+    sampleModifiers()
+    if token == pollTimerToken and not isLocked() and deadline ~= 0 and os.time() < deadline then
+      hl.timer(tick, { timeout = source.modifierPollMs, type = "oneshot" })
+    end
+  end
+  hl.timer(tick, { timeout = source.modifierPollMs, type = "oneshot" })
+end
+
 function source.gen()
   return lockGeneration
 end
 
 function source.lock()
+  pollTimerToken = pollTimerToken + 1
   lockGeneration = lockGeneration + 1
   locked = true
   deadline = 0
@@ -103,12 +195,16 @@ function source.lock()
 end
 
 function source.stop()
+  pollTimerToken = pollTimerToken + 1
   deadline = 0
   clearAll()
   return "stopped"
 end
 
 function source.poll(expectedGen)
+  if not fullCapture and not modifierPolling then
+    return "unsupported"
+  end
   if compositorLocked() then
     return source.lock()
   end
@@ -122,7 +218,12 @@ function source.poll(expectedGen)
   local now = os.time()
   if now >= deadline and deadline ~= 0 then source.stop() end
   deadline = now + source.leaseSeconds
-  reconcileHeld()
+  if modifierPolling then
+    sampleModifiers()
+    startModifierPoller()
+  else
+    reconcileHeld()
+  end
   local current = formatHeld()
   lastEmitted = current
   return "held:" .. current
@@ -138,6 +239,10 @@ local function scheduleReconcile(layer)
   if ns == "ntw-cheatsheet" or ns == "ntw-cheatsheet-backdrop" or ns == "ntw-cheatsheet-mirror" then
     return
   end
+  if modifierPolling then
+    sampleModifiers()
+    return
+  end
   reconcileHeld()
   hl.timer(function()
     if isLocked() then
@@ -148,56 +253,60 @@ local function scheduleReconcile(layer)
   end, { timeout = 30, type = "oneshot" })
 end
 
-hl.on("layer.opened", scheduleReconcile)
-hl.on("layer.closed", scheduleReconcile)
-pcall(hl.on, "session.lock", function() source.lock() end)
-pcall(hl.on, "lock", function() source.lock() end)
+if fullCapture or modifierPolling then
+  hl.on("layer.opened", scheduleReconcile)
+  hl.on("layer.closed", scheduleReconcile)
+  pcall(hl.on, "session.lock", function() source.lock() end)
+  pcall(hl.on, "lock", function() source.lock() end)
+end
 
-hl.on("input.keyboard.key", function(code, _, state)
-  if isLocked() then
-    source.lock()
-    return
-  end
-  if os.time() >= deadline then
-    if deadline ~= 0 then source.stop() end
-  elseif state == 1 then
-    if modifierCodes[code] then
-      downCount[code] = 1
-    else
-      local count = (downCount[code] or 0) + 1
-      downCount[code] = count > 2 and 2 or count
+if fullCapture then
+  hl.on("input.keyboard.key", function(code, _, state)
+    if isLocked() then
+      source.lock()
+      return
     end
-    if held[code] or pending[code] then return end
-    local press = {}
-    pending[code] = press
-    hl.timer(function()
-      if pending[code] ~= press then return end
-      pending[code] = nil
-      if isLocked() then
-        source.lock()
-        return
+    if os.time() >= deadline then
+      if deadline ~= 0 then source.stop() end
+    elseif state == 1 then
+      if modifierCodes[code] then
+        downCount[code] = 1
+      else
+        local count = (downCount[code] or 0) + 1
+        downCount[code] = count > 2 and 2 or count
       end
-      if os.time() < deadline and (downCount[code] or 0) > 0 then
-        held[code] = true
+      if held[code] or pending[code] then return end
+      local press = {}
+      pending[code] = press
+      hl.timer(function()
+        if pending[code] ~= press then return end
+        pending[code] = nil
+        if isLocked() then
+          source.lock()
+          return
+        end
+        if os.time() < deadline and (downCount[code] or 0) > 0 then
+          held[code] = true
+          emit()
+        end
+      end, { timeout = source.holdDelayMs, type = "oneshot" })
+    elseif state == 0 then
+      if not modifierCodes[code] then
+        local count = (downCount[code] or 0) - 1
+        if count > 0 then
+          downCount[code] = count
+          return
+        end
+      end
+      downCount[code] = nil
+      pending[code] = nil
+      if held[code] then
+        held[code] = nil
         emit()
       end
-    end, { timeout = source.holdDelayMs, type = "oneshot" })
-  elseif state == 0 then
-    if not modifierCodes[code] then
-      local count = (downCount[code] or 0) - 1
-      if count > 0 then
-        downCount[code] = count
-        return
-      end
     end
-    downCount[code] = nil
-    pending[code] = nil
-    if held[code] then
-      held[code] = nil
-      emit()
-    end
-  end
-end)
+  end)
+end
 
 hl._ntwCheatSheetHeld = source
 return source

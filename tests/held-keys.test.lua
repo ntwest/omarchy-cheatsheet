@@ -177,26 +177,66 @@ assert(#events == eventsBeforeEventLock + 2 and events[#events] == "ntw.cheatshe
 advance(150)
 assert(#events == eventsBeforeEventLock + 2, "pending hold does not publish after session.lock event")
 
--- 4) Hyprland v0.57.2 surface (no hl.is_locked): explicit lock() still clears
---    active + pending state and sticky lockGeneration blocks stale polls until unlock.
+-- 4) Hyprland v0.57.2 surface (no hl.is_locked, hl.is_key_down present):
+--    MUST NOT attach input.keyboard.key; runs in modifier-only mode via hl.is_key_down,
+--    only queries Shift when Ctrl/Alt/Super is held, and honors lock() + sticky lockGeneration.
+keyboard = nil
+handlers = {}
+timers = {}
+local queriedSyms = {}
+local symDown = {}
 hl.is_locked = nil
 hl.is_session_locked = nil
-local gen57 = held.gen()
-assert(held.poll(gen57) == "held:", "v0.57.2 poll arms when unlocked")
+hl.is_key_down = function(sym)
+  queriedSyms[sym] = (queriedSyms[sym] or 0) + 1
+  return symDown[sym] == true
+end
+local held57 = dofile("ui/HeldKeys.lua")
+assert(held57.mode == "modifiers", "v0.57.2 uses modifier-only mode")
+assert(keyboard == nil, "v0.57.2 MUST NOT register input.keyboard.key")
+local gen57 = held57.gen()
+assert(held57.poll(gen57) == "held:", "v0.57.2 poll arms when unlocked")
+-- Bare Shift alone must never be queried or highlighted.
+queriedSyms = {}
+symDown = { Shift_L = true }
+advance(75)
+assert(held57.poll(gen57) == "held:", "bare Shift is not highlighted in modifier-only mode")
+assert(queriedSyms["Shift_L"] == nil and queriedSyms["Shift_R"] == nil, "bare Shift is never queried when no primary modifier is down")
+-- Super + Shift highlights both via 75 ms poller push event.
+local eventsBeforeMod = #events
+symDown = { Super_L = true, Shift_L = true }
+advance(75)
+assert(#events == eventsBeforeMod + 1 and events[#events] == "ntw.cheatsheet:held:50,133", "Super+Shift highlights in modifier-only mode")
+assert(held57.poll(gen57) == "held:50,133", "poll returns active Super+Shift chord")
+-- Releasing Super drops Shift too (even if Shift_L is still held).
+symDown = { Shift_L = true }
+advance(75)
+assert(#events == eventsBeforeMod + 2 and events[#events] == "ntw.cheatsheet:held:", "releasing primary modifier clears chord even if Shift stays down")
+-- Explicit lock() clears active modifier, stops poller, and blocks stale-generation poll().
+symDown = { Control_L = true, Alt_R = true }
+advance(75)
+assert(events[#events] == "ntw.cheatsheet:held:37,108", "Ctrl+AltGr highlights")
 local eventsBefore57Lock = #events
-keyboard(38, 0, 1)
-advance(150)
-assert(held.poll(gen57) == "held:38", "v0.57.2 highlights held key while unlocked")
-keyboard(39, 0, 1) -- pending hold
-advance(50)
-assert(held.lock() == "locked", "v0.57.2 lock() revokes lease immediately")
-assert(#events == eventsBefore57Lock + 2 and events[#events] == "ntw.cheatsheet:held:", "v0.57.2 lock() clears held key")
-assert(held.poll(gen57) == "locked", "v0.57.2 stale-generation poll cannot re-arm capture")
-advance(150)
-assert(#events == eventsBefore57Lock + 2, "v0.57.2 pending hold never publishes after lock")
-keyboard(40, 0, 1)
-advance(200)
-assert(#events == eventsBefore57Lock + 2, "v0.57.2 key presses during lock never publish")
-assert(held.poll(held.gen()) == "held:", "v0.57.2 resumes cleanly on unlocked poll with current generation")
+assert(held57.lock() == "locked", "v0.57.2 lock() revokes lease immediately")
+assert(#events == eventsBefore57Lock + 1 and events[#events] == "ntw.cheatsheet:held:", "v0.57.2 lock() clears held modifiers")
+assert(held57.poll(gen57) == "locked", "v0.57.2 stale-generation poll cannot re-arm")
+queriedSyms = {}
+advance(300)
+assert(next(queriedSyms) == nil, "modifier poller stops querying while locked")
+assert(#events == eventsBefore57Lock + 1, "no events published while locked")
+symDown = {}
+assert(held57.poll(held57.gen()) == "held:", "v0.57.2 resumes cleanly on unlocked poll with current generation")
+held57.stop()
 
-print("Held key delay, push event, and lock boundary checks passed")
+-- 5) Compositor with neither synchronous lock check nor hl.is_key_down fails closed.
+keyboard = nil
+handlers = {}
+hl.is_locked = nil
+hl.is_session_locked = nil
+hl.is_key_down = nil
+local heldUnsupported = dofile("ui/HeldKeys.lua")
+assert(heldUnsupported.mode == "unsupported", "missing both APIs reports unsupported mode")
+assert(keyboard == nil, "unsupported compositor never attaches input.keyboard.key")
+assert(heldUnsupported.poll(heldUnsupported.gen()) == "unsupported", "unsupported compositor fails closed")
+
+print("Held key delay, push event, modifier-only, and lock boundary checks passed")
