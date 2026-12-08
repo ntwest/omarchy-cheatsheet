@@ -206,10 +206,10 @@ file. Tests use the Node test runner, `qmltestrunner`, and the runtime suite run
    search" row to the binding table in [the README](../../README.md).
 6. Add QML tests for opening, typing, Esc, and focus returning. Add two runtime tests. The
    commands-box entry opens search. Focus returns to none after each way search ends. Run the desktop tests inside
-   `gui-sandbox`, as [the extraction notes](../../EXTRACTION.md) describe, never in the owner's
+   `gui-sandbox`, as [the extraction notes](../extraction.md) describe, never in the owner's
    session. Then check the result on screen in the sandbox before restarting the owner's shell.
 7. When search ships, set this plan's status to implemented and replace the "Planned: search" entry
-   in [the roadmap](../../ROADMAP.md) with a pointer to the README.
+   in [the roadmap](../roadmap.md) with a pointer to the README.
 
 ## Keep search ready to share
 
@@ -226,7 +226,7 @@ bindings.
 
 ## Choices made while building
 
-The owner confirmed Super+Ctrl+Alt+/ and search across every tab on 2026-12-01. The [README](../../README.md#search) describes search as built. These choices differ from the plan above:
+The owner confirmed Super+Ctrl+Alt+/ and search across every tab on 2026-12-01. The [README](../../README.md) summarizes search as built. These choices differ from the plan above:
 
 - A single letter or digit is a key word only when the query names a modifier or is that one character. The plan's own example, "toggle transparency on a window", needs the `a` to be text.
 - There is no single "Other matches" section. A row that matches only through section names or search words ranks last in its own section. A section with nothing better moves to the end, titled "Related". One shared section would split a subgroup such as Adjust Width.

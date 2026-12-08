@@ -393,6 +393,9 @@ class CheckShortcutsTests(unittest.TestCase):
         self.assertEqual(check_shortcuts.check_key_notation("Ctrl + Shift + T"), [])
 
     def test_agent_sanitizer_normalizes_and_validates_output(self):
+        helper_dir = str(Path(__file__).resolve().parent.parent / "helper")
+        if helper_dir not in sys.path:
+            sys.path.insert(0, helper_dir)
         import agent_lookup
 
         self.assertEqual(

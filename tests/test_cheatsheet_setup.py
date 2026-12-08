@@ -1347,6 +1347,44 @@ class CheatsheetSetupTests(unittest.TestCase):
             res = subprocess.run(check_cmd, capture_output=True, text=True, check=False)
             self.assertEqual(res.returncode, 0, res.stderr)
 
+    def test_rebinds_take_over_super_k_and_revert(self):
+        proc = self.run_cli(
+            "rebinds",
+            "--take-over-super-k",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        kb_file = self.bindings_file.parent / "cheatsheet-keyboard.lua"
+        kb_text = kb_file.read_text(encoding="utf-8")
+        self.assertIn('bind("SUPER + K", "Cheat sheet"', kb_text)
+        self.assertIn(
+            'bind("SUPER + CTRL + ALT + K", "Keybindings", { menu = "learn.keybindings" })',
+            kb_text,
+        )
+        lua_bin = shutil.which("luac") or shutil.which("luajit")
+        if lua_bin:
+            check_cmd = (
+                [lua_bin, "-p", str(kb_file)]
+                if Path(lua_bin).name == "luac"
+                else [lua_bin, "-bl", str(kb_file)]
+            )
+            res = subprocess.run(check_cmd, capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, res.stderr)
+
+        # Re-applying without --take-over-super-k cleanly removes the swap.
+        proc2 = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(proc2.returncode, 0, proc2.stdout + proc2.stderr)
+        kb_text2 = kb_file.read_text(encoding="utf-8")
+        self.assertNotIn('bind("SUPER + K", "Cheat sheet"', kb_text2)
+        self.assertNotIn('menu = "learn.keybindings"', kb_text2)
+
     def test_configure_menu_commands_do_not_exit_parent_shell(self):
         qml = (
             Path(__file__).resolve().parent.parent / "ui" / "ConfigureMenu.qml"

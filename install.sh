@@ -41,7 +41,7 @@ fi
 	echo "Missing shortcut library: $repo/library" >&2
 	exit 1
 }
-for file in manifest.json Panel.qml ui/CheatSheet.qml ui/ConfigureMenu.qml ui/KeyCombo.qml ui/KeyLegend.qml ui/HeldKeys.qml ui/HeldKeys.lua ui/SearchWords.json ui/ShortcutRow.qml lib/HyprctlLua.js lib/TabMemory.js lib/ShortcutTransforms.js lib/DisplayLabels.js lib/ColumnPages.js lib/WindowChrome.js lib/HelperResponse.js lib/ManualLinks.js lib/RuntimePaths.js lib/ViewportPaging.js lib/Search.js shortcuts.py agent_lookup.py shortcut_extractor.py scripts/cheatsheet-setup.py scripts/cheatsheet-herdr skills/customizing-cheatsheet/SKILL.md service/qmldir service/ShortcutService.qml service/HelperRequest.qml; do
+for file in manifest.json Panel.qml ui/CheatSheet.qml ui/ConfigureMenu.qml ui/KeyCombo.qml ui/KeyLegend.qml ui/HeldKeys.qml ui/HeldKeys.lua ui/SearchWords.json ui/ShortcutRow.qml lib/HyprctlLua.js lib/TabMemory.js lib/ShortcutTransforms.js lib/DisplayLabels.js lib/ColumnPages.js lib/WindowChrome.js lib/HelperResponse.js lib/ManualLinks.js lib/RuntimePaths.js lib/ViewportPaging.js lib/Search.js helper/shortcuts.py helper/agent_lookup.py helper/shortcut_extractor.py scripts/cheatsheet-setup.py scripts/cheatsheet-herdr skills/customizing-cheatsheet/SKILL.md service/qmldir service/ShortcutService.qml service/HelperRequest.qml; do
 	[[ -f $repo/$file ]] || {
 		echo "Missing panel file: $file" >&2
 		exit 1

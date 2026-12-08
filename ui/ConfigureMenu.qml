@@ -53,9 +53,16 @@ PanelWindow {
     {
       id: "rebinds",
       kind: "Terminal",
-      label: "Apply Layered Chord Rebinds",
-      detail: "Optional — changes some Omarchy defaults (moves Alt+Tab, workspaces & resize onto SUPER) in cheatsheet-keyboard.lua.",
+      label: "Apply Layered Chord Rebinds (Keep Stock Super+K)",
+      detail: "Optional — moves Alt+Tab, workspaces & resize onto SUPER while keeping stock Super+K (cheatsheet stays on Super+Ctrl+Alt+K).",
       cmd: "rebinds --apply && hyprctl reload"
+    },
+    {
+      id: "rebinds-super-k",
+      kind: "Terminal",
+      label: "Apply Layered Chord Rebinds + Take Over Super+K",
+      detail: "Applies layered chord rebinds, binds Super+K to Omarchy Cheatsheet, and moves stock Keybindings to Super+Ctrl+Alt+K.",
+      cmd: "rebinds --take-over-super-k --apply && hyprctl reload"
     },
     {
       id: "herdr-apply",

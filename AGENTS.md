@@ -9,7 +9,7 @@ last_verified: 2026-12-05
 <!-- >>> repo-setup:repo-facts sha256:d0edb04ec64b4555cee7ba3f603c9afaf3e192386506432b0d1e9ad08fb8cd6d -->
 ## Repository
 
-The Omarchy shell loads the Qt Quick panel from `Panel.qml`. `service/` gets shortcut data from the bundled `shortcuts.py` helper (using `shortcut_extractor.py`, `library/`, and `omarchy-default-agent`). `HeldKeys.lua` runs in Hyprland when key highlighting is enabled.
+The Omarchy shell loads the Qt Quick panel from `Panel.qml`. `service/` gets shortcut data from the bundled `helper/shortcuts.py` helper (using `helper/shortcut_extractor.py`, `helper/agent_lookup.py`, `library/`, and `omarchy-default-agent`). `ui/HeldKeys.lua` runs in Hyprland when key highlighting is enabled.
 
 `./install.sh` links the checkout into the Omarchy plugin directory. The integration branch is `master`.
 <!-- <<< repo-setup:repo-facts -->

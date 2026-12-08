@@ -43,8 +43,8 @@ Set `QMLTESTRUNNER` to override the Qt test runner path. Desktop checks also acc
 
 This is a normal Git repository with an `origin` remote. Use `git status` and `git log` here.
 
-The inherited [panel reference](README.md) describes rendering and controls.
-The [extraction record](provenance/source.json) identifies the original source and six commits. At extraction the helper was at f0ffa05 with additional uncommitted changes. Preserve those changes when restoring the panel.
+The inherited [panel reference](../README.md) describes rendering and controls.
+The [extraction record](../provenance/source.json) identifies the original source and six commits. At extraction the helper was at f0ffa05 with additional uncommitted changes. Preserve those changes when restoring the panel.
 
 ## Preconditions
 
@@ -59,7 +59,7 @@ If the pane query fails, shortcuts still display without saving a pane choice.
 
 The installer requires an existing ntw.cheatsheet entry in shell.json's plugins
 array. It preserves shell configuration and keybindings. For a fresh machine,
-add that entry and bind the panel toggle described in the [panel reference](README.md#install).
+add that entry and bind the panel toggle described in the [panel reference](../README.md#quick-start).
 
 ## Steps
 

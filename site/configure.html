@@ -69,8 +69,8 @@
         </p>
 
         <figure class="shot shot-narrow">
-          <img src="assets/configure-menu.png" alt="Centered Cheatsheet Configuration menu in the Solitude theme showing the search bar and all 14 items" loading="lazy">
-          <figcaption>Start typing to filter all 14 items live. Use <kbd>↑</kbd>/<kbd>↓</kbd> to move, <span class="chord"><kbd>⇧</kbd><kbd>↑</kbd></span>/<kbd>↓</kbd> or <kbd>Pg↑</kbd>/<kbd>Pg↓</kbd> to jump 5 rows, <kbd>Home</kbd>/<kbd>End</kbd> for first or last when search is empty, <kbd>⏎</kbd> to run, and <kbd>⎋</kbd> to clear search or close.</figcaption>
+          <img src="assets/configure-menu.png" alt="Centered Cheatsheet Configuration menu in the Solitude theme showing the search bar and all 15 items" loading="lazy">
+          <figcaption>Start typing to filter all 15 items live. Use <kbd>↑</kbd>/<kbd>↓</kbd> to move, <span class="chord"><kbd>⇧</kbd><kbd>↑</kbd></span>/<kbd>↓</kbd> or <kbd>Pg↑</kbd>/<kbd>Pg↓</kbd> to jump 5 rows, <kbd>Home</kbd>/<kbd>End</kbd> for first or last when search is empty, <kbd>⏎</kbd> to run, and <kbd>⎋</kbd> to clear search or close.</figcaption>
         </figure>
 
         <ul>
@@ -132,7 +132,7 @@
       </section>
 
       <section id="layered-rebinds" class="manual-section">
-        <h2>4. Apply Layered Chord Rebinds</h2>
+        <h2>4. Apply Layered Chord Rebinds (Two Choices)</h2>
         <figure class="shot shot-narrow">
           <img src="assets/cfg-04-rebinds.png" alt="Apply Layered Chord Rebinds row in Cheatsheet Configuration" loading="lazy">
         </figure>
@@ -141,14 +141,25 @@
           Applying layered chord rebinds unbinds stock Hyprland <code>Alt+Tab</code>, <code>Ctrl+Alt+Tab</code>, and <code>Ctrl+Alt+Delete</code>. It remaps window cycling, workspace and monitor <code>PgUp</code>/<code>PgDn</code>, group reorder, and window resize onto <code>SUPER</code>. This profile is optional, so enable it only if you want the layered layout in <a href="keyboard.html">Even Better Omarchy Keyboard</a>.
         </div>
         <p>
-          Writes the layered modifier profile into its own managed section inside <code>~/.config/hypr/cheatsheet-keyboard.lua</code>. Existing custom overlays stay untouched, and only missing chords are added.
+          Two options appear in Cheatsheet Configuration so you can choose whether to keep Omarchy's built-in <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> keybindings menu or replace it:
+        </p>
+        <ul>
+          <li><strong>Apply Layered Chord Rebinds (Keep Stock Super+K)</strong> — applies the layered chord profile while keeping stock <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> as Omarchy's Keybindings menu and keeping Keyboard Cheatsheet on <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>.</li>
+          <li><strong>Apply Layered Chord Rebinds + Take Over Super+K</strong> — applies the layered chord profile, binds <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> directly to Keyboard Cheatsheet, and moves Omarchy's built-in Keybindings menu to <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>.</li>
+        </ul>
+        <p>
+          Both write into the managed rebinds section inside <code>~/.config/hypr/cheatsheet-keyboard.lua</code>, so switching between them is safe and reversible.
         </p>
         <div class="code-block">
           <div class="code-header">
-            <span>bash — CLI equivalent</span>
+            <span>bash — CLI equivalents</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --apply &amp;&amp; hyprctl reload</code></pre>
+          <pre><code># Keep stock Super + K
+python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --apply &amp;&amp; hyprctl reload
+
+# Take over Super + K (moves stock Keybindings to Super + Ctrl + Alt + K)
+python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --take-over-super-k --apply &amp;&amp; hyprctl reload</code></pre>
         </div>
       </section>
 

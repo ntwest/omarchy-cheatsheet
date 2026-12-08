@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+import sys
+from pathlib import Path
 from subprocess import CompletedProcess
 from unittest import TestCase
 from unittest.mock import patch
 
-import shortcuts
+HELPER_DIR = Path(__file__).resolve().parent.parent / "helper"
+if str(HELPER_DIR) not in sys.path:
+    sys.path.insert(0, str(HELPER_DIR))
+
+import shortcuts  # noqa: E402
 
 
 class HerdrSelectionTest(TestCase):

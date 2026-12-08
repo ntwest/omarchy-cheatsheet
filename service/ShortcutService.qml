@@ -14,7 +14,7 @@ Item {
   property string helper: Paths.helper(
     Quickshell.env("HOME"),
     Quickshell.env("XDG_CONFIG_HOME"),
-    Qt.resolvedUrl("../shortcuts.py"),
+    Qt.resolvedUrl("../helper/shortcuts.py"),
     Quickshell.env("CHEATSHEET_HELPER")
   )
   readonly property string herdrSocketPath: Paths.herdrSocket(Quickshell.env("HOME"), Quickshell.env("XDG_CONFIG_HOME"), Quickshell.env("HERDR_SOCKET_PATH"))

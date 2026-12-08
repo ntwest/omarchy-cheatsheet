@@ -32,10 +32,10 @@ test('CHEATSHEET_HELPER override takes precedence over pluginUrl and XDG_CONFIG_
 
 test('runtime falls back to custom XDG_CONFIG_HOME when pluginUrl is absent', () => {
   assert.equal(helper({ HOME: '/home/test', XDG_CONFIG_HOME: '/tmp/custom config' }),
-    '/tmp/custom config/omarchy/plugins/ntw.cheatsheet/shortcuts.py');
+    '/tmp/custom config/omarchy/plugins/ntw.cheatsheet/helper/shortcuts.py');
 });
 
 test('runtime defaults to the home config directory when pluginUrl is absent', () => {
   assert.equal(helper({ HOME: '/home/test' }),
-    '/home/test/.config/omarchy/plugins/ntw.cheatsheet/shortcuts.py');
+    '/home/test/.config/omarchy/plugins/ntw.cheatsheet/helper/shortcuts.py');
 });

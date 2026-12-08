@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LIBRARY_DIR = REPO_ROOT / "library"
 CHECK_SHORTCUTS_SCRIPT = REPO_ROOT / "scripts" / "check-shortcuts.py"
-EXTRACTOR_SCRIPT = REPO_ROOT / "shortcut_extractor.py"
+EXTRACTOR_SCRIPT = REPO_ROOT / "helper" / "shortcut_extractor.py"
 DEFAULT_OMARCHY_BINDINGS_DIR = Path("/usr/share/omarchy/default/hypr/bindings")
 
 DEFAULT_PREFIX = "SUPER + CTRL + ALT"
@@ -88,6 +88,13 @@ bind("SUPER + CTRL + SHIFT + UP", "Resize window up by 20 pixels",
   hl.dsp.window.resize({ x = 0, y = -20, relative = true }), { repeating = true })
 bind("SUPER + CTRL + SHIFT + DOWN", "Resize window down by 20 pixels",
   hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { repeating = true })
+"""
+
+SUPER_K_TAKEOVER_LUA = """
+-- Swap Super + K to toggle Omarchy Cheatsheet and move Omarchy's built-in
+-- Keybindings menu to Super + Ctrl + Alt + K.
+bind("SUPER + K", "Cheat sheet", "omarchy-shell shell toggle ntw.cheatsheet '{}'")
+bind("SUPER + CTRL + ALT + K", "Keybindings", { menu = "learn.keybindings" })
 """
 
 MODIFIER_ALIASES: dict[str, str] = {
@@ -261,9 +268,9 @@ REQUIRED_PLUGIN_FILES: tuple[str, ...] = (
     "lib/RuntimePaths.js",
     "lib/ViewportPaging.js",
     "lib/Search.js",
-    "shortcuts.py",
-    "agent_lookup.py",
-    "shortcut_extractor.py",
+    "helper/shortcuts.py",
+    "helper/agent_lookup.py",
+    "helper/shortcut_extractor.py",
     "scripts/cheatsheet-setup.py",
     "scripts/cheatsheet-herdr",
     "skills/customizing-cheatsheet/SKILL.md",
@@ -1030,10 +1037,12 @@ RECOMMENDED_REBINDS_UNBINDS: tuple[str, ...] = (
 )
 
 
-def _recommended_rebind_entries(layout: str = "us") -> tuple[tuple[str, str], ...]:
+def _recommended_rebind_entries(
+    layout: str = "us", take_over_super_k: bool = False
+) -> tuple[tuple[str, str], ...]:
     left_key = "SUPER + code:34" if layout == "iso" else "SUPER + bracketleft"
     right_key = "SUPER + code:35" if layout == "iso" else "SUPER + bracketright"
-    return (
+    entries: list[tuple[str, str]] = [
         (
             "SUPER + TAB",
             '_cs_bind("SUPER + TAB", "Next window in current workspace", _cs_cycle(true))',
@@ -1092,7 +1101,21 @@ def _recommended_rebind_entries(layout: str = "us") -> tuple[tuple[str, str], ..
             '_cs_bind("SUPER + CTRL + SHIFT + DOWN", "Resize window down by 20 pixels",\n'
             "  hl.dsp.window.resize({ x = 0, y = 20, relative = true }), { repeating = true })",
         ),
-    )
+    ]
+    if take_over_super_k:
+        entries.extend(
+            [
+                (
+                    "SUPER + K",
+                    '_cs_bind("SUPER + K", "Cheat sheet", "omarchy-shell shell toggle ntw.cheatsheet \'{}\'")',
+                ),
+                (
+                    "SUPER + CTRL + ALT + K",
+                    '_cs_bind("SUPER + CTRL + ALT + K", "Keybindings", { menu = "learn.keybindings" })',
+                ),
+            ]
+        )
+    return tuple(entries)
 
 
 def _extract_lua_quoted_chords(text: str) -> set[tuple[frozenset[str], str]]:
@@ -1113,7 +1136,7 @@ def _extract_lua_quoted_chords(text: str) -> set[tuple[frozenset[str], str]]:
 
 
 def _inspect_rebinds_overlay(
-    text: str, layout: str = "us"
+    text: str, layout: str = "us", take_over_super_k: bool = False
 ) -> tuple[list[str], list[tuple[str, str]]]:
     present = _extract_lua_quoted_chords(text)
     missing_unbinds = [
@@ -1123,7 +1146,7 @@ def _inspect_rebinds_overlay(
     ]
     missing_binds = [
         (chord, snippet)
-        for chord, snippet in _recommended_rebind_entries(layout)
+        for chord, snippet in _recommended_rebind_entries(layout, take_over_super_k)
         if normalize_chord(chord) not in present
     ]
     return missing_unbinds, missing_binds
@@ -1194,16 +1217,23 @@ def _bindings_loads_overlay(bindings_text: str, overlay_file: Path, hook: str) -
     return False
 
 
-def render_recommended_rebinds(layout: str = "us") -> str:
+def render_recommended_rebinds(
+    layout: str = "us", take_over_super_k: bool = False
+) -> str:
+    text = RECOMMENDED_REBINDS_LUA
     if layout == "iso":
-        return RECOMMENDED_REBINDS_LUA.replace(
-            '"SUPER + bracketleft"', '"SUPER + code:34"'
-        ).replace('"SUPER + bracketright"', '"SUPER + code:35"')
-    return RECOMMENDED_REBINDS_LUA
+        text = text.replace('"SUPER + bracketleft"', '"SUPER + code:34"').replace(
+            '"SUPER + bracketright"', '"SUPER + code:35"'
+        )
+    if take_over_super_k:
+        text = text.rstrip("\n") + "\n" + SUPER_K_TAKEOVER_LUA
+    return text
 
 
-def render_rebinds_overlay_block(layout: str = "us") -> str:
-    body = render_recommended_rebinds(layout).rstrip("\n")
+def render_rebinds_overlay_block(
+    layout: str = "us", take_over_super_k: bool = False
+) -> str:
+    body = render_recommended_rebinds(layout, take_over_super_k).rstrip("\n")
     return "\n".join(
         [
             REBINDS_OVERLAY_BLOCK_START,
@@ -1236,8 +1266,9 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 2
+    take_over_super_k = bool(getattr(args, "take_over_super_k", False))
     hook = render_rebinds_hook(overlay_file)
-    overlay_text = render_recommended_rebinds(layout)
+    overlay_text = render_recommended_rebinds(layout, take_over_super_k)
 
     if args.remove:
         changed = False
@@ -1322,7 +1353,7 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                     encoding="utf-8", errors="ignore"
                 )
                 missing_u, missing_b = _inspect_rebinds_overlay(
-                    existing_overlay, layout
+                    existing_overlay, layout, take_over_super_k
                 )
                 has_overlay = (
                     bool(existing_overlay.strip()) and not missing_u and not missing_b
@@ -1386,7 +1417,7 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 REBINDS_OVERLAY_BLOCK_END,
             )
             missing_unbinds, missing_binds = _inspect_rebinds_overlay(
-                base_overlay, layout
+                base_overlay, layout, take_over_super_k
             )
             already_loaded = _bindings_loads_overlay(current, overlay_file, hook)
             if not missing_unbinds and not missing_binds:
@@ -1427,7 +1458,7 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 f"and {len(missing_binds)} missing binding(s)."
             )
             return 0
-        wrapped_overlay = render_rebinds_overlay_block(layout)
+        wrapped_overlay = render_rebinds_overlay_block(layout, take_over_super_k)
         if overlay_file.is_file():
             try:
                 existing_overlay = overlay_file.read_text(encoding="utf-8")
@@ -2246,7 +2277,11 @@ MENU_ACTIONS: tuple[tuple[str, str], ...] = (
     ("bindings", "Install default Hyprland bindings"),
     ("bindings-dock", "Install default + Omarchy Dock bindings"),
     ("doctor", "Check bindings & run doctor diagnostics"),
-    ("rebinds", "Apply layered chord rebinds (cheatsheet-keyboard.lua)"),
+    ("rebinds", "Apply layered chord rebinds — keep stock Super+K"),
+    (
+        "rebinds-super-k",
+        "Apply layered chord rebinds + take over Super+K (move old to Super+Ctrl+Alt+K)",
+    ),
     ("herdr-apply", "Enable multi-window Herdr tracking (cheatsheet-herdr)"),
     ("herdr-restore", "Restore stock Omarchy Herdr launcher"),
     ("desktop-app", "Install Cheatsheet Configuration in the Omarchy app launcher"),
@@ -2396,8 +2431,18 @@ def _run_menu_action(action_id: str) -> int:
         return main(["doctor"])
     if action_id == "rebinds":
         main(["rebinds", "--dry-run"])
-        if _menu_confirm("Apply layered chord rebinds (cheatsheet-keyboard.lua)?"):
+        if _menu_confirm("Apply layered chord rebinds (keep stock Super+K)?"):
             rc = main(["rebinds", "--apply"])
+            if rc == 0:
+                _reload_hyprland()
+            return rc
+        return 0
+    if action_id == "rebinds-super-k":
+        main(["rebinds", "--take-over-super-k", "--dry-run"])
+        if _menu_confirm(
+            "Apply layered chord rebinds + take over Super+K (moves stock Keybindings to Super+Ctrl+Alt+K)?"
+        ):
+            rc = main(["rebinds", "--take-over-super-k", "--apply"])
             if rc == 0:
                 _reload_hyprland()
             return rc
@@ -2611,6 +2656,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("us", "iso", "auto"),
         default="us",
         help="Key layout profile: us (default), iso (uses physical code:34/35 for group reorder), or auto",
+    )
+    p_reb.add_argument(
+        "--take-over-super-k",
+        action="store_true",
+        help="Swap Super + K to toggle Omarchy Cheatsheet and move Omarchy's built-in Keybindings menu to Super + Ctrl + Alt + K",
     )
     p_reb.add_argument(
         "--force",

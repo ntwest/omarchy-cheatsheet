@@ -88,7 +88,8 @@ LEGACY_SHORTCUTS_DIR = _XDG_DATA_HOME / "funcoder-app-shortcuts" / "shortcuts"
 LOCKS_DIR = DATA / "locks"
 CONFIG_FILE = DATA / "config.json"
 LOG_FILE = DATA / "lookup.log"
-LIBRARY_DIR = Path(__file__).resolve().parent / "library"
+PLUGIN_ROOT = Path(__file__).resolve().parent.parent
+LIBRARY_DIR = PLUGIN_ROOT / "library"
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "agent": "auto",
@@ -825,9 +826,7 @@ def herdr_observer_pane(client: HerdrClient) -> str | None:
         return None
     configured = os.environ.get("CHEATSHEET_HERDR_OBSERVER")
     observer = (
-        Path(configured)
-        if configured
-        else Path(__file__).resolve().parent / "scripts" / "cheatsheet-herdr"
+        Path(configured) if configured else PLUGIN_ROOT / "scripts" / "cheatsheet-herdr"
     )
     if not observer.is_file():
         return None
@@ -2469,7 +2468,7 @@ def cmd_interactive_update(args: argparse.Namespace) -> None:
         prompt = agent_lookup.interactive_update_prompt(
             app,
             shortcuts_path(key),
-            Path(__file__).resolve().parent,
+            PLUGIN_ROOT,
         )
         subprocess.Popen(
             [launcher, prompt],
@@ -2505,7 +2504,7 @@ def cmd_interactive_customize(args: argparse.Namespace) -> None:
     launcher = shutil.which("omarchy-agent-prompt")
     if launcher:
         prompt = agent_lookup.interactive_customize_prompt(
-            Path(__file__).resolve().parent,
+            PLUGIN_ROOT,
             app=app,
             output_path=output_path,
         )

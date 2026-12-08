@@ -479,7 +479,7 @@ def interactive_update_prompt(
         f"Update the Omarchy Cheatsheet keyboard shortcuts for {name} ({key}).\n\n"
         "App details:\n" + "\n".join(details) + f"\n- Output file: {output_path}\n\n"
         "Steps:\n"
-        f"1. Run `python3 {pdir / 'shortcut_extractor.py'} {target!r} --json` first to inspect local configs, manpages, and help text.\n"
+        f"1. Run `python3 {pdir / 'helper/shortcut_extractor.py'} {target!r} --json` first to inspect local configs, manpages, and help text.\n"
         "2. Verify any missing shortcuts and the app's official keyboard-shortcuts/docs URL (`docsUrl`, https://) from official docs or source code. Never invent or guess keys.\n"
         f'3. Write valid JSON to `{output_path}` with `key`, `name`, optional `docsUrl`, `source: "user"`, `checked` (today\'s YYYY-MM-DD date), and `sections` (2-8 sections, <= 60 shortcuts total, actions <= 60 chars). Use explicit `(Left/Right/Up/Down)` instead of `Arrows`, en-dash ranges (`1\u20139`), and `Hold <chord>` for push-to-talk keys.\n'
         f"4. Validate the saved file with `python3 {pdir / 'scripts/check-shortcuts.py'} {output_path}` and fix any findings."

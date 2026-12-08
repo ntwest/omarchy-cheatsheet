@@ -42,8 +42,8 @@ if command -v omarchy-plugin-validate >/dev/null; then
   omarchy-plugin-validate "$tmp/clean-clone"
 fi
 [[ -z $(find "$tmp/clean-clone" -name .git -prune -o -type l -print -quit) ]]
-[[ -x $tmp/clean-clone/shortcuts.py ]]
-[[ -f $tmp/clean-clone/agent_lookup.py ]]
-[[ -f $tmp/clean-clone/shortcut_extractor.py ]]
+[[ -x $tmp/clean-clone/helper/shortcuts.py ]]
+[[ -f $tmp/clean-clone/helper/agent_lookup.py ]]
+[[ -f $tmp/clean-clone/helper/shortcut_extractor.py ]]
 [[ -d $tmp/clean-clone/library ]]
 echo 'Installer checks passed'

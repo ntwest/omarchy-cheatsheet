@@ -42,9 +42,9 @@ reportUnnecessaryTypeIgnoreComment = true
 reportImplicitOverride = true
 failOnWarnings = true
 include = [
-  "shortcuts.py",
-  "agent_lookup.py",
-  "shortcut_extractor.py",
+  "helper/shortcuts.py",
+  "helper/agent_lookup.py",
+  "helper/shortcut_extractor.py",
   "scripts/check-shortcuts.py",
   "scripts/cheatsheet-setup.py",
 ]
@@ -56,13 +56,14 @@ norecursedirs = [".*", "build", "dist", "mutants", "node_modules", "venv"]
 
 [tool.mutmut]
 source_paths = [
-  "agent_lookup.py",
-  "shortcut_extractor.py",
-  "shortcuts.py",
+  "helper/agent_lookup.py",
+  "helper/shortcut_extractor.py",
+  "helper/shortcuts.py",
   "scripts/check-shortcuts.py",
   "scripts/cheatsheet-setup.py",
 ]
 also_copy = [
+  "helper",
   "library",
   "tests",
   "manifest.json",

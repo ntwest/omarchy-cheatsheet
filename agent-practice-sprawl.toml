@@ -8,9 +8,9 @@ source = [
   "ui/*.qml",
   "*.qml",
   "*.sh",
-  "shortcuts.py",
-  "agent_lookup.py",
-  "shortcut_extractor.py",
+  "helper/shortcuts.py",
+  "helper/agent_lookup.py",
+  "helper/shortcut_extractor.py",
   "scripts/check-shortcuts.py",
   "scripts/cheatsheet-setup.py",
   "service/**",
@@ -79,14 +79,14 @@ reason = "Current source size plus 15 percent after adding scripts/cheatsheet-se
 
 [[module]]
 name = "helper"
-paths = ["shortcuts.py", "agent_lookup.py"]
+paths = ["helper/shortcuts.py", "helper/agent_lookup.py"]
 budget_lines = 2360
 owns = "Focused-window/layer resolution, cache/library reads, and Omarchy default-agent lookup orchestration."
 reason = "Current source size plus 15 percent after splitting helper and extractor."
 
 [[module]]
 name = "extractor"
-paths = ["shortcut_extractor.py", "scripts/check-shortcuts.py"]
+paths = ["helper/shortcut_extractor.py", "scripts/check-shortcuts.py"]
 budget_lines = 2149
 owns = "Deterministic local shortcut extraction and shortcut library validation."
 reason = "Current source size plus 15 percent after splitting helper and extractor."
