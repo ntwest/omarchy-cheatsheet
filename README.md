@@ -4,7 +4,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="site/assets/logo-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="site/assets/logo-light.svg">
-  <img alt="Super K — Keyboard Cheatsheet" src="site/assets/logo-dark.svg" width="240">
+  <img alt="Super K — Keyboard Cheatsheet" src="site/assets/logo-dark.svg" width="138" height="138">
 </picture>
 
 # Keyboard Cheatsheet
