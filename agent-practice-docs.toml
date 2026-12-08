@@ -9,6 +9,7 @@ freshness_days = 30
 include = ['*.md', 'docs/**/*.md']
 exclude = [
   'CLAUDE.md',
+  'README.md',
   'agent/**',
   'agents/**',
   'skills/**',

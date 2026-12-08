@@ -59,7 +59,7 @@ If the pane query fails, shortcuts still display without saving a pane choice.
 
 The installer requires an existing ntw.cheatsheet entry in shell.json's plugins
 array. It preserves shell configuration and keybindings. For a fresh machine,
-add that entry and bind the panel toggle described in the [panel reference](../README.md#quick-start).
+add that entry and bind the panel toggle described in the [panel reference](../README.md).
 
 ## Steps
 

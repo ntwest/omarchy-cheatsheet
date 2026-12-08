@@ -1,9 +1,3 @@
----
-kind: process
-status: active
-last_verified: 2026-12-08
----
-
 <!-- markdownlint-disable MD033 MD041 -->
 <div align="center">
 
