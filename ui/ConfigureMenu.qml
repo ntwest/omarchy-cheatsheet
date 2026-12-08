@@ -19,7 +19,6 @@ PanelWindow {
   signal openManualRequested()
 
   property int selectedIndex: 0
-  property bool preserveSelection: false
   property string searchQuery: ""
   property string statusLine: ""
   property bool statusError: false
@@ -161,15 +160,15 @@ PanelWindow {
 
   onOpenChanged: {
     if (open) {
-      if (!preserveSelection) {
-        searchQuery = "";
-        searchInput.text = "";
-        selectedIndex = 0;
-      }
-      preserveSelection = false;
+      searchQuery = "";
+      searchInput.text = "";
+      selectedIndex = 0;
       statusLine = "";
       statusError = false;
-      Qt.callLater(function() { searchInput.forceActiveFocus(); });
+      Qt.callLater(function() {
+        list.positionViewAtBeginning();
+        searchInput.forceActiveFocus();
+      });
     }
   }
 
@@ -206,7 +205,6 @@ PanelWindow {
     var quoted = "'" + root.setupScript.replace(/'/g, "'\\''") + "'";
     var reopenHook = "canceled=0; trap 'if [ \"$canceled\" -eq 0 ]; then nohup omarchy-shell shell call ntw.cheatsheet configure \"{\\\"open\\\":true}\" >/dev/null 2>&1 & fi' EXIT; trap 'canceled=1; exit 130' INT HUP TERM; ";
     var shellCmd = reopenHook + "python3 " + quoted + " " + String(item.cmd).replace(/\{script\}/g, quoted);
-    root.preserveSelection = true;
     root.closeRequested();
     Quickshell.execDetached([
       "omarchy-launch-floating-terminal-with-presentation",

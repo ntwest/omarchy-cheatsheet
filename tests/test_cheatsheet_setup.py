@@ -1346,6 +1346,18 @@ class CheatsheetSetupTests(unittest.TestCase):
             res = subprocess.run(check_cmd, capture_output=True, text=True, check=False)
             self.assertEqual(res.returncode, 0, res.stderr)
 
+    def test_configure_menu_commands_do_not_exit_parent_shell(self):
+        qml = (
+            Path(__file__).resolve().parent.parent / "ui" / "ConfigureMenu.qml"
+        ).read_text(encoding="utf-8")
+        for line in qml.splitlines():
+            if "cmd:" in line:
+                self.assertNotRegex(
+                    line,
+                    r";\s*exit\b",
+                    f"ConfigureMenu cmd must not call bare `exit` (bypasses omarchy-show-done): {line}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
