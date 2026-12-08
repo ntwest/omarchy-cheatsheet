@@ -2524,6 +2524,7 @@ def _run_menu_action(action_id: str) -> int:
 
 
 PATCHED_HERDR_REPO_URL = "https://github.com/ntwest/ntw-omarchy-herdr-patches.git"
+PATCHED_HERDR_COMMIT = "0e64b1ce3f4d149866609cffd609107722dd228d"
 
 
 def _patched_herdr_repo_dir(override: str = "") -> Path:
@@ -2534,10 +2535,45 @@ def _patched_herdr_repo_dir(override: str = "") -> Path:
     return base / "ntw-omarchy-herdr-patches" / "repo"
 
 
+def _verify_pinned_checkout(repo_dir: Path, expected_commit: str) -> tuple[bool, str]:
+    """Verify repo_dir is a clean git checkout at the exact expected commit SHA."""
+    if not (repo_dir / ".git").exists():
+        return False, f"{repo_dir} is not a git checkout."
+    rev = subprocess.run(
+        ["git", "-C", str(repo_dir), "rev-parse", "--verify", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if rev.returncode != 0:
+        return False, f"Failed to read HEAD commit in {repo_dir}."
+    actual = rev.stdout.strip()
+    if actual != expected_commit:
+        return (
+            False,
+            f"Checkout commit mismatch in {repo_dir}: expected {expected_commit}, got {actual}.",
+        )
+    status = subprocess.run(
+        ["git", "-C", str(repo_dir), "status", "--porcelain"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if status.returncode != 0:
+        return False, f"Failed to inspect working tree status in {repo_dir}."
+    if status.stdout.strip():
+        return (
+            False,
+            f"Refusing to run installer from modified working tree in {repo_dir}.",
+        )
+    return True, ""
+
+
 def cmd_patched_herdr(args: argparse.Namespace) -> int:
-    """Clone/update ntw-omarchy-herdr-patches and run its --build or --uninstall flow."""
+    """Clone/checkout pinned ntw-omarchy-herdr-patches commit and run --build or --uninstall."""
     repo_dir = _patched_herdr_repo_dir(str(getattr(args, "repo_dir", "") or ""))
     repo_url = str(getattr(args, "repo_url", "") or PATCHED_HERDR_REPO_URL)
+    pinned_commit = PATCHED_HERDR_COMMIT
     dry_run = bool(getattr(args, "dry_run", False))
     removing = bool(getattr(args, "remove", False))
     installing = bool(getattr(args, "install", False))
@@ -2550,6 +2586,10 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
 
     if removing:
         if install_sh.is_file():
+            ok, err = _verify_pinned_checkout(repo_dir, pinned_commit)
+            if not ok:
+                print(f"Error: {err}", file=sys.stderr)
+                return 1
             cmd = [str(install_sh), "--uninstall"]
             if dry_run:
                 cmd.append("--dry-run")
@@ -2569,7 +2609,7 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
             print(f"[dry-run] Would remove local repo cache: {repo_dir}")
         return 0
 
-    # Installing / building patched Herdr (v0.9.5)
+    # Installing / building patched Herdr (v0.9.5) from pinned commit
     print(
         "CAUTION: Do NOT report issues from a patched Herdr build to upstream Herdr developers."
     )
@@ -2579,27 +2619,87 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
     print()
 
     if dry_run and not install_sh.is_file():
-        print(f"[dry-run] Would clone {repo_url} -> {repo_dir}")
+        print(f"[dry-run] Would clone {repo_url} @ {pinned_commit} -> {repo_dir}")
+        print(f"[dry-run] Would verify HEAD == {pinned_commit} (clean tree)")
         print(f"[dry-run] Would run {install_sh} --build --dry-run")
         return 0
 
     if not dry_run:
         if (repo_dir / ".git").exists():
-            print(f"Updating {repo_dir} ...")
+            print(f"Fetching pinned commit {pinned_commit} in {repo_dir} ...")
             res = subprocess.run(
-                ["git", "-C", str(repo_dir), "pull", "--ff-only"], check=False
+                [
+                    "git",
+                    "-C",
+                    str(repo_dir),
+                    "fetch",
+                    "--no-tags",
+                    "origin",
+                    pinned_commit,
+                ],
+                check=False,
             )
             if res.returncode != 0:
                 print(
-                    f"Warning: could not fast-forward {repo_dir}; continuing with existing checkout.",
+                    f"Error: failed to fetch pinned commit {pinned_commit} from {repo_url}.",
                     file=sys.stderr,
                 )
+                return int(res.returncode)
         else:
             repo_dir.parent.mkdir(parents=True, exist_ok=True)
             print(f"Cloning {repo_url} -> {repo_dir} ...")
-            res = subprocess.run(["git", "clone", repo_url, str(repo_dir)], check=False)
+            res = subprocess.run(
+                ["git", "clone", "--no-checkout", repo_url, str(repo_dir)],
+                check=False,
+            )
             if res.returncode != 0:
+                print(
+                    f"Error: failed to clone {repo_url}.",
+                    file=sys.stderr,
+                )
                 return int(res.returncode)
+            fetch_res = subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(repo_dir),
+                    "fetch",
+                    "--no-tags",
+                    "origin",
+                    pinned_commit,
+                ],
+                check=False,
+            )
+            if fetch_res.returncode != 0:
+                print(
+                    f"Error: failed to fetch pinned commit {pinned_commit} from {repo_url}.",
+                    file=sys.stderr,
+                )
+                return int(fetch_res.returncode)
+
+        checkout_res = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo_dir),
+                "checkout",
+                "--detach",
+                "--force",
+                pinned_commit,
+            ],
+            check=False,
+        )
+        if checkout_res.returncode != 0:
+            print(
+                f"Error: failed to check out pinned commit {pinned_commit}.",
+                file=sys.stderr,
+            )
+            return int(checkout_res.returncode)
+
+    ok, err = _verify_pinned_checkout(repo_dir, pinned_commit)
+    if not ok:
+        print(f"Error: {err}", file=sys.stderr)
+        return 1
 
     if not install_sh.is_file():
         print(f"Error: {install_sh} not found.", file=sys.stderr)

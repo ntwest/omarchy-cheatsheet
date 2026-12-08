@@ -1100,17 +1100,20 @@ class CheatsheetSetupTests(unittest.TestCase):
         )
         self.assertEqual(kb_text.count("omarchy-shell shell toggle ntw.cheatsheet"), 1)
 
-    def test_patched_herdr_dry_run_and_remove_with_fake_repo(self):
+    def test_patched_herdr_pins_and_verifies_commit_before_running_installer(self):
+        self.assertRegex(cheatsheet_setup.PATCHED_HERDR_COMMIT, r"^[0-9a-f]{40}$")
+
         repo_dir = self.tmp / "patched-herdr-repo"
         dry = self.run_cli(
             "patched-herdr", "--install", "--dry-run", "--repo-dir", str(repo_dir)
         )
         self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
         self.assertIn("Would clone", dry.stdout)
+        self.assertIn(cheatsheet_setup.PATCHED_HERDR_COMMIT, dry.stdout)
         self.assertIn("CAUTION", dry.stdout)
         self.assertFalse(repo_dir.exists())
 
-        # Create a fake local checkout with a stub install.sh
+        # Unverified fake checkout must be rejected without running install.sh
         repo_dir.mkdir(parents=True)
         (repo_dir / ".git").mkdir()
         marker = self.tmp / "stub-calls.log"
@@ -1120,18 +1123,113 @@ class CheatsheetSetupTests(unittest.TestCase):
         )
         stub.chmod(0o755)
 
-        dry_existing = self.run_cli(
+        refused_install = self.run_cli(
             "patched-herdr", "--install", "--dry-run", "--repo-dir", str(repo_dir)
         )
-        self.assertEqual(
-            dry_existing.returncode, 0, dry_existing.stdout + dry_existing.stderr
-        )
-        self.assertIn("--build --dry-run", marker.read_text(encoding="utf-8"))
+        self.assertNotEqual(refused_install.returncode, 0)
+        self.assertFalse(marker.exists())
 
-        rem = self.run_cli("patched-herdr", "--remove", "--repo-dir", str(repo_dir))
-        self.assertEqual(rem.returncode, 0, rem.stdout + rem.stderr)
-        self.assertIn("--uninstall", marker.read_text(encoding="utf-8"))
-        self.assertFalse(repo_dir.exists())
+        refused_remove = self.run_cli(
+            "patched-herdr", "--remove", "--repo-dir", str(repo_dir)
+        )
+        self.assertNotEqual(refused_remove.returncode, 0)
+        self.assertFalse(marker.exists())
+
+        # Real git upstream repo: clone + pin + verify + install + dirty rejection + remove
+        upstream = self.tmp / "upstream-herdr"
+        upstream.mkdir()
+        git_env = {
+            **os.environ,
+            "GIT_AUTHOR_NAME": "Test",
+            "GIT_AUTHOR_EMAIL": "test@example.com",
+            "GIT_COMMITTER_NAME": "Test",
+            "GIT_COMMITTER_EMAIL": "test@example.com",
+        }
+        subprocess.run(
+            ["git", "init", str(upstream)], check=True, capture_output=True, env=git_env
+        )
+        up_stub = upstream / "install.sh"
+        up_stub.write_text(
+            f'#!/bin/sh\necho "$@" >> "{marker}"\nexit 0\n', encoding="utf-8"
+        )
+        up_stub.chmod(0o755)
+        subprocess.run(
+            ["git", "-C", str(upstream), "add", "install.sh"],
+            check=True,
+            capture_output=True,
+            env=git_env,
+        )
+        subprocess.run(
+            ["git", "-C", str(upstream), "commit", "-m", "pinned"],
+            check=True,
+            capture_output=True,
+            env=git_env,
+        )
+        pinned_sha = subprocess.run(
+            ["git", "-C", str(upstream), "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=git_env,
+        ).stdout.strip()
+
+        clone_dir = self.tmp / "cloned-herdr"
+        with unittest.mock.patch.object(
+            cheatsheet_setup, "PATCHED_HERDR_COMMIT", pinned_sha
+        ):
+            rc = cheatsheet_setup.main(
+                [
+                    "patched-herdr",
+                    "--install",
+                    "--repo-url",
+                    str(upstream),
+                    "--repo-dir",
+                    str(clone_dir),
+                ]
+            )
+            self.assertEqual(rc, 0)
+            self.assertIn("--build", marker.read_text(encoding="utf-8"))
+
+            # Tampering with install.sh must fail verification before running
+            (clone_dir / "install.sh").write_text(
+                "#!/bin/sh\nexit 99\n", encoding="utf-8"
+            )
+            ok, err = cheatsheet_setup._verify_pinned_checkout(clone_dir, pinned_sha)
+            self.assertFalse(ok)
+            self.assertIn("modified", err)
+
+            # Restore clean working tree and test --remove
+            subprocess.run(
+                ["git", "-C", str(clone_dir), "checkout", "--", "install.sh"],
+                check=True,
+                capture_output=True,
+                env=git_env,
+            )
+            rc_rem = cheatsheet_setup.main(
+                ["patched-herdr", "--remove", "--repo-dir", str(clone_dir)]
+            )
+            self.assertEqual(rc_rem, 0)
+            self.assertIn("--uninstall", marker.read_text(encoding="utf-8"))
+            self.assertFalse(clone_dir.exists())
+
+        # Wrong pinned commit must stop on fetch/checkout and never execute install.sh
+        bad_dir = self.tmp / "bad-herdr"
+        marker.unlink(missing_ok=True)
+        with unittest.mock.patch.object(
+            cheatsheet_setup, "PATCHED_HERDR_COMMIT", "0" * 40
+        ):
+            rc_bad = cheatsheet_setup.main(
+                [
+                    "patched-herdr",
+                    "--install",
+                    "--repo-url",
+                    str(upstream),
+                    "--repo-dir",
+                    str(bad_dir),
+                ]
+            )
+            self.assertNotEqual(rc_bad, 0)
+            self.assertFalse(marker.exists())
 
     def test_bindings_then_rebinds_then_remove_leaves_no_dangling_dofile(self):
         original = '-- user header\no.bind("SUPER + SHIFT + R", "Custom", "echo hi")\n'
