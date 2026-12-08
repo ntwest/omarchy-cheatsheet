@@ -58,23 +58,23 @@
         <span class="hero-eyebrow">Setup · Configure</span>
         <h1>Cheatsheet Configuration</h1>
         <p class="hero-lead">
-          Every setup task, diagnostic check, optional overlay, and panel toggle runs from the centered <strong>Cheatsheet Configuration</strong> menu—with matching terminal commands provided below if you prefer the CLI.
+          Run every setup task, diagnostic check, optional overlay, and panel toggle from the centered <strong>Cheatsheet Configuration</strong> menu. Each section below also includes the matching terminal command if you prefer the CLI.
         </p>
       </section>
 
       <section id="overview" class="manual-section">
-        <h2>Overview &amp; Controls</h2>
+        <h2>Menu Controls &amp; Item Types</h2>
         <p>
-          Open <strong>Cheatsheet Configuration</strong> anytime via <span class="chord"><kbd>❖</kbd><kbd>Space</kbd></span> → type <code>Cheatsheet</code>, press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span>, or click <strong>Configure Cheatsheet</strong> in the panel guide.
+          Open <strong>Cheatsheet Configuration</strong> anytime by pressing <span class="chord"><kbd>❖</kbd><kbd>Space</kbd></span> and typing <code>Cheatsheet</code>, pressing <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span>, or clicking <strong>Configure Cheatsheet</strong> in the panel guide.
         </p>
 
         <figure class="shot shot-narrow">
           <img src="assets/configure-menu.png" alt="Centered Cheatsheet Configuration menu in the Solitude theme showing all 12 items" loading="lazy">
-          <figcaption>Use <kbd>↑</kbd>/<kbd>↓</kbd> to move, <span class="chord"><kbd>⇧</kbd><kbd>↑</kbd></span>/<kbd>↓</kbd> or <kbd>Pg↑</kbd>/<kbd>Pg↓</kbd> to jump 5 rows, <kbd>Home</kbd>/<kbd>End</kbd> for first/last, <kbd>⏎</kbd> to run, and <kbd>⎋</kbd> to close.</figcaption>
+          <figcaption>All 12 menu items respond to <kbd>↑</kbd>/<kbd>↓</kbd> to move, <span class="chord"><kbd>⇧</kbd><kbd>↑</kbd></span>/<kbd>↓</kbd> or <kbd>Pg↑</kbd>/<kbd>Pg↓</kbd> to jump 5 rows, <kbd>Home</kbd>/<kbd>End</kbd> for first or last, <kbd>⏎</kbd> to run, and <kbd>⎋</kbd> to close.</figcaption>
         </figure>
 
         <ul>
-          <li><strong>Terminal</strong> items run in a floating Omarchy presentation terminal so you see full output and confirmation; closing that terminal returns you right back to <strong>Cheatsheet Configuration</strong> on the same row.</li>
+          <li><strong>Terminal</strong> items run in a floating Omarchy presentation terminal so you see full output and confirmation. Closing that terminal returns you to <strong>Cheatsheet Configuration</strong> on the same row.</li>
           <li><strong>Toggle</strong> items update and save preferences immediately without leaving the menu.</li>
           <li><strong>Manual</strong> opens this manual in an Omarchy webapp window.</li>
         </ul>
@@ -86,7 +86,7 @@
           <img src="assets/cfg-01-bindings.png" alt="Install Default Hyprland Bindings row in Cheatsheet Configuration" loading="lazy">
         </figure>
         <p>
-          Writes all 22 <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd></span> cheat sheet hotkeys into <code>~/.config/hypr/cheatsheet-keyboard.lua</code>, adds a single managed <code>dofile(...)</code> loader line to <code>~/.config/hypr/bindings.lua</code>, and reloads Hyprland. Safely migrates older unmanaged <code>ntw.cheatsheet</code> lines, checks for hotkey collisions, and adapts punctuation for ISO layouts.
+          Writes all 22 <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd></span> cheat sheet hotkeys into <code>~/.config/hypr/cheatsheet-keyboard.lua</code>, adds a single managed <code>dofile(...)</code> loader line to <code>~/.config/hypr/bindings.lua</code>, and reloads Hyprland. It migrates older unmanaged <code>ntw.cheatsheet</code> lines, checks for hotkey collisions, and adapts punctuation for ISO layouts.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -103,7 +103,7 @@
           <img src="assets/cfg-02-dock-bindings.png" alt="Install Default + Dock Bindings row in Cheatsheet Configuration" loading="lazy">
         </figure>
         <p>
-          Installs everything from <strong>Install Default Hyprland Bindings</strong> plus <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd></span> (toggle Omarchy Dock visibility) and <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd></span> (cycle Omarchy Dock edge while skipping the edge holding <code>omarchy bar</code>). See <a href="use.html#dock-and-notifications">Dock &amp; Notifications</a>.
+          Installs everything from <strong>Install Default Hyprland Bindings</strong> plus two Omarchy Dock hotkeys. <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd></span> toggles Omarchy Dock visibility, and <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd></span> cycles the dock edge while skipping the edge holding <code>omarchy bar</code>. See <a href="use.html#dock-and-notifications">Dock &amp; Notifications</a>.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -120,7 +120,7 @@
           <img src="assets/cfg-03-doctor.png" alt="Check Bindings &amp; Run Doctor row in Cheatsheet Configuration" loading="lazy">
         </figure>
         <p>
-          Read-only 10-point health check verifying plugin files, symlink, <code>shell.json</code> registration, <code>library/</code>, <code>omarchy-default-agent</code>, Hyprland bindings and conflict count, Herdr binary, preferences JSON, config JSON, and every personal override in <code>~/.local/share/omarchy-cheatsheet/shortcuts/</code>.
+          Runs a read-only 10-point health check. It verifies plugin files, the symlink, <code>shell.json</code> registration, <code>library/</code>, <code>omarchy-default-agent</code>, Hyprland bindings and conflict count, the Herdr binary, preferences JSON, config JSON, and every personal override in <code>~/.local/share/omarchy-cheatsheet/shortcuts/</code>.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -138,10 +138,10 @@
         </figure>
         <div class="callout warn">
           <span class="callout-title">Warning: This changes some Omarchy defaults</span>
-          Applying layered chord rebinds unbinds stock Hyprland <code>Alt+Tab</code>, <code>Ctrl+Alt+Tab</code>, and <code>Ctrl+Alt+Delete</code> and remaps window cycling, workspace/monitor <code>PgUp</code>/<code>PgDn</code>, group reorder, and window resize onto <code>SUPER</code>. It is completely optional—only enable it if you want the layered layout described in <a href="keyboard.html">Even Better Omarchy Keyboard</a>.
+          Applying layered chord rebinds unbinds stock Hyprland <code>Alt+Tab</code>, <code>Ctrl+Alt+Tab</code>, and <code>Ctrl+Alt+Delete</code>. It remaps window cycling, workspace and monitor <code>PgUp</code>/<code>PgDn</code>, group reorder, and window resize onto <code>SUPER</code>. This profile is optional, so enable it only if you want the layered layout in <a href="keyboard.html">Even Better Omarchy Keyboard</a>.
         </div>
         <p>
-          Writes the layered modifier profile into its own managed section inside <code>~/.config/hypr/cheatsheet-keyboard.lua</code> (leaving any existing custom overlay untouched and adding only missing chords).
+          Writes the layered modifier profile into its own managed section inside <code>~/.config/hypr/cheatsheet-keyboard.lua</code>. Existing custom overlays stay untouched, and only missing chords are added.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -158,7 +158,7 @@
           <img src="assets/cfg-05-herdr-apply.png" alt="Enable Multi-Window Herdr Tracking row in Cheatsheet Configuration" loading="lazy">
         </figure>
         <p>
-          Installs the bundled <code>cheatsheet-herdr</code> wrapper (without touching <code>/usr/share/omarchy/</code>) so running two or more stock Herdr windows against the same server still tracks the exact focused pane. Not needed if you run the <a href="herdr.html">patched Herdr build</a> or a single Herdr window.
+          Installs the bundled <code>cheatsheet-herdr</code> wrapper without touching <code>/usr/share/omarchy/</code> so two or more stock Herdr windows sharing one server still track the exact focused pane. Skip this if you run the <a href="herdr.html">patched Herdr build</a> or only one Herdr window.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -193,10 +193,10 @@
         </figure>
         <div class="callout danger">
           <span class="callout-title">Do Not Report Patched-Build Issues Upstream</span>
-          Always reproduce any issue on unpatched stock <code>/usr/bin/herdr</code> before contacting the Herdr developers; report patched-build bugs on <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/issues" target="_blank" rel="noopener">ntwest/ntw-omarchy-herdr-patches</a>.
+          Always reproduce any issue on unpatched stock <code>/usr/bin/herdr</code> before contacting the Herdr developers. Report patched-build bugs on <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/issues" target="_blank" rel="noopener">ntwest/ntw-omarchy-herdr-patches</a>.
         </div>
         <p>
-          Clones or updates <code>ntwest/ntw-omarchy-herdr-patches</code>, checks out upstream Herdr <code>v0.9.5</code>, applies the five patches, builds <code>~/.local/bin/herdr</code> (no root needed, leaving <code>/usr/bin/herdr</code> untouched), installs the two helpers, merges the key profile non-destructively into <code>~/.config/herdr/config.toml</code>, and installs the personal <code>tui_herdr.json</code> cheat-sheet override. See <a href="herdr.html">Custom Herdr &amp; Patches</a> for full details.
+          Clones or updates <code>ntwest/ntw-omarchy-herdr-patches</code>, checks out upstream Herdr <code>v0.9.5</code>, applies the five patches, and builds <code>~/.local/bin/herdr</code> without root so <code>/usr/bin/herdr</code> stays untouched. It also installs the <code>herdr-last-tab</code> helper, merges the key profile non-destructively into <code>~/.config/herdr/config.toml</code>, and installs the personal <code>tui_herdr.json</code> cheat-sheet override. See <a href="herdr.html">Custom Herdr &amp; Patches</a> for full details.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -213,7 +213,7 @@
           <img src="assets/cfg-08-patched-herdr-remove.png" alt="Remove Patched Herdr and Config row in Cheatsheet Configuration" loading="lazy">
         </figure>
         <p>
-          Cleanly removes the patched <code>~/.local/bin/herdr</code> binary, both shell helpers, the managed <code># &gt;&gt;&gt; ntw-omarchy-herdr-patches</code> blocks from <code>~/.config/herdr/config.toml</code> (restoring shadowed keys), the <code>tui_herdr.json</code> override, and the local build cache—returning immediately to stock <code>/usr/bin/herdr</code>.
+          Removes the patched <code>~/.local/bin/herdr</code> binary, the <code>herdr-last-tab</code> helper, the <code>tui_herdr.json</code> override, and the local build cache. It also strips the managed <code># &gt;&gt;&gt; ntw-omarchy-herdr-patches</code> blocks from <code>~/.config/herdr/config.toml</code>, restores shadowed keys, and returns immediately to stock <code>/usr/bin/herdr</code>.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -230,7 +230,7 @@
           <img src="assets/cfg-07-keep-tab.png" alt="Keep Tab on Switch toggle row in Cheatsheet Configuration" loading="lazy">
         </figure>
         <p>
-          <strong>Default: On.</strong> Keeps Desktop/Window/Apps/System or a shared nested tab (like Herdr or tmux) selected when moving between windows or panes, while switching between different main apps still follows focus automatically. Saved in <code>~/.local/state/omarchy/cheatsheet-prefs.json</code>.
+          <strong>Default: On.</strong> Keeps Desktop, Window, Apps, System, or a shared nested tab such as Herdr or tmux selected when you move between windows or panes. Switching between different main apps still follows focus automatically. Saved in <code>~/.local/state/omarchy/cheatsheet-prefs.json</code>.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -264,7 +264,7 @@
           <img src="assets/cfg-09-key-hover.png" alt="Key Symbol Hover Tooltips toggle row in Cheatsheet Configuration" loading="lazy">
         </figure>
         <p>
-          <strong>Default: Off.</strong> When turned <strong>On</strong>, hovering your mouse over any keycap symbol in the live cheat sheet panel displays a tooltip with the key's full name (for example <code>❖</code> → <code>Super</code>, <code>⌥</code> → <code>Alt</code>, <code>⏎</code> → <code>Return / Enter</code>). See <a href="use.html#key-symbols">Key Symbols</a>.
+          <strong>Default: Off.</strong> When turned <strong>On</strong>, hovering over any keycap symbol in the live cheat sheet panel shows a tooltip with the key's full name, such as <code>❖</code> → <code>Super</code>, <code>⌥</code> → <code>Alt</code>, or <code>⏎</code> → <code>Return / Enter</code>. See <a href="use.html#key-symbols">Key Symbols</a>.
         </p>
         <div class="code-block">
           <div class="code-header">
@@ -281,7 +281,7 @@
           <img src="assets/cfg-10-manual.png" alt="Open Cheatsheet Manual row in Cheatsheet Configuration" loading="lazy">
         </figure>
         <p>
-          Closes the configuration menu and opens this companion manual in an Omarchy webapp window (reusing the existing manual window if already open).
+          Closes the configuration menu and opens this companion manual in an Omarchy webapp window, reusing the existing manual window if it is already open.
         </p>
         <div class="code-block">
           <div class="code-header">

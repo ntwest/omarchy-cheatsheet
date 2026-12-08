@@ -58,14 +58,14 @@
         <span class="hero-eyebrow">Live Hyprland Tabs</span>
         <h1>Desktop, Window, Apps &amp; System Tabs</h1>
         <p class="hero-lead">
-          The four global tabs read directly from <code>omarchy menu keybindings --print</code> with zero hardcoded overrides—so every change you make in <code>bindings.lua</code> appears automatically.
+          The four global tabs read live bindings from <code>omarchy menu keybindings --print</code> with zero hardcoded overrides. Every change you make in <code>bindings.lua</code> appears automatically.
         </p>
       </section>
 
       <section id="desktop-tab" class="manual-section">
-        <h2>Desktop Tab — Stock vs. Layered Rebinds</h2>
+        <h2>Desktop Tab: Stock vs. Layered Rebinds</h2>
         <p>
-          Shows workspace switching, scratchpads, menus, theme/background toggles, and notifications. When you opt into the <a href="keyboard.html">layered rebinds</a>, workspace switching updates automatically from <span class="chord"><kbd>❖</kbd><kbd>⇥</kbd></span> to <span class="chord"><kbd>❖</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd>:
+          The Desktop tab lists workspace switching, scratchpads, menus, theme and background toggles, and notifications. When you enable the <a href="keyboard.html">layered rebinds</a>, workspace switching moves automatically from <span class="chord"><kbd>❖</kbd><kbd>⇥</kbd></span> to <span class="chord"><kbd>❖</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd>.
         </p>
 
         <figure class="shot">
@@ -75,14 +75,14 @@
 
         <figure class="shot">
           <img src="assets/tab-custom-desktop.png" alt="Desktop tab showing layered rebinds with Super+PgUp and Super+PgDn for workspaces" loading="lazy">
-          <figcaption><strong>With layered rebinds enabled:</strong> workspaces automatically update to <span class="chord"><kbd>❖</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd>.</figcaption>
+          <figcaption><strong>With layered rebinds enabled:</strong> workspaces update automatically to <span class="chord"><kbd>❖</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd>.</figcaption>
         </figure>
       </section>
 
       <section id="window-tab" class="manual-section">
-        <h2>Window Tab — Stock vs. Layered Rebinds</h2>
+        <h2>Window Tab: Stock vs. Layered Rebinds</h2>
         <p>
-          Covers window focus, movement, resizing, floating, fullscreen, and tab groups. Compare stock Omarchy defaults against the optional layered rebinds:
+          The Window tab covers window focus, movement, resizing, floating, fullscreen, and tab groups. Compare the stock Omarchy defaults with the optional layered rebinds below.
         </p>
 
         <figure class="shot">
@@ -92,31 +92,31 @@
 
         <figure class="shot">
           <img src="assets/tab-custom-window.png" alt="Window tab page 1 showing layered rebinds with Super+Tab window focus and Super+Alt+Del close all, with more below for Window Size and Groups on page 2" loading="lazy">
-          <figcaption><strong>With layered rebinds enabled (page 1):</strong> window cycling moves to <span class="chord"><kbd>❖</kbd><kbd>⇥</kbd></span> and close-all moves to <span class="chord"><kbd>❖</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>; <strong>WINDOW SIZE</strong> (20&nbsp;px arrow nudge) and <strong>GROUPS</strong> (<span class="chord"><kbd>❖</kbd><kbd>[</kbd></span>/<kbd>]</kbd> reorder) appear on page 2 via <em>more below</em>.</figcaption>
+          <figcaption><strong>Layered rebinds, page 1:</strong> window cycling moves to <span class="chord"><kbd>❖</kbd><kbd>⇥</kbd></span> and close-all moves to <span class="chord"><kbd>❖</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>. Page 2 opens via <em>more below</em> and adds <strong>WINDOW SIZE</strong> for 20&nbsp;px arrow nudges and <strong>GROUPS</strong> for <span class="chord"><kbd>❖</kbd><kbd>[</kbd></span>/<kbd>]</kbd> reordering.</figcaption>
         </figure>
       </section>
 
       <section id="apps-tab" class="manual-section">
         <h2>Apps Tab</h2>
         <p>
-          Groups your Omarchy app launchers, screenshot and OCR capture tools, universal clipboard shortcuts, push-to-talk dictation, and help bindings:
+          The Apps tab groups your Omarchy app launchers, screenshot and OCR capture tools, universal clipboard shortcuts, push-to-talk dictation, and help bindings.
         </p>
 
         <figure class="shot">
           <img src="assets/tab-custom-apps.png" alt="Apps tab page 1 showing Omarchy app launchers, capture tools, and universal clipboard keys, with more below for dictation and help on page 2" loading="lazy">
-          <figcaption><strong>Apps tab (page 1):</strong> launchers, capture &amp; OCR tools, and universal clipboard keys; push-to-talk dictation (<span class="hold-tag">hold</span> <kbd>R⌥</kbd>) and help appear on page 2 via <em>more below</em>.</figcaption>
+          <figcaption><strong>Apps tab, page 1:</strong> lists launchers, capture and OCR tools, and universal clipboard keys. Page 2 opens via <em>more below</em> for push-to-talk dictation on <span class="hold-tag">hold</span> <kbd>R⌥</kbd> and help.</figcaption>
         </figure>
       </section>
 
       <section id="system-tab" class="manual-section">
         <h2>System Tab</h2>
         <p>
-          Lists audio, power, network, Bluetooth, input language, and monitor controls. Optional hardware <code>XF86</code> media and brightness rows can be hidden from <a href="configure.html#hide-xf86">Cheatsheet Configuration</a>:
+          The System tab lists audio, power, network, Bluetooth, input language, and monitor controls. You can hide optional hardware <code>XF86</code> media and brightness rows in <a href="configure.html#hide-xf86">Cheatsheet Configuration</a>.
         </p>
 
         <figure class="shot">
           <img src="assets/tab-custom-system.png" alt="System tab showing system menus and monitor controls" loading="lazy">
-          <figcaption><strong>System tab:</strong> audio, power, network, Bluetooth, input language, and monitor controls (with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>Pg↑</kbd></span>/<kbd>Pg↓</kbd> monitor cycling when layered rebinds are enabled).</figcaption>
+          <figcaption><strong>System tab:</strong> lists audio, power, network, Bluetooth, input language, and monitor controls. With layered rebinds enabled, monitor cycling uses <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>Pg↑</kbd></span>/<kbd>Pg↓</kbd>.</figcaption>
         </figure>
       </section>
 

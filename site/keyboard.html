@@ -65,11 +65,11 @@
       <section id="cheatsheet-keyboard-lua" class="manual-section">
         <h2>Enabling Layered Rebinds</h2>
         <p>
-          These layered rebinds are completely opt-in and replace four stock Omarchy defaults while leaving everything else intact. All changes live inside <code>~/.config/hypr/cheatsheet-keyboard.lua</code> and can be removed cleanly anytime.
+          Layered rebinds are opt-in and replace four stock Omarchy defaults while leaving every other binding intact. All changes live in <code>~/.config/hypr/cheatsheet-keyboard.lua</code>, and you can remove them cleanly anytime.
         </p>
         <div class="callout warn">
           <span class="callout-title">How to enable</span>
-          Open <a href="configure.html#layered-rebinds">Cheatsheet Configuration</a> (<span class="chord"><kbd>❖</kbd><kbd>Space</kbd></span> → <strong>Cheatsheet Configuration</strong>, or <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span>) and run <strong>Apply Layered Chord Rebinds</strong>. Because <code>ntw.cheatsheet</code> reads live Hyprland bindings, the <strong>Desktop</strong> and <strong>Window</strong> tabs update automatically with zero manual JSON edits.
+          Open <a href="configure.html#layered-rebinds">Cheatsheet Configuration</a> with <span class="chord"><kbd>❖</kbd><kbd>Space</kbd></span> → <strong>Cheatsheet Configuration</strong> or <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span>, then run <strong>Apply Layered Chord Rebinds</strong>. Because <code>ntw.cheatsheet</code> reads live Hyprland bindings, the <strong>Desktop</strong> and <strong>Window</strong> tabs update automatically with zero manual JSON edits.
         </div>
         <p>
           After enabling, run <strong>Check Bindings &amp; Run Doctor</strong> inside <a href="configure.html#doctor">Cheatsheet Configuration</a> to confirm zero hotkey conflicts and a clean 10-point health check.
@@ -79,18 +79,18 @@
       <section id="why-rebind" class="manual-section">
         <h2>Why Rebind Stock Omarchy Hotkeys?</h2>
         <p>
-          Stock Omarchy ships a thoughtful, well-documented set of bindings (see the official <a href="https://omarchy.org/manual/#hotkeys" target="_blank" rel="noopener">Omarchy Manual — Hotkeys</a>). Most desktop actions already live on <kbd>❖</kbd>, which is why Omarchy feels so clean out of the box.
+          Most stock Omarchy desktop actions already live on <kbd>❖</kbd>, which makes the default setup clean out of the box. See the official <a href="https://omarchy.org/manual/#hotkeys" target="_blank" rel="noopener">Omarchy Manual — Hotkeys</a> for the full default list.
         </p>
         <p>
-          A few legacy habits still sit on <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span>—most notably <span class="chord"><kbd>⌥</kbd><kbd>⇥</kbd></span> for cycling windows, <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇥</kbd></span>, and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>. They feel familiar from Windows or traditional Linux desktops, but they break the clean rule that <kbd>❖</kbd> owns the desktop—and they carve holes out of the <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> layer that multiplexers like Herdr (and apps underneath) can otherwise claim cleanly.
+          A few legacy shortcuts still sit on <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span>, including <span class="chord"><kbd>⌥</kbd><kbd>⇥</kbd></span> for cycling windows, <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇥</kbd></span>, and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>. They feel familiar from Windows or traditional Linux desktops, but they break the rule that <kbd>❖</kbd> owns the desktop. They also carve holes out of the <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> layer that multiplexers like Herdr and the apps underneath can otherwise claim cleanly.
         </p>
         <p>
-          <strong>We can fix everything.</strong> Those old keys are legacy habits, and muscle memory does not take long to relearn. Moving the last few desktop holdouts onto <kbd>❖</kbd> takes a day or two—and in exchange, every layer of your system gets a clean, predictable modifier rule that never fights another layer.
+          <strong>We can fix everything.</strong> Those old keys are legacy habits, and muscle memory adapts in a day or two. Moving the last few desktop holdouts onto <kbd>❖</kbd> gives every layer of your system a clean, predictable modifier rule that never fights another layer.
         </p>
 
         <h3 id="replaced-binds">Replaced Stock Bindings</h3>
         <p>
-          These four stock Omarchy bindings move onto <kbd>❖</kbd> so <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> are freed for Herdr, browsers, and terminal apps:
+          Four stock Omarchy bindings move onto <kbd>❖</kbd> to free <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> for Herdr, browsers, and terminal apps.
         </p>
 
         <div class="table-wrap">
@@ -134,7 +134,7 @@
 
         <h3 id="new-binds">New Additive Bindings</h3>
         <p>
-          These bindings are added without removing or changing any stock Omarchy defaults (for example, stock <span class="chord"><kbd>❖</kbd><kbd>-</kbd></span> / <kbd>=</kbd> tap-step resizing keeps working as usual):
+          These new bindings leave every stock Omarchy default untouched. Stock <span class="chord"><kbd>❖</kbd><kbd>-</kbd></span> / <kbd>=</kbd> tap-step resizing keeps working as usual.
         </p>
 
         <div class="table-wrap">
@@ -150,12 +150,12 @@
               <tr>
                 <td>Move window within group</td>
                 <td><span class="chord"><kbd>❖</kbd><kbd>[</kbd></span> / <kbd>]</kbd></td>
-                <td>Reorders grouped windows cleanly (on ISO layouts, automatically uses the two physical keys to the right of <code>P</code> so you don't need AltGr).</td>
+                <td>Reorders grouped windows cleanly. On ISO layouts, it uses the two physical keys to the right of <code>P</code> so you never need AltGr.</td>
               </tr>
               <tr>
-                <td>Direct window resize (20&nbsp;px)</td>
+                <td>Direct 20&nbsp;px window resize</td>
                 <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⇧</kbd><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span></td>
-                <td>Adds smooth hold-to-repeat directional arrow resizing on <kbd>❖</kbd> alongside stock <span class="chord"><kbd>❖</kbd><kbd>-</kbd></span>/<kbd>=</kbd> (while pane resize stays inside Herdr).</td>
+                <td>Adds hold-to-repeat arrow resizing on <kbd>❖</kbd> alongside stock <span class="chord"><kbd>❖</kbd><kbd>-</kbd></span>/<kbd>=</kbd>, while pane resizing stays inside Herdr.</td>
               </tr>
             </tbody>
           </table>
@@ -168,7 +168,7 @@
           Omarchy already separates your keyboard into clean natural layers: Hyprland owns <kbd>❖</kbd> for desktop and window management, while your shell, editors, and coding agents own <kbd>⌃</kbd>, <kbd>⌥</kbd>, and bare keys. The four rebinds above finish that separation by moving the last <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> holdouts onto <kbd>❖</kbd>.
         </p>
         <p>
-          That opens up an entire collision-free middle layer—<span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span>—for a terminal multiplexer or container app. That is the exact foundation <a href="herdr.html">Custom Herdr</a> builds on: Herdr claims <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> (plus a <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> tmux-style prefix) for workspaces, tabs, and panes, while Hyprland stays on <kbd>❖</kbd>, the cheat sheet stays on <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd></span>, and everything inside your terminal stays completely unblocked:
+          Those four rebinds free the entire <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> middle layer for a terminal multiplexer or container app. <a href="herdr.html">Custom Herdr</a> builds directly on this layout: Herdr claims <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> and a tmux-style <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> prefix for workspaces, tabs, and panes. Hyprland stays on <kbd>❖</kbd>, the cheat sheet stays on <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd></span>, and everything inside your terminal stays unblocked.
         </p>
 
         <div class="table-wrap">
@@ -199,7 +199,7 @@
               <tr>
                 <td><strong>Terminal, editor &amp; agent</strong></td>
                 <td><kbd>⌃</kbd>, <kbd>⌥</kbd>, bare keys</td>
-                <td>Shell readline, Neovim, Codex/Claude/Grok/Pi—completely unblocked by Hyprland or Herdr</td>
+                <td>Shell readline, Neovim, and Codex/Claude/Grok/Pi, unblocked by Hyprland or Herdr</td>
               </tr>
             </tbody>
           </table>

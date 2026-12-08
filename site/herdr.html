@@ -58,36 +58,36 @@
         <span class="hero-eyebrow">Herdr v0.9.5 · ntwest/ntw-omarchy-herdr-patches</span>
         <h1>Custom Herdr &amp; Keyboard Control</h1>
         <p class="hero-lead">
-          A configuration-first <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> / <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> keybinding profile for <a href="https://github.com/herdrdev/herdr/releases/tag/v0.9.5" target="_blank" rel="noopener">Herdr <code>v0.9.5</code></a> on Omarchy, plus two small shell helpers and five optional patches.
+          This setup gives <a href="https://github.com/herdrdev/herdr/releases/tag/v0.9.5" target="_blank" rel="noopener">Herdr <code>v0.9.5</code></a> on Omarchy a configuration-first <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> keybinding profile, one small last-tab helper, and five optional patches.
         </p>
       </section>
 
       <section id="why-patch-herdr" class="manual-section">
         <div class="callout danger">
           <span class="callout-title">Important: Do Not Report Patched-Build Issues to the Herdr Developers</span>
-          If you install these patches, <strong>DO NOT</strong> bug the upstream Herdr developers if you run into issues. Always reproduce your problem completely on full, unpatched stock Herdr <code>v0.9.5</code> before opening an issue or contacting them—otherwise report it on <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/issues" target="_blank" rel="noopener">ntwest/ntw-omarchy-herdr-patches</a> instead.
+          If you install these patches, <strong>DO NOT</strong> report issues to the upstream Herdr developers. Reproduce the problem on full, unpatched stock Herdr <code>v0.9.5</code> before opening an upstream issue or contacting them. Report patched-build issues on <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/issues" target="_blank" rel="noopener">ntwest/ntw-omarchy-herdr-patches</a> instead.
         </div>
 
         <h2>Why Custom Herdr &amp; What It Changes</h2>
         <p>
-          Stock <a href="https://github.com/herdrdev/herdr/releases/tag/v0.9.5" target="_blank" rel="noopener">Herdr <code>v0.9.5</code></a> already works out of the box with <code>ntw.cheatsheet</code> for a single window. Once you free <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> from Hyprland (see <a href="keyboard.html">Even Better Omarchy Keyboard</a>) and drive Herdr mostly from the keyboard—especially with many workspaces or multiple Herdr windows—this setup adds two things:
+          Stock <a href="https://github.com/herdrdev/herdr/releases/tag/v0.9.5" target="_blank" rel="noopener">Herdr <code>v0.9.5</code></a> already works out of the box with <code>ntw.cheatsheet</code> in a single window. After you free <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> from Hyprland using <a href="keyboard.html">Even Better Omarchy Keyboard</a>, this setup adds two pieces for keyboard-driven workflows with many workspaces or multiple Herdr windows.
         </p>
         <ul>
-          <li><strong>Keyboard-first <code>config.toml</code> profile:</strong> puts panes, tabs, and workspaces on fast direct <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> chords (paired with a tmux-style <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> prefix), leaving <kbd>⌃</kbd>, <kbd>⌥</kbd>, and bare keys completely free for Neovim, shell readline, and coding agents.</li>
-          <li><strong>Five small patches for Herdr <code>v0.9.5</code> (+ two socket helpers):</strong> adds <code>Home</code>/<code>End</code>/<code>PgUp</code>/<code>PgDn</code> key parsing, keeps keyboard-moved workspaces visible in the sidebar, adds 10-step workspace jumps and reordering, adds 1-step workspace move + jump-to-last-tab, and exposes per-client pane lookup so multi-window <code>ntw.cheatsheet</code> tracking works natively without a wrapper.</li>
+          <li><strong>Keyboard-first <code>config.toml</code> profile:</strong> Puts panes, tabs, and workspaces on direct <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> chords paired with a tmux-style <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> prefix. That leaves <kbd>⌃</kbd>, <kbd>⌥</kbd>, and bare keys free for Neovim, shell readline, and coding agents.</li>
+          <li><strong>Five small patches for Herdr <code>v0.9.5</code> and one last-tab helper:</strong> Adds <code>Home</code>/<code>End</code>/<code>PgUp</code>/<code>PgDn</code> key parsing, keeps keyboard-moved workspaces visible in the sidebar, and adds repeatable <code>[[keys.workspace_jump]]</code> bindings for multi-step jumps and workspace reordering (defaulting to 5-step on <kbd>Home</kbd>/<kbd>End</kbd> and 1-step reorder on <kbd>⇧</kbd><kbd>Pg↑</kbd>/<kbd>Pg↓</kbd>). The <code>herdr-last-tab</code> helper adds jump-to-last-tab, while native per-client pane lookup gives multi-window <code>ntw.cheatsheet</code> tracking without a wrapper.</li>
         </ul>
 
         <div class="card-grid" id="stock-vs-patched">
           <div class="card">
             <h3 class="card-title">Stock Herdr <code>v0.9.5</code> + <code>config.toml</code></h3>
             <p>
-              No compilation required. Covers all pane split, focus, swap, zoom, close, and resize-mode chords; all tab create, switch, cycle, rename, close, and reorder chords; workspace create, rename, close, and prefix cycling; plus <code>herdr-last-tab</code> (<span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>0</kbd></span>). Works out of the box with <code>ntw.cheatsheet</code> in single-window setups.
+              Needs no compilation and works out of the box with <code>ntw.cheatsheet</code> in single-window setups. Covers pane split, focus, swap, zoom, close, and resize-mode chords, plus tab create, switch, cycle, rename, close, and reorder chords. Also includes workspace create, rename, close, prefix cycling, and <code>herdr-last-tab</code> on <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>0</kbd></span>.
             </p>
           </div>
           <div class="card">
             <h3 class="card-title">Patched Herdr <code>v0.9.5</code> (5 Patches)</h3>
             <p>
-              Adds <code>Home</code>/<code>End</code>/<code>PgUp</code>/<code>PgDn</code> key parsing, sidebar auto-scroll when moving workspaces, 10-step workspace jump and reorder actions, and native per-client selected-pane lookup for multi-window <code>ntw.cheatsheet</code> tracking.
+              Adds <code>Home</code>/<code>End</code>/<code>PgUp</code>/<code>PgDn</code> key parsing, sidebar auto-scroll when moving workspaces, repeatable <code>[[keys.workspace_jump]]</code> jump and reorder rules with any step size (default 5), and native per-client selected-pane lookup for multi-window <code>ntw.cheatsheet</code> tracking.
             </p>
           </div>
         </div>
@@ -96,12 +96,12 @@
       <section id="install-herdr" class="manual-section">
         <h2>Install &amp; Remove From Cheatsheet Configuration</h2>
         <p>
-          You do not need to run shell commands by hand to build, configure, or undo Custom Herdr. Open <a href="configure.html#patched-herdr-build">Cheatsheet Configuration</a> (<span class="chord"><kbd>❖</kbd><kbd>Space</kbd></span> → <strong>Cheatsheet Configuration</strong>, or <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span>):
+          You can build, configure, or undo Custom Herdr from <a href="configure.html#patched-herdr-build">Cheatsheet Configuration</a> without running shell commands by hand. Open it with <span class="chord"><kbd>❖</kbd><kbd>Space</kbd></span> → <strong>Cheatsheet Configuration</strong> or <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span>, then follow these steps.
         </p>
         <ol>
-          <li>Run <strong>Apply Layered Chord Rebinds</strong> (see <a href="keyboard.html">Even Better Omarchy Keyboard</a>) so Hyprland frees <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> for Herdr.</li>
-          <li>Run <strong>Build &amp; Install Patched Herdr (v0.9.5)</strong>. It checks out Herdr <code>v0.9.5</code>, applies the five patches, builds <code>~/.local/bin/herdr</code> (no root needed; stock <code>/usr/bin/herdr</code> stays untouched), installs the two command helpers, merges the keybindings non-destructively into <code>~/.config/herdr/config.toml</code> (preserving your <code>[theme]</code>, <code>[font]</code>, <code>[agents]</code>, and unrelated keys), and installs the matching <code>tui_herdr.json</code> cheat-sheet override. If Rust (<code>cargo</code>) is not installed yet, the builder offers to install it automatically via Omarchy (<code>omarchy-install-dev-env rust</code>) and waits for it to finish before compiling.</li>
-          <li>Close open Herdr windows and restart the Herdr server (<code>herdr server stop</code>, then reopen Herdr) so both client and server run the new build.</li>
+          <li>Run <strong>Apply Layered Chord Rebinds</strong> from <a href="keyboard.html">Even Better Omarchy Keyboard</a> so Hyprland frees <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> for Herdr.</li>
+          <li>Run <strong>Build &amp; Install Patched Herdr (v0.9.5)</strong>. The builder checks out Herdr <code>v0.9.5</code>, applies the five patches, and builds <code>~/.local/bin/herdr</code> without root while leaving stock <code>/usr/bin/herdr</code> untouched. It installs the <code>herdr-last-tab</code> helper and the matching <code>tui_herdr.json</code> cheat-sheet override, and merges the keybindings into <code>~/.config/herdr/config.toml</code> while keeping your <code>[theme]</code>, <code>[font]</code>, <code>[agents]</code>, and unrelated keys. If Rust and <code>cargo</code> are missing, it offers to run <code>omarchy-install-dev-env rust</code> and waits for the install to finish before compiling.</li>
+          <li>Close all open Herdr windows, run <code>herdr server stop</code>, and reopen Herdr so both the client and server run the new build.</li>
         </ol>
 
         <figure class="shot shot-narrow">
@@ -110,7 +110,7 @@
         </figure>
 
         <p>
-          To revert cleanly at any time, run <strong>Remove Patched Herdr &amp; Config</strong> in Cheatsheet Configuration. It removes only the patched binary, helpers, managed config blocks (restoring any shadowed keys), cheat-sheet override, and build cache—leaving stock <code>/usr/bin/herdr</code> active again:
+          Run <strong>Remove Patched Herdr &amp; Config</strong> in Cheatsheet Configuration to revert cleanly at any time. It removes only the patched binary, helpers, managed config blocks, cheat-sheet override, and build cache. It restores any shadowed keys and leaves stock <code>/usr/bin/herdr</code> active again.
         </p>
 
         <figure class="shot shot-narrow">
@@ -125,7 +125,7 @@
       </section>
 
       <section id="herdr-config" class="manual-section">
-        <h2>Details: Declarative <code>config.toml</code> Profile</h2>
+        <h2>Declarative <code>config.toml</code> Keybinding Profile</h2>
         <p>
           The complete <code>[keys]</code> profile lives in <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/blob/master/config/config.toml" target="_blank" rel="noopener"><code>ntw-omarchy-herdr-patches/config/config.toml</code></a>. Every common action has a fast direct <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> chord paired with a tmux-style <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> prefix sequence.
         </p>
@@ -319,31 +319,31 @@
               <tr>
                 <td>Move workspace up / down 1 slot</td>
                 <td><span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd></td>
-                <td>Helper + <span class="patch-badge">0001</span> <span class="patch-badge">0002</span></td>
-                <td><code>herdr-workspace-shift up|down</code></td>
+                <td><span class="patch-badge">0001</span> <span class="patch-badge">0002</span> <span class="patch-badge">0003</span></td>
+                <td><code>[[keys.workspace_jump]]</code> (<code>step = 1</code>, <code>mode = "move"</code>)</td>
               </tr>
               <tr>
-                <td>Jump up / down 10 workspaces</td>
+                <td>Jump up / down 5 workspaces</td>
                 <td><span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Home</kbd></span> / <kbd>End</kbd></td>
                 <td><span class="patch-badge">0001</span> <span class="patch-badge">0003</span></td>
-                <td><code>previous_workspace_10</code>, <code>next_workspace_10</code></td>
+                <td><code>[[keys.workspace_jump]]</code> (<code>step = 5</code>, <code>mode = "focus"</code>)</td>
               </tr>
               <tr>
-                <td>Move workspace up / down 10 slots</td>
+                <td>Move workspace up / down 5 slots</td>
                 <td><span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>Home</kbd></span> / <kbd>End</kbd></td>
                 <td><span class="patch-badge">0001</span> <span class="patch-badge">0002</span> <span class="patch-badge">0003</span></td>
-                <td><code>move_workspace_up_10</code>, <code>move_workspace_down_10</code></td>
+                <td><code>[[keys.workspace_jump]]</code> (<code>step = 5</code>, <code>mode = "move"</code>)</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          <sup>1</sup> On stock Herdr <code>v0.9.5</code> without Patch <span class="patch-badge">0001</span>, omit <code>ctrl+alt+pageup</code>/<code>pagedown</code>, the four <code>*_10</code> keys, and the <code>pageup</code>/<code>pagedown</code> helper blocks (keep <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> <span class="chord"><kbd>⇧</kbd><kbd>P</kbd></span> / <span class="chord"><kbd>⇧</kbd><kbd>N</kbd></span> for workspace cycling).
+          <sup>1</sup> On stock Herdr <code>v0.9.5</code> without Patch <span class="patch-badge">0001</span>, omit <code>ctrl+alt+pageup</code>/<code>pagedown</code> and the <code>[[keys.workspace_jump]]</code> blocks. Keep <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> <span class="chord"><kbd>⇧</kbd><kbd>P</kbd></span> / <span class="chord"><kbd>⇧</kbd><kbd>N</kbd></span> for workspace cycling. With Patch <span class="patch-badge">0003</span>, you can add as many <code>[[keys.workspace_jump]]</code> entries as you like with different keys and step sizes.
         </p>
 
         <div class="callout warn">
           <span class="callout-title">Unbinding Stock <code>resize_pane_*</code> on Herdr <code>v0.9.5</code></span>
-          Stock Herdr <code>v0.9.5</code> binds arrow chords to <code>resize_pane_*</code> by default. Add these four empty bindings inside <code>[keys]</code> so <code>swap_pane_*</code> on <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span> is never shadowed (pane resizing stays on <code>resize_mode</code> via <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> <span class="chord"><kbd>⌃</kbd><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span>):
+          Stock Herdr <code>v0.9.5</code> binds arrow chords to <code>resize_pane_*</code> by default. Add these four empty bindings inside <code>[keys]</code> so they do not shadow <code>swap_pane_*</code> on <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span>. Pane resizing stays on <code>resize_mode</code> via <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> <span class="chord"><kbd>⌃</kbd><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span>:
           <pre><code>resize_pane_left = ""
 resize_pane_down = ""
 resize_pane_up = ""
@@ -351,14 +351,14 @@ resize_pane_right = ""</code></pre>
         </div>
 
         <p>
-          <strong>Build &amp; Install Patched Herdr (v0.9.5)</strong> automatically merges this profile non-destructively into <code>~/.config/herdr/config.toml</code> (creating a timestamped backup and validating the TOML before writing). Press <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> <kbd>q</kbd> inside Herdr anytime to reload.
+          <strong>Build &amp; Install Patched Herdr (v0.9.5)</strong> merges this profile into <code>~/.config/herdr/config.toml</code> without overwriting unrelated settings. It creates a timestamped backup and validates the TOML before writing. Press <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> <kbd>q</kbd> inside Herdr anytime to reload.
         </p>
       </section>
 
       <section id="herdr-patches" class="manual-section">
-        <h2>Details: Patches &amp; Helpers Included</h2>
+        <h2>Included Patches &amp; Socket Helpers</h2>
         <p>
-          Rather than maintaining a heavy fork, <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/tree/master/patches" target="_blank" rel="noopener"><code>ntw-omarchy-herdr-patches/patches</code></a> keeps five focused <code>git format-patch</code> commits targeted at upstream Herdr <code>v0.9.5</code>, paired with two small socket helpers in <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/tree/master/bin" target="_blank" rel="noopener"><code>bin/</code></a> (<code>herdr-last-tab</code> for <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>0</kbd></span> and <code>herdr-workspace-shift</code> for 1-step workspace reordering):
+          <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/tree/master/patches" target="_blank" rel="noopener"><code>ntw-omarchy-herdr-patches/patches</code></a> keeps five small <code>git format-patch</code> commits against upstream Herdr <code>v0.9.5</code> instead of a full fork. One small socket helper in <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/tree/master/bin" target="_blank" rel="noopener"><code>bin/</code></a> pairs with them: <code>herdr-last-tab</code> for <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>0</kbd></span>.
         </p>
 
         <div class="table-wrap">
@@ -383,8 +383,8 @@ resize_pane_right = ""</code></pre>
               </tr>
               <tr>
                 <td><span class="patch-badge">0003</span></td>
-                <td><strong>10-step workspace jump &amp; reorder</strong></td>
-                <td>Adds <code>previous_workspace_10</code>, <code>next_workspace_10</code>, <code>move_workspace_up_10</code>, and <code>move_workspace_down_10</code> for fast keyboard traversal of large workspace lists.</td>
+                <td><strong>Configurable <code>[[keys.workspace_jump]]</code> bindings</strong></td>
+                <td>Adds repeatable <code>[[keys.workspace_jump]]</code> rules (<code>key</code>, <code>direction</code>, <code>step</code> defaulting to 5, and <code>mode = "focus"|"move"</code>) so you can bind multiple jump and reorder distances in <code>config.toml</code>.</td>
               </tr>
               <tr>
                 <td><span class="patch-badge">0004</span></td>
@@ -402,14 +402,14 @@ resize_pane_right = ""</code></pre>
 
         <div class="callout">
           <span class="callout-title">Why These Five Could Not Be Shell Helpers</span>
-          Shell helpers using <code>[[keys.command]]</code> only cover actions Herdr's socket API already exposes (<code>tab.focus</code> and <code>workspace.move</code>)—and even <code>herdr-workspace-shift</code> relies on <span class="patch-badge">0001</span> and <span class="patch-badge">0002</span> for <code>Pg↑</code>/<code>Pg↓</code> and sidebar auto-scroll. The five patched items touch internal Herdr state that external scripts cannot reach: <span class="patch-badge">0001</span> teaches Herdr's key parser new key names, <span class="patch-badge">0002</span> scrolls the UI sidebar after a move, <span class="patch-badge">0003</span> keeps 10-step jumps instant and synchronized with sidebar scroll without spawning <code>jq</code>/<code>socat</code>, and <span class="patch-badge">0004</span>/<span class="patch-badge">0005</span> track per-client pane selection inside the server/client protocol.
+          Shell helpers using <code>[[keys.command]]</code> only cover actions Herdr's socket API already exposes, such as <code>tab.focus</code>. The five patches touch internal Herdr state that external scripts cannot reach: <span class="patch-badge">0001</span> teaches Herdr's key parser new key names, <span class="patch-badge">0002</span> scrolls the UI sidebar after a move, <span class="patch-badge">0003</span> runs configurable multi-step jumps and worktree-safe reorders natively in Rust without shelling out, and <span class="patch-badge">0004</span>/<span class="patch-badge">0005</span> track per-client pane selection in the server/client protocol.
         </div>
       </section>
 
       <section id="cli-appendix" class="manual-section">
-        <h2>Appendix: Manual CLI &amp; Build Commands</h2>
+        <h2>Manual CLI &amp; Build Commands</h2>
         <p>
-          Everything above is automated by <strong>Cheatsheet Configuration</strong>. Expand any section below if you prefer to run individual CLI steps by hand, apply only the stock-Herdr config profile, or build manually in your own checkout:
+          <strong>Cheatsheet Configuration</strong> automates every step above. Expand a section below to run CLI commands by hand, apply only the stock Herdr config profile, or build in your own checkout.
         </p>
 
         <details class="manual-details" id="install-patches">
@@ -454,7 +454,7 @@ python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py pat
           <summary>Manual step-by-step: git am, cargo build, helpers &amp; cheat-sheet override</summary>
           <div class="manual-details-body">
             <p>
-              Prerequisites: <code>git</code>, Rust/<code>cargo</code>, <code>jq</code>, and <code>socat</code>.
+              Prerequisites: <code>git</code>, Rust/<code>cargo</code>, and <code>jq</code>.
             </p>
             <div class="code-block">
               <div class="code-header">

@@ -58,32 +58,32 @@
         <span class="hero-eyebrow">Apps &amp; Maintenance</span>
         <h1>App Shortcuts &amp; Updates</h1>
         <p class="hero-lead">
-          How the panel identifies nested apps and web apps, keeps your personal overrides safe across updates, and lets you refresh shortcuts on demand.
+          The panel detects nested apps and web apps automatically, protects your personal overrides across updates, and refreshes app shortcuts on demand.
         </p>
       </section>
 
       <section id="layer-detection" class="manual-section">
         <h2>Nested Layer Detection</h2>
         <p>
-          While the panel is open, its bundled helper inspects the focused Wayland window and builds an ordered list of tabs—innermost program first, followed by any multiplexer or terminal host, and then the global <strong>Desktop</strong>, <strong>Window</strong>, <strong>Apps</strong>, and <strong>System</strong> tabs:
+          The panel inspects the focused Wayland window and builds an ordered list of tabs. It puts the innermost program first, then any multiplexer or terminal host, and finally the global <strong>Desktop</strong>, <strong>Window</strong>, <strong>Apps</strong>, and <strong>System</strong> tabs.
         </p>
         <ul>
-          <li><strong>Desktop apps:</strong> Matched by window class against 85 bundled shortcut files in <code>library/</code>.</li>
-          <li><strong>Web apps:</strong> Omarchy web apps (such as <code>omarchy.org</code>, GitHub, Gmail, or YouTube) are detected by hostname and get their own site-specific shortcuts.</li>
-          <li><strong>Terminals &amp; multiplexers:</strong> Walks into Foot, Ghostty, Alacritty, Kitty, Herdr, and tmux so you see tabs for both the foreground TUI (like Neovim, Lazygit, Yazi, or a coding agent) and the multiplexer around it.</li>
+          <li><strong>Desktop apps:</strong> Matches the window class against 85 bundled shortcut files in <code>library/</code>.</li>
+          <li><strong>Web apps:</strong> Detects Omarchy web apps such as <code>omarchy.org</code>, GitHub, Gmail, and YouTube by hostname and loads site-specific shortcuts.</li>
+          <li><strong>Terminals &amp; multiplexers:</strong> Walks into Foot, Ghostty, Alacritty, Kitty, Herdr, and tmux to show tabs for both the foreground TUI, such as Neovim, Lazygit, Yazi, or a coding agent, and the multiplexer around it.</li>
         </ul>
       </section>
 
       <section id="update-app-keys" class="manual-section">
         <h2>Updating App Keys</h2>
         <p>
-          Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>U</kbd></span> (or click <strong>Update App Keys</strong> in the Cheatsheet Guide) while any app tab is active.
+          Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>U</kbd></span> while any app tab is active, or click <strong>Update App Keys</strong> in the Cheatsheet Guide.
         </p>
         <p>
-          The panel launches <code>omarchy-agent-prompt</code> with your configured Omarchy default agent, pre-loaded with deterministic local evidence extracted from the installed app (Qt/QML, GTK <code>.ui</code>, config files, man pages, <code>--help</code>) and the target JSON path so you can review and save grounded shortcuts interactively.
+          The panel launches <code>omarchy-agent-prompt</code> with your configured Omarchy default agent and the target JSON path. It pre-loads local shortcut data from the installed app, including Qt/QML files, GTK <code>.ui</code> files, config files, man pages, and <code>--help</code> output, so you can review and save verified shortcuts interactively.
         </p>
         <p>
-          The panel never spawns background agent lookups when you switch windows—every update happens only when you ask for it.
+          Updates run only when you ask for them. The panel never starts background agent lookups when you switch windows.
         </p>
       </section>
 
@@ -93,17 +93,17 @@
           Your customized shortcut files live in <code>~/.local/share/omarchy-cheatsheet/shortcuts/&lt;key&gt;.json</code> with <code>"source": "user"</code>. Because they sit outside the plugin's bundled <code>library/</code> directory, plugin updates never overwrite your personal bindings.
         </p>
         <p>
-          Run <strong>Check Bindings &amp; Run Doctor</strong> in <a href="configure.html#doctor">Cheatsheet Configuration</a> anytime to validate all of your personal override files against the shortcut schema.
+          Run <strong>Check Bindings &amp; Run Doctor</strong> in <a href="configure.html#doctor">Cheatsheet Configuration</a> anytime to validate your personal override files against the shortcut schema.
         </p>
       </section>
 
       <section id="customize-with-agent" class="manual-section">
         <h2>Customize with Your AI Agent</h2>
         <p>
-          Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>U</kbd></span> (or click <strong>Customize with Agent</strong> in the Cheatsheet Guide) from any tab to launch <code>omarchy-agent-prompt</code> pre-loaded with the bundled <code>skills/customizing-cheatsheet/SKILL.md</code> skill and your currently active tab context. The agent reads the skill and asks what you want changed—reordering sections, hiding unused shortcuts, adding custom bindings, or tuning preferences and hotkeys—without ever touching <code>library/</code>.
+          Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>U</kbd></span> from any tab, or click <strong>Customize with Agent</strong> in the Cheatsheet Guide. The panel opens <code>omarchy-agent-prompt</code> with the bundled <code>skills/customizing-cheatsheet/SKILL.md</code> skill and your active tab context. Your agent asks what to change, such as reordering sections, hiding unused shortcuts, adding custom bindings, or tuning preferences and hotkeys, without touching <code>library/</code>.
         </p>
         <p>
-          Prefer to paste into an existing Claude, Codex, Grok, or other agent session instead? Copy the prompt below and fill in what you want changed:
+          To use an existing Claude, Codex, Grok, or other agent session instead, copy the prompt below and fill in what you want changed.
         </p>
 
         <div class="code-block">
