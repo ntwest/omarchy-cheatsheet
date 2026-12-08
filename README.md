@@ -24,9 +24,10 @@
 
 Getting back to the keyboard after leaving Windows or Mac can be tough. **Keyboard Cheatsheet** for Omarchy makes it easy and fun — it docks cleanly along any screen edge, follows whatever app, browser web app, or terminal tool you are using, and shows the exact keys right beside your work while you build muscle memory.
 
-[![Watch the 1:30 Keyboard Cheatsheet feature tour (1080p)](site/assets/panel-closeup.png)](https://ntwest.github.io/omarchy-cheatsheet/assets/demo-1080p.mp4)
+<!-- markdownlint-disable-next-line MD034 -->
+https://github.com/user-attachments/assets/00c49305-8c72-4e21-894b-44744b7ea1ef
 
-**▶ [Watch the 1:30 feature tour (1080p MP4)](https://ntwest.github.io/omarchy-cheatsheet/assets/demo-1080p.mp4)** ([repo copy](site/assets/demo-1080p.mp4)) · Read the **[Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatsheet/)** [\[md\]](docs/manual/index.md)
+Read the **[Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatsheet/)** [\[md\]](docs/manual/index.md)
 
 ## Why you will love it
 
