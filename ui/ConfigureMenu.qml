@@ -12,10 +12,15 @@ PanelWindow {
   property bool keepSelectedTab: true
   property bool hideXf86Keys: false
   property bool keyHoverTooltips: false
+  property bool followFocusedMonitor: false
+  property string activeMonitorName: ""
+  property int monitorCount: 1
   signal closeRequested()
   signal toggleKeepTabRequested()
   signal toggleHideXf86Requested()
   signal toggleKeyHoverTooltipsRequested()
+  signal cycleMonitorRequested()
+  signal toggleFollowFocusedMonitorRequested()
   signal openManualRequested()
 
   property int selectedIndex: 0
@@ -100,6 +105,22 @@ PanelWindow {
       label: keyHoverTooltips ? "Key Symbol Hover Tooltips: On" : "Key Symbol Hover Tooltips: Off",
       detail: "Default Off. When On, hovering any keycap symbol in the panel shows the key's full name.",
       toggle: "keyHoverTooltips"
+    },
+    {
+      id: "next-monitor",
+      kind: "Action",
+      label: activeMonitorName !== "" ? "Move to Next Monitor (" + activeMonitorName + ")" : "Move to Next Monitor",
+      detail: monitorCount > 1
+        ? "Moves the panel to the next connected monitor and pins it there (" + monitorCount + " monitors connected)."
+        : "Moves the panel to the next connected monitor and pins it there (1 monitor connected).",
+      toggle: "cycleMonitor"
+    },
+    {
+      id: "follow-monitor",
+      kind: "Toggle",
+      label: followFocusedMonitor ? "Follow Focused Monitor: On" : "Follow Focused Monitor: Off",
+      detail: "Default Off (stays pinned to one monitor). When On, the panel follows whichever monitor has focus.",
+      toggle: "followMonitor"
     },
     {
       id: "manual",
@@ -193,6 +214,18 @@ PanelWindow {
       root.toggleKeyHoverTooltipsRequested();
       statusError = false;
       statusLine = "Updated key symbol hover tooltips.";
+      return;
+    }
+    if (item.toggle === "cycleMonitor") {
+      root.cycleMonitorRequested();
+      statusError = false;
+      statusLine = monitorCount > 1 ? "Moved panel to next monitor." : "Only one monitor is connected.";
+      return;
+    }
+    if (item.toggle === "followMonitor") {
+      root.toggleFollowFocusedMonitorRequested();
+      statusError = false;
+      statusLine = "Updated Follow Focused Monitor preference.";
       return;
     }
     if (item.toggle === "manual") {

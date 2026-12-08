@@ -4,7 +4,9 @@ status: active
 last_verified: 2026-12-08
 ---
 
-# Cheat sheet
+# Keyboard Cheatsheet
+
+![Super K — Keyboard Cheatsheet](site/assets/logo-dark.svg)
 
 Omarchy Cheatsheet is a docked Omarchy shell panel that shows keyboard shortcuts for the focused window beside your desktop bindings. The panel draws the list and does not decide which app is focused.
 
@@ -16,7 +18,7 @@ The plugin id is `ntw.cheatsheet`. The shell loads `Panel.qml` as a panel.
 
 ## What the panel shows
 
-The panel docks to a screen edge on its own layer, starting on the bottom edge, and Hyprland retiles windows around it. The position shortcut cycles through right, top, left, and bottom.
+The panel docks to a screen edge on its own layer, starting on the bottom edge, and Hyprland retiles windows around it. The position shortcut cycles through right, top, left, and bottom. On multi-monitor setups, the panel stays pinned to one monitor by default; press `SUPER + CTRL + ALT + SHIFT + L` (`cycleMonitor`) to move and pin it to the next display, or enable **Follow Focused Monitor** in Configure.
 
 - **Edge sizing:** Side rails run the full screen height and default to 13% of screen width, clamped automatically to `240–420 px`. Manual `Narrow` reaches `210 px`, and `Widen` reaches `640 px`. Top and bottom edges span the full width and take about a quarter of the screen height.
 - **Resizing and saved preferences:** The widen, narrow, and reset shortcuts (`=`, `-`, and `0`) resize width on left and right edges, and resize height on top and bottom edges. Separate size preferences for left/right and top/bottom are saved in `$XDG_STATE_HOME/omarchy/cheatsheet-prefs.json`, defaulting to `~/.local/state/omarchy/cheatsheet-prefs.json`.
@@ -87,6 +89,7 @@ o.bind("SUPER + CTRL + ALT + SHIFT + TAB", "Cheat sheet: previous tab", "omarchy
 o.bind("SUPER + CTRL + ALT + PAGE_UP", "Cheat sheet: page up", "omarchy-shell shell call ntw.cheatsheet pageUp '{}'")
 o.bind("SUPER + CTRL + ALT + PAGE_DOWN", "Cheat sheet: page down", "omarchy-shell shell call ntw.cheatsheet pageDown '{}'")
 o.bind("SUPER + CTRL + ALT + L", "Cheat sheet: cycle edge", "omarchy-shell shell call ntw.cheatsheet cycleEdge '{}'")
+o.bind("SUPER + CTRL + ALT + SHIFT + L", "Cheat sheet: next monitor", "omarchy-shell shell call ntw.cheatsheet cycleMonitor '{}'")
 o.bind("SUPER + CTRL + ALT + equal", "Cheat sheet: widen", "omarchy-shell shell call ntw.cheatsheet widen '{}'")
 o.bind("SUPER + CTRL + ALT + minus", "Cheat sheet: narrow", "omarchy-shell shell call ntw.cheatsheet narrow '{}'")
 o.bind("SUPER + CTRL + ALT + 0", "Cheat sheet: reset size", "omarchy-shell shell call ntw.cheatsheet resetSize '{}'")

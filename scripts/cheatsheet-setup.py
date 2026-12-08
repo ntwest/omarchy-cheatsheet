@@ -135,6 +135,11 @@ BINDING_SPECS: tuple[tuple[str, str, str], ...] = (
         "omarchy-shell shell call ntw.cheatsheet cycleEdge '{}'",
     ),
     (
+        "SHIFT + L",
+        "Cheat sheet: next monitor",
+        "omarchy-shell shell call ntw.cheatsheet cycleMonitor '{}'",
+    ),
+    (
         "equal",
         "Cheat sheet: widen",
         "omarchy-shell shell call ntw.cheatsheet widen '{}'",

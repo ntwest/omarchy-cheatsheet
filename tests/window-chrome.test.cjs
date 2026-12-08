@@ -15,6 +15,7 @@ const {
   parseStep,
   parsePrefs,
   serializePrefs,
+  nextScreenName,
   layoutAppTabs,
   layoutTabBar,
   balancedFlowWidth,
@@ -109,6 +110,8 @@ test('Panel.qml exposes widen, narrow, adjustSize, adjustWidth, persists prefs, 
   assert.match(panel, /function narrow\(/);
   assert.match(panel, /function adjustSize\(/);
   assert.match(panel, /function adjustWidth\(/);
+  assert.match(panel, /function cycleMonitor\(/);
+  assert.match(panel, /function toggleFollowFocusedMonitor\(/);
   assert.match(panel, /cheatsheet-prefs\.json/);
   assert.match(panel, /widthOverride:\s*root\.widthOverride\s*>\s*0\s*\?\s*root\.widthOverride\s*:\s*null/);
   assert.match(panel, /heightOverride:\s*root\.heightOverride\s*>\s*0\s*\?\s*root\.heightOverride\s*:\s*null/);
@@ -140,19 +143,29 @@ test('horizontal height follows heightFraction by default and steps within bound
   assert.equal(height, 540);
 });
 
-test('parsePrefs and serializePrefs keep separate L/R, T/B, keepSelectedTab, hideXf86Keys, transparent, keyHoverTooltips, and edge preferences safely', () => {
-  assert.deepEqual(parsePrefs(''), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '' });
-  assert.deepEqual(parsePrefs('not json'), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '' });
-  assert.deepEqual(parsePrefs('{"railWidth":330}'), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '' });
-  assert.deepEqual(parsePrefs('{"horizontalHeight":350,"keepSelectedTab":false,"hideXf86Keys":true,"transparent":true,"keyHoverTooltips":true,"edge":"left"}'),
-    { railWidth: 0, horizontalHeight: 350, keepSelectedTab: false, hideXf86Keys: true, transparent: true, keyHoverTooltips: true, edge: 'left' });
-  assert.deepEqual(parsePrefs('{"railWidth":true,"horizontalHeight":false,"keepSelectedTab":"no","hideXf86Keys":"yes","transparent":"yes","keyHoverTooltips":"yes","edge":"center"}'),
-    { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '' });
-  const saved = serializePrefs(330, 350, false, true, true, 'top', true);
-  assert.deepEqual(parsePrefs(saved), { railWidth: 330, horizontalHeight: 350, keepSelectedTab: false, hideXf86Keys: true, transparent: true, keyHoverTooltips: true, edge: 'top' });
+test('parsePrefs and serializePrefs keep separate L/R, T/B, keepSelectedTab, hideXf86Keys, transparent, keyHoverTooltips, edge, monitor, and followFocusedMonitor preferences safely', () => {
+  assert.deepEqual(parsePrefs(''), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '', monitor: '', followFocusedMonitor: false });
+  assert.deepEqual(parsePrefs('not json'), { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '', monitor: '', followFocusedMonitor: false });
+  assert.deepEqual(parsePrefs('{"railWidth":330}'), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '', monitor: '', followFocusedMonitor: false });
+  assert.deepEqual(parsePrefs('{"horizontalHeight":350,"keepSelectedTab":false,"hideXf86Keys":true,"transparent":true,"keyHoverTooltips":true,"edge":"left","monitor":"DP-2","followFocusedMonitor":true}'),
+    { railWidth: 0, horizontalHeight: 350, keepSelectedTab: false, hideXf86Keys: true, transparent: true, keyHoverTooltips: true, edge: 'left', monitor: 'DP-2', followFocusedMonitor: true });
+  assert.deepEqual(parsePrefs('{"railWidth":true,"horizontalHeight":false,"keepSelectedTab":"no","hideXf86Keys":"yes","transparent":"yes","keyHoverTooltips":"yes","edge":"center","monitor":42,"followFocusedMonitor":"yes"}'),
+    { railWidth: 0, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '', monitor: '', followFocusedMonitor: false });
+  const saved = serializePrefs(330, 350, false, true, true, 'top', true, 'HDMI-A-1', true);
+  assert.deepEqual(parsePrefs(saved), { railWidth: 330, horizontalHeight: 350, keepSelectedTab: false, hideXf86Keys: true, transparent: true, keyHoverTooltips: true, edge: 'top', monitor: 'HDMI-A-1', followFocusedMonitor: true });
   const partial = serializePrefs(330, 0);
   assert.deepEqual(JSON.parse(partial), { railWidth: 330, horizontalHeight: null });
-  assert.deepEqual(parsePrefs(partial), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '' });
+  assert.deepEqual(parsePrefs(partial), { railWidth: 330, horizontalHeight: 0, keepSelectedTab: true, hideXf86Keys: false, transparent: false, keyHoverTooltips: false, edge: '', monitor: '', followFocusedMonitor: false });
+});
+
+test('nextScreenName cycles connected monitors cleanly and handles edge cases', () => {
+  assert.equal(nextScreenName([], ''), '');
+  assert.equal(nextScreenName(['DP-1'], 'DP-1'), 'DP-1');
+  assert.equal(nextScreenName(['DP-1', 'HDMI-A-1'], ''), 'DP-1');
+  assert.equal(nextScreenName(['DP-1', 'HDMI-A-1'], 'DP-1'), 'HDMI-A-1');
+  assert.equal(nextScreenName(['DP-1', 'HDMI-A-1'], 'HDMI-A-1'), 'DP-1');
+  assert.equal(nextScreenName(['DP-1', 'HDMI-A-1', 'DP-2'], 'HDMI-A-1'), 'DP-2');
+  assert.equal(nextScreenName(['DP-1', 'HDMI-A-1'], 'MISSING'), 'DP-1');
 });
 
 test('CheatSheet.qml shows resize hints for both vertical and horizontal edges', () => {

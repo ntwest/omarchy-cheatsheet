@@ -79,6 +79,7 @@ class CheatsheetSetupTests(unittest.TestCase):
             "pageUp",
             "pageDown",
             "cycleEdge",
+            "cycleMonitor",
             "widen",
             "narrow",
             "toggleAllChords",

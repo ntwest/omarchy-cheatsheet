@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
@@ -45,6 +46,9 @@ Item {
   property bool hideXf86Keys: false
   property bool transparent: false
   property bool keyHoverTooltips: false
+  property string pinnedMonitor: ""
+  property bool followFocusedMonitor: false
+  property bool monitorRemapping: false
   property bool configureOpen: false
   property string pendingPrefsText: ""
   property bool prefsDirRetried: false
@@ -86,8 +90,80 @@ Item {
     });
   }
 
+  function connectedScreens() {
+    var out = [];
+    var all = Quickshell.screens || [];
+    for (let i = 0; i < all.length; i++) {
+      const s = all[i];
+      if (s && s.name && s.name !== "FALLBACK" && s.width > 0 && s.height > 0)
+        out.push(s);
+    }
+    return out;
+  }
+
+  function findScreenByName(name) {
+    if (!name)
+      return null;
+    var screens = connectedScreens();
+    for (let i = 0; i < screens.length; i++) {
+      if (screens[i].name === name)
+        return screens[i];
+    }
+    return null;
+  }
+
+  function focusedMonitorName() {
+    return Hyprland.focusedMonitor && Hyprland.focusedMonitor.name
+      ? String(Hyprland.focusedMonitor.name)
+      : "";
+  }
+
+  readonly property var targetScreen: {
+    if (root.followFocusedMonitor)
+      return root.findScreenByName(root.focusedMonitorName());
+    if (root.pinnedMonitor !== "")
+      return root.findScreenByName(root.pinnedMonitor);
+    return null;
+  }
+
+  function activeMonitorName() {
+    var dock = activeDock();
+    if (dock && dock.screen && dock.screen.name && dock.screen.name !== "FALLBACK")
+      return String(dock.screen.name);
+    if (root.targetScreen && root.targetScreen.name)
+      return String(root.targetScreen.name);
+    if (root.pinnedMonitor !== "")
+      return root.pinnedMonitor;
+    return root.focusedMonitorName();
+  }
+
+  function triggerMonitorRemap() {
+    if (!root.opened)
+      return;
+    root.monitorRemapping = true;
+    monitorRemapTimer.restart();
+  }
+
+  onTargetScreenChanged: {
+    if (!root.opened)
+      return;
+    var dock = activeDock();
+    if (dock && dock.screen !== root.targetScreen)
+      root.triggerMonitorRemap();
+  }
+
   function savePrefs() {
-    var serialized = WindowChrome.serializePrefs(root.widthOverride, root.heightOverride, root.keepSelectedTab, root.hideXf86Keys, root.transparent, root.edge, root.keyHoverTooltips);
+    var serialized = WindowChrome.serializePrefs(
+      root.widthOverride,
+      root.heightOverride,
+      root.keepSelectedTab,
+      root.hideXf86Keys,
+      root.transparent,
+      root.edge,
+      root.keyHoverTooltips,
+      root.pinnedMonitor,
+      root.followFocusedMonitor
+    );
     root.pendingPrefsText = serialized;
     root.prefsDirRetried = false;
     prefsFile.setText(serialized);
@@ -141,6 +217,14 @@ Item {
       root.hideXf86Keys = payload.hideXf86Keys;
       prefsChanged = true;
     }
+    if (typeof payload.monitor === "string") {
+      root.pinnedMonitor = payload.monitor.trim();
+      prefsChanged = true;
+    }
+    if (typeof payload.followFocusedMonitor === "boolean") {
+      root.followFocusedMonitor = payload.followFocusedMonitor;
+      prefsChanged = true;
+    }
     if (prefsChanged)
       root.savePrefs();
     root.opened = true;
@@ -191,6 +275,34 @@ Item {
   function cycleEdge() {
     root.edge = dockEdges[(dockEdges.indexOf(root.edge) + 1) % dockEdges.length];
     root.explicitEdgeSet = true;
+    root.savePrefs();
+  }
+
+  function cycleMonitor() {
+    var screens = root.connectedScreens();
+    var names = [];
+    for (let i = 0; i < screens.length; i++)
+      names.push(String(screens[i].name));
+    var current = root.activeMonitorName();
+    var next = WindowChrome.nextScreenName(names, current);
+    var changed = root.followFocusedMonitor || (next !== "" && next !== root.pinnedMonitor);
+    root.followFocusedMonitor = false;
+    if (next !== "")
+      root.pinnedMonitor = next;
+    if (changed) {
+      root.savePrefs();
+      if (root.opened && names.length > 1)
+        root.triggerMonitorRemap();
+    }
+  }
+
+  function toggleFollowFocusedMonitor() {
+    root.followFocusedMonitor = !root.followFocusedMonitor;
+    if (!root.followFocusedMonitor && root.pinnedMonitor === "") {
+      const current = root.activeMonitorName();
+      if (current !== "")
+        root.pinnedMonitor = current;
+    }
     root.savePrefs();
   }
 
@@ -381,6 +493,10 @@ Item {
       hideXf86Keys: root.hideXf86Keys,
       transparent: root.transparent,
       keyHoverTooltips: root.keyHoverTooltips,
+      monitor: root.activeMonitorName(),
+      pinnedMonitor: root.pinnedMonitor,
+      followFocusedMonitor: root.followFocusedMonitor,
+      monitorCount: root.connectedScreens().length,
       searching: sheet.searching,
       keyboardFocus: root.keyboardFocusMode,
       pagingHintsVisible: sheet.pagingHintsVisible,
@@ -407,7 +523,18 @@ Item {
     required property string dockEdge
     readonly property bool wide: dockEdge === "top" || dockEdge === "bottom"
     readonly property alias contentHost: inset
-    visible: root.opened && root.edge === dockEdge
+    screen: root.targetScreen
+    visible: root.opened && !root.monitorRemapping && root.edge === dockEdge
+    function captureInitialMonitor() {
+      if (!panel.visible || root.followFocusedMonitor || root.pinnedMonitor !== "")
+        return;
+      if (panel.screen && panel.screen.name && panel.screen.name !== "FALLBACK") {
+        root.pinnedMonitor = String(panel.screen.name);
+        root.savePrefs();
+      }
+    }
+    onVisibleChanged: captureInitialMonitor()
+    onScreenChanged: captureInitialMonitor()
     // Each dock anchors to three edges and reserves space on its dock edge.
     anchors {
       top: panel.dockEdge !== "bottom"
@@ -457,7 +584,8 @@ Item {
   // without taking keyboard focus or reserving screen space.
   PanelWindow {
     id: searchDismissBackdrop
-    visible: root.opened && sheet.searching
+    screen: root.targetScreen
+    visible: root.opened && !root.monitorRemapping && sheet.searching
     anchors {
       top: true
       bottom: true
@@ -499,6 +627,7 @@ Item {
     onToggleTransparencyRequested: root.toggleTransparency()
     onCloseRequested: root.dismiss()
     onCycleEdgeRequested: root.cycleEdge()
+    onCycleMonitorRequested: root.cycleMonitor()
     onWidenRequested: root.widen("{}")
     onNarrowRequested: root.narrow("{}")
     onResetSizeRequested: root.resetSize()
@@ -512,10 +641,15 @@ Item {
     keepSelectedTab: root.keepSelectedTab
     hideXf86Keys: root.hideXf86Keys
     keyHoverTooltips: root.keyHoverTooltips
+    followFocusedMonitor: root.followFocusedMonitor
+    activeMonitorName: root.activeMonitorName()
+    monitorCount: root.connectedScreens().length
     onCloseRequested: root.configureOpen = false
     onToggleKeepTabRequested: root.toggleKeepTab()
     onToggleHideXf86Requested: root.toggleHideXf86()
     onToggleKeyHoverTooltipsRequested: root.toggleKeyHoverTooltips()
+    onCycleMonitorRequested: root.cycleMonitor()
+    onToggleFollowFocusedMonitorRequested: root.toggleFollowFocusedMonitor()
     onOpenManualRequested: root.openManual()
   }
 
@@ -558,6 +692,13 @@ Item {
     onTriggered: root.refreshWindowChrome()
   }
 
+  Timer {
+    id: monitorRemapTimer
+    interval: 16
+    repeat: false
+    onTriggered: root.monitorRemapping = false
+  }
+
   FileView {
     id: prefsFile
     path: root.prefsPath
@@ -576,6 +717,8 @@ Item {
       root.hideXf86Keys = prefs.hideXf86Keys;
       root.transparent = prefs.transparent;
       root.keyHoverTooltips = prefs.keyHoverTooltips;
+      root.pinnedMonitor = prefs.monitor;
+      root.followFocusedMonitor = prefs.followFocusedMonitor;
       if (prefs.edge !== "" && !root.explicitEdgeSet)
         root.edge = prefs.edge;
     }

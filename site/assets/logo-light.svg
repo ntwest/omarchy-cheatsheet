@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 17" width="148" height="68" shape-rendering="crispEdges" role="img" aria-label="Super K — Keyboard Cheatsheet">
+  <!-- Left keycap: Super (❖) -->
+  <g>
+    <!-- Keycap 3D bottom lip -->
+    <rect x="1" y="15" width="15" height="1" fill="#8b949e"/>
+    <rect x="2" y="16" width="13" height="1" fill="#8b949e"/>
+    <!-- Keycap face -->
+    <rect x="1" y="1" width="15" height="13" fill="#f6f8fa"/>
+    <!-- Keycap stepped border -->
+    <rect x="1" y="0" width="15" height="1" fill="#14181c"/>
+    <rect x="1" y="14" width="15" height="1" fill="#14181c"/>
+    <rect x="0" y="1" width="1" height="13" fill="#14181c"/>
+    <rect x="16" y="1" width="1" height="13" fill="#14181c"/>
+    <!-- ❖ four-diamond pixel glyph -->
+    <g fill="#14181c">
+      <!-- Top diamond -->
+      <rect x="8" y="3" width="1" height="1"/>
+      <rect x="7" y="4" width="3" height="1"/>
+      <rect x="8" y="5" width="1" height="1"/>
+      <!-- Bottom diamond -->
+      <rect x="8" y="9" width="1" height="1"/>
+      <rect x="7" y="10" width="3" height="1"/>
+      <rect x="8" y="11" width="1" height="1"/>
+      <!-- Left diamond -->
+      <rect x="5" y="6" width="1" height="1"/>
+      <rect x="4" y="7" width="3" height="1"/>
+      <rect x="5" y="8" width="1" height="1"/>
+      <!-- Right diamond -->
+      <rect x="11" y="6" width="1" height="1"/>
+      <rect x="10" y="7" width="3" height="1"/>
+      <rect x="11" y="8" width="1" height="1"/>
+    </g>
+  </g>
+
+  <!-- Right keycap: K -->
+  <g transform="translate(20, 0)">
+    <!-- Keycap 3D bottom lip -->
+    <rect x="1" y="15" width="15" height="1" fill="#8b949e"/>
+    <rect x="2" y="16" width="13" height="1" fill="#8b949e"/>
+    <!-- Keycap face -->
+    <rect x="1" y="1" width="15" height="13" fill="#f6f8fa"/>
+    <!-- Keycap stepped border -->
+    <rect x="1" y="0" width="15" height="1" fill="#14181c"/>
+    <rect x="1" y="14" width="15" height="1" fill="#14181c"/>
+    <rect x="0" y="1" width="1" height="13" fill="#14181c"/>
+    <rect x="16" y="1" width="1" height="13" fill="#14181c"/>
+    <!-- Pixel-block K glyph -->
+    <g fill="#14181c">
+      <rect x="4" y="3" width="2" height="9"/>
+      <rect x="10" y="3" width="3" height="1"/>
+      <rect x="9" y="4" width="3" height="1"/>
+      <rect x="8" y="5" width="3" height="1"/>
+      <rect x="6" y="6" width="3" height="1"/>
+      <rect x="6" y="7" width="2" height="1"/>
+      <rect x="6" y="8" width="3" height="1"/>
+      <rect x="8" y="9" width="3" height="1"/>
+      <rect x="9" y="10" width="3" height="1"/>
+      <rect x="10" y="11" width="3" height="1"/>
+    </g>
+  </g>
+</svg>

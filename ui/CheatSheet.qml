@@ -55,6 +55,7 @@ Item {
   signal toggleTransparencyRequested()
   signal closeRequested()
   signal cycleEdgeRequested()
+  signal cycleMonitorRequested()
   signal widenRequested()
   signal narrowRequested()
   signal resetSizeRequested()
@@ -327,6 +328,7 @@ Item {
   property string pageUpKeys: ""
   property string pageDownKeys: ""
   property string cycleEdgeKeys: ""
+  property string cycleMonitorKeys: ""
   property string widenKeys: ""
   property string narrowKeys: ""
   property string resetSizeKeys: ""
@@ -349,6 +351,7 @@ Item {
     { "keys": toggleKeys, "label": "Toggle Cheatsheet", "action": dockEdge !== "" ? "close" : "" },
     { "keys": searchKeys, "label": "Search Cheatsheet", "search": true, "action": "search" },
     { "keys": dockEdge !== "" ? cycleEdgeKeys : "", "label": "Position", "action": dockEdge !== "" ? "cycleEdge" : "" },
+    { "keys": dockEdge !== "" ? cycleMonitorKeys : "", "label": "Next Monitor", "action": dockEdge !== "" ? "cycleMonitor" : "" },
     { "keys": dockEdge !== "" ? widenKeys : "", "label": horizontal ? "Taller Cheatsheet" : "Wider Cheatsheet", "action": dockEdge !== "" ? "widen" : "" },
     { "keys": dockEdge !== "" ? narrowKeys : "", "label": horizontal ? "Shorter Cheatsheet" : "Narrower Cheatsheet", "action": dockEdge !== "" ? "narrow" : "" },
     { "keys": dockEdge !== "" ? resetSizeKeys : "", "label": "Reset Size", "action": dockEdge !== "" ? "resetSize" : "" },
@@ -406,6 +409,8 @@ Item {
       root.openSearch();
     else if (action === "cycleEdge")
       root.cycleEdgeRequested();
+    else if (action === "cycleMonitor")
+      root.cycleMonitorRequested();
     else if (action === "widen")
       root.widenRequested();
     else if (action === "narrow")
@@ -558,6 +563,7 @@ Item {
     pageUpKeys = keysFor(rawHyprland, "Cheat sheet: page up", "");
     pageDownKeys = keysFor(rawHyprland, "Cheat sheet: page down", "");
     cycleEdgeKeys = keysFor(rawHyprland, "Cheat sheet: cycle edge", "SUPER CTRL ALT + L");
+    cycleMonitorKeys = keysFor(rawHyprland, "Cheat sheet: next monitor", "SUPER CTRL ALT SHIFT + L");
     widenKeys = keysFor(rawHyprland, "Cheat sheet: widen", "");
     narrowKeys = keysFor(rawHyprland, "Cheat sheet: narrow", "");
     resetSizeKeys = keysFor(rawHyprland, "Cheat sheet: reset size", "");
