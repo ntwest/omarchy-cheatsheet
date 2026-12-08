@@ -24,14 +24,7 @@ if hl._ntwCheatSheetHeld then
   hl._ntwCheatSheetHeld.stop()
 end
 
-local function compositorHasLockApi()
-  return type(hl.is_locked) == "function" or type(hl.is_session_locked) == "function"
-end
-
 local function compositorLocked()
-  if not compositorHasLockApi() then
-    return true
-  end
   if type(hl.is_locked) == "function" and hl.is_locked() == true then
     return true
   end
@@ -116,10 +109,6 @@ function source.stop()
 end
 
 function source.poll(expectedGen)
-  if not compositorHasLockApi() then
-    source.lock()
-    return "unsupported"
-  end
   if compositorLocked() then
     return source.lock()
   end

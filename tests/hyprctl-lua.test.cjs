@@ -18,10 +18,9 @@ test('lua string literal escapes quotes and backslashes', () => {
   assert.equal(HyprctlLua.luaString('a"b\\c'), '"a\\"b\\\\c"');
 });
 
-test('poll command has no slash, pins version 7, checks lock API, and gen/stop/lock expressions are well-formed', () => {
+test('poll command has no slash, pins version 7, and gen/stop/lock expressions are well-formed', () => {
   const command = 'repl ' + HyprctlLua.pollExpression(path, 3);
   assert.doesNotMatch(command, /[/;]/);
-  assert.match(command, /is_locked/);
   assert.match(command, /version == 7/);
   assert.match(command, /dofile\("\\047home\\047test\\047/);
   assert.match(command, /\)\)\.poll\(3\)$/);

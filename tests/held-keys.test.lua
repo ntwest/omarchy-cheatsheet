@@ -177,13 +177,26 @@ assert(#events == eventsBeforeEventLock + 2 and events[#events] == "ntw.cheatshe
 advance(150)
 assert(#events == eventsBeforeEventLock + 2, "pending hold does not publish after session.lock event")
 
--- 4) Compositor without in-Lua lock API (e.g. Hyprland v0.57.2): fail closed, never arm.
+-- 4) Hyprland v0.57.2 surface (no hl.is_locked): explicit lock() still clears
+--    active + pending state and sticky lockGeneration blocks stale polls until unlock.
 hl.is_locked = nil
 hl.is_session_locked = nil
-local eventsBeforeUnsupported = #events
-assert(held.poll(held.gen()) == "unsupported", "compositor without lock API returns unsupported")
+local gen57 = held.gen()
+assert(held.poll(gen57) == "held:", "v0.57.2 poll arms when unlocked")
+local eventsBefore57Lock = #events
 keyboard(38, 0, 1)
+advance(150)
+assert(held.poll(gen57) == "held:38", "v0.57.2 highlights held key while unlocked")
+keyboard(39, 0, 1) -- pending hold
+advance(50)
+assert(held.lock() == "locked", "v0.57.2 lock() revokes lease immediately")
+assert(#events == eventsBefore57Lock + 2 and events[#events] == "ntw.cheatsheet:held:", "v0.57.2 lock() clears held key")
+assert(held.poll(gen57) == "locked", "v0.57.2 stale-generation poll cannot re-arm capture")
+advance(150)
+assert(#events == eventsBefore57Lock + 2, "v0.57.2 pending hold never publishes after lock")
+keyboard(40, 0, 1)
 advance(200)
-assert(#events == eventsBeforeUnsupported, "compositor without lock API never captures or publishes")
+assert(#events == eventsBefore57Lock + 2, "v0.57.2 key presses during lock never publish")
+assert(held.poll(held.gen()) == "held:", "v0.57.2 resumes cleanly on unlocked poll with current generation")
 
 print("Held key delay, push event, and lock boundary checks passed")

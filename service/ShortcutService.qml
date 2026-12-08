@@ -1,5 +1,6 @@
 pragma Singleton
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
@@ -27,6 +28,9 @@ Item {
   property int requestGeneration: 0
   property var requestWindow: null
   property string pendingCurrent: ""
+  property var pendingData: null
+  property var cachedHyprland: null
+  property string lastRawCurrent: ""
   // Commit data and context together so consumers never combine two requests.
   property var snapshot: null
   property bool hideXf86Keys: false
@@ -59,7 +63,11 @@ Item {
     requestWindow = windowSource.activeToplevel;
     requestGeneration = contextGeneration;
     pendingCurrent = "";
-    currentRequest.start([helper, "current"]);
+    pendingData = null;
+    var cmd = [helper, "current"];
+    if (cachedHyprland !== null)
+      cmd.push("--no-hyprland");
+    currentRequest.start(cmd);
   }
 
   function contextChanged() {
@@ -79,6 +87,11 @@ Item {
       return;
     }
     var data = Response.parse(raw);
+    if (Array.isArray(data.hyprland)) {
+      cachedHyprland = data.hyprland;
+    } else if (cachedHyprland !== null && !data.error) {
+      data.hyprland = cachedHyprland;
+    }
     var entries = Array.isArray(data.layers) && data.layers.length ? data.layers : [data];
     var hasHerdr = entries.some(function(entry) {
       return entry && entry.app && entry.app.key === "tui:herdr";
@@ -88,9 +101,10 @@ Item {
     var paneId = String(data.paneId || "");
     if (hasHerdr && paneId === "" && !data.paneSource) {
       pendingCurrent = raw;
+      pendingData = data;
       paneRequest.start(["herdr", "api", "snapshot"]);
     } else {
-      publishCurrent(raw, hasHerdr && !paneId ? null : requestWindow, paneId);
+      publishCurrent(raw, data, hasHerdr && !paneId ? null : requestWindow, paneId);
     }
   }
 
@@ -102,7 +116,7 @@ Item {
     var result = Response.parse(raw).result || {};
     var paneId = String((result.snapshot || {}).focused_pane_id || "");
     // An unavailable pane ID must not turn all herdr panes into one context.
-    publishCurrent(pendingCurrent, paneId !== "" ? requestWindow : null, paneId);
+    publishCurrent(pendingCurrent, pendingData, paneId !== "" ? requestWindow : null, paneId);
   }
 
   function finishRefresh() {
@@ -115,9 +129,22 @@ Item {
     }
   }
 
-  function publishCurrent(raw, window, paneId) {
-    var data = Response.parse(raw);
+  function publishCurrent(raw, parsedData, window, paneId) {
+    var data = parsedData || Response.parse(raw);
     loading = false;
+    if (
+      raw === lastRawCurrent &&
+      snapshot !== null &&
+      snapshot.window === window &&
+      snapshot.contextWindow === requestWindow &&
+      snapshot.paneId === paneId &&
+      Array.isArray(snapshot.data.hyprland) === Array.isArray(data.hyprland) &&
+      snapshot.data.hyprland === data.hyprland
+    ) {
+      snapshot.generation = contextGeneration;
+      return;
+    }
+    lastRawCurrent = raw;
     snapshot = { data: data, window: window, contextWindow: requestWindow, paneId: paneId, generation: contextGeneration };
     if (Response.layers(data).some(function(entry) { return entry.status === "pending" && entry.app; }))
       pollTimer.start();
@@ -186,8 +213,18 @@ Item {
         root.snapshot.paneId === paneId && /^pane\.(agent_detected|exited)$/.test(event);
       if (/^(workspace|tab|pane)\.focused$/.test(event) || changesDisplayedPane)
         root.contextChanged();
-      else
-        focusDebounce.restart();
+    }
+  }
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event.name === "configreloaded" || event.name === "activelayout") {
+        root.cachedHyprland = null;
+        root.lastRawCurrent = "";
+        if (root.active)
+          root.contextChanged();
+      }
     }
   }
 
@@ -202,7 +239,7 @@ Item {
 
   Timer {
     id: focusDebounce
-    interval: 250
+    interval: 100
     onTriggered: root.refresh()
   }
 

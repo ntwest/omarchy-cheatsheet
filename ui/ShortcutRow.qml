@@ -198,25 +198,28 @@ Item {
       onClicked: root.linkActivated(root.manualUrl)
     }
 
-    ToolTip {
-      objectName: "manualLinkTooltip"
-      visible: actionLinkMouse.containsMouse && root.manualUrl !== ""
-      delay: 350
-      text: root.manualTopic !== "" ? "Omarchy manual: " + root.manualTopic : "Open Omarchy manual"
-      padding: 0
-      background: Rectangle {
-        color: root.tooltipBackground
-        border.color: root.tooltipBorder
-        border.width: 1
-        radius: 4
-      }
-      contentItem: Text {
+    Loader {
+      active: actionLinkMouse.containsMouse && root.manualUrl !== ""
+      sourceComponent: ToolTip {
+        objectName: "manualLinkTooltip"
+        visible: true
+        delay: 350
         text: root.manualTopic !== "" ? "Omarchy manual: " + root.manualTopic : "Open Omarchy manual"
-        textFormat: Text.PlainText
-        color: root.tooltipForeground
-        font.family: root.fontFamily
-        font.pixelSize: root.fontSize
-        padding: 6
+        padding: 0
+        background: Rectangle {
+          color: root.tooltipBackground
+          border.color: root.tooltipBorder
+          border.width: 1
+          radius: 4
+        }
+        contentItem: Text {
+          text: root.manualTopic !== "" ? "Omarchy manual: " + root.manualTopic : "Open Omarchy manual"
+          textFormat: Text.PlainText
+          color: root.tooltipForeground
+          font.family: root.fontFamily
+          font.pixelSize: root.fontSize
+          padding: 6
+        }
       }
     }
   }

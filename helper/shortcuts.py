@@ -39,7 +39,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -527,9 +526,7 @@ def scan_desktop(
             previous = existing.get(key, {})
             record["path"] = str(path)
             record["package"] = (
-                previous.get("package")
-                if previous.get("path") == str(path)
-                else package_owner(path)
+                previous.get("package") if previous.get("path") == str(path) else ""
             )
             record["firstSeen"] = previous.get("firstSeen") or now_iso()
             found[key] = record
@@ -750,6 +747,7 @@ def _trusted_herdr_executables() -> list[Path]:
     for raw in (
         which_herdr,
         "/usr/bin/herdr",
+        "/usr/local/bin/herdr",
         str(HOME / ".local" / "bin" / "herdr"),
     ):
         if not raw:
@@ -761,6 +759,15 @@ def _trusted_herdr_executables() -> list[Path]:
         if resolved.is_file() and resolved not in candidates:
             candidates.append(resolved)
     return candidates
+
+
+def _is_trusted_herdr_exe(exe_resolved: Path, trusted_bins: list[Path]) -> bool:
+    if exe_resolved in trusted_bins:
+        return True
+    return exe_resolved.name == "herdr" and any(
+        exe_resolved.is_relative_to(root)
+        for root in (Path("/usr/bin"), Path("/usr/local"), Path("/opt/herdr-local"))
+    )
 
 
 def herdr_client_identity(pid: int) -> HerdrClient | None:
@@ -777,11 +784,9 @@ def herdr_client_identity(pid: int) -> HerdrClient | None:
             exe_resolved = Path(raw_exe).resolve(strict=True)
         except OSError:
             return None
-        if exe_resolved not in trusted_bins:
+        if not _is_trusted_herdr_exe(exe_resolved, trusted_bins):
             return None
-        trusted_executable = str(exe_resolved)
-    else:
-        trusted_executable = str(trusted_bins[0])
+    trusted_executable = str(trusted_bins[0])
     session, session_flag = "", False
     if len(argv) >= 4 and argv[1:3] == ["session", "attach"]:
         session, session_flag = argv[3], True
@@ -2392,9 +2397,13 @@ def hyprland_kb_options() -> str:
 
 
 def hyprland_bindings() -> list[dict[str, Any]]:
+    direct = shutil.which("omarchy-menu-keybindings")
+    cmd = (
+        [direct, "--print"] if direct else ["omarchy", "menu", "keybindings", "--print"]
+    )
     try:
         out = subprocess.run(
-            ["omarchy", "menu", "keybindings", "--print"],
+            cmd,
             capture_output=True,
             text=True,
             timeout=15,
@@ -2463,7 +2472,7 @@ def resolve(
     return payload_for(app)
 
 
-def cmd_current(_args: argparse.Namespace) -> None:
+def cmd_current(args: argparse.Namespace) -> None:
     global \
         proven_herdr_pane_id, \
         herdr_pane_source, \
@@ -2472,17 +2481,18 @@ def cmd_current(_args: argparse.Namespace) -> None:
     proven_herdr_pane_id = herdr_pane_source = ""
     herdr_multiple_clients = False
     herdr_pane_env = None
+    include_hyprland = not bool(getattr(args, "no_hyprland", False))
     window = active_window()
     if not window:
-        emit(
-            {
-                "app": None,
-                "status": "none",
-                "sections": [],
-                "layers": [],
-                "hyprland": hyprland_bindings(),
-            }
-        )
+        empty_payload: dict[str, Any] = {
+            "app": None,
+            "status": "none",
+            "sections": [],
+            "layers": [],
+        }
+        if include_hyprland:
+            empty_payload["hyprland"] = hyprland_bindings()
+        emit(empty_payload)
         return
     apps, config = load_apps(), load_config()
     layers = [resolve(app, window, apps, config) for app in app_chain(window, apps)]
@@ -2494,7 +2504,8 @@ def cmd_current(_args: argparse.Namespace) -> None:
         "class": window.get("class", ""),
         "title": window.get("title", ""),
     }
-    payload["hyprland"] = hyprland_bindings()
+    if include_hyprland:
+        payload["hyprland"] = hyprland_bindings()
     if proven_herdr_pane_id:
         payload["paneId"] = proven_herdr_pane_id
     if herdr_pane_source:
@@ -2559,6 +2570,7 @@ def cmd_sync(args: argparse.Namespace) -> None:
         )
         results: dict[str, str] = {}
         if todo:
+            from concurrent.futures import ThreadPoolExecutor
 
             def run_one(a: dict[str, Any]) -> str:
                 return lookup(a, config)
@@ -2682,7 +2694,9 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("current").set_defaults(func=cmd_current)
+    cur = sub.add_parser("current")
+    cur.add_argument("--no-hyprland", action="store_true")
+    cur.set_defaults(func=cmd_current)
     show = sub.add_parser("show")
     show.add_argument("key")
     show.set_defaults(func=cmd_show)

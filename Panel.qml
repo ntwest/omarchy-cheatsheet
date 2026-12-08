@@ -900,8 +900,6 @@ Item {
     watchChanges: true
     printErrors: false
     onFileChanged: chromeTimer.restart()
-    onLoaded: chromeTimer.restart()
-    onLoadFailed: chromeTimer.restart()
   }
 
   Connections {

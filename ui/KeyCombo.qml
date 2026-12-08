@@ -364,24 +364,27 @@ Item {
           hoverEnabled: true
           acceptedButtons: Qt.NoButton
         }
-        ToolTip {
-          visible: keyHoverArea.visible && keyHoverArea.containsMouse && fragment.tooltipText !== ""
-          delay: 120
-          text: fragment.tooltipText
-          padding: 0
-          background: Rectangle {
-            color: root.tooltipBackground
-            border.color: root.tooltipBorder
-            border.width: 1
-            radius: 3
-          }
-          contentItem: Text {
+        Loader {
+          active: keyHoverArea.visible && keyHoverArea.containsMouse && fragment.tooltipText !== ""
+          sourceComponent: ToolTip {
+            visible: true
+            delay: 120
             text: fragment.tooltipText
-            textFormat: Text.PlainText
-            color: root.tooltipForeground
-            font.family: root.fontFamily
-            font.pixelSize: root.fontSize
-            padding: 5
+            padding: 0
+            background: Rectangle {
+              color: root.tooltipBackground
+              border.color: root.tooltipBorder
+              border.width: 1
+              radius: 3
+            }
+            contentItem: Text {
+              text: fragment.tooltipText
+              textFormat: Text.PlainText
+              color: root.tooltipForeground
+              font.family: root.fontFamily
+              font.pixelSize: root.fontSize
+              padding: 5
+            }
           }
         }
       }

@@ -295,10 +295,13 @@ Item {
     keepAtStart = true;
     list.cancelFlick();
     horizontalList.cancelFlick();
-    list.forceLayout();
-    list.positionViewAtBeginning();
-    list.contentY = railStartY;
-    horizontalList.contentY = horizontalList.originY;
+    if (!horizontal) {
+      list.forceLayout();
+      list.positionViewAtBeginning();
+      list.contentY = railStartY;
+    } else {
+      horizontalList.contentY = horizontalList.originY;
+    }
   }
 
   readonly property bool loading: shortcutService.loading
@@ -1133,7 +1136,7 @@ Item {
         width: root.horizontal ? Math.min(parent.width, implicitWidth) : parent.width
 
         Repeater {
-          model: root.filteredSheetHints
+          model: root.helpVisible ? root.filteredSheetHints : []
           delegate: Item {
             required property var modelData
             readonly property real labelGap: Commons.Style.space(4)
@@ -1369,7 +1372,7 @@ Item {
       readonly property var tabLayout: WindowChrome.layoutTabBar(appNaturalWidths, globalNaturalWidths, width, gap, {
         groupGap: groupGap,
         maxAppPerRow: root.horizontal ? Math.max(1, appCount) : 3,
-        maxGlobalPerRow: root.horizontal ? root.globalTabs.length : 2,
+        maxGlobalPerRow: root.globalTabs.length,
         expandToFit: !root.horizontal,
         preferredGlobalWidth: root.horizontal ? preferredWidth : width
       })
@@ -1560,7 +1563,7 @@ Item {
         width: parent.width
         height: Math.max(0, viewportArea.height - viewportArea.verticalTopBarHeight - viewportArea.verticalBottomBarHeight)
         clip: true
-        model: root.rows
+        model: root.horizontal ? [] : root.rows
         onMovementStarted: root.keepAtStart = false
         boundsBehavior: Flickable.StopAtBounds
         header: Item {
@@ -1817,7 +1820,7 @@ Item {
 
           Repeater {
             id: flowRepeater
-            model: root.flowColumns
+            model: root.horizontal ? root.flowColumns : []
             delegate: Item {
               id: columnItem
               required property var modelData
@@ -1887,8 +1890,8 @@ Item {
                         border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.18)
                       }
                     }
-                    onWantedWidthChanged: columnItem.measureContent()
-                    Component.onCompleted: columnItem.measureContent()
+                    onWantedWidthChanged: Qt.callLater(columnItem.measureContent)
+                    Component.onCompleted: Qt.callLater(columnItem.measureContent)
 
                     Text {
                       id: headerMeasure
@@ -2082,8 +2085,11 @@ Item {
         above: false
         visible: {
           var view = root.horizontal ? horizontalList : list;
-          return root.pagingHintsVisible && view.height > 0
-            && view.contentHeight > view.height + 1 && !view.atYEnd;
+          var baseHeight = root.horizontal
+            ? viewportArea.height - viewportArea.horizontalBottomBarHeight
+            : viewportArea.height - viewportArea.verticalTopBarHeight;
+          return root.pagingHintsVisible && baseHeight > 0
+            && view.contentHeight > baseHeight + 1 && !view.atYEnd;
         }
         anchors.right: parent.right
         anchors.bottom: parent.bottom

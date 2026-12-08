@@ -49,7 +49,7 @@ Item {
 
   onLayoutFamilyChanged: recomputeKeys()
   onEffectiveAltGrChanged: recomputeKeys()
-  onEffectiveLockedChanged: if (!effectiveLocked && listening && !unsupportedCompositor) refreshLayout()
+  onEffectiveLockedChanged: if (!effectiveLocked && listening && !unsupportedCompositor && mainKeyboardName === "") refreshLayout()
 
   function applyKeymap(keymapName) {
     if (!keymapName)
