@@ -219,23 +219,23 @@ a:hover {
   flex: none;
   align-items: center;
   justify-content: center;
-  height: 24px;
+  height: 34px;
 }
 
 .brand-mark svg {
   display: block;
-  height: 20px;
-  width: auto;
+  width: 74px;
+  height: 34px;
 }
 
 .hero-logo {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
 }
 
 .hero-logo svg {
   display: block;
-  width: 148px;
-  height: 68px;
+  width: 222px;
+  height: 102px;
 }
 
 .brand-name {
