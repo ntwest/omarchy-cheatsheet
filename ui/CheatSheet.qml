@@ -691,21 +691,11 @@ Item {
     pageBy(1);
   }
 
-  function relookup() {
-    const source = String(root.source || "");
-    if (app && status !== "pending" && source !== "bundled" && source !== "user")
-      shortcutService.relookup(String(app.key || ""));
-  }
-
   function updateAppKeysWithAgent() {
     if (searching)
       closeSearch();
-    if (app && status !== "pending") {
-      if (typeof shortcutService.interactiveUpdate === "function")
-        shortcutService.interactiveUpdate(String(app.key || ""));
-      else
-        shortcutService.relookup(String(app.key || ""));
-    }
+    if (app && status !== "pending" && typeof shortcutService.interactiveUpdate === "function")
+      shortcutService.interactiveUpdate(String(app.key || ""));
   }
 
   function customizeWithAgent() {

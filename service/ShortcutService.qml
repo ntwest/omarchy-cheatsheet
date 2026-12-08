@@ -125,20 +125,6 @@ Item {
       pollTimer.stop();
   }
 
-  function relookup(key) {
-    if (!snapshotIsCurrent() || !key)
-      return;
-    var next = Response.layers(snapshot.data);
-    var index = next.findIndex(function(entry) { return entry.app && entry.app.key === key; });
-    if (index < 0 || next[index].status === "pending")
-      return;
-    Quickshell.execDetached([helper, "lookup", key, "--force", "--background"]);
-    next[index] = { app: next[index].app, status: "pending", error: "", source: next[index].source, sections: [] };
-    var data = Object.assign({}, snapshot.data, { layers: next });
-    snapshot = { data: data, window: snapshot.window, contextWindow: snapshot.contextWindow, paneId: snapshot.paneId, generation: snapshot.generation };
-    pollTimer.start();
-  }
-
   function interactiveUpdate(key) {
     if (!key)
       return;
