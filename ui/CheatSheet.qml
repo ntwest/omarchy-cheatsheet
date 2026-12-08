@@ -1454,7 +1454,7 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: function (mouse) {
           if (mouse.button === Qt.RightButton)
-            root.relookup();
+            root.updateAppKeysWithAgent();
           else
             root.switchTab();
         }
