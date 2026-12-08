@@ -1098,6 +1098,39 @@ class CheatsheetSetupTests(unittest.TestCase):
         )
         self.assertEqual(kb_text.count("omarchy-shell shell toggle ntw.cheatsheet"), 1)
 
+    def test_patched_herdr_dry_run_and_remove_with_fake_repo(self):
+        repo_dir = self.tmp / "patched-herdr-repo"
+        dry = self.run_cli(
+            "patched-herdr", "--install", "--dry-run", "--repo-dir", str(repo_dir)
+        )
+        self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
+        self.assertIn("Would clone", dry.stdout)
+        self.assertIn("CAUTION", dry.stdout)
+        self.assertFalse(repo_dir.exists())
+
+        # Create a fake local checkout with a stub install.sh
+        repo_dir.mkdir(parents=True)
+        (repo_dir / ".git").mkdir()
+        marker = self.tmp / "stub-calls.log"
+        stub = repo_dir / "install.sh"
+        stub.write_text(
+            f'#!/bin/sh\necho "$@" >> "{marker}"\nexit 0\n', encoding="utf-8"
+        )
+        stub.chmod(0o755)
+
+        dry_existing = self.run_cli(
+            "patched-herdr", "--install", "--dry-run", "--repo-dir", str(repo_dir)
+        )
+        self.assertEqual(
+            dry_existing.returncode, 0, dry_existing.stdout + dry_existing.stderr
+        )
+        self.assertIn("--build --dry-run", marker.read_text(encoding="utf-8"))
+
+        rem = self.run_cli("patched-herdr", "--remove", "--repo-dir", str(repo_dir))
+        self.assertEqual(rem.returncode, 0, rem.stdout + rem.stderr)
+        self.assertIn("--uninstall", marker.read_text(encoding="utf-8"))
+        self.assertFalse(repo_dir.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

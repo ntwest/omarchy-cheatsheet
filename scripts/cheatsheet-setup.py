@@ -2343,6 +2343,95 @@ def _run_menu_action(action_id: str) -> int:
     return 0
 
 
+PATCHED_HERDR_REPO_URL = "https://github.com/ntwest/omarchy-herdr-patches.git"
+
+
+def _patched_herdr_repo_dir(override: str = "") -> Path:
+    if override:
+        return Path(override).expanduser()
+    xdg_data = os.environ.get("XDG_DATA_HOME", "").strip()
+    base = Path(xdg_data).expanduser() if xdg_data else Path.home() / ".local/share"
+    return base / "omarchy-herdr-patches" / "repo"
+
+
+def cmd_patched_herdr(args: argparse.Namespace) -> int:
+    """Clone/update omarchy-herdr-patches and run its --build or --uninstall flow."""
+    repo_dir = _patched_herdr_repo_dir(str(getattr(args, "repo_dir", "") or ""))
+    repo_url = str(getattr(args, "repo_url", "") or PATCHED_HERDR_REPO_URL)
+    dry_run = bool(getattr(args, "dry_run", False))
+    removing = bool(getattr(args, "remove", False))
+    installing = bool(getattr(args, "install", False))
+
+    if not installing and not removing:
+        dry_run = True
+        installing = True
+
+    install_sh = repo_dir / "install.sh"
+
+    if removing:
+        if install_sh.is_file():
+            cmd = [str(install_sh), "--uninstall"]
+            if dry_run:
+                cmd.append("--dry-run")
+            res = subprocess.run(cmd, check=False)
+            if res.returncode != 0:
+                return int(res.returncode)
+        elif dry_run:
+            print(
+                f"[dry-run] No local clone at {repo_dir}; would skip install.sh --uninstall"
+            )
+        else:
+            print(f"No local omarchy-herdr-patches clone found at {repo_dir}.")
+        if not dry_run and repo_dir.exists():
+            shutil.rmtree(repo_dir, ignore_errors=True)
+            print(f"Removed local repo cache: {repo_dir}")
+        elif dry_run and repo_dir.exists():
+            print(f"[dry-run] Would remove local repo cache: {repo_dir}")
+        return 0
+
+    # Installing / building patched Herdr (v0.9.5)
+    print(
+        "CAUTION: Do NOT report issues from a patched Herdr build to upstream Herdr developers."
+    )
+    print(
+        "Reproduce on stock /usr/bin/herdr first, or report on ntwest/omarchy-herdr-patches."
+    )
+    print()
+
+    if dry_run and not install_sh.is_file():
+        print(f"[dry-run] Would clone {repo_url} -> {repo_dir}")
+        print(f"[dry-run] Would run {install_sh} --build --dry-run")
+        return 0
+
+    if not dry_run:
+        if (repo_dir / ".git").exists():
+            print(f"Updating {repo_dir} ...")
+            res = subprocess.run(
+                ["git", "-C", str(repo_dir), "pull", "--ff-only"], check=False
+            )
+            if res.returncode != 0:
+                print(
+                    f"Warning: could not fast-forward {repo_dir}; continuing with existing checkout.",
+                    file=sys.stderr,
+                )
+        else:
+            repo_dir.parent.mkdir(parents=True, exist_ok=True)
+            print(f"Cloning {repo_url} -> {repo_dir} ...")
+            res = subprocess.run(["git", "clone", repo_url, str(repo_dir)], check=False)
+            if res.returncode != 0:
+                return int(res.returncode)
+
+    if not install_sh.is_file():
+        print(f"Error: {install_sh} not found.", file=sys.stderr)
+        return 1
+
+    cmd = [str(install_sh), "--build"]
+    if dry_run:
+        cmd.append("--dry-run")
+    res = subprocess.run(cmd, check=False)
+    return int(res.returncode)
+
+
 def cmd_menu(args: argparse.Namespace) -> int:
     if getattr(args, "list_actions", False):
         for action_id, label in MENU_ACTIONS:
@@ -2641,6 +2730,42 @@ def build_parser() -> argparse.ArgumentParser:
     p_app.add_argument("--desktop-file", default="", help="Override desktop file path")
     p_app.add_argument("--plugin-root", default="", help="Override plugin directory")
     p_app.set_defaults(func=cmd_desktop_app)
+
+    p_ph = sub.add_parser(
+        "patched-herdr",
+        help="Build/install or remove patched Herdr (v0.9.5) via omarchy-herdr-patches.",
+    )
+    ph_mode = p_ph.add_mutually_exclusive_group()
+    ph_mode.add_argument(
+        "--install",
+        "--build",
+        dest="install",
+        action="store_true",
+        help="Clone/update omarchy-herdr-patches, build Herdr v0.9.5 into ~/.local/bin/herdr, and install helpers/config",
+    )
+    ph_mode.add_argument(
+        "--remove",
+        "--uninstall",
+        dest="remove",
+        action="store_true",
+        help="Remove patched ~/.local/bin/herdr, helpers, config block, and override; restore stock Herdr",
+    )
+    p_ph.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview build or removal steps without modifying files",
+    )
+    p_ph.add_argument(
+        "--repo-dir",
+        default="",
+        help="Override local omarchy-herdr-patches checkout directory",
+    )
+    p_ph.add_argument(
+        "--repo-url",
+        default=PATCHED_HERDR_REPO_URL,
+        help="Override omarchy-herdr-patches git URL",
+    )
+    p_ph.set_defaults(func=cmd_patched_herdr)
 
     return parser
 

@@ -67,6 +67,20 @@ PanelWindow {
       cmd: "herdr --restore && hyprctl reload"
     },
     {
+      id: "patched-herdr-build",
+      kind: "Terminal",
+      label: "Build & Install Patched Herdr (v0.9.5)",
+      detail: "Builds patched Herdr v0.9.5 into ~/.local/bin/herdr with helpers, config & override. Do not report bugs upstream.",
+      cmd: "patched-herdr --install"
+    },
+    {
+      id: "patched-herdr-remove",
+      kind: "Terminal",
+      label: "Remove Patched Herdr & Config",
+      detail: "Removes patched ~/.local/bin/herdr, helpers, config block, and override; restores stock /usr/bin/herdr.",
+      cmd: "patched-herdr --remove"
+    },
+    {
       id: "keep-tab",
       kind: "Toggle",
       label: keepSelectedTab ? "Keep Tab on Switch: On" : "Keep Tab on Switch: Off",
