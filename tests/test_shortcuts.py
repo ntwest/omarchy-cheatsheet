@@ -849,17 +849,19 @@ class AgentCommandTest(TestCase):
         for agent in ("opencode", "copilot"):
             self.assertNotIn(agent, shortcuts.SUPPORTED_AGENTS)
             for web in (False, True):
-                with self.subTest(agent=agent, web=web):
-                    with self.assertRaises(RuntimeError):
-                        shortcuts.build_agent_command(
-                            agent,
-                            f"/bin/{agent}",
-                            "PROMPT",
-                            {},
-                            evidence=None if web else {},
-                            web=web,
-                            schema_file=Path("/tmp/schema.json"),
-                        )
+                with (
+                    self.subTest(agent=agent, web=web),
+                    self.assertRaises(RuntimeError),
+                ):
+                    shortcuts.build_agent_command(
+                        agent,
+                        f"/bin/{agent}",
+                        "PROMPT",
+                        {},
+                        evidence=None if web else {},
+                        web=web,
+                        schema_file=Path("/tmp/schema.json"),
+                    )
 
 
 class JsonExtractionTest(TestCase):
