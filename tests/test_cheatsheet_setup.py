@@ -1211,7 +1211,7 @@ class CheatsheetSetupTests(unittest.TestCase):
                 (clone_dir / "install.sh").read_text(encoding="utf-8"), dirty_content
             )
 
-            # Restore clean working tree and test --remove
+            # Restore clean working tree and test --remove (custom --repo-dir must be preserved!)
             subprocess.run(
                 ["git", "-C", str(clone_dir), "checkout", "--", "install.sh"],
                 check=True,
@@ -1223,7 +1223,7 @@ class CheatsheetSetupTests(unittest.TestCase):
             )
             self.assertEqual(rc_rem, 0)
             self.assertIn("--uninstall", marker.read_text(encoding="utf-8"))
-            self.assertFalse(clone_dir.exists())
+            self.assertTrue(clone_dir.exists())
 
         # Wrong pinned commit must stop on fetch/checkout and never execute install.sh
         bad_dir = self.tmp / "bad-herdr"

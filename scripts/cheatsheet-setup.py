@@ -2573,9 +2573,14 @@ def _verify_pinned_checkout(repo_dir: Path, expected_commit: str) -> tuple[bool,
     return _check_clean_working_tree(repo_dir)
 
 
+PATCHED_HERDR_CACHE_MARKER = ".cheatsheet-managed-cache"
+
+
 def cmd_patched_herdr(args: argparse.Namespace) -> int:
     """Clone/checkout pinned ntw-omarchy-herdr-patches commit and run --build or --uninstall."""
+    explicit_repo_dir = bool(str(getattr(args, "repo_dir", "") or "").strip())
     repo_dir = _patched_herdr_repo_dir(str(getattr(args, "repo_dir", "") or ""))
+    cache_marker = repo_dir.parent / PATCHED_HERDR_CACHE_MARKER
     repo_url = str(getattr(args, "repo_url", "") or PATCHED_HERDR_REPO_URL)
     pinned_commit = PATCHED_HERDR_COMMIT
     dry_run = bool(getattr(args, "dry_run", False))
@@ -2608,14 +2613,20 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
             )
         else:
             print(f"No local ntw-omarchy-herdr-patches clone found at {repo_dir}.")
+        owned_cache = (
+            not explicit_repo_dir and verified_checkout and cache_marker.is_file()
+        )
         if not dry_run and repo_dir.exists():
-            if verified_checkout:
+            if owned_cache:
                 shutil.rmtree(repo_dir, ignore_errors=True)
-                print(f"Removed local repo cache: {repo_dir}")
+                cache_marker.unlink(missing_ok=True)
+                print(f"Removed managed repo cache: {repo_dir}")
+            elif explicit_repo_dir:
+                print(f"Preserved custom --repo-dir: {repo_dir}")
             else:
-                print(f"Preserved unverified directory: {repo_dir}")
-        elif dry_run and repo_dir.exists() and verified_checkout:
-            print(f"[dry-run] Would remove local repo cache: {repo_dir}")
+                print(f"Preserved unmanaged checkout: {repo_dir}")
+        elif dry_run and repo_dir.exists() and owned_cache:
+            print(f"[dry-run] Would remove managed repo cache: {repo_dir}")
         return 0
 
     # Installing / building patched Herdr (v0.9.5) from pinned commit
@@ -2671,6 +2682,10 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
                     file=sys.stderr,
                 )
                 return int(res.returncode)
+            if not explicit_repo_dir:
+                cache_marker.write_text(
+                    "managed-by-cheatsheet-setup\n", encoding="utf-8"
+                )
             fetch_res = subprocess.run(
                 [
                     "git",
