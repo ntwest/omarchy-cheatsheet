@@ -2101,6 +2101,12 @@ def check_plugin_files(
         results.append(
             CheckResult("OK", "Plugin link", f"{plugin_link} -> {repo_root}")
         )
+    elif plugin_link.is_dir() and plugin_link.resolve() == repo_root.resolve():
+        results.append(
+            CheckResult(
+                "OK", "Plugin install", f"Installed directly at {plugin_link}"
+            )
+        )
     else:
         results.append(
             CheckResult(
