@@ -318,19 +318,28 @@ resize_pane_up = ""
 resize_pane_right = ""</code></pre>
         </div>
 
-        <p>Clone the patch/config repo and copy or merge <code>config/config.toml</code> into <code>~/.config/herdr/config.toml</code>, then press <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> <kbd>q</kbd> inside Herdr to reload:</p>
+        <p>Clone the repo and run the non-destructive configurator to merge the key profile into <code>~/.config/herdr/config.toml</code> without touching your existing <code>[theme]</code>, <code>[font]</code>, <code>[agents]</code>, or unrelated <code>[keys]</code> settings (automatically backs up your file and validates the TOML before writing), then press <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> <kbd>q</kbd> inside Herdr to reload:</p>
 
         <div class="code-block">
           <div class="code-header">
-            <span>bash — clone config repo and copy into ~/.config/herdr/config.toml</span>
+            <span>bash — safely merge key profile into ~/.config/herdr/config.toml</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
           <pre><code>git clone https://github.com/ntwest/omarchy-herdr-patches.git
-mkdir -p ~/.config/herdr
-cp omarchy-herdr-patches/config/config.toml ~/.config/herdr/config.toml</code></pre>
+
+# Preview first (no files changed):
+./omarchy-herdr-patches/install.sh --config --dry-run
+
+# Apply full v0.9.5 profile (or add --stock for unpatched stock Herdr v0.9.5):
+./omarchy-herdr-patches/install.sh --config
+# Stock Herdr v0.9.5 only:
+./omarchy-herdr-patches/install.sh --config --stock
+
+# Undo cleanly anytime (restores shadowed keys):
+./omarchy-herdr-patches/install.sh --remove-config</code></pre>
         </div>
         <p>
-          If you already have theme, font, or terminal settings in <code>~/.config/herdr/config.toml</code>, merge the <code>[keys]</code> and <code>[[keys.command]]</code> sections from <code>omarchy-herdr-patches/config/config.toml</code> into your existing file instead of overwriting it.
+          Prefer to edit by hand? Copy the <code>[keys]</code> and <code>[[keys.command]]</code> sections directly from <a href="https://github.com/ntwest/omarchy-herdr-patches/blob/master/config/config.toml" target="_blank" rel="noopener"><code>config/config.toml</code></a> into <code>~/.config/herdr/config.toml</code>.
         </p>
       </section>
 
@@ -405,6 +414,11 @@ install -Dm755 omarchy-herdr-patches/bin/herdr-workspace-shift ~/.local/bin/herd
           </table>
         </div>
 
+        <div class="callout">
+          <span class="callout-title">Why These Five Could Not Be Shell Helpers</span>
+          Shell helpers using <code>[[keys.command]]</code> only cover actions Herdr's socket API already exposes (<code>tab.focus</code> and <code>workspace.move</code>)—and even <code>herdr-workspace-shift</code> relies on <span class="patch-badge">0001</span> and <span class="patch-badge">0002</span> for <code>Pg↑</code>/<code>Pg↓</code> and sidebar auto-scroll. The five patched items touch internal Herdr state that external scripts cannot reach: <span class="patch-badge">0001</span> teaches Herdr's key parser new key names, <span class="patch-badge">0002</span> scrolls the UI sidebar after a move, <span class="patch-badge">0003</span> keeps 10-step jumps instant and synchronized with sidebar scroll without spawning <code>jq</code>/<code>socat</code>, and <span class="patch-badge">0004</span>/<span class="patch-badge">0005</span> track per-client pane selection inside the server/client protocol.
+        </div>
+
         <h3 id="install-patches">Build &amp; Install Against Herdr <code>v0.9.5</code></h3>
         <p>
           Pin your upstream checkout to tag <code>v0.9.5</code>, apply the five patches, build with Cargo, and install the binary into <code>~/.local/bin/herdr</code> (no root needed, takes precedence when <code>~/.local/bin</code> is ahead of <code>/usr/bin</code> in <code>PATH</code>) or <code>/usr/local/bin/herdr</code>:
@@ -445,7 +459,7 @@ which herdr &amp;&amp; herdr --version</code></pre>
       <section id="herdr-cheatsheet-sync" class="manual-section">
         <h2>5. Mirroring in the Cheat Sheet</h2>
         <p>
-          Keep <code>library/tui_herdr.json</code> stock for upstream Herdr users and copy the ready-made override from <code>omarchy-herdr-patches/config/tui_herdr.json</code> directly into your personal shortcuts directory—no hand-editing required:
+          Keep <code>library/tui_herdr.json</code> stock for upstream Herdr users and install the ready-made override from <code>omarchy-herdr-patches/config/tui_herdr.json</code> into your personal shortcuts directory (backs up any existing override first)—no hand-editing required:
         </p>
 
         <div class="code-block">
@@ -453,8 +467,7 @@ which herdr &amp;&amp; herdr --version</code></pre>
             <span>bash — install personal Herdr cheat sheet override and validate</span>
             <button class="copy-btn" type="button">Copy</button>
           </div>
-          <pre><code>mkdir -p ~/.local/share/omarchy-cheatsheet/shortcuts
-cp omarchy-herdr-patches/config/tui_herdr.json ~/.local/share/omarchy-cheatsheet/shortcuts/tui_herdr.json
+          <pre><code>./omarchy-herdr-patches/install.sh --cheatsheet
 python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/check-shortcuts.py ~/.local/share/omarchy-cheatsheet/shortcuts/tui_herdr.json</code></pre>
         </div>
 
