@@ -1567,8 +1567,31 @@ def refresh_native(key: str) -> str:
         fingerprint = native["fingerprint"]()
         try:
             result = native["extract"]()
-        except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as error:
+        except subprocess.TimeoutExpired as error:
+            msg = f"native extractor timed out after {error.timeout}s"
+            log(f"{key}: {msg}")
+            existing_sheet = read_json(shortcuts_path(key), {})
+            if isinstance(existing_sheet, dict) and cast(
+                "dict[str, Any]", existing_sheet
+            ).get("sections"):
+                return "failed"
+            write_json(
+                shortcuts_path(key),
+                {
+                    "key": key,
+                    "status": "failed",
+                    "error": msg,
+                    "updatedAt": now_iso(),
+                },
+            )
+            return "failed"
+        except (RuntimeError, OSError, ValueError) as error:
             log(f"{key}: {error}")
+            existing_sheet = read_json(shortcuts_path(key), {})
+            if isinstance(existing_sheet, dict) and cast(
+                "dict[str, Any]", existing_sheet
+            ).get("sections"):
+                return "failed"
             write_json(
                 shortcuts_path(key),
                 {
@@ -2321,8 +2344,31 @@ def lookup(app: dict[str, Any], config: dict[str, Any], force: bool = False) -> 
                     result = run_agent(app, config, None, web=True)
             else:
                 result = run_agent(app, config, evidence)
-        except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as error:
+        except subprocess.TimeoutExpired as error:
+            msg = f"native extractor timed out after {error.timeout}s"
+            log(f"{key}: {msg}")
+            existing_sheet = read_json(shortcuts_path(key), {})
+            if isinstance(existing_sheet, dict) and cast(
+                "dict[str, Any]", existing_sheet
+            ).get("sections"):
+                return "failed"
+            write_json(
+                shortcuts_path(key),
+                {
+                    "key": key,
+                    "status": "failed",
+                    "error": msg,
+                    "updatedAt": now_iso(),
+                },
+            )
+            return "failed"
+        except (RuntimeError, OSError, ValueError) as error:
             log(f"{key}: {error}")
+            existing_sheet = read_json(shortcuts_path(key), {})
+            if isinstance(existing_sheet, dict) and cast(
+                "dict[str, Any]", existing_sheet
+            ).get("sections"):
+                return "failed"
             existing_sheet = read_json(shortcuts_path(key), {})
             if isinstance(existing_sheet, dict) and cast(
                 "dict[str, Any]", existing_sheet

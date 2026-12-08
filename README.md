@@ -69,6 +69,7 @@ Everything else lives in the **[Omarchy Cheatsheet Manual](https://ntwest.github
 S=~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py
 python3 "$S" bindings --remove
 python3 "$S" rebinds --remove
+python3 "$S" herdr --restore
 python3 "$S" desktop-app --remove
 hyprctl reload
 omarchy plugin remove ntw.cheatsheet

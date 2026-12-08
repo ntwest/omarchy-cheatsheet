@@ -1310,7 +1310,15 @@ def _extract_binding_from_obj(
             keys = " ".join(str(x) for x in on_list)
         else:
             keys = str(on_val)
-        action = str(obj.get("desc") or obj.get("run") or obj.get("exec") or "")
+        action = str(obj.get("desc") or "").strip()
+        if not action:
+            raw_cmd = str(obj.get("run") or obj.get("exec") or "").strip()
+            # Keep only the bare subcommand token; omit arguments that may contain secrets/URLs.
+            first_tok = raw_cmd.split()[0] if raw_cmd else ""
+            if first_tok and re.fullmatch(r"[A-Za-z0-9._:-]{1,32}", first_tok):
+                action = _identifier_to_label(first_tok)
+            elif raw_cmd:
+                action = "Run configured command"
         b = _make_binding(keys, action, source, kind)
         if b:
             out.append(b)

@@ -720,7 +720,7 @@ Item {
   function customizeWithAgent() {
     if (searching)
       closeSearch();
-    var hasNoShortcuts = showingApp && app && (status === "missing" || status === "failed" || sections.length === 0);
+    var hasNoShortcuts = showingApp && app && (status === "missing" || status === "failed" || appSections.length === 0);
     if (hasNoShortcuts) {
       if (status !== "pending" && typeof shortcutService.interactiveUpdate === "function")
         shortcutService.interactiveUpdate(String(app.key || ""));
@@ -891,7 +891,11 @@ Item {
     target: shortcutService
     function onSnapshotChanged() { root.syncSnapshot(); }
     function onGenerationSynced(gen) {
-      if (root.active)
+      if (!root.active)
+        return;
+      if (root.shortcutService.snapshot !== null && root.displayedWindow === null && root.layers.length === 0)
+        root.syncSnapshot();
+      else
         root.displayedGeneration = gen;
     }
   }
