@@ -580,11 +580,32 @@ def collect_default_bindings(
     return result
 
 
+def _strip_lua_comment(line: str) -> str:
+    quote: str | None = None
+    escaped = False
+    for idx, ch in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if quote is not None:
+            if ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = None
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+        elif ch == "-" and idx + 1 < len(line) and line[idx + 1] == "-":
+            return line[:idx]
+    return line
+
+
 def _is_cheatsheet_owned_binding(line: str, include_dock: bool = False) -> bool:
-    if "ntw.cheatsheet" in line:
+    code = _strip_lua_comment(line)
+    if "ntw.cheatsheet" in code:
         return True
     return include_dock and (
-        '"Dock: toggle visibility"' in line or '"Dock: cycle position"' in line
+        '"Dock: toggle visibility"' in code or '"Dock: cycle position"' in code
     )
 
 

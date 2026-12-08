@@ -1574,6 +1574,9 @@ def refresh_native(key: str) -> str:
             if isinstance(existing_sheet, dict) and cast(
                 "dict[str, Any]", existing_sheet
             ).get("sections"):
+                preserved = dict(cast("dict[str, Any]", existing_sheet))
+                preserved["fingerprint"] = fingerprint
+                write_json(shortcuts_path(key), preserved)
                 return "failed"
             write_json(
                 shortcuts_path(key),
@@ -1581,6 +1584,8 @@ def refresh_native(key: str) -> str:
                     "key": key,
                     "status": "failed",
                     "error": msg,
+                    "source": native["source"],
+                    "fingerprint": fingerprint,
                     "updatedAt": now_iso(),
                 },
             )
@@ -1591,6 +1596,9 @@ def refresh_native(key: str) -> str:
             if isinstance(existing_sheet, dict) and cast(
                 "dict[str, Any]", existing_sheet
             ).get("sections"):
+                preserved = dict(cast("dict[str, Any]", existing_sheet))
+                preserved["fingerprint"] = fingerprint
+                write_json(shortcuts_path(key), preserved)
                 return "failed"
             write_json(
                 shortcuts_path(key),
@@ -1904,6 +1912,13 @@ def parse_binding_file(text: str) -> list[tuple[str, str]]:
                 ]
             elif name == "chars":
                 block["action"] = "Send configured text"
+            elif name in {"run", "exec", "command"}:
+                first_tok = value.split()[0] if value.split() else ""
+                block["action"] = (
+                    first_tok
+                    if first_tok and re.fullmatch(r"[A-Za-z0-9._:-]{1,32}", first_tok)
+                    else "Run configured command"
+                )
             else:
                 block["action"] = value
             if block.get("key") and block.get("action"):
@@ -2345,7 +2360,7 @@ def lookup(app: dict[str, Any], config: dict[str, Any], force: bool = False) -> 
             else:
                 result = run_agent(app, config, evidence)
         except subprocess.TimeoutExpired as error:
-            msg = f"native extractor timed out after {error.timeout}s"
+            msg = f"agent timed out after {error.timeout}s"
             log(f"{key}: {msg}")
             existing_sheet = read_json(shortcuts_path(key), {})
             if isinstance(existing_sheet, dict) and cast(
@@ -2364,11 +2379,6 @@ def lookup(app: dict[str, Any], config: dict[str, Any], force: bool = False) -> 
             return "failed"
         except (RuntimeError, OSError, ValueError) as error:
             log(f"{key}: {error}")
-            existing_sheet = read_json(shortcuts_path(key), {})
-            if isinstance(existing_sheet, dict) and cast(
-                "dict[str, Any]", existing_sheet
-            ).get("sections"):
-                return "failed"
             existing_sheet = read_json(shortcuts_path(key), {})
             if isinstance(existing_sheet, dict) and cast(
                 "dict[str, Any]", existing_sheet
