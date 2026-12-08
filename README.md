@@ -4,13 +4,41 @@ status: active
 last_verified: 2026-12-08
 ---
 
+<!-- markdownlint-disable MD033 MD041 -->
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/logo-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="site/assets/logo-light.svg">
+  <img alt="Super K — Keyboard Cheatsheet" src="site/assets/logo-dark.svg" width="240">
+</picture>
+
 # Keyboard Cheatsheet
 
-![Super K — Keyboard Cheatsheet](site/assets/logo-dark.svg)
+**Every shortcut, always in sight.**
+
+<p>
+  <a href="https://omarchy.org/manual/"><img src="https://img.shields.io/badge/Omarchy-Plugin-7aa2f7?style=flat-square&labelColor=1f2328" alt="Omarchy Plugin"></a>
+  <a href="https://github.com/ntwest/omarchy-cheatsheet"><img src="https://img.shields.io/badge/Version-1.2.0-7aa2f7?style=flat-square&labelColor=1f2328" alt="Version 1.2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-7aa2f7?style=flat-square&labelColor=1f2328" alt="License MIT"></a>
+  <a href="https://github.com/ntwest/omarchy-cheatsheet/stargazers"><img src="https://img.shields.io/github/stars/ntwest/omarchy-cheatsheet?style=flat-square&color=7aa2f7&labelColor=1f2328" alt="GitHub stars"></a>
+  <a href="https://ntwest.github.io/omarchy-cheatsheet/"><img src="https://img.shields.io/badge/Manual-Live-7aa2f7?style=flat-square&labelColor=1f2328" alt="Live Manual"></a>
+</p>
+
+<p>
+  <a href="https://ntwest.github.io/omarchy-cheatsheet/install.html">Install</a> ·
+  <a href="https://ntwest.github.io/omarchy-cheatsheet/configure.html">Configure</a> ·
+  <a href="https://ntwest.github.io/omarchy-cheatsheet/use.html">Use</a> ·
+  <a href="https://ntwest.github.io/omarchy-cheatsheet/tabs.html">Tabs</a> ·
+  <a href="https://ntwest.github.io/omarchy-cheatsheet/apps.html">Apps</a> ·
+  <a href="https://ntwest.github.io/omarchy-cheatsheet/keyboard.html">Keyboard</a> ·
+  <a href="https://ntwest.github.io/omarchy-cheatsheet/herdr.html">Patched Herdr</a>
+</p>
+
+</div>
+<!-- markdownlint-enable MD033 MD041 -->
 
 Getting back to the keyboard after leaving Windows or Mac can be tough. **Keyboard Cheatsheet** for Omarchy makes it easy and fun — it docks cleanly along any screen edge, follows whatever app, browser web app, or terminal tool you are using, and shows the exact keys right beside your work while you build muscle memory.
-
-**[Read the Full Manual →](https://ntwest.github.io/omarchy-cheatsheet/)**
 
 ![Omarchy Manual open above the docked bottom Keyboard Cheatsheet panel showing web app shortcuts and Key Reference](preview.png)
 
