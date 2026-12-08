@@ -30,10 +30,12 @@ Item {
   property string pendingCurrent: ""
   property var pendingData: null
   property var cachedHyprland: null
+  property bool helperSupportsNoHyprland: false
   property string lastRawCurrent: ""
   // Commit data and context together so consumers never combine two requests.
   property var snapshot: null
   property bool hideXf86Keys: false
+  signal generationSynced(int generation)
 
   function setActive(client, enabled) {
     var next = clients.filter(function(entry) { return entry !== client; });
@@ -65,7 +67,7 @@ Item {
     pendingCurrent = "";
     pendingData = null;
     var cmd = [helper, "current"];
-    if (cachedHyprland !== null)
+    if (cachedHyprland !== null && helperSupportsNoHyprland)
       cmd.push("--no-hyprland");
     currentRequest.start(cmd);
   }
@@ -87,9 +89,11 @@ Item {
       return;
     }
     var data = Response.parse(raw);
-    if (Array.isArray(data.hyprland)) {
+    if (data.supportsNoHyprland === true)
+      helperSupportsNoHyprland = true;
+    if (Array.isArray(data.hyprland) && data.hyprland.length > 0) {
       cachedHyprland = data.hyprland;
-    } else if (cachedHyprland !== null && !data.error) {
+    } else if (cachedHyprland !== null && !Array.isArray(data.hyprland)) {
       data.hyprland = cachedHyprland;
     }
     var entries = Array.isArray(data.layers) && data.layers.length ? data.layers : [data];
@@ -142,6 +146,11 @@ Item {
       snapshot.data.hyprland === data.hyprland
     ) {
       snapshot.generation = contextGeneration;
+      generationSynced(contextGeneration);
+      if (Response.layers(data).some(function(entry) { return entry.status === "pending" && entry.app; }))
+        pollTimer.start();
+      else
+        pollTimer.stop();
       return;
     }
     lastRawCurrent = raw;
@@ -213,6 +222,8 @@ Item {
         root.snapshot.paneId === paneId && /^pane\.(agent_detected|exited)$/.test(event);
       if (/^(workspace|tab|pane)\.focused$/.test(event) || changesDisplayedPane)
         root.contextChanged();
+      else if (root.busy && /^pane\.(agent_detected|exited)$/.test(event))
+        root.refreshQueued = true;
     }
   }
 
@@ -239,7 +250,7 @@ Item {
 
   Timer {
     id: focusDebounce
-    interval: 100
+    interval: 35
     onTriggered: root.refresh()
   }
 

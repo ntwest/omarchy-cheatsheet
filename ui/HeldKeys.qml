@@ -19,6 +19,7 @@ Item {
   readonly property bool effectiveAltGr: keymapHasAltGr !== null ? keymapHasAltGr : altGrLayout
   property string sample: ""
   property bool pausedForLock: false
+  property bool sawRealLock: false
   property bool watcherReady: false
   property bool watcherLocked: false
   property bool watcherSawLockThisRun: false
@@ -49,7 +50,12 @@ Item {
 
   onLayoutFamilyChanged: recomputeKeys()
   onEffectiveAltGrChanged: recomputeKeys()
-  onEffectiveLockedChanged: if (!effectiveLocked && listening && !unsupportedCompositor && mainKeyboardName === "") refreshLayout()
+  onEffectiveLockedChanged: {
+    if (!effectiveLocked && listening && !unsupportedCompositor && (mainKeyboardName === "" || sawRealLock)) {
+      sawRealLock = false;
+      refreshLayout();
+    }
+  }
 
   function applyKeymap(keymapName) {
     if (!keymapName)
@@ -84,6 +90,7 @@ Item {
     epoch++;
     showCodes("");
     pausedForLock = true;
+    sawRealLock = true;
     revokeLeaseOnLock();
   }
 

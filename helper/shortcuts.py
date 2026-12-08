@@ -536,13 +536,46 @@ def scan_desktop(
 # ---- focused window --------------------------------------------------------------
 
 
-def active_window() -> dict[str, Any] | None:
+def _hyprland_socket_query(command: str, timeout: float = 1.0) -> str | None:
+    runtime_dir = os.environ.get("XDG_RUNTIME_DIR", "").strip()
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "").strip()
+    if not runtime_dir or not sig:
+        return None
+    sock_path = Path(runtime_dir) / "hypr" / sig / ".socket.sock"
+    import socket
+
     try:
-        out = subprocess.run(
-            ["hyprctl", "activewindow", "-j"], capture_output=True, text=True, timeout=5
-        )
-        window: object = json.loads(out.stdout or "{}")
-    except (OSError, ValueError, subprocess.TimeoutExpired):
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+            sock.settimeout(timeout)
+            sock.connect(str(sock_path))
+            sock.sendall(command.encode("utf-8"))
+            chunks: list[bytes] = []
+            while True:
+                data = sock.recv(65536)
+                if not data:
+                    break
+                chunks.append(data)
+        return b"".join(chunks).decode("utf-8", "replace")
+    except OSError:
+        return None
+
+
+def active_window() -> dict[str, Any] | None:
+    raw = _hyprland_socket_query("j/activewindow")
+    if raw is None:
+        try:
+            out = subprocess.run(
+                ["hyprctl", "activewindow", "-j"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            raw = out.stdout
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+    try:
+        window: object = json.loads(raw or "{}")
+    except ValueError:
         return None
     if isinstance(window, dict):
         win_dict = cast("dict[str, Any]", window)
@@ -779,6 +812,7 @@ def herdr_client_identity(pid: int) -> HerdrClient | None:
     if not trusted_bins:
         return None
     raw_exe = proc_executable(pid)
+    trusted_executable = str(trusted_bins[0])
     if raw_exe:
         try:
             exe_resolved = Path(raw_exe).resolve(strict=True)
@@ -786,7 +820,7 @@ def herdr_client_identity(pid: int) -> HerdrClient | None:
             return None
         if not _is_trusted_herdr_exe(exe_resolved, trusted_bins):
             return None
-    trusted_executable = str(trusted_bins[0])
+        trusted_executable = str(exe_resolved)
     session, session_flag = "", False
     if len(argv) >= 4 and argv[1:3] == ["session", "attach"]:
         session, session_flag = argv[3], True
@@ -2489,6 +2523,7 @@ def cmd_current(args: argparse.Namespace) -> None:
             "status": "none",
             "sections": [],
             "layers": [],
+            "supportsNoHyprland": True,
         }
         if include_hyprland:
             empty_payload["hyprland"] = hyprland_bindings()
@@ -2500,6 +2535,7 @@ def cmd_current(args: argparse.Namespace) -> None:
     # nothing about layers gets the program the user is actually looking at.
     payload: dict[str, Any] = dict(layers[0])
     payload["layers"] = layers
+    payload["supportsNoHyprland"] = True
     payload["window"] = {
         "class": window.get("class", ""),
         "title": window.get("title", ""),

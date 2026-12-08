@@ -569,72 +569,77 @@ Item {
     return fallback;
   }
 
+  property var lastProcessedHyprland: null
+
   function applyCurrent(data, window, paneId, generation) {
     var previousKey = tabKeyAt(tab);
     var changedContext = displayedWindow !== window || displayedPaneId !== paneId;
     refreshError = !data.app && data.status === "failed" ? String(data.error || "Lookup failed") : "";
     terminalWindowClass = String((data.window || {}).class || "");
     var rawHyprland = Array.isArray(data.hyprland) ? data.hyprland : [];
-    hyprSections = Shortcuts.groupDesktopBindings(rawHyprland);
-    toggleKeys = keysFor(rawHyprland, "Cheat sheet", "SUPER CTRL ALT + K");
-    switchKeys = keysFor(rawHyprland, "Cheat sheet: next tab", "SUPER CTRL ALT + TAB");
-    previousTabKeys = keysFor(rawHyprland, "Cheat sheet: previous tab", "");
-    pageUpKeys = keysFor(rawHyprland, "Cheat sheet: page up", "");
-    pageDownKeys = keysFor(rawHyprland, "Cheat sheet: page down", "");
-    cycleEdgeKeys = keysFor(rawHyprland, "Cheat sheet: cycle edge", "SUPER CTRL ALT + L");
-    cycleMonitorKeys = keysFor(rawHyprland, "Cheat sheet: next monitor", "SUPER CTRL ALT SHIFT + L");
-    widenKeys = keysFor(rawHyprland, "Cheat sheet: widen", "");
-    narrowKeys = keysFor(rawHyprland, "Cheat sheet: narrow", "");
-    resetSizeKeys = keysFor(rawHyprland, "Cheat sheet: reset size", "");
-    chordKeys = keysFor(rawHyprland, "Cheat sheet: all chords", "SUPER CTRL ALT + O");
-    groupKeys = keysFor(rawHyprland, "Cheat sheet: group options", "SUPER CTRL ALT + G");
-    highlightKeys = keysFor(rawHyprland, "Cheat sheet: highlight keys", "SUPER CTRL ALT + H");
-    pagingHintKeys = keysFor(rawHyprland, "Cheat sheet: toggle paging hints", "");
-    helpKeys = keysFor(rawHyprland, "Cheat sheet: show or hide guide", "SUPER CTRL ALT + I");
-    keyReferenceKeys = keysFor(rawHyprland, "Cheat sheet: show or hide key reference", "");
-    searchKeys = keysFor(rawHyprland, "Cheat sheet: search", "");
-    keepTabKeys = keysFor(rawHyprland, "Cheat sheet: keep tab", "");
-    updateAppKeysKeys = keysFor(rawHyprland, "Cheat sheet: update app keys", "");
-    customizeWithAgentKeys = keysFor(rawHyprland, "Cheat sheet: customize with agent", "");
-    manualKeys = keysFor(rawHyprland, "Cheat sheet: open manual", "");
-    configureKeys = keysFor(rawHyprland, "Cheat sheet: configure", "");
-    transparencyKeys = keysFor(rawHyprland, "Cheat sheet: toggle transparency", "");
-    var claimedRight = {};
-    var claimedActions = {};
-    for (var r = 0; r < rawHyprland.length; r++) {
-      var list = rawHyprland[r].shortcuts || [];
-      for (var s = 0; s < list.length; s++) {
-        var chord = String(list[s].keys || "");
-        var actionLabel = String(list[s].action || "").trim();
-        if (/\b(?:Ctrl|Control)_R\b/i.test(chord)) {
-          claimedRight.ctrl = true;
-          if (!claimedActions.ctrl && actionLabel !== "")
-            claimedActions.ctrl = actionLabel;
-        }
-        if (/\bAlt_R\b/i.test(chord)) {
-          claimedRight.alt = true;
-          if (!claimedActions.alt && actionLabel !== "")
-            claimedActions.alt = actionLabel;
-        }
-        if (/\bISO_Level3_Shift\b/i.test(chord)) {
-          claimedRight.altgr = true;
-          if (!claimedActions.altgr && actionLabel !== "")
-            claimedActions.altgr = actionLabel;
-        }
-        if (/\bShift_R\b/i.test(chord)) {
-          claimedRight.shift = true;
-          if (!claimedActions.shift && actionLabel !== "")
-            claimedActions.shift = actionLabel;
-        }
-        if (/\b(?:Super|Meta)_R\b/i.test(chord)) {
-          claimedRight["super"] = true;
-          if (!claimedActions["super"] && actionLabel !== "")
-            claimedActions["super"] = actionLabel;
+    if (rawHyprland !== lastProcessedHyprland) {
+      lastProcessedHyprland = rawHyprland;
+      hyprSections = Shortcuts.groupDesktopBindings(rawHyprland);
+      toggleKeys = keysFor(rawHyprland, "Cheat sheet", "SUPER CTRL ALT + K");
+      switchKeys = keysFor(rawHyprland, "Cheat sheet: next tab", "SUPER CTRL ALT + TAB");
+      previousTabKeys = keysFor(rawHyprland, "Cheat sheet: previous tab", "");
+      pageUpKeys = keysFor(rawHyprland, "Cheat sheet: page up", "");
+      pageDownKeys = keysFor(rawHyprland, "Cheat sheet: page down", "");
+      cycleEdgeKeys = keysFor(rawHyprland, "Cheat sheet: cycle edge", "SUPER CTRL ALT + L");
+      cycleMonitorKeys = keysFor(rawHyprland, "Cheat sheet: next monitor", "SUPER CTRL ALT SHIFT + L");
+      widenKeys = keysFor(rawHyprland, "Cheat sheet: widen", "");
+      narrowKeys = keysFor(rawHyprland, "Cheat sheet: narrow", "");
+      resetSizeKeys = keysFor(rawHyprland, "Cheat sheet: reset size", "");
+      chordKeys = keysFor(rawHyprland, "Cheat sheet: all chords", "SUPER CTRL ALT + O");
+      groupKeys = keysFor(rawHyprland, "Cheat sheet: group options", "SUPER CTRL ALT + G");
+      highlightKeys = keysFor(rawHyprland, "Cheat sheet: highlight keys", "SUPER CTRL ALT + H");
+      pagingHintKeys = keysFor(rawHyprland, "Cheat sheet: toggle paging hints", "");
+      helpKeys = keysFor(rawHyprland, "Cheat sheet: show or hide guide", "SUPER CTRL ALT + I");
+      keyReferenceKeys = keysFor(rawHyprland, "Cheat sheet: show or hide key reference", "");
+      searchKeys = keysFor(rawHyprland, "Cheat sheet: search", "");
+      keepTabKeys = keysFor(rawHyprland, "Cheat sheet: keep tab", "");
+      updateAppKeysKeys = keysFor(rawHyprland, "Cheat sheet: update app keys", "");
+      customizeWithAgentKeys = keysFor(rawHyprland, "Cheat sheet: customize with agent", "");
+      manualKeys = keysFor(rawHyprland, "Cheat sheet: open manual", "");
+      configureKeys = keysFor(rawHyprland, "Cheat sheet: configure", "");
+      transparencyKeys = keysFor(rawHyprland, "Cheat sheet: toggle transparency", "");
+      var claimedRight = {};
+      var claimedActions = {};
+      for (var r = 0; r < rawHyprland.length; r++) {
+        var list = rawHyprland[r].shortcuts || [];
+        for (var s = 0; s < list.length; s++) {
+          var chord = String(list[s].keys || "");
+          var actionLabel = String(list[s].action || "").trim();
+          if (/\b(?:Ctrl|Control)_R\b/i.test(chord)) {
+            claimedRight.ctrl = true;
+            if (!claimedActions.ctrl && actionLabel !== "")
+              claimedActions.ctrl = actionLabel;
+          }
+          if (/\bAlt_R\b/i.test(chord)) {
+            claimedRight.alt = true;
+            if (!claimedActions.alt && actionLabel !== "")
+              claimedActions.alt = actionLabel;
+          }
+          if (/\bISO_Level3_Shift\b/i.test(chord)) {
+            claimedRight.altgr = true;
+            if (!claimedActions.altgr && actionLabel !== "")
+              claimedActions.altgr = actionLabel;
+          }
+          if (/\bShift_R\b/i.test(chord)) {
+            claimedRight.shift = true;
+            if (!claimedActions.shift && actionLabel !== "")
+              claimedActions.shift = actionLabel;
+          }
+          if (/\b(?:Super|Meta)_R\b/i.test(chord)) {
+            claimedRight["super"] = true;
+            if (!claimedActions["super"] && actionLabel !== "")
+              claimedActions["super"] = actionLabel;
+          }
         }
       }
+      boundRightModifiers = claimedRight;
+      boundRightModifierActions = claimedActions;
     }
-    boundRightModifiers = claimedRight;
-    boundRightModifierActions = claimedActions;
     layers = Response.layers(data);
 
     TabMemory.prune(shortcutService.windowSource.toplevels.values);
@@ -881,6 +886,10 @@ Item {
   Connections {
     target: shortcutService
     function onSnapshotChanged() { root.syncSnapshot(); }
+    function onGenerationSynced(gen) {
+      if (root.active)
+        root.displayedGeneration = gen;
+    }
   }
 
   // ---- view ------------------------------------------------------------------
@@ -2085,9 +2094,11 @@ Item {
         above: false
         visible: {
           var view = root.horizontal ? horizontalList : list;
+          var herdrReserve = herdrPaneHelpWrap.visible
+            ? herdrPaneHelpWrap.height + Commons.Style.space(4) : 0;
           var baseHeight = root.horizontal
             ? viewportArea.height - viewportArea.horizontalBottomBarHeight
-            : viewportArea.height - viewportArea.verticalTopBarHeight;
+            : viewportArea.height - viewportArea.verticalTopBarHeight - herdrReserve;
           return root.pagingHintsVisible && baseHeight > 0
             && view.contentHeight > baseHeight + 1 && !view.atYEnd;
         }
