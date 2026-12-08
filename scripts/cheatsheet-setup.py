@@ -286,26 +286,12 @@ VALID_AGENTS: frozenset[str] = frozenset(
         "auto",
         "claude",
         "claude-code",
-        "codex",
         "grok",
-        "agy",
-        "antigravity",
-        "antigravity-cli",
-        "gemini",
-        "gemini-cli",
-        "opencode",
-        "open-code",
         "pi",
         "omp",
         "oh-my-pi",
-        "copilot",
-        "github-copilot",
-        "cursor-agent",
-        "cursor",
         "qwen",
         "qwen-code",
-        "kimi",
-        "kimi-code",
     }
 )
 
@@ -1052,19 +1038,25 @@ def _is_managed_rebinds_overlay(overlay_file: Path) -> bool:
     if removed:
         stripped_no_bindings, _ = remove_block(stripped, BLOCK_START, BLOCK_END)
         return _keyboard_file_has_only_header(stripped_no_bindings)
-    # Legacy unmanaged-block format: only treat as fully managed if every
-    # non-comment, non-blank line is a generated hl.unbind / o.bind / o.rebind line.
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != REBINDS_OVERLAY_HEADER:
-        return False
-    for raw_line in lines[1:]:
-        s = raw_line.strip()
-        if not s or s.startswith("--"):
-            continue
-        if not s.startswith(("hl.unbind(", "o.bind(", "o.rebind(")):
-            return False
-    return True
-    return _keyboard_file_has_only_header(stripped_no_bindings)
+    # Legacy unmanaged-block format: only treat as fully managed if the
+    # remaining body matches one of the exact generated rebinds templates.
+    stripped_no_bindings, _ = remove_block(text, BLOCK_START, BLOCK_END)
+    normalized = "\n".join(
+        line.rstrip() for line in stripped_no_bindings.strip().splitlines()
+    )
+    for layout in ("us", "iso"):
+        for take_over in (False, True):
+            candidate = "\n".join(
+                line.rstrip()
+                for line in render_recommended_rebinds(
+                    layout=layout, take_over_super_k=take_over
+                )
+                .strip()
+                .splitlines()
+            )
+            if normalized == candidate:
+                return True
+    return False
 
 
 def _is_managed_keyboard_file(overlay_file: Path) -> bool:
@@ -1957,6 +1949,13 @@ def cmd_override(args: argparse.Namespace) -> int:
     key = canonical_key_for(args.key, library_entry)
     dest = shortcuts_dir / f"{sanitize_key(key)}.json"
 
+    if dest.exists() and args.extract and not args.force:
+        print(
+            f"error: override already exists at {dest} (re-run with --force to overwrite)",
+            file=sys.stderr,
+        )
+        return 1
+
     should_scaffold = args.extract or args.force or not dest.exists()
     if should_scaffold:
         if not args.extract and library_entry is not None:
@@ -1970,9 +1969,28 @@ def cmd_override(args: argparse.Namespace) -> int:
                 print(f"error: extraction failed: {exc}", file=sys.stderr)
                 return 1
             doc = build_doc_from_evidence(key, evidence)
-            atomic_write_text(
-                dest, json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
-            )
+            rendered = json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
+            # Validate candidate before replacing any existing user override.
+            shortcuts_dir.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(
+                "w",
+                encoding="utf-8",
+                prefix=f".{dest.stem}-",
+                suffix=".json",
+                dir=shortcuts_dir,
+                delete=False,
+            ) as tmp:
+                tmp.write(rendered)
+                tmp_path = Path(tmp.name)
+            try:
+                candidate_findings = validate_file(tmp_path)
+                if candidate_findings:
+                    for finding in candidate_findings:
+                        print(finding, file=sys.stderr)
+                    return 1
+                tmp_path.replace(dest)
+            finally:
+                tmp_path.unlink(missing_ok=True)
             print(f"Extracted {key} -> {dest}")
     else:
         print(f"Using existing override: {dest}")
@@ -2563,7 +2581,7 @@ def _run_menu_action(action_id: str) -> int:
 
 
 PATCHED_HERDR_REPO_URL = "https://github.com/ntwest/ntw-omarchy-herdr-patches.git"
-PATCHED_HERDR_COMMIT = "ae0da7e0cceabe878ffefa38d058848dee288fad"
+PATCHED_HERDR_COMMIT = "955a33cf852c6f61a7dbebecafd196da65c2b3a4"
 
 
 def _patched_herdr_repo_dir(override: str = "") -> Path:
@@ -2636,6 +2654,38 @@ def cmd_patched_herdr(args: argparse.Namespace) -> int:
         verified_checkout = False
         if install_sh.is_file():
             ok, err = _verify_pinned_checkout(repo_dir, pinned_commit)
+            if not ok and not explicit_repo_dir and cache_marker.is_file():
+                # Plugin upgrade bumped PATCHED_HERDR_COMMIT: update clean owned cache
+                # to the current pinned commit before running its uninstaller.
+                clean_ok, clean_err = _check_clean_working_tree(repo_dir)
+                if clean_ok and not dry_run:
+                    fetch = subprocess.run(
+                        [
+                            "git",
+                            "-C",
+                            str(repo_dir),
+                            "fetch",
+                            "--no-tags",
+                            "origin",
+                            pinned_commit,
+                        ],
+                        check=False,
+                    )
+                    if fetch.returncode == 0:
+                        subprocess.run(
+                            [
+                                "git",
+                                "-C",
+                                str(repo_dir),
+                                "checkout",
+                                "--detach",
+                                pinned_commit,
+                            ],
+                            check=False,
+                        )
+                        ok, err = _verify_pinned_checkout(repo_dir, pinned_commit)
+                elif not clean_ok:
+                    err = clean_err
             if not ok:
                 print(f"Error: {err}", file=sys.stderr)
                 return 1

@@ -33,6 +33,7 @@ Item {
   property bool active: false
   property bool sessionLocked: false
   property bool ownHeldKeys: true
+  property bool hostControlsHighlight: false
   property var externalPressedKeys: null
   property string externalLayoutFamily: ""
   readonly property var effectivePressedKeys: root.ownHeldKeys ? heldKeys.keys : (root.externalPressedKeys || ({}))
@@ -226,6 +227,8 @@ Item {
             "_", target
           ]);
         }
+      } else if (target.indexOf("&") >= 0) {
+        Qt.openUrlExternally(target);
       } else {
         var pattern = webappPatternForUrl(target);
         Quickshell.execDetached(["omarchy-launch-or-focus-webapp", pattern, target]);
@@ -242,8 +245,13 @@ Item {
     altGrLayout: root.boundRightModifiers.altgr === true
   }
 
+  signal toggleKeyHighlightsRequested()
+
   function toggleKeyHighlights() {
-    highlightPressedKeys = !highlightPressedKeys;
+    if (hostControlsHighlight)
+      toggleKeyHighlightsRequested();
+    else
+      highlightPressedKeys = !highlightPressedKeys;
   }
 
   function togglePagingHints() {
@@ -1531,22 +1539,26 @@ Item {
       id: viewportArea
       width: parent.width
       height: Math.max(0, parent.height - y)
-      readonly property real topBarHeight: moreAboveHint.visible
+      readonly property real verticalTopBarHeight: !root.horizontal && moreAboveHint.visible
         ? moreAboveHint.height + Commons.Style.space(4) : 0
-      readonly property real bottomBarHeight: (herdrPaneHelpWrap.visible || moreBelowHint.visible)
+      readonly property real verticalBottomBarHeight: !root.horizontal && (herdrPaneHelpWrap.visible || moreBelowHint.visible)
         ? Math.max(
             herdrPaneHelpWrap.visible ? herdrPaneHelpWrap.height : 0,
             moreBelowHint.visible ? moreBelowHint.height : 0
           ) + Commons.Style.space(4)
         : 0
+      // Keep horizontalList.height invariant with respect to scrollY so paging
+      // and arrow-key search scrolling never reflow or snap pages mid-scroll.
+      readonly property real horizontalBottomBarHeight: root.horizontal && herdrPaneHelpWrap.visible
+        ? herdrPaneHelpWrap.height + Commons.Style.space(4) : 0
 
       ListView {
         id: list
         objectName: "shortcutList"
         visible: !root.horizontal
-        y: viewportArea.topBarHeight
+        y: viewportArea.verticalTopBarHeight
         width: parent.width
-        height: Math.max(0, viewportArea.height - viewportArea.topBarHeight - viewportArea.bottomBarHeight)
+        height: Math.max(0, viewportArea.height - viewportArea.verticalTopBarHeight - viewportArea.verticalBottomBarHeight)
         clip: true
         model: root.rows
         onMovementStarted: root.keepAtStart = false
@@ -1736,9 +1748,9 @@ Item {
         id: horizontalList
         objectName: "shortcutBlocks"
         visible: root.horizontal
-        y: viewportArea.topBarHeight
+        y: 0
         width: parent.width
-        height: Math.max(0, viewportArea.height - viewportArea.topBarHeight - viewportArea.bottomBarHeight)
+        height: Math.max(0, viewportArea.height - viewportArea.horizontalBottomBarHeight)
         clip: true
         contentWidth: width
         contentHeight: flowBoard.height

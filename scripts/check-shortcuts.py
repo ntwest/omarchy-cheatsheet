@@ -131,13 +131,12 @@ def validate_file(path: Path) -> list[str]:
 
     if "docsUrl" in data:
         docs_url = data["docsUrl"]
-        if (
-            not isinstance(docs_url, str)
-            or not docs_url.startswith("https://")
-            or any(ch.isspace() for ch in docs_url)
+        if not isinstance(docs_url, str) or not re.fullmatch(
+            r"https://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::\d+)?(?:/[^\s\x00-\x1f\x7f'\"`$;|<>\\(){}]*)?",
+            docs_url,
         ):
             findings.append(
-                f"{label}: 'docsUrl' must be a valid https:// URL without whitespace, got {docs_url!r}"
+                f"{label}: 'docsUrl' must be a valid https:// URL without whitespace or shell metacharacters, got {docs_url!r}"
             )
 
     if "source" in data:
@@ -261,12 +260,20 @@ def collect_targets(args: list[str]) -> tuple[list[Path], list[str]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
-    if not args or any(a in ("-h", "--help") for a in args):
-        print("Usage: check-shortcuts.py <file_or_dir ...>", file=sys.stderr)
-        return 2 if not args else 0
+    raw_args = sys.argv[1:] if argv is None else argv
+    if "--" in raw_args:
+        sep = raw_args.index("--")
+        opts, targets = raw_args[:sep], raw_args[sep + 1 :]
+    else:
+        opts, targets = raw_args, raw_args
+    if any(a in ("-h", "--help") for a in opts):
+        print("Usage: check-shortcuts.py [--] <file_or_dir ...>", file=sys.stderr)
+        return 0
+    if not targets:
+        print("Usage: check-shortcuts.py [--] <file_or_dir ...>", file=sys.stderr)
+        return 2
 
-    files, errors = collect_targets(args)
+    files, errors = collect_targets(targets)
     if errors:
         for err in errors:
             print(err, file=sys.stderr)

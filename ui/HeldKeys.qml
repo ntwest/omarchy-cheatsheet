@@ -21,6 +21,8 @@ Item {
   property bool pausedForLock: false
   property bool watcherReady: false
   property bool watcherLocked: false
+  property bool watcherSawLockThisRun: false
+  property bool watcherRestartPending: false
   property bool unsupportedCompositor: false
   readonly property bool effectiveLocked: sessionLocked || watcherLocked || pausedForLock || !watcherReady
   property bool leaseActive: false
@@ -126,6 +128,8 @@ Item {
     pausedForLock = false;
     watcherReady = false;
     watcherLocked = false;
+    watcherSawLockThisRun = false;
+    watcherRestartPending = false;
     unsupportedCompositor = false;
     consecutiveFailures = 0;
     watcherFailures = 0;
@@ -158,31 +162,36 @@ Item {
     interval: 1500
     repeat: false
     onTriggered: {
-      if (root.listening && !root.backedOff && !root.unsupportedCompositor && !lockWatcher.running)
-        lockWatcher.running = true;
+      root.watcherRestartPending = false;
     }
   }
 
   Process {
     id: lockWatcher
-    running: root.listening && !root.backedOff && !root.unsupportedCompositor
+    running: root.listening && !root.backedOff && !root.unsupportedCompositor && !root.watcherRestartPending
     command: ["python3", root.watcherPath]
+    onStarted: {
+      root.watcherSawLockThisRun = false;
+    }
     stdout: SplitParser {
       onRead: function(line) {
         var state = String(line || "").trim();
         if (state === "ready") {
           root.watcherFailures = 0;
           root.watcherReady = true;
-          // Do not clear watcherLocked here: if started while already locked,
-          // "locked" arrives before "ready".
+          // Hyprland sends "locked" before "ready" only when already locked.
+          // If this watcher run saw no "locked" before "ready", the session is unlocked.
+          root.watcherLocked = root.watcherSawLockThisRun;
           if (root.listening && !root.sessionLocked && !root.watcherLocked && !root.backedOff && !root.unsupportedCompositor) {
             root.epoch++;
             root.query();
           }
         } else if (state === "locked") {
+          root.watcherSawLockThisRun = true;
           root.watcherLocked = true;
           root.enterLock();
         } else if (state === "unlocked") {
+          root.watcherSawLockThisRun = false;
           root.watcherLocked = false;
           if (root.listening && root.watcherReady && !root.sessionLocked && !root.backedOff && !root.unsupportedCompositor) {
             root.epoch++;
@@ -206,6 +215,7 @@ Item {
       if (root.watcherFailures >= root.maxConsecutiveFailures) {
         root.backedOff = true;
       } else {
+        root.watcherRestartPending = true;
         watcherRestartTimer.restart();
       }
     }

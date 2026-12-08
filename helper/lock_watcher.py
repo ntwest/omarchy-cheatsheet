@@ -19,7 +19,11 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-LOCK_EXPRESSION = "hl._ntwCheatSheetHeld and hl._ntwCheatSheetHeld.lock()"
+LOCK_EXPRESSION = (
+    "hl._ntwCheatSheetHeld and ("
+    "hl._ntwCheatSheetHeld.lock and hl._ntwCheatSheetHeld.lock() "
+    "or hl._ntwCheatSheetHeld.stop())"
+)
 WL_DISPLAY_ID = 1
 WL_REGISTRY_ID = 2
 WL_SYNC_INIT_ID = 3

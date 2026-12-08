@@ -1333,8 +1333,7 @@ def _extract_binding_from_obj(
             or obj.get("desc")
             or obj.get("action")
             or obj.get("command")
-            or obj.get("chars")
-            or ""
+            or ("Send configured text" if obj.get("chars") else "")
         )
         if isinstance(action_val, dict):
             action_map = cast("dict[str, object]", action_val)
@@ -1867,7 +1866,8 @@ def _discover_config_files(names: list[str]) -> list[Path]:
             if not app_dir.is_dir():
                 continue
             try:
-                if not app_dir.resolve().is_relative_to(root_resolved):
+                app_dir_resolved = app_dir.resolve()
+                if not app_dir_resolved.is_relative_to(root_resolved):
                     continue
                 for walked, p in enumerate(app_dir.rglob("*"), 1):
                     if walked > 256 or len(candidates) >= MAX_CONFIG_FILES:
@@ -1877,12 +1877,14 @@ def _discover_config_files(names: list[str]) -> list[Path]:
                     except OSError:
                         continue
                     if (
-                        not p_resolved.is_relative_to(root_resolved)
+                        not p_resolved.is_relative_to(app_dir_resolved)
                         or not p_resolved.is_file()
                         or p in seen
                     ):
                         continue
-                    if SECRET_FILENAME_RE.search(p.name):
+                    if SECRET_FILENAME_RE.search(p.name) or SECRET_FILENAME_RE.search(
+                        p_resolved.name
+                    ):
                         continue
                     if p.suffix.lower() in CONFIG_EXTENSIONS or p.name.lower() in (
                         "config",
@@ -2079,10 +2081,11 @@ def extract_app_evidence(app: dict[str, Any]) -> dict[str, Any]:
     # 8. --help output (packaged or system ELF binaries only, non-GUI, headless env)
     help_text = ""
     is_trusted_system_bin = False
+    resolved_bin: Path | None = None
     if binary:
         try:
             resolved_bin = Path(binary).resolve()
-            is_trusted_system_bin = bool(package) or any(
+            is_trusted_system_bin = bool(pacman_owner(str(resolved_bin))) or any(
                 resolved_bin.is_relative_to(root)
                 for root in (
                     Path("/usr/bin"),
@@ -2093,15 +2096,18 @@ def extract_app_evidence(app: dict[str, Any]) -> dict[str, Any]:
             )
         except OSError:
             is_trusted_system_bin = False
+            resolved_bin = None
     if (
-        binary
+        resolved_bin is not None
         and is_trusted_system_bin
         and kind != "gui"
         and kind != "web"
-        and _is_elf(Path(binary))
+        and _is_elf(resolved_bin)
     ):
-        sources_checked.append(f"help:{binary}")
-        raw_help = run_quietly([binary, "--help"], timeout=3, headless=True).strip()
+        sources_checked.append(f"help:{resolved_bin}")
+        raw_help = run_quietly(
+            [str(resolved_bin), "--help"], timeout=3, headless=True
+        ).strip()
         if raw_help and has_keybinding_hints(raw_help):
             help_text = extract_keybinding_excerpt(raw_help, max_chars=MAX_HELP_CHARS)
             bindings.extend(
@@ -2157,9 +2163,9 @@ def _build_app_from_cli(args: argparse.Namespace) -> dict[str, Any]:
         app["desktop"] = args.desktop
 
     p = Path(target)
-    if p.is_file() and p.suffix == ".desktop":
+    if "/" in target and p.is_file() and p.suffix == ".desktop":
         app["desktop"] = str(p)
-    elif p.is_file():
+    elif "/" in target and p.is_file():
         app["binary"] = str(p)
         app["command"] = p.name
     elif ":" in target and not target.startswith(("http://", "https://")):

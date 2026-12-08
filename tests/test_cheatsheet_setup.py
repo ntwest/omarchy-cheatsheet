@@ -775,7 +775,7 @@ class CheatsheetSetupTests(unittest.TestCase):
             "--keep-tab",
             "false",
             "--agent",
-            "codex",
+            "grok",
             "--prefs-file",
             str(self.prefs_file),
             "--config-file",
@@ -789,7 +789,7 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertIs(prefs["hideXf86Keys"], False)
 
         cfg = json.loads(self.config_file.read_text(encoding="utf-8"))
-        self.assertEqual(cfg["agent"], "codex")
+        self.assertEqual(cfg["agent"], "grok")
         self.assertEqual(cfg["concurrency"], 5)
 
         # Reset sizes to auto (0 -> null) and keep-tab back to true
@@ -822,7 +822,7 @@ class CheatsheetSetupTests(unittest.TestCase):
             str(self.config_file),
         )
         self.assertEqual(shown.returncode, 0, shown.stderr)
-        self.assertIn("agent: codex", shown.stdout)
+        self.assertIn("agent: grok", shown.stdout)
         self.assertIn("keepSelectedTab: True", shown.stdout)
         self.assertIn("hideXf86Keys: False", shown.stdout)
 

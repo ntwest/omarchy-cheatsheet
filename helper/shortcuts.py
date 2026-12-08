@@ -402,14 +402,23 @@ def webapp_url(exec_line: str, argv: list[str]) -> str:
     return ""
 
 
+_INTERPRETER_INLINE_FLAGS = frozenset({"-c", "-e", "--eval", "-r", "-m"})
+
+
 def program_name(argv: list[str]) -> str:
     if not argv:
         return ""
     base = Path(argv[0]).name
     if base in INTERPRETERS:
+        # Inline interpreter invocations (e.g. `python3 -c "..."`, `node -e "..."`)
+        # must keep the interpreter name rather than treating inline code as a program name.
+        if any(a in _INTERPRETER_INLINE_FLAGS for a in argv[1:]):
+            return base
         rest = [a for a in argv[1:] if not a.startswith("-")]
         if rest:
-            base = Path(rest[0]).name
+            candidate = Path(rest[0]).name
+            if candidate and not re.search(r"[\s;'\"`()]", candidate):
+                base = candidate
     if base in SHELLS and "-c" in argv:
         command = argv[argv.index("-c") + 1] if argv.index("-c") + 1 < len(argv) else ""
         words = exec_argv(re.split(r"[;&|]", command, maxsplit=1)[0])
@@ -1655,44 +1664,54 @@ def config_candidates(command: str) -> list[Path]:
         home_root = HOME.resolve()
     except OSError:
         return []
-    candidates: list[Path] = []
+    dir_candidates: list[Path] = []
+    dir_resolved: Path | None = None
     directory = config_home / command
     if command == "herdr":
         # Herdr stores release notes and session state beside its keybinding config.
-        candidates.append(directory / "config.toml")
+        dir_candidates.append(directory / "config.toml")
+        with contextlib.suppress(OSError):
+            dir_resolved = directory.resolve()
     elif directory.is_dir():
         try:
-            dir_resolved = directory.resolve()
-            if dir_resolved.is_relative_to(config_root):
+            resolved_dir = directory.resolve()
+            if resolved_dir.is_relative_to(config_root):
+                dir_resolved = resolved_dir
                 for walked, p in enumerate(directory.rglob("*"), 1):
                     if walked > 256:
                         break
                     if p.is_file():
-                        candidates.append(p)
+                        dir_candidates.append(p)
         except OSError:
             pass
-    candidates += [
+    direct_candidates = [
         config_home / f"{command}.toml",
         config_home / f"{command}.conf",
         HOME / f".{command}rc",
         HOME / f".{command}.conf",
     ]
     found: list[Path] = []
-    for path in candidates:
+    for path, allowed_root in [
+        *[(p, dir_resolved) for p in dir_candidates],
+        *[
+            (p, config_root if p.parent == config_home else home_root)
+            for p in direct_candidates
+        ],
+    ]:
         if len(found) >= MAX_BINDING_FILES:
             break
+        if allowed_root is None:
+            continue
         try:
             resolved = path.resolve()
-            if not (
-                resolved.is_relative_to(config_root)
-                or resolved.is_relative_to(home_root)
-            ):
+            if not resolved.is_relative_to(allowed_root):
                 continue
             if (
                 not resolved.is_file()
                 or resolved.stat().st_size > 64_000
                 or path.suffix.lower() not in CONFIG_EXTENSIONS
                 or CONFIG_SKIP.search(path.name)
+                or CONFIG_SKIP.search(resolved.name)
             ):
                 continue
         except OSError:
@@ -2409,7 +2428,7 @@ def payload_for(app: dict[str, Any]) -> dict[str, Any]:
         },
         "status": status,
         "sections": entry.get("sections", []) if status == "ready" else [],
-        "docsUrl": agent_lookup._valid_docs_url(entry.get("docsUrl")),
+        "docsUrl": agent_lookup.valid_docs_url(entry.get("docsUrl")),
         "source": entry.get("source", ""),
         "updatedAt": entry.get("updatedAt", ""),
         "error": entry.get("error", "") if status == "failed" else "",

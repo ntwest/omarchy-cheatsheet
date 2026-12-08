@@ -1297,7 +1297,10 @@ class InteractiveCustomizeTest(TestCase):
             output_path=Path("/tmp/app_brave.json"),
         )
         self.assertIn("skills/customizing-cheatsheet/SKILL.md", prompt_app)
-        self.assertIn("Brave (app:brave, gui)", prompt_app)
+        self.assertIn("<app-metadata>", prompt_app)
+        self.assertIn("- Key: app:brave", prompt_app)
+        self.assertIn("- Name: Brave", prompt_app)
+        self.assertIn("- Kind: gui", prompt_app)
         self.assertIn("/tmp/app_brave.json", prompt_app)
 
     def test_cmd_interactive_customize_launches_agent_prompt(self) -> None:

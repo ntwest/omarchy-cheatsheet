@@ -687,7 +687,9 @@ Item {
     active: root.opened
     sessionLocked: Boolean(root.shell && root.shell.sessionLocked)
     ownHeldKeys: true
+    hostControlsHighlight: true
     highlightPressedKeys: root.highlightPressedKeys
+    onToggleKeyHighlightsRequested: root.toggleKeyHighlights()
     horizontal: root.horizontal
     dockEdge: root.activeEdge
     cycleMonitorEnabled: root.cycleMonitorEnabled
@@ -754,9 +756,11 @@ Item {
             active: mirrorPanel.visible
             sessionLocked: Boolean(root.shell && root.shell.sessionLocked)
             ownHeldKeys: false
+            hostControlsHighlight: true
             externalPressedKeys: sheet.effectivePressedKeys
             externalLayoutFamily: sheet.effectiveLayoutFamily
             highlightPressedKeys: root.highlightPressedKeys
+            onToggleKeyHighlightsRequested: root.toggleKeyHighlights()
             horizontal: mirrorPanel.wide
             dockEdge: mirrorPanel.mirrorEdge
             cycleMonitorEnabled: false
