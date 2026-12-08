@@ -386,8 +386,7 @@ Item {
     { "keys": dockEdge !== "" ? keyReferenceKeys : "", "label": keyReferenceVisible ? "Hide Key Reference" : "Show Key Reference", "keyReference": true, "action": "keyReference" },
     { "keys": dockEdge !== "" ? helpKeys : "", "label": "Hide Cheatsheet Guide", "action": "help" },
     { "keys": dockEdge !== "" ? transparencyKeys : "", "label": "Toggle Transparency", "transparency": dockEdge !== "", "action": dockEdge !== "" ? "transparency" : "" },
-    { "keys": app ? updateAppKeysKeys : "", "label": status === "pending" ? "Updating Keys…" : "Update App Keys", "agentUpdate": !!app, "action": !!app && status !== "pending" ? "updateAppKeys" : "" },
-    { "keys": dockEdge !== "" ? customizeWithAgentKeys : "", "label": "Customize with Agent", "agentCustomize": dockEdge !== "", "action": dockEdge !== "" ? "customizeWithAgent" : "" },
+    { "keys": dockEdge !== "" ? (customizeWithAgentKeys !== "" ? customizeWithAgentKeys : updateAppKeysKeys) : "", "label": status === "pending" ? "Updating Keys…" : "Customize with Agent", "agentCustomize": dockEdge !== "", "action": dockEdge !== "" && status !== "pending" ? "customizeWithAgent" : "" },
     { "keys": dockEdge !== "" ? manualKeys : "", "label": "Cheatsheet Manual", "manualLink": true, "action": "cheatsheetManual" },
     { "keys": dockEdge !== "" ? configureKeys : "", "label": "Configure Cheatsheet", "configureEntry": dockEdge !== "", "action": dockEdge !== "" ? "configure" : "" }
   ]
@@ -715,15 +714,18 @@ Item {
   }
 
   function updateAppKeysWithAgent() {
-    if (searching)
-      closeSearch();
-    if (app && status !== "pending" && typeof shortcutService.interactiveUpdate === "function")
-      shortcutService.interactiveUpdate(String(app.key || ""));
+    customizeWithAgent();
   }
 
   function customizeWithAgent() {
     if (searching)
       closeSearch();
+    var hasNoShortcuts = showingApp && app && (status === "missing" || status === "failed" || sections.length === 0);
+    if (hasNoShortcuts) {
+      if (status !== "pending" && typeof shortcutService.interactiveUpdate === "function")
+        shortcutService.interactiveUpdate(String(app.key || ""));
+      return;
+    }
     var key = showingApp && app ? String(app.key || "") : "";
     if (typeof shortcutService.interactiveCustomize === "function")
       shortcutService.interactiveCustomize(key);
@@ -846,10 +848,12 @@ Item {
       return sections.length === 0 ? "No bindings found" : "";
     if (!app)
       return "Nothing focused";
-    if (status === "missing")
-      return updateAppKeysKeys !== ""
-        ? "No shortcuts yet — press " + Shortcuts.compactKeys(updateAppKeysKeys, root.effectiveLayoutFamily) + " to look up"
+    if (status === "missing") {
+      var agentKey = customizeWithAgentKeys !== "" ? customizeWithAgentKeys : updateAppKeysKeys;
+      return agentKey !== ""
+        ? "No shortcuts yet — press " + Shortcuts.compactKeys(agentKey, root.effectiveLayoutFamily) + " to add with agent"
         : "No shortcuts stored yet";
+    }
     var key = String(app.key || "");
     if (app.kind === "web")
       return "Web app · " + key.replace(/^web:/, "");
@@ -1472,7 +1476,7 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: function (mouse) {
           if (mouse.button === Qt.RightButton)
-            root.updateAppKeysWithAgent();
+            root.customizeWithAgent();
           else
             root.switchTab();
         }
