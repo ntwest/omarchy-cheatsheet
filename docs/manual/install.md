@@ -47,3 +47,26 @@ Inside **Cheatsheet Configuration**:
 > **Next: [Configure →](configure.md)**
 >
 > Walk through all 15 items in **Cheatsheet Configuration**, covering bindings, doctor diagnostics, layered chord rebinds, multi-window Herdr tracking, and panel toggles.
+
+## 4. Update & Uninstall
+
+Update anytime with `omarchy plugin update`. To uninstall cleanly, remove the managed Hyprland bindings and launcher entry before removing the plugin so Hyprland reloads without a missing `dofile` target:
+
+```bash
+S=~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py
+python3 "$S" bindings --remove
+python3 "$S" rebinds --remove
+python3 "$S" desktop-app --remove
+# Optional: if you enabled Herdr tracking or patched Herdr:
+# python3 "$S" herdr --restore
+# python3 "$S" patched-herdr --remove
+hyprctl reload
+omarchy plugin remove ntw.cheatsheet
+```
+
+Optionally remove saved preferences and cached or personal app shortcut overrides:
+
+```bash
+rm -f ~/.local/state/omarchy/cheatsheet-prefs.json
+rm -rf ~/.local/share/omarchy-cheatsheet
+```

@@ -123,6 +123,42 @@
         </div>
       </section>
 
+      <section id="uninstall" class="manual-section">
+        <h2>4. Update &amp; Uninstall</h2>
+        <p>
+          Update anytime with <code>omarchy plugin update</code>. To uninstall cleanly, remove the managed Hyprland bindings and launcher entry before removing the plugin so Hyprland reloads without a missing <code>dofile</code> target:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — clean uninstall</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>S=~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py
+python3 "$S" bindings --remove
+python3 "$S" rebinds --remove
+python3 "$S" desktop-app --remove
+# Optional: if you enabled Herdr tracking or patched Herdr:
+# python3 "$S" herdr --restore
+# python3 "$S" patched-herdr --remove
+hyprctl reload
+omarchy plugin remove ntw.cheatsheet</code></pre>
+        </div>
+
+        <p>
+          Optionally remove saved preferences and cached or personal app shortcut overrides:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — optional state and data cleanup</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>rm -f ~/.local/state/omarchy/cheatsheet-prefs.json
+rm -rf ~/.local/share/omarchy-cheatsheet</code></pre>
+        </div>
+      </section>
+
       <footer class="manual-footer">
         <span>Keyboard Cheatsheet · Install</span>
         <span>

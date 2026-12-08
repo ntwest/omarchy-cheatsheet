@@ -63,7 +63,23 @@ Everything else lives in the **[Omarchy Cheatsheet Manual](https://ntwest.github
 
 - **Requirements:** `omarchy-shell` / Quickshell, `python3`, and Hyprland (`hyprctl`, 0.56+ for live held-key highlights); `herdr` and `omarchy-default-agent` are optional.
 - **Update:** `omarchy plugin update`
-- **Remove:** `omarchy plugin remove ntw.cheatsheet` (optionally remove `~/.config/hypr/cheatsheet-keyboard.lua`, `~/.local/state/omarchy/cheatsheet-prefs.json`, and `~/.local/share/omarchy-cheatsheet/`).
+- **Uninstall:** Remove any managed bindings/launcher entry first so Hyprland reloads cleanly, then remove the plugin:
+
+```bash
+S=~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py
+python3 "$S" bindings --remove
+python3 "$S" rebinds --remove
+python3 "$S" desktop-app --remove
+hyprctl reload
+omarchy plugin remove ntw.cheatsheet
+```
+
+Optionally remove saved preferences and custom/cached shortcuts:
+
+```bash
+rm -f ~/.local/state/omarchy/cheatsheet-prefs.json
+rm -rf ~/.local/share/omarchy-cheatsheet
+```
 
 ## License & credits
 
