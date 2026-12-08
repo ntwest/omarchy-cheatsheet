@@ -783,9 +783,27 @@ tr:last-child td {
 .modal-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   padding: 12px 14px;
   border-bottom: 1px solid var(--border);
+}
+
+.modal-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+.modal-close-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--fg-strong);
 }
 
 .search-input {
@@ -1311,6 +1329,27 @@ button:focus-visible {
 
 .lightbox-backdrop.open {
   display: flex;
+}
+
+.lightbox-close-btn {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  color: var(--fg-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lightbox-close-btn:hover {
+  border-color: var(--accent);
 }
 
 .lightbox-stage {

@@ -1,14 +1,14 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-05
+last_verified: 2026-12-07
 ---
 
 # Cheat sheet
 
 A docked panel that shows keyboard shortcuts for the focused window, and the desktop bindings beside them. The panel draws the list. It does not decide which app is focused.
 
-- **Manual & guides:** [Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatsheet/) (install, [making the keyboard on Omarchy even better](https://ntwest.github.io/omarchy-cheatsheet/keyboard.html), [custom Herdr keyboard-control patches](https://ntwest.github.io/omarchy-cheatsheet/herdr.html), and [multi-window pane tracking](https://ntwest.github.io/omarchy-cheatsheet/#herdr-multi-window)).
+- **Manual & guides:** [Omarchy Cheatsheet Manual](https://ntwest.github.io/omarchy-cheatsheet/) (install, [making the keyboard on Omarchy even better](https://ntwest.github.io/omarchy-cheatsheet/keyboard.html), [custom Herdr keyboard-control patches](https://ntwest.github.io/omarchy-cheatsheet/herdr.html), and [multi-window pane tracking](https://ntwest.github.io/omarchy-cheatsheet/configure.html#herdr-tracking)).
 
 The plugin id is `ntw.cheatsheet`. The shell loads `Panel.qml` as a panel.
 
@@ -20,29 +20,29 @@ The panel is its own layer. It starts on the bottom edge. The position shortcut 
 
 The card follows Hyprland's outer gaps and border width. A border of zero hides the line. Until those values are read, the card uses 10 px gaps and a 2 px border.
 
-Nested app tabs follow the shortcut helper’s order and wrap three per row. Desktop, Window, Apps, and System share a row below them, or two rows when the names do not fit. Tab positions stay put when you select a tab. Left-click the title to move to the next tab. Click a tab to select it. The choice is remembered for that window, and for each pane id the helper reports, until the shell exits.
+Nested app tabs follow the shortcut helper’s order and wrap three per row. Desktop, Window, Apps, and System share a row below them, or two rows when the names do not fit. Tab positions stay put when you select a tab. Left-click the status line (`appContextBox`) to move to the next tab. Click a tab to select it. The choice is remembered for that window, and for each pane id the helper reports, until the shell exits.
 
-On Desktop, the line under the title is the hotkey that switches those nested layers, labeled "nested apps". An app tab says whether the helper called it a web app or a program in a terminal. A lookup still in progress says "Looking up shortcuts…". A layer with nothing stored says "No shortcuts stored yet".
+On global tabs (Desktop, Window, Apps, and System), the status line stays blank unless no bindings are found. An app tab shows whether the helper identified a web app (`Web app · <host>`), a program in a terminal (`In terminal · <name>`), or a desktop `Application`, alongside a `Docs` link when available. A lookup still in progress says "Looking up shortcuts…". A layer with nothing stored says "No shortcuts yet — press `<key>` to look up" when `Cheat sheet: update app keys` is bound, or "No shortcuts stored yet" otherwise.
 
 The rail lists each section down the page. Top and bottom start a new column at each section, flow left to right, and start another page when the next column does not fit. Section titles and actions stay whole. They wrap only when the column is narrower than the text.
 
-The Key reference box names the key glyphs. The Cheatsheet commands box below it shows the shortcuts for the next tab, changing position, paging, closing, and choosing all chords or the most common chord, and grouping or ungrouping options. On top and bottom, both boxes fit their contents. Each shortcut section has one outline across its columns on each page.
+The Key reference box names the key glyphs. The Cheatsheet Guide box below it shows the shortcuts for the next tab, changing position, paging, closing, and choosing all chords or the most common chord, and grouping or ungrouping options. On top and bottom, both boxes fit their contents. Each shortcut section has one outline across its columns on each page.
 
-The two boxes scroll with the shortcut list and toggle independently: Key reference starts on, while Cheatsheet commands starts closed with a compact Show Cheatsheet Guide line (and a Manual link) until you click it or press `Super+Ctrl+Alt+I`. `Super+Ctrl+Alt+Shift+I` hides or shows Key reference.
+The two boxes scroll with the shortcut list and toggle independently: Key reference starts on, while Cheatsheet Guide starts closed with a compact Show Cheatsheet Guide line (and a Manual link) until you click it or press `Super+Ctrl+Alt+I`. `Super+Ctrl+Alt+Shift+I` hides or shows Key reference.
 
-The standalone panel highlights held keys by default while the app keeps keyboard focus. Click Stop Highlighting in Cheatsheet commands or use its shortcut to turn highlighting off. Highlighting pauses when the panel closes. It uses Hyprland 0.56 or later and adapts held-key letters and punctuation to QWERTY, QWERTZ, AZERTY, and ISO/AltGr layouts.
+The standalone panel highlights held keys by default while the app keeps keyboard focus. Click Stop Highlighting in Cheatsheet Guide or use its shortcut to turn highlighting off. Highlighting pauses when the panel closes. It uses Hyprland 0.56 or later and adapts held-key letters and punctuation to QWERTY, QWERTZ, AZERTY, and ISO/AltGr layouts.
 
 ## Where the rows come from
 
 This plugin is self-contained and bundles its own `shortcuts.py` helper, deterministic Linux shortcut extractor (`shortcut_extractor.py`), and `library/` of verified shortcuts for Omarchy's default GUI, TUI, and web apps (derived from [funcoder/omarchy-app-shortcuts](https://github.com/funcoder/omarchy-app-shortcuts); see [Third-Party Notices](THIRD_PARTY_NOTICES.md)). While the sheet is on screen it runs `shortcuts.py current`, which identifies the focused window—including web apps by site or programs inside a terminal/multiplexer—and returns stored shortcuts plus Hyprland bindings.
 
-For apps not in `library/`, the panel never runs background lookups automatically. Press `Super+Ctrl+Alt+U` (or click **Update App Keys** in Cheatsheet commands) to launch an interactive `omarchy-agent-prompt` session pre-loaded with deterministic local evidence from `shortcut_extractor.py` (Qt/QML, GTK `.ui`/`.gresource`, KXMLGUI, config files, package docs, man pages, `--help`). Existing user-checked overrides in `~/.local/share/funcoder-app-shortcuts/shortcuts/` are still read automatically if not yet migrated to `~/.local/share/omarchy-cheatsheet/shortcuts/`.
+For apps not in `library/`, the panel never runs background lookups automatically. Press `Super+Ctrl+Alt+U` (or click **Update App Keys** in Cheatsheet Guide) to launch an interactive `omarchy-agent-prompt` session pre-loaded with deterministic local evidence from `shortcut_extractor.py` (Qt/QML, GTK `.ui`/`.gresource`, KXMLGUI, config files, package docs, man pages, `--help`). Press `Super+Ctrl+Alt+Shift+U` (or click **Customize with Agent**) to customize your personal shortcut overrides or preferences with the agent. Existing user-checked overrides in `~/.local/share/funcoder-app-shortcuts/shortcuts/` are still read automatically if not yet migrated to `~/.local/share/omarchy-cheatsheet/shortcuts/`.
 
 Validate any custom or bundled shortcut file with `python3 scripts/check-shortcuts.py <path>`. Agent skills for researching unknown apps and resolving nested layers live in `skills/`.
 
 One app plus those bindings is enough. The sheet then shows that app above the four global tabs. If the helper returns several layers, each layer becomes a tab, in the order given. This plugin does not reorder them, and it does not invent a terminal or multiplexer tab.
 
-Right-click the title on an app tab that is not already pending. That asks the helper for a fresh lookup. Desktop ignores the click, and so does a lookup that is still pending. The sheet polls `shortcuts.py current` until the helper stops marking that app as pending. The helper has 15 seconds to answer.
+Right-click the status line (`appContextBox`) on an app tab that is not already pending to ask the helper for a fresh lookup (`relookup`). Global tabs, pending lookups, and `bundled` or `user` tabs ignore the right-click (use **Update App Keys** to run an interactive update on any app tab). The sheet polls `shortcuts.py current` until the helper stops marking that app as pending. The helper has 15 seconds to answer.
 
 Herdr is optional. If its socket is present, focus changes inside Herdr schedule another read, because they do not change the Wayland window. A snapshot of the focused pane is requested only when a returned layer is the Herdr program in a terminal. A missing socket does not block the panel.
 
@@ -86,6 +86,7 @@ o.bind("SUPER + CTRL + ALT + P", "Cheat sheet: toggle paging hints", "omarchy-sh
 o.bind("SUPER + CTRL + ALT + A", "Cheat sheet: keep tab", "omarchy-shell shell call ntw.cheatsheet toggleKeepTab '{}'")
 o.bind("SUPER + CTRL + ALT + BACKSPACE", "Cheat sheet: toggle transparency", "omarchy-shell shell call ntw.cheatsheet toggleTransparency '{}'")
 o.bind("SUPER + CTRL + ALT + U", "Cheat sheet: update app keys", "omarchy-shell shell call ntw.cheatsheet updateAppKeys '{}'")
+o.bind("SUPER + CTRL + ALT + SHIFT + U", "Cheat sheet: customize with agent", "omarchy-shell shell call ntw.cheatsheet customizeWithAgent '{}'")
 o.bind("SUPER + CTRL + ALT + SLASH", "Cheat sheet: search", "omarchy-shell shell call ntw.cheatsheet toggleSearch '{}'")
 o.bind("SUPER + CTRL + ALT + SHIFT + SLASH", "Cheat sheet: open manual", "omarchy-shell shell call ntw.cheatsheet openManual '{}'")
 o.bind("SUPER + CTRL + ALT + SHIFT + K", "Cheat sheet: configure", "omarchy-shell shell call ntw.cheatsheet configure '{}'")
@@ -97,10 +98,12 @@ Or launch the interactive setup menu (to install bindings, chord rebinds, Herdr 
 omarchy-shell shell call ntw.cheatsheet configure '{}'
 ```
 
-You can also click **Configure Cheatsheet** inside **Cheatsheet commands** anytime, or run the setup helper directly:
+You can also click **Configure Cheatsheet** inside **Cheatsheet Guide** anytime, add **Cheatsheet Configuration** to the Omarchy app launcher with `./setup`, or run the setup helper directly:
 
 ```bash
+./setup                                                  # add Cheatsheet Configuration to the app launcher
 python3 scripts/cheatsheet-setup.py bindings --apply
+python3 scripts/cheatsheet-setup.py patched-herdr --install  # optional: build patched Herdr v0.9.5
 python3 scripts/cheatsheet-setup.py doctor
 ```
 
@@ -140,13 +143,13 @@ Optionally remove the `Cheat sheet` bindings from `~/.config/hypr/bindings.lua`,
 
 ## Search
 
-Super+Ctrl+Alt+/ opens search, and so does Search Cheatsheet in the Cheatsheet commands box. A field appears above the sheet and takes the keyboard. Results from every tab replace the current tab as you type, and each section title names its tab, such as "System › Monitors". The tabs are hidden while search is open.
+Super+Ctrl+Alt+/ opens search, and so does Search Cheatsheet in the Cheatsheet Guide box. A field appears above the sheet and takes the keyboard. Results from every tab replace the current tab as you type, and each section title names its tab, such as "System › Monitors". The tabs are hidden while search is open.
 
 A word such as `ctrl`, `super`, `alt`, `shift`, `tab`, or `esc`, a key glyph, or punctuation matches keys only. A single letter or digit also matches keys only when the query names a modifier or is that one character, so `super alt f` finds Super+Alt+F, while the `a` in "toggle transparency on a window" is text. All key words must fall in one chord. You can type a chord with plus signs, such as `super+f`. With a modifier in the query, key names such as `space`, `enter`, `home`, `pagedown`, or `pgdn` are key words too, so `super space` finds only chords with Super and Space. A bare key after " / " shares the first chord's modifiers, so `Ctrl + Shift + Z / X` holds Ctrl+Shift+X. Other words match the label, Omarchy's full action text, named keys such as Home or WheelUp, the section and subgroup names, and the search words. A word matches the start of a word, and a word of three or more letters also matches inside one.
 
 Rows found through a whole key name, or whose label starts with a word, come first. Then come rows where a word starts another word, then matches inside a word, then matches only through section names or search words. A number matches whole words only, so `1` does not find 10. Sections are ordered by their best row, and the rows of one subgroup stay together. A section with only those last matches moves to the end, titled "Related". A row found through one of its keys shows every chord.
 
-`SearchWords.json` gives other words for every stock Omarchy binding, such as "maximize" for Full screen. An entry whose name ends in `*` covers a numbered family, such as `Switch to workspace *`. App actions are keyed by app key and action, joined by a vertical bar, such as `tui:yazi|Move cursor down`. Put your own words in `SearchWords.local.json` beside it, in the same shape. Git ignores that file, and its words add to the shipped ones.
+`ui/SearchWords.json` gives other words for every stock Omarchy binding, such as "maximize" for Full screen. An entry whose name ends in `*` covers a numbered family, such as `Switch to workspace *`. App actions are keyed by app key and action, joined by a vertical bar, such as `tui:yazi|Move cursor down`. Put your own words in `SearchWords.local.json` at the plugin root (`<plugin>/SearchWords.local.json`), in the same shape. Git ignores that file, and its words add to the shipped ones.
 
 Up, Down, Page Up, and Page Down scroll the results. Esc closes search and clears the field. Super+Ctrl+Alt+/ also closes it, and so does closing the sheet. The panel holds the keyboard only while search is open. If the keyboard ever stays with the panel, Super+Ctrl+Alt+K closes the sheet, and `omarchy restart shell` from another terminal or TTY resets it.
 
@@ -156,34 +159,25 @@ The panel displays simultaneous modifiers in Super, Ctrl, Alt, Shift order befor
 
 For rows marked `equivalentKeys: true`, the first shortcut stays first. The panel sorts its fallbacks by special keys, then punctuation and mouse buttons, then digits and letters in case-insensitive ASCII order. Function keys sort by number.
 
-This plugin does not create Hyprland bindings. The hints look up these action descriptions in the helper's Hyprland list. If you bind the same description, the hint follows your keys. If the description is missing, the hint shows the fallback.
+This plugin does not create Hyprland bindings. The hints look up these action descriptions in the helper's Hyprland list. If you bind the same description, the hint follows your keys. Seven core actions show a built-in fallback keycap when unbound; all other Cheatsheet Guide actions (`previous tab`, `page up`, `page down`, `widen`, `narrow`, `reset size`, `toggle paging hints`, `show or hide key reference`, `search`, `keep tab`, `toggle transparency`, `update app keys`, `customize with agent`, `open manual`, and `configure`) have no fallback keycap and display their live shortcut once bound in Hyprland.
 
-| Action | Fallback |
+| Action | Built-in fallback |
 | --- | --- |
 | Cheat sheet | `SUPER CTRL ALT + K` |
 | Cheat sheet: next tab | `SUPER CTRL ALT + TAB` |
-| Cheat sheet: previous tab | `SUPER CTRL ALT SHIFT + TAB` |
-| Cheat sheet: page down | `SUPER CTRL ALT + PAGE_DOWN` |
-| Cheat sheet: page up | `SUPER CTRL ALT + PAGE_UP` |
 | Cheat sheet: cycle edge | `SUPER CTRL ALT + L` |
-| Cheat sheet: widen | `SUPER CTRL ALT + EQUAL` |
-| Cheat sheet: narrow | `SUPER CTRL ALT + MINUS` |
-| Cheat sheet: reset size | `SUPER CTRL ALT + 0` |
 | Cheat sheet: all chords | `SUPER CTRL ALT + O` |
 | Cheat sheet: group options | `SUPER CTRL ALT + G` |
-| Cheat sheet: toggle paging hints | `SUPER CTRL ALT + P` |
 | Cheat sheet: highlight keys | `SUPER CTRL ALT + H` |
 | Cheat sheet: show or hide guide | `SUPER CTRL ALT + I` |
-| Cheat sheet: show or hide key reference | `SUPER CTRL ALT SHIFT + I` |
-| Cheat sheet: search | `SUPER CTRL ALT + SLASH` |
 
-The clickable “more below” and “more above” hints show the available paging direction. Use the paging hint toggle in Cheatsheet commands to hide or restore them.
+The clickable “more below” and “more above” hints show the available paging direction. Use the paging hint toggle in Cheatsheet Guide to hide or restore them.
 
 Page down and page up move the rail by most of its height, and move the top or bottom sheet by one full page.
 
 ## Desktop rows
 
-Desktop shows focus, groups, workspaces, window layout, notifications and reminders, and bar, dock, menus and look. Window shows controls for the focused window (state, then where it goes) and Window size. Apps shows capture and tools such as Screenshot, Transcode, Share, and Emojis, launchers, dictation, universal keys, and shortcut help. System shows monitors and zoom and hardware controls such as Bluetooth, networking, audio, and power. The cheat sheet's own bindings appear only in its Cheatsheet commands box. Anything no rule matches goes to Other on Desktop. Empty groups are omitted.
+Desktop shows focus, groups, workspaces, window layout, notifications and reminders, and bar, dock, menus and look. Window shows controls for the focused window (state, then where it goes) and Window size. Apps shows capture and tools such as Screenshot, Transcode, Share, and Emojis, launchers, dictation, universal keys, and shortcut help. System shows monitors and zoom and hardware controls such as Bluetooth, networking, audio, and power. The cheat sheet's own bindings appear only in its Cheatsheet Guide box. Anything no rule matches goes to Other on Desktop. Empty groups are omitted.
 
 The list starts collapsed. A complete family that shares one modifier prefix becomes one row, such as a digit range or a set of arrows. Move-window-to-monitor and move-workspace-to-monitor use one keycap whose arrows are left, right, up, then down. Scale down and scale up stay two rows, with scale down first, because those chords do not share one prefix. Ungroup Options shows every original action on its own row again. Show Most Common Chord, the default, shows one chord for an action that has several: it skips two-step chords, then mouse wheel bindings, then bare letter keys, and otherwise keeps the first. An action named as a pair, such as "Previous / next slide", keeps one key per action. Show All Chords shows every chord. Names that start with `XF86` stay visible unless the running service turns that filter on.
 

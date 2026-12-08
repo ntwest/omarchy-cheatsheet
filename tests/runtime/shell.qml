@@ -223,7 +223,7 @@ ShellRoot {
       if (row.shown) {
         eq(link.text, "Seeing the wrong app from herdr?", "uses updated Herdr help copy");
         expect(link.font.underline, "renders as a themed underlined link");
-        expect(link.helpUrl.indexOf("ntwest.github.io/omarchy-cheatsheet/#herdr-multi-window") >= 0, "opens the cheatsheet manual Herdr section");
+        expect(link.helpUrl.indexOf("ntwest.github.io/omarchy-cheatsheet/configure.html#herdr-tracking") >= 0, "opens the cheatsheet manual Herdr section");
         sheet.setTab(1);
         expect(link.visible, "stays visible on the Herdr tab itself");
         sheet.setTab(2);

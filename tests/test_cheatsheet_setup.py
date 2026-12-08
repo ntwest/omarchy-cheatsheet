@@ -1131,6 +1131,196 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertIn("--uninstall", marker.read_text(encoding="utf-8"))
         self.assertFalse(repo_dir.exists())
 
+    def test_bindings_then_rebinds_then_remove_leaves_no_dangling_dofile(self):
+        original = '-- user header\no.bind("SUPER + SHIFT + R", "Custom", "echo hi")\n'
+        self.write_file(self.bindings_file, original)
+        kb_file = self.bindings_file.parent / "cheatsheet-keyboard.lua"
+
+        p1 = self.run_cli(
+            "bindings",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(p1.returncode, 0, p1.stdout + p1.stderr)
+
+        p2 = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
+        self.assertEqual(
+            self.bindings_file.read_text(encoding="utf-8").count("dofile("), 1
+        )
+        self.assertIn("-- >>> ntw.cheatsheet", kb_file.read_text(encoding="utf-8"))
+        self.assertIn(
+            "-- >>> ntw.cheatsheet.rebinds.overlay",
+            kb_file.read_text(encoding="utf-8"),
+        )
+
+        # Removing bindings keeps cheatsheet-keyboard.lua (rebinds still present) and loader.
+        p3 = self.run_cli(
+            "bindings",
+            "--remove",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(p3.returncode, 0, p3.stdout + p3.stderr)
+        self.assertTrue(kb_file.is_file())
+        self.assertNotIn("-- >>> ntw.cheatsheet\n", kb_file.read_text(encoding="utf-8"))
+        self.assertIn(
+            "-- >>> ntw.cheatsheet.rebinds.overlay",
+            kb_file.read_text(encoding="utf-8"),
+        )
+        self.assertEqual(
+            self.bindings_file.read_text(encoding="utf-8").count("dofile("), 1
+        )
+
+        # Removing rebinds unlinks empty cheatsheet-keyboard.lua and strips the leftover loader.
+        p4 = self.run_cli(
+            "rebinds",
+            "--remove",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(p4.returncode, 0, p4.stdout + p4.stderr)
+        self.assertFalse(kb_file.exists())
+        self.assertNotIn("dofile(", self.bindings_file.read_text(encoding="utf-8"))
+        self.assertEqual(self.bindings_file.read_text(encoding="utf-8"), original)
+
+    def test_rebinds_then_bindings_dedups_loader_and_rebinds_remove_keeps_bindings(
+        self,
+    ):
+        original = '-- user header\no.bind("SUPER + SHIFT + R", "Custom", "echo hi")\n'
+        self.write_file(self.bindings_file, original)
+        kb_file = self.bindings_file.parent / "cheatsheet-keyboard.lua"
+
+        p1 = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(p1.returncode, 0, p1.stdout + p1.stderr)
+        self.assertIn(
+            "-- >>> ntw.cheatsheet.rebinds.overlay",
+            kb_file.read_text(encoding="utf-8"),
+        )
+        self.assertIn(
+            "-- >>> ntw.cheatsheet.rebinds",
+            self.bindings_file.read_text(encoding="utf-8"),
+        )
+
+        p2 = self.run_cli(
+            "bindings",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
+        b_text = self.bindings_file.read_text(encoding="utf-8")
+        self.assertEqual(b_text.count("dofile("), 1)
+        self.assertIn("-- >>> ntw.cheatsheet\n", b_text)
+        self.assertNotIn("-- >>> ntw.cheatsheet.rebinds", b_text)
+
+        # Both checks pass.
+        chk_b = self.run_cli(
+            "bindings",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(chk_b.returncode, 0, chk_b.stdout + chk_b.stderr)
+        chk_r = self.run_cli(
+            "rebinds",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(chk_r.returncode, 0, chk_r.stdout + chk_r.stderr)
+
+        # Removing rebinds cleanly strips rebinds while keeping bindings intact.
+        p3 = self.run_cli(
+            "rebinds",
+            "--remove",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(p3.returncode, 0, p3.stdout + p3.stderr)
+        self.assertTrue(kb_file.is_file())
+        kb_text = kb_file.read_text(encoding="utf-8")
+        self.assertNotIn("-- >>> ntw.cheatsheet.rebinds.overlay", kb_text)
+        self.assertNotIn("SUPER + Page_Up", kb_text)
+        self.assertIn("-- >>> ntw.cheatsheet", kb_text)
+
+        chk_b2 = self.run_cli(
+            "bindings",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(chk_b2.returncode, 0, chk_b2.stdout + chk_b2.stderr)
+        chk_r2 = self.run_cli(
+            "rebinds",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(chk_r2.returncode, 1)
+
+    def test_rebinds_apply_force_preserves_cheatsheet_bindings(self):
+        self.write_file(self.bindings_file, "-- user header\n")
+        kb_file = self.bindings_file.parent / "cheatsheet-keyboard.lua"
+
+        p1 = self.run_cli(
+            "bindings",
+            "--apply",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(p1.returncode, 0, p1.stdout + p1.stderr)
+
+        p2 = self.run_cli(
+            "rebinds",
+            "--apply",
+            "--force",
+            "--layout",
+            "iso",
+            "--bindings-file",
+            str(self.bindings_file),
+        )
+        self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
+        kb_text = kb_file.read_text(encoding="utf-8")
+        self.assertIn("-- >>> ntw.cheatsheet\n", kb_text)
+        self.assertIn("omarchy-shell shell toggle ntw.cheatsheet", kb_text)
+        self.assertIn("-- >>> ntw.cheatsheet.rebinds.overlay", kb_text)
+        self.assertIn('"SUPER + code:34"', kb_text)
+        self.assertEqual(
+            self.bindings_file.read_text(encoding="utf-8").count("dofile("), 1
+        )
+
+        chk_b = self.run_cli(
+            "bindings",
+            "--check",
+            "--bindings-file",
+            str(self.bindings_file),
+            "--default-bindings-dir",
+            str(self.default_bindings_dir),
+        )
+        self.assertEqual(chk_b.returncode, 0, chk_b.stdout + chk_b.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

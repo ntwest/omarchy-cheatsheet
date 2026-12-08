@@ -43,7 +43,7 @@ PanelWindow {
       kind: "Terminal",
       label: "Check Bindings & Run Doctor",
       detail: "Verifies plugin link, bindings, Herdr, preferences, and user overrides; prints a full diagnostic report.",
-      cmd: "bindings --check; echo; python3 {script} doctor"
+      cmd: "bindings --check; rc=$?; echo; python3 {script} doctor || rc=$?; exit $rc"
     },
     {
       id: "rebinds",
@@ -174,7 +174,7 @@ PanelWindow {
     if (!item.cmd || root.setupScript === "")
       return;
     var quoted = "'" + root.setupScript.replace(/'/g, "'\\''") + "'";
-    var reopenHook = "trap 'nohup omarchy-shell shell call ntw.cheatsheet configure \"{\\\"open\\\":true}\" >/dev/null 2>&1 &' EXIT; trap 'exit 130' HUP TERM; ";
+    var reopenHook = "canceled=0; trap 'if [ \"$canceled\" -eq 0 ]; then nohup omarchy-shell shell call ntw.cheatsheet configure \"{\\\"open\\\":true}\" >/dev/null 2>&1 & fi' EXIT; trap 'canceled=1; exit 130' INT HUP TERM; ";
     var shellCmd = reopenHook + "python3 " + quoted + " " + String(item.cmd).replace(/\{script\}/g, quoted);
     root.preserveSelection = true;
     root.closeRequested();

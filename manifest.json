@@ -5,7 +5,7 @@
   "version": "1.2.0",
   "author": "ntw",
   "license": "MIT",
-  "description": "Shortcuts for whatever window has focus, rendered as a narrow docked rail, with bundled Omarchy app coverage and system-agent lookup.",
+  "description": "Docked shortcut panel for the focused window (default bottom strip, cycling all four edges), with bundled Omarchy app coverage and on-demand agent updates and customization.",
   "keywords": ["shortcuts", "keybindings", "cheatsheet"],
   "kinds": [
     "panel"

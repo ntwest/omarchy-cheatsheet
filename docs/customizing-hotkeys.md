@@ -1,7 +1,7 @@
 ---
 kind: guide
 status: active
-last_verified: 2026-12-05
+last_verified: 2026-12-07
 ---
 
 # Customizing hotkeys for an Omarchy, Herdr, and agent workflow
@@ -16,12 +16,23 @@ Out of the box, `ntw.cheatsheet` shows **your system's own defaults** and ships 
 
 ## Tooling for customizing your setup
 
-Use [scripts/cheatsheet-setup.py](../scripts/cheatsheet-setup.py) to customize bindings, app overrides, and panel preferences safely:
+Use [scripts/cheatsheet-setup.py](../scripts/cheatsheet-setup.py), `./setup`, or **Cheatsheet Configuration** (`omarchy-shell shell call ntw.cheatsheet configure '{}'`) to customize bindings, app overrides, Herdr integration, and panel preferences safely:
 
 ```bash
+# Add Cheatsheet Configuration to the Omarchy app launcher (runs desktop-app --apply)
+./setup
+
 # Preview and apply cheatsheet bindings with your chosen modifier prefix
 python3 scripts/cheatsheet-setup.py bindings --prefix "SUPER + CTRL + ALT" --dry-run
 python3 scripts/cheatsheet-setup.py bindings --prefix "SUPER + CTRL + ALT" --apply
+
+# Switch Omarchy Herdr launcher to per-window tracking (or restore stock Omarchy)
+python3 scripts/cheatsheet-setup.py herdr --apply
+python3 scripts/cheatsheet-setup.py herdr --restore
+
+# Optional: build/install or remove patched Herdr (v0.9.5) via omarchy-herdr-patches
+python3 scripts/cheatsheet-setup.py patched-herdr --install
+python3 scripts/cheatsheet-setup.py patched-herdr --remove
 
 # Scaffold a personal override for an app whose keys you customized
 python3 scripts/cheatsheet-setup.py override tui:herdr
@@ -55,7 +66,7 @@ python3 scripts/cheatsheet-setup.py rebinds --dry-run
 python3 scripts/cheatsheet-setup.py rebinds --apply
 ```
 
-Or create `~/.config/hypr/shared-keyboard.lua` manually and load it at the end of `~/.config/hypr/bindings.lua` with `dofile(os.getenv("HOME") .. "/.config/hypr/shared-keyboard.lua")`:
+Or create `~/.config/hypr/cheatsheet-keyboard.lua` manually and load it at the end of `~/.config/hypr/bindings.lua` with `dofile(os.getenv("HOME") .. "/.config/hypr/cheatsheet-keyboard.lua")`:
 
 ```lua
 local function bind(keys, description, action, options)
@@ -129,7 +140,14 @@ rename_workspace = ["prefix+shift+r", "ctrl+alt+shift+r"]
 close_workspace = ["prefix+shift+k", "ctrl+alt+shift+w"]
 previous_workspace = ["prefix+shift+p", "ctrl+alt+pageup"]
 next_workspace = ["prefix+shift+n", "ctrl+alt+pagedown"]
+resize_pane_left = ""
+resize_pane_down = ""
+resize_pane_up = ""
+resize_pane_right = ""
 ```
+
+> [!NOTE]
+> On stock Herdr `v0.9.5`, `ctrl+alt+pageup` and `ctrl+alt+pagedown` require patch `0001` from [omarchy-herdr-patches](https://github.com/ntwest/omarchy-herdr-patches) (installable via `python3 scripts/cheatsheet-setup.py patched-herdr --install`). Without patch `0001`, omit `ctrl+alt+pageup` and `ctrl+alt+pagedown` and keep `prefix+shift+p` / `prefix+shift+n` for workspace cycling. Unbinding stock `resize_pane_* = ""` prevents default arrow chords from shadowing `focus_pane_*` while keeping pane resizing on `resize_mode`.
 
 ### Step 3: Mirror your custom Herdr bindings in the cheat sheet
 

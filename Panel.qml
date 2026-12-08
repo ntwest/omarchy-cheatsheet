@@ -330,23 +330,29 @@ Item {
   }
 
   function updateAppKeys() {
+    if (sheet.searching)
+      sheet.closeSearch();
     sheet.updateAppKeysWithAgent();
   }
 
   function customizeWithAgent() {
+    if (sheet.searching)
+      sheet.closeSearch();
     sheet.customizeWithAgent();
   }
 
   function openManual() {
+    if (sheet.searching)
+      sheet.closeSearch();
     sheet.openCheatsheetManual();
   }
 
   function configure(payloadJson) {
     var payload = WindowChrome.parsePayload(payloadJson);
-    if (typeof payload.open === "boolean")
-      root.configureOpen = payload.open;
-    else
-      root.configureOpen = !root.configureOpen;
+    var nextOpen = typeof payload.open === "boolean" ? payload.open : !root.configureOpen;
+    if (nextOpen && sheet.searching)
+      sheet.closeSearch();
+    root.configureOpen = nextOpen;
   }
 
   // Read-only diagnostics for shell IPC and live verification.
@@ -502,7 +508,7 @@ Item {
   ConfigureMenu {
     id: configureMenu
     open: root.configureOpen
-    setupScript: String(Qt.resolvedUrl("scripts/cheatsheet-setup.py")).replace(/^file:\/\//, "")
+    setupScript: decodeURIComponent(String(Qt.resolvedUrl("scripts/cheatsheet-setup.py")).replace(/^file:\/\//, ""))
     keepSelectedTab: root.keepSelectedTab
     hideXf86Keys: root.hideXf86Keys
     keyHoverTooltips: root.keyHoverTooltips
@@ -555,9 +561,11 @@ Item {
   FileView {
     id: prefsFile
     path: root.prefsPath
+    watchChanges: true
     blockLoading: true
     atomicWrites: true
     printErrors: false
+    onFileChanged: reload()
     onLoaded: {
       var prefs = WindowChrome.parsePrefs(text());
       if (prefs.railWidth > 0)
@@ -576,7 +584,7 @@ Item {
       if (root.pendingPrefsText !== "" && !root.prefsDirRetried && !prefsDirProc.running) {
         root.prefsDirRetried = true;
         prefsDirProc.running = true;
-      } else {
+      } else if (!prefsDirProc.running) {
         root.pendingPrefsText = "";
       }
     }

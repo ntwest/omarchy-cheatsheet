@@ -447,6 +447,8 @@ Item {
   }
 
   function openCheatsheetManual() {
+    if (searching)
+      closeSearch();
     root.openManualUrl(root.cheatsheetManualUrl);
   }
 
@@ -683,12 +685,14 @@ Item {
   }
 
   function relookup() {
-    const source = app ? String(app.source || "") : "";
+    const source = String(root.source || "");
     if (app && status !== "pending" && source !== "bundled" && source !== "user")
       shortcutService.relookup(String(app.key || ""));
   }
 
   function updateAppKeysWithAgent() {
+    if (searching)
+      closeSearch();
     if (app && status !== "pending") {
       if (typeof shortcutService.interactiveUpdate === "function")
         shortcutService.interactiveUpdate(String(app.key || ""));
@@ -698,6 +702,8 @@ Item {
   }
 
   function customizeWithAgent() {
+    if (searching)
+      closeSearch();
     var key = showingApp && app ? String(app.key || "") : "";
     if (typeof shortcutService.interactiveCustomize === "function")
       shortcutService.interactiveCustomize(key);
@@ -1434,6 +1440,19 @@ Item {
         (appDocsLink.visible ? appDocsLink.implicitWidth + (statusLabel.visible ? appDetails.spacing : 0) : 0)
       )
       height: appDetails.implicitHeight
+
+      MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: function (mouse) {
+          if (mouse.button === Qt.RightButton)
+            root.relookup();
+          else
+            root.switchTab();
+        }
+      }
+
       Flow {
         id: appDetails
         width: parent.width
@@ -1498,18 +1517,6 @@ Item {
               padding: 6
             }
           }
-        }
-      }
-
-      MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: function (mouse) {
-          if (mouse.button === Qt.RightButton)
-            root.relookup();
-          else
-            root.switchTab();
         }
       }
     }
@@ -1986,7 +1993,7 @@ Item {
           objectName: "herdrPaneHelp"
           anchors.centerIn: parent
           width: Math.min(parent.width - Commons.Style.space(10), implicitWidth)
-          readonly property string helpUrl: root.cheatsheetManualUrl + "#herdr-multi-window"
+          readonly property string helpUrl: root.cheatsheetManualUrl + "configure.html#herdr-tracking"
           readonly property var selection: root.shortcutService.snapshotIsCurrent()
             ? root.shortcutService.snapshot.data : null
           readonly property bool herdrTabSelected: {

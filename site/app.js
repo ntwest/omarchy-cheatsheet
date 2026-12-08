@@ -200,9 +200,11 @@
   const sidebarLinks = Array.from(document.querySelectorAll(".sidebar a[href^='#']"));
   const tocLinks = Array.from(document.querySelectorAll(".toc a[href^='#']"));
   let lockedTargetId = "";
+  let currentActiveId = "";
   let lockTimer = null;
 
   function setActiveId(currentId) {
+    currentActiveId = currentId;
     const hasExactSidebar = sidebarLinks.some((a) => a.getAttribute("href").slice(1) === currentId);
     const activeSection = document.getElementById(currentId)?.closest(".manual-section")?.id || currentId;
     const sidebarTarget = hasExactSidebar ? currentId : activeSection;
@@ -251,15 +253,19 @@
   // Return focus to whatever opened a dialog once every dialog is closed.
   let returnFocusEl = null;
 
+  function hasOpenDialog() {
+    return Boolean(document.querySelector(".modal-backdrop.open, .lightbox-backdrop.open"));
+  }
+
   function rememberFocus() {
-    if (!document.querySelector(".modal-backdrop.open")) {
+    if (!hasOpenDialog()) {
       returnFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     }
   }
 
   function restoreFocus() {
     window.setTimeout(() => {
-      if (returnFocusEl && !document.querySelector(".modal-backdrop.open")) {
+      if (returnFocusEl && !hasOpenDialog()) {
         returnFocusEl.focus({ preventScroll: true });
         returnFocusEl = null;
       }
@@ -278,6 +284,7 @@
     if (!searchModal || !searchInput) return;
     rememberFocus();
     closeKbdModal();
+    closeLightbox();
     searchModal.classList.add("open");
     searchInput.value = "";
     renderSearchResults("");
@@ -484,13 +491,20 @@
     const list = majorOnly ? headings.filter((h) => h.tagName === "H2") : headings;
     if (!list.length) return;
     const offset = 130;
-    let idx = 0;
+    let idx = -1;
     for (let i = 0; i < list.length; i++) {
       if (list[i].getBoundingClientRect().top <= offset) {
         idx = i;
       } else {
         break;
       }
+    }
+    const atBottom =
+      window.scrollY > 0 &&
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom && currentActiveId) {
+      const activeIdx = list.findIndex((h) => headingIdFor(h) === currentActiveId);
+      if (activeIdx > idx) idx = activeIdx;
     }
     const nextIdx = Math.max(0, Math.min(list.length - 1, idx + delta));
     const targetHeading = list[nextIdx];
@@ -552,6 +566,7 @@
   const kbdModal = document.createElement("div");
   kbdModal.id = "kbd-modal";
   kbdModal.className = "modal-backdrop";
+  kbdModal.tabIndex = -1;
   kbdModal.setAttribute("role", "dialog");
   kbdModal.setAttribute("aria-modal", "true");
   kbdModal.setAttribute("aria-label", "Navigate this manual with the keyboard");
@@ -559,14 +574,14 @@
     '<div class="modal">',
     '  <div class="modal-head">',
     '    <strong>Navigate this manual with the keyboard!</strong>',
-    '    <kbd>Esc</kbd>',
+    '    <button class="modal-close-btn" type="button" aria-label="Close keyboard shortcuts"><kbd>Esc</kbd></button>',
     '  </div>',
     '  <div class="kbd-list">',
     '    <div class="kbd-row"><span class="kbd-row-label">Search pages, headings &amp; shortcuts</span><span class="chord"><kbd>Ctrl</kbd><span class="chord-sep">+</span><kbd>K</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next manual page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>Pg↑</kbd> / <kbd>Pg↓</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Previous / next heading on page</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>↑</kbd> / <kbd>↓</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Focus left sidebar (↑↓ move, ⏎ open)</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>S</kbd></span></div>',
-    '    <div class="kbd-row"><span class="kbd-row-label">Next / prev content button, link, or image</span><span class="chord"><kbd>Alt</kbd><span class="chord-sep">+</span><kbd>C</kbd> / <kbd>Shift</kbd><span class="chord-sep">+</span><kbd>C</kbd></span></div>',
+    '    <div class="kbd-row"><span class="kbd-row-label">Next / prev content button, link, or image</span><span><span class="chord"><kbd>Alt</kbd><kbd>C</kbd></span> / <span class="chord"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>C</kbd></span></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Zoom focused screenshot (←→ prev/next)</span><span class="chord"><kbd>Enter</kbd> / <kbd>Esc</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Show these keyboard shortcuts</span><span class="chord"><kbd>Shift</kbd><span class="chord-sep">+</span><kbd>/</kbd></span></div>',
     '    <div class="kbd-row"><span class="kbd-row-label">Close modal or drawer</span><span class="chord"><kbd>Esc</kbd></span></div>',
@@ -580,11 +595,14 @@
     '</div>',
   ].join("\n");
   document.body.appendChild(kbdModal);
+  const kbdCloseBtn = kbdModal.querySelector(".modal-close-btn");
 
   function openKbdModal() {
     rememberFocus();
     closeSearch();
+    closeLightbox();
     kbdModal.classList.add("open");
+    window.setTimeout(() => (kbdCloseBtn || kbdModal).focus(), 10);
   }
 
   function closeKbdModal() {
@@ -593,6 +611,7 @@
     restoreFocus();
   }
 
+  if (kbdCloseBtn) kbdCloseBtn.addEventListener("click", closeKbdModal);
   kbdModal.addEventListener("click", (ev) => {
     if (ev.target === kbdModal) closeKbdModal();
   });
@@ -606,15 +625,18 @@
   const lightbox = document.createElement("div");
   lightbox.id = "lightbox-modal";
   lightbox.className = "lightbox-backdrop";
+  lightbox.tabIndex = -1;
   lightbox.setAttribute("role", "dialog");
   lightbox.setAttribute("aria-modal", "true");
   lightbox.setAttribute("aria-label", "Zoomed screenshot");
   lightbox.innerHTML =
+    '<button class="lightbox-close-btn" type="button" aria-label="Close zoomed screenshot">Close <kbd>Esc</kbd></button>' +
     '<div class="lightbox-stage"><img class="lightbox-img" alt=""></div>' +
     '<div class="lightbox-caption"></div>' +
     '<div class="lightbox-hint"><kbd>←</kbd> <kbd>→</kbd> prev/next · <kbd>+</kbd>/<kbd>-</kbd> or click image to toggle 1:1 zoom · <kbd>Esc</kbd> close</div>';
   document.body.appendChild(lightbox);
 
+  const lightboxCloseBtn = lightbox.querySelector(".lightbox-close-btn");
   const lightboxStage = lightbox.querySelector(".lightbox-stage");
   const lightboxImg = lightbox.querySelector(".lightbox-img");
   const lightboxCaption = lightbox.querySelector(".lightbox-caption");
@@ -656,6 +678,7 @@
     closeKbdModal();
     showLightboxAt(index);
     lightbox.classList.add("open");
+    window.setTimeout(() => (lightboxCloseBtn || lightbox).focus(), 10);
   }
 
   function closeLightbox() {
@@ -663,6 +686,13 @@
     lightbox.classList.remove("open");
     applyLightboxZoom(1);
     restoreFocus();
+  }
+
+  if (lightboxCloseBtn) {
+    lightboxCloseBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      closeLightbox();
+    });
   }
 
   lightbox.addEventListener("click", (ev) => {
@@ -681,6 +711,7 @@
     img.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault();
+        ev.stopPropagation();
         openLightbox(idx);
       }
     });
@@ -713,6 +744,44 @@
         closeKbdModal();
       } else {
         openKbdModal();
+      }
+      return;
+    }
+
+    if (lightbox.classList.contains("open")) {
+      if (ev.key === "ArrowRight" && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+        ev.preventDefault();
+        showLightboxAt(lightboxIndex + 1);
+        return;
+      }
+      if (ev.key === "ArrowLeft" && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+        ev.preventDefault();
+        showLightboxAt(lightboxIndex - 1);
+        return;
+      }
+      if (ev.key === "+" || ev.key === "=") {
+        ev.preventDefault();
+        applyLightboxZoom(lightboxZoom + 0.5);
+        return;
+      }
+      if (ev.key === "-") {
+        ev.preventDefault();
+        applyLightboxZoom(lightboxZoom - 0.5);
+        return;
+      }
+      if (ev.key === "0") {
+        ev.preventDefault();
+        applyLightboxZoom(1);
+        return;
+      }
+      if (ev.key === "Escape" || ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        closeLightbox();
+        return;
+      }
+      if (ev.altKey) {
+        ev.preventDefault();
+        return;
       }
       return;
     }
@@ -760,39 +829,6 @@
       }
     }
 
-    if (lightbox.classList.contains("open")) {
-      if (ev.key === "ArrowRight") {
-        ev.preventDefault();
-        showLightboxAt(lightboxIndex + 1);
-        return;
-      }
-      if (ev.key === "ArrowLeft") {
-        ev.preventDefault();
-        showLightboxAt(lightboxIndex - 1);
-        return;
-      }
-      if (ev.key === "+" || ev.key === "=") {
-        ev.preventDefault();
-        applyLightboxZoom(lightboxZoom + 0.5);
-        return;
-      }
-      if (ev.key === "-") {
-        ev.preventDefault();
-        applyLightboxZoom(lightboxZoom - 0.5);
-        return;
-      }
-      if (ev.key === "0") {
-        ev.preventDefault();
-        applyLightboxZoom(1);
-        return;
-      }
-      if (ev.key === "Escape" || ev.key === "Enter" || ev.key === " ") {
-        ev.preventDefault();
-        closeLightbox();
-        return;
-      }
-    }
-
     if (ev.key === "Escape") {
       closeSearch();
       closeKbdModal();
@@ -804,6 +840,7 @@
   // Live keypress highlighting on <kbd> elements (matches the panel's partial + full-chord states)
   const MOD_TOKENS = new Set(["❖", "⌃", "⌥", "R⌥", "⇨", "⇧"]);
   const heldSet = new Set();
+  const codeToToken = new Map();
 
   function normalizeKbdText(raw) {
     const t = String(raw || "").trim();
@@ -838,9 +875,9 @@
     const out = [];
     if (ev.key === "Control" || ev.code === "ControlLeft" || ev.code === "ControlRight") out.push("⌃");
     else if (ev.key === "Shift" || ev.code === "ShiftLeft" || ev.code === "ShiftRight") out.push("⇧");
-    else if (ev.key === "Meta" || ev.key === "Super" || ev.key === "OS" || ev.code === "MetaLeft" || ev.code === "MetaRight") out.push("❖");
     else if (ev.key === "AltGraph") out.push("⇨");
-    else if (ev.key === "Alt" || ev.code === "AltLeft" || ev.code === "AltRight") out.push((ev.location === 2 || ev.code === "AltRight") ? "R⌥" : "⌥");
+    else if (ev.code === "AltLeft" || ev.code === "AltRight" || ev.key === "Alt") out.push((ev.location === 2 || ev.code === "AltRight") ? "R⌥" : "⌥");
+    else if (ev.key === "Meta" || ev.key === "Super" || ev.key === "OS" || ev.code === "MetaLeft" || ev.code === "MetaRight") out.push("❖");
     else if (ev.key === "Tab") out.push("⇥");
     else if (ev.key === "Enter") out.push("⏎");
     else if (ev.key === "Backspace") out.push("⌫");
@@ -910,13 +947,24 @@
 
   window.addEventListener("keydown", (ev) => {
     syncHeldModifiers(ev);
-    tokensFromEvent(ev).forEach((t) => heldSet.add(t));
+    tokensFromEvent(ev).forEach((t) => {
+      heldSet.add(t);
+      if (!MOD_TOKENS.has(t) && ev.code) {
+        const prev = codeToToken.get(ev.code);
+        if (prev && prev !== t) heldSet.delete(prev);
+        codeToToken.set(ev.code, t);
+      }
+    });
     renderHeldKeys();
   });
 
   window.addEventListener("keyup", (ev) => {
     syncHeldModifiers(ev);
     tokensFromEvent(ev).forEach((t) => heldSet.delete(t));
+    if (ev.code && codeToToken.has(ev.code)) {
+      heldSet.delete(codeToToken.get(ev.code));
+      codeToToken.delete(ev.code);
+    }
     renderHeldKeys();
   });
 
@@ -931,8 +979,9 @@
   window.addEventListener("mousedown", reconcileHeldModifiersFromPointer, { passive: true });
 
   function clearHeldKeys() {
-    if (heldSet.size === 0) return;
+    if (heldSet.size === 0 && codeToToken.size === 0) return;
     heldSet.clear();
+    codeToToken.clear();
     renderHeldKeys();
   }
 

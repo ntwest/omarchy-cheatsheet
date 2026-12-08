@@ -238,6 +238,7 @@ REQUIRED_PLUGIN_FILES: tuple[str, ...] = (
     "manifest.json",
     "Panel.qml",
     "ui/CheatSheet.qml",
+    "ui/ConfigureMenu.qml",
     "ui/KeyCombo.qml",
     "ui/KeyLegend.qml",
     "ui/HeldKeys.qml",
@@ -251,12 +252,16 @@ REQUIRED_PLUGIN_FILES: tuple[str, ...] = (
     "lib/ColumnPages.js",
     "lib/WindowChrome.js",
     "lib/HelperResponse.js",
+    "lib/ManualLinks.js",
     "lib/RuntimePaths.js",
     "lib/ViewportPaging.js",
     "lib/Search.js",
     "shortcuts.py",
     "agent_lookup.py",
     "shortcut_extractor.py",
+    "scripts/cheatsheet-setup.py",
+    "scripts/cheatsheet-herdr",
+    "skills/customizing-cheatsheet/SKILL.md",
     "service/qmldir",
     "service/ShortcutService.qml",
     "service/HelperRequest.qml",
@@ -882,6 +887,14 @@ def _apply_bindings(
     )
     atomic_write_text(keyboard_file, apply_managed_block(kb_current, block))
     loader_block = render_keyboard_loader_block(keyboard_file)
+    cleaned_lines = cleaned.splitlines()
+    rebinds_span = find_block_span(
+        cleaned_lines, REBINDS_BLOCK_START, REBINDS_BLOCK_END
+    )
+    if rebinds_span is not None:
+        rebinds_target = _extract_loader_target(cleaned_lines, rebinds_span)
+        if rebinds_target is not None and rebinds_target.resolve() == keyboard_file:
+            cleaned, _ = remove_block(cleaned, REBINDS_BLOCK_START, REBINDS_BLOCK_END)
     atomic_write_text(bindings_file, apply_managed_block(cleaned, loader_block))
     if migrated:
         print(
@@ -980,12 +993,16 @@ def render_rebinds_hook(overlay_file: Path) -> str:
 
 def _is_managed_rebinds_overlay(overlay_file: Path) -> bool:
     try:
-        first_line = overlay_file.read_text(
-            encoding="utf-8", errors="ignore"
-        ).splitlines()[:1]
+        text = overlay_file.read_text(encoding="utf-8", errors="ignore")
     except OSError:
         return False
-    return bool(first_line and first_line[0].strip() == REBINDS_OVERLAY_HEADER)
+    lines = text.splitlines()
+    if lines and lines[0].strip() == REBINDS_OVERLAY_HEADER:
+        return True
+    stripped, removed = remove_block(
+        text, REBINDS_OVERLAY_BLOCK_START, REBINDS_OVERLAY_BLOCK_END
+    )
+    return removed and _keyboard_file_has_only_header(stripped)
 
 
 RECOMMENDED_REBINDS_UNBINDS: tuple[str, ...] = (
@@ -1169,6 +1186,17 @@ def render_recommended_rebinds(layout: str = "us") -> str:
     return RECOMMENDED_REBINDS_LUA
 
 
+def render_rebinds_overlay_block(layout: str = "us") -> str:
+    body = render_recommended_rebinds(layout).rstrip("\n")
+    return "\n".join(
+        [
+            REBINDS_OVERLAY_BLOCK_START,
+            body,
+            REBINDS_OVERLAY_BLOCK_END,
+        ]
+    )
+
+
 def cmd_rebinds(args: argparse.Namespace) -> int:
     paths = default_paths()
     layout = resolve_layout_choice(args.layout, paths.config_home)
@@ -1197,9 +1225,10 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
 
     if args.remove:
         changed = False
+        bindings_text: str | None = None
         if bindings_file.is_file():
             try:
-                current = bindings_file.read_text(encoding="utf-8")
+                bindings_text = bindings_file.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 print(
                     f"Refusing to modify non-UTF-8 bindings file: {bindings_file}",
@@ -1207,11 +1236,13 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 )
                 return 1
             updated, removed = remove_block(
-                current, REBINDS_BLOCK_START, REBINDS_BLOCK_END
+                bindings_text, REBINDS_BLOCK_START, REBINDS_BLOCK_END
             )
             if removed:
                 atomic_write_text(bindings_file, updated)
+                bindings_text = updated
                 changed = True
+        unlinked_overlay = False
         if overlay_file.is_file():
             try:
                 existing_overlay = overlay_file.read_text(encoding="utf-8")
@@ -1222,6 +1253,7 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
             )
             if _is_managed_rebinds_overlay(overlay_file) and not has_bindings_block:
                 overlay_file.unlink()
+                unlinked_overlay = True
                 changed = True
             else:
                 stripped, removed_overlay_block = remove_block(
@@ -1232,6 +1264,7 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 if removed_overlay_block:
                     if _keyboard_file_has_only_header(stripped):
                         overlay_file.unlink()
+                        unlinked_overlay = True
                     else:
                         atomic_write_text(overlay_file, stripped)
                         if not has_bindings_block:
@@ -1243,6 +1276,19 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                     print(
                         f"Preserved unmanaged overlay file (missing managed header): {overlay_file}"
                     )
+        if unlinked_overlay and bindings_text is not None:
+            b_lines = bindings_text.splitlines()
+            b_span = find_managed_block_span(b_lines)
+            if b_span is not None:
+                loader_target = _extract_loader_target(b_lines, b_span)
+                if (
+                    loader_target is not None
+                    and loader_target.resolve() == overlay_file
+                ):
+                    updated, removed = remove_managed_block(bindings_text)
+                    if removed:
+                        atomic_write_text(bindings_file, updated)
+                        changed = True
         print(
             f"Removed recommended rebinds overlay ({overlay_file})."
             if changed
@@ -1365,7 +1411,26 @@ def cmd_rebinds(args: argparse.Namespace) -> int:
                 f"and {len(missing_binds)} missing binding(s)."
             )
             return 0
-        atomic_write_text(overlay_file, overlay_text)
+        wrapped_overlay = render_rebinds_overlay_block(layout)
+        if overlay_file.is_file():
+            try:
+                existing_overlay = overlay_file.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                existing_overlay = ""
+            if find_managed_block_span(existing_overlay.splitlines()) is not None:
+                atomic_write_text(
+                    overlay_file,
+                    apply_block(
+                        existing_overlay,
+                        wrapped_overlay,
+                        REBINDS_OVERLAY_BLOCK_START,
+                        REBINDS_OVERLAY_BLOCK_END,
+                    ),
+                )
+            else:
+                atomic_write_text(overlay_file, wrapped_overlay + "\n")
+        else:
+            atomic_write_text(overlay_file, wrapped_overlay + "\n")
         if not _bindings_loads_overlay(current, overlay_file, hook):
             atomic_write_text(
                 bindings_file,
@@ -2165,7 +2230,7 @@ MENU_ACTIONS: tuple[tuple[str, str], ...] = (
     ("bindings", "Install default Hyprland bindings"),
     ("bindings-dock", "Install default + Omarchy Dock bindings"),
     ("doctor", "Check bindings & run doctor diagnostics"),
-    ("rebinds", "Apply layered chord rebinds (shared-keyboard.lua)"),
+    ("rebinds", "Apply layered chord rebinds (cheatsheet-keyboard.lua)"),
     ("herdr-apply", "Enable multi-window Herdr tracking (cheatsheet-herdr)"),
     ("herdr-restore", "Restore stock Omarchy Herdr launcher"),
     ("desktop-app", "Install Cheatsheet Configuration in the Omarchy app launcher"),
@@ -2315,7 +2380,7 @@ def _run_menu_action(action_id: str) -> int:
         return main(["doctor"])
     if action_id == "rebinds":
         main(["rebinds", "--dry-run"])
-        if _menu_confirm("Apply layered chord rebinds (shared-keyboard.lua)?"):
+        if _menu_confirm("Apply layered chord rebinds (cheatsheet-keyboard.lua)?"):
             rc = main(["rebinds", "--apply"])
             if rc == 0:
                 _reload_hyprland()
@@ -2523,7 +2588,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_reb.add_argument(
         "--overlay-file",
         default="",
-        help="Path to write shared-keyboard.lua (defaults next to bindings.lua)",
+        help="Path to write cheatsheet-keyboard.lua (defaults next to bindings.lua)",
     )
     p_reb.add_argument(
         "--layout",
@@ -2550,12 +2615,12 @@ def build_parser() -> argparse.ArgumentParser:
     reb_mode.add_argument(
         "--apply",
         action="store_true",
-        help="Write shared-keyboard.lua and register it in bindings.lua atomically",
+        help="Write cheatsheet-keyboard.lua and register it in bindings.lua atomically",
     )
     reb_mode.add_argument(
         "--remove",
         action="store_true",
-        help="Remove the managed loader block and shared-keyboard.lua",
+        help="Remove the managed loader block and cheatsheet-keyboard.lua",
     )
     p_reb.set_defaults(func=cmd_rebinds)
 

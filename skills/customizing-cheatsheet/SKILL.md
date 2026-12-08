@@ -16,7 +16,7 @@ Help the user customize `ntw.cheatsheet` safely so plugin updates never overwrit
 ## Core rules
 
 1. **Never edit bundled files in `~/.config/omarchy/plugins/ntw.cheatsheet/library/`.** Plugin updates overwrite `library/`.
-2. **Write all app shortcut customizations to `~/.local/share/omarchy-cheatsheet/shortcuts/<file>.json`** with `"source": "user"` and `"checked": "<YYYY-MM-DD>"` (today's date).
+2. **Write all app shortcut customizations to `~/.local/share/omarchy-cheatsheet/shortcuts/<file>.json`** with `"source": "user"` and `"checked": "<YYYY-MM-DD>"` (today's date). Filenames replace the colon in the app key with an underscore (for example, `tui:herdr` becomes `tui_herdr.json`, `app:foot` becomes `app_foot.json`, and `web:github.com` becomes `web_github.com.json`).
 3. **Validate every edited shortcut file** before finishing:
 
    ```bash
@@ -55,7 +55,9 @@ Help the user customize `ntw.cheatsheet` safely so plugin updates never overwrit
 
 ### Change panel preferences or hotkeys
 
-- **Panel preferences** (`railWidth`, `horizontalHeight`, `keepSelectedTab`, `hideXf86Keys`, `transparent`, `keyHoverTooltips`, `edge`): stored in `~/.local/state/omarchy/cheatsheet-prefs.json` or toggled via **Cheatsheet Configuration** (`omarchy-shell shell call ntw.cheatsheet configure '{}'`).
+- **Panel preferences** (stored in `~/.local/state/omarchy/cheatsheet-prefs.json`):
+  - **Cheatsheet Configuration** (`omarchy-shell shell call ntw.cheatsheet configure '{}'`) toggles `keepSelectedTab` (default `true`), `hideXf86Keys` (default `false`), and `keyHoverTooltips` (default `false`).
+  - `transparent` (default `false`), `edge` (default `"bottom"`), `railWidth`, and `horizontalHeight` are changed via panel hotkeys (`toggleTransparency`, `cycleEdge`, `widen`, `narrow`, `resetSize`) or by editing `~/.local/state/omarchy/cheatsheet-prefs.json`.
 - **Custom modifier prefix** (instead of `SUPER + CTRL + ALT`):
 
   ```bash
