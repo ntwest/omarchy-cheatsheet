@@ -48,16 +48,11 @@ Getting back to the keyboard after leaving Windows or Mac can be tough. **Keyboa
 ## Quick start
 
 ```bash
-git clone https://github.com/ntwest/omarchy-cheatsheet.git
-cd omarchy-cheatsheet
-./install.sh
+omarchy plugin add https://github.com/ntwest/omarchy-cheatsheet.git --enable
+~/.config/omarchy/plugins/ntw.cheatsheet/setup
 ```
 
-Then open **Cheatsheet Configuration** to install the default Hyprland bindings and reload:
-
-```bash
-omarchy-shell shell call ntw.cheatsheet configure '{}'
-```
+Then press `Super + Space`, type **Cheatsheet**, and open **Cheatsheet Configuration** to install Hyprland bindings (and optionally take over `Super + K`). See [Install & Setup](https://ntwest.github.io/omarchy-cheatsheet/install.html) for full instructions.
 
 ## Full manual & guides
 
