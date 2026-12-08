@@ -45,5 +45,6 @@ fi
 [[ -x $tmp/clean-clone/helper/shortcuts.py ]]
 [[ -f $tmp/clean-clone/helper/agent_lookup.py ]]
 [[ -f $tmp/clean-clone/helper/shortcut_extractor.py ]]
+[[ -f $tmp/clean-clone/helper/lock_watcher.py ]]
 [[ -d $tmp/clean-clone/library ]]
 echo 'Installer checks passed'

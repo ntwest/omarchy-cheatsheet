@@ -1,17 +1,27 @@
 local keyboard
 local handlers = {}
 local physicalDown = {}
+local compositorLocked = false
 local elapsed = 0
 local timers = {}
 local events = {}
 
 hl = {
   on = function(event, callback)
-    assert(event == "input.keyboard.key" or event == "layer.opened" or event == "layer.closed")
+    assert(
+      event == "input.keyboard.key"
+        or event == "layer.opened"
+        or event == "layer.closed"
+        or event == "session.lock"
+        or event == "lock"
+    )
     handlers[event] = callback
     if event == "input.keyboard.key" then
       keyboard = callback
     end
+  end,
+  is_locked = function()
+    return compositorLocked
   end,
   timer = function(callback, options)
     assert(options.type == "oneshot")
@@ -108,4 +118,72 @@ assert(held.poll() == "held:133", "dropped release clears while still-held key s
 physicalDown[133] = false
 advance(30)
 assert(held.poll() == "held:", "deferred reconcile clears remaining dropped release")
-print("Held key delay and push event checks passed")
+
+-- Lock transition during an active lease and pending hold:
+-- 1) Explicit source.lock() while one key is held and another is pending,
+--    plus stale-generation poll() cannot re-arm capture after lock.
+hl.is_key_down = nil
+local eventsBeforeLock = #events
+local preLockGen = held.gen()
+keyboard(37, 0, 1)
+advance(150)
+assert(held.poll(preLockGen) == "held:37", "key is held before lock")
+assert(#events == eventsBeforeLock + 1 and events[#events] == "ntw.cheatsheet:held:37")
+keyboard(45, 0, 1) -- pending hold (< 150 ms)
+advance(50)
+assert(held.lock() == "locked", "lock() returns locked")
+assert(held.gen() == preLockGen + 1, "lock() increments lockGeneration")
+assert(#events == eventsBeforeLock + 2 and events[#events] == "ntw.cheatsheet:held:", "lock clears held key via empty event")
+-- An in-flight poll() carrying the pre-lock generation MUST fail closed and not re-arm capture.
+assert(held.poll(preLockGen) == "locked", "stale-generation poll cannot unlock after lock")
+assert(held.poll() == "locked", "poll without expectedGen cannot unlock after lock")
+advance(150) -- pending timer fires after lock
+assert(#events == eventsBeforeLock + 2, "pending hold timer does not publish after lock")
+-- Pressing and holding keys while locked must never capture or publish.
+keyboard(46, 0, 1)
+advance(200)
+assert(#events == eventsBeforeLock + 2, "key presses during lock are not published")
+
+-- 2) Compositor-reported lock (hl.is_locked() == true) during active lease + pending hold.
+compositorLocked = false
+assert(held.poll(held.gen()) == "held:", "poll with current generation resumes cleanly after unlock")
+local eventsBeforeCompLock = #events
+keyboard(50, 0, 1)
+advance(150)
+assert(held.poll(held.gen()) == "held:50", "key is held before compositor lock")
+assert(#events == eventsBeforeCompLock + 1 and events[#events] == "ntw.cheatsheet:held:50")
+keyboard(51, 0, 1) -- pending hold
+advance(50)
+compositorLocked = true
+advance(150) -- pending timer fires while compositor is locked
+assert(#events == eventsBeforeCompLock + 2 and events[#events] == "ntw.cheatsheet:held:", "compositor lock clears held key and suppresses pending hold")
+-- Polling while compositor is locked must fail closed and not renew the lease.
+assert(held.poll(held.gen()) == "locked", "poll fails closed while compositor is locked")
+keyboard(52, 0, 1)
+advance(200)
+assert(#events == eventsBeforeCompLock + 2, "key presses while compositor is locked are never published")
+
+-- 3) Compositor session.lock event during active lease + pending hold.
+compositorLocked = false
+assert(held.poll(held.gen()) == "held:", "poll resumes after compositor unlock")
+local eventsBeforeEventLock = #events
+keyboard(64, 0, 1)
+advance(150)
+assert(#events == eventsBeforeEventLock + 1 and events[#events] == "ntw.cheatsheet:held:64")
+keyboard(65, 0, 1) -- pending hold
+advance(50)
+handlers["session.lock"]()
+assert(#events == eventsBeforeEventLock + 2 and events[#events] == "ntw.cheatsheet:held:", "session.lock event immediately clears held keys")
+advance(150)
+assert(#events == eventsBeforeEventLock + 2, "pending hold does not publish after session.lock event")
+
+-- 4) Compositor without in-Lua lock API (e.g. Hyprland v0.57.2): fail closed, never arm.
+hl.is_locked = nil
+hl.is_session_locked = nil
+local eventsBeforeUnsupported = #events
+assert(held.poll(held.gen()) == "unsupported", "compositor without lock API returns unsupported")
+keyboard(38, 0, 1)
+advance(200)
+assert(#events == eventsBeforeUnsupported, "compositor without lock API never captures or publishes")
+
+print("Held key delay, push event, and lock boundary checks passed")

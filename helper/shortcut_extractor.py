@@ -1836,7 +1836,13 @@ def _discover_config_files(names: list[str]) -> list[Path]:
     for root in roots:
         if not root.is_dir():
             continue
+        try:
+            root_resolved = root.resolve()
+        except OSError:
+            continue
         for name in clean_names:
+            if not re.fullmatch(r"[A-Za-z0-9._-]+", name) or name in {".", ".."}:
+                continue
             # Direct file matches like ~/.config/dolphinrc
             for direct in (
                 root / f"{name}rc",
@@ -1844,8 +1850,13 @@ def _discover_config_files(names: list[str]) -> list[Path]:
                 root / f"{name}.conf",
                 root / f"{name}.toml",
             ):
+                try:
+                    direct_resolved = direct.resolve()
+                except OSError:
+                    continue
                 if (
-                    direct.is_file()
+                    direct_resolved.is_relative_to(root_resolved)
+                    and direct_resolved.is_file()
                     and direct not in seen
                     and not SECRET_FILENAME_RE.search(direct.name)
                 ):
@@ -1856,10 +1867,20 @@ def _discover_config_files(names: list[str]) -> list[Path]:
             if not app_dir.is_dir():
                 continue
             try:
-                for p in sorted(app_dir.rglob("*")):
-                    if len(candidates) >= MAX_CONFIG_FILES:
-                        return candidates
-                    if not p.is_file() or p in seen:
+                if not app_dir.resolve().is_relative_to(root_resolved):
+                    continue
+                for walked, p in enumerate(app_dir.rglob("*"), 1):
+                    if walked > 256 or len(candidates) >= MAX_CONFIG_FILES:
+                        return candidates[:MAX_CONFIG_FILES]
+                    try:
+                        p_resolved = p.resolve()
+                    except OSError:
+                        continue
+                    if (
+                        not p_resolved.is_relative_to(root_resolved)
+                        or not p_resolved.is_file()
+                        or p in seen
+                    ):
                         continue
                     if SECRET_FILENAME_RE.search(p.name):
                         continue
@@ -1937,12 +1958,12 @@ def extract_app_evidence(app: dict[str, Any]) -> dict[str, Any]:
             "sources_checked": list(dict.fromkeys(sources_checked)),
         }
 
-    # 2. Binary resolution
+    # 2. Binary resolution (never resolve bare command names from cwd)
     if not binary and command:
-        if Path(command).is_file():
+        if "/" in command and Path(command).is_file():
             binary = str(Path(command).resolve())
             command = Path(binary).name
-        else:
+        elif "/" not in command:
             resolved = shutil.which(command)
             if resolved:
                 binary = resolved
@@ -2055,9 +2076,30 @@ def extract_app_evidence(app: dict[str, Any]) -> dict[str, Any]:
         sources_checked.append(f"config:{cfg_path}")
         bindings.extend(extract_config_bindings(cfg_path))
 
-    # 8. --help output (ELF binaries only, non-GUI, headless env)
+    # 8. --help output (packaged or system ELF binaries only, non-GUI, headless env)
     help_text = ""
-    if binary and kind != "gui" and kind != "web" and _is_elf(Path(binary)):
+    is_trusted_system_bin = False
+    if binary:
+        try:
+            resolved_bin = Path(binary).resolve()
+            is_trusted_system_bin = bool(package) or any(
+                resolved_bin.is_relative_to(root)
+                for root in (
+                    Path("/usr/bin"),
+                    Path("/usr/sbin"),
+                    Path("/bin"),
+                    Path("/sbin"),
+                )
+            )
+        except OSError:
+            is_trusted_system_bin = False
+    if (
+        binary
+        and is_trusted_system_bin
+        and kind != "gui"
+        and kind != "web"
+        and _is_elf(Path(binary))
+    ):
         sources_checked.append(f"help:{binary}")
         raw_help = run_quietly([binary, "--help"], timeout=3, headless=True).strip()
         if raw_help and has_keybinding_hints(raw_help):
@@ -2165,7 +2207,10 @@ def main(argv: list[str] | None = None) -> int:
         help="Command name, binary path, .desktop path, or app key (e.g. tui:btop)",
     )
     parser.add_argument(
-        "--kind", choices=["gui", "tui", "web"], default="", help="App kind hint"
+        "--kind",
+        choices=["gui", "tui", "cli", "web", "shell"],
+        default="",
+        help="App kind hint",
     )
     parser.add_argument("--package", default="", help="Arch package name override")
     parser.add_argument("--desktop", default="", help="Path to .desktop file")

@@ -31,6 +31,12 @@ Item {
 
   // Host-driven. The rail only polls while it is actually on screen.
   property bool active: false
+  property bool sessionLocked: false
+  property bool ownHeldKeys: true
+  property var externalPressedKeys: null
+  property string externalLayoutFamily: ""
+  readonly property var effectivePressedKeys: root.ownHeldKeys ? heldKeys.keys : (root.externalPressedKeys || ({}))
+  readonly property string effectiveLayoutFamily: root.ownHeldKeys ? heldKeys.layoutFamily : (root.externalLayoutFamily || "qwerty")
   property bool horizontal: false
   property string dockEdge: ""
   property bool cycleMonitorEnabled: true
@@ -200,7 +206,7 @@ Item {
   }
 
   function openManualUrl(url) {
-    var target = String(url || "").trim();
+    var target = Response.sanitizeDocsUrl(url);
     if (!target)
       return;
     var now = Date.now();
@@ -231,7 +237,8 @@ Item {
 
   HeldKeys {
     id: heldKeys
-    listening: root.active && root.highlightPressedKeys
+    listening: root.ownHeldKeys && root.active && root.highlightPressedKeys
+    sessionLocked: root.sessionLocked
     altGrLayout: root.boundRightModifiers.altgr === true
   }
 
@@ -825,7 +832,7 @@ Item {
       return "Nothing focused";
     if (status === "missing")
       return updateAppKeysKeys !== ""
-        ? "No shortcuts yet — press " + Shortcuts.compactKeys(updateAppKeysKeys, heldKeys.layoutFamily) + " to look up"
+        ? "No shortcuts yet — press " + Shortcuts.compactKeys(updateAppKeysKeys, root.effectiveLayoutFamily) + " to look up"
         : "No shortcuts stored yet";
     var key = String(app.key || "");
     if (app.kind === "web")
@@ -1048,10 +1055,10 @@ Item {
         objectName: "pagingHintKeys"
         anchors.verticalCenter: parent.verticalCenter
         visible: pagingHint.keys !== ""
-        pressedKeys: heldKeys.keys
+        pressedKeys: root.effectivePressedKeys
         pressedColor: root.partialPressedColor
         chordPressedColor: root.chordAccent
-        text: Shortcuts.compactKeys(pagingHint.keys, heldKeys.layoutFamily)
+        text: Shortcuts.compactKeys(pagingHint.keys, root.effectiveLayoutFamily)
         color: root.foreground
         fontFamily: Commons.Style.font.monoFamily || root.fontFamily
         fontSize: root.horizontalFontSize
@@ -1093,7 +1100,7 @@ Item {
         KeyLegend {
           objectName: "keyLegend"
           readonly property real naturalWidth: implicitWidth
-          pressedKeys: heldKeys.keys
+          pressedKeys: root.effectivePressedKeys
           pressedColor: root.accent
           boundRightModifiers: root.boundRightModifiers
           boundRightModifierActions: root.boundRightModifierActions
@@ -1149,11 +1156,11 @@ Item {
             KeyCombo {
               id: hintKeys
               visible: text !== ""
-              pressedKeys: heldKeys.keys
+              pressedKeys: root.effectivePressedKeys
               pressedColor: root.partialPressedColor
               chordPressedColor: root.chordAccent
               anchors.verticalCenter: parent.verticalCenter
-              text: Shortcuts.compactKeys(parent.modelData.keys, heldKeys.layoutFamily)
+              text: Shortcuts.compactKeys(parent.modelData.keys, root.effectiveLayoutFamily)
               color: root.foreground
               opacity: 0.7
               fontFamily: Commons.Style.font.monoFamily || root.fontFamily
@@ -1233,10 +1240,10 @@ Item {
           visible: root.helpKeys !== ""
           anchors.verticalCenter: parent.verticalCenter
           width: Math.min(implicitWidth, parent.width)
-          text: Shortcuts.compactKeys(root.helpKeys, heldKeys.layoutFamily)
+          text: Shortcuts.compactKeys(root.helpKeys, root.effectiveLayoutFamily)
           color: root.foreground
           opacity: 0.7
-          pressedKeys: heldKeys.keys
+          pressedKeys: root.effectivePressedKeys
           pressedColor: root.partialPressedColor
           chordPressedColor: root.chordAccent
           fontFamily: Commons.Style.font.monoFamily || root.fontFamily
@@ -1354,8 +1361,9 @@ Item {
       readonly property var tabLayout: WindowChrome.layoutTabBar(appNaturalWidths, globalNaturalWidths, width, gap, {
         groupGap: groupGap,
         maxAppPerRow: root.horizontal ? Math.max(1, appCount) : 3,
+        maxGlobalPerRow: root.horizontal ? root.globalTabs.length : 2,
         expandToFit: !root.horizontal,
-        preferredGlobalWidth: preferredWidth
+        preferredGlobalWidth: root.horizontal ? preferredWidth : width
       })
       readonly property bool singleRow: tabLayout.singleRow
       readonly property int appRows: tabLayout.appRows
@@ -1520,15 +1528,25 @@ Item {
 
     // Compact keys and actions share a row; both wrap in a narrow rail.
     Item {
+      id: viewportArea
       width: parent.width
       height: Math.max(0, parent.height - y)
+      readonly property real topBarHeight: moreAboveHint.visible
+        ? moreAboveHint.height + Commons.Style.space(4) : 0
+      readonly property real bottomBarHeight: (herdrPaneHelpWrap.visible || moreBelowHint.visible)
+        ? Math.max(
+            herdrPaneHelpWrap.visible ? herdrPaneHelpWrap.height : 0,
+            moreBelowHint.visible ? moreBelowHint.height : 0
+          ) + Commons.Style.space(4)
+        : 0
 
       ListView {
         id: list
         objectName: "shortcutList"
         visible: !root.horizontal
+        y: viewportArea.topBarHeight
         width: parent.width
-        height: parent.height
+        height: Math.max(0, viewportArea.height - viewportArea.topBarHeight - viewportArea.bottomBarHeight)
         clip: true
         model: root.rows
         onMovementStarted: root.keepAtStart = false
@@ -1663,8 +1681,8 @@ Item {
 
           ShortcutRow {
             id: rowColumn
-            pressedKeys: heldKeys.keys
-            layoutFamily: heldKeys.layoutFamily
+            pressedKeys: root.effectivePressedKeys
+            layoutFamily: root.effectiveLayoutFamily
             pressedColor: root.partialPressedColor
             chordPressedColor: root.chordAccent
             visible: !parent.modelData.header && parent.modelData.subheader !== true
@@ -1718,8 +1736,9 @@ Item {
         id: horizontalList
         objectName: "shortcutBlocks"
         visible: root.horizontal
+        y: viewportArea.topBarHeight
         width: parent.width
-        height: parent.height
+        height: Math.max(0, viewportArea.height - viewportArea.topBarHeight - viewportArea.bottomBarHeight)
         clip: true
         contentWidth: width
         contentHeight: flowBoard.height
@@ -1937,8 +1956,8 @@ Item {
 
                     ShortcutRow {
                       id: actionRow
-                      pressedKeys: heldKeys.keys
-                      layoutFamily: heldKeys.layoutFamily
+                      pressedKeys: root.effectivePressedKeys
+                      layoutFamily: root.effectiveLayoutFamily
                       pressedColor: root.partialPressedColor
                       chordPressedColor: root.chordAccent
                       visible: !cell.modelData.header && cell.modelData.subheader !== true
@@ -1975,6 +1994,7 @@ Item {
       }
 
       PagingHint {
+        id: moreAboveHint
         objectName: "moreAbove"
         above: true
         visible: root.pagingHintsVisible && root.scrollY > 1
@@ -1989,7 +2009,13 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: Commons.Style.space(2)
         visible: herdrPaneHelp.shouldShow
-        width: Math.min(parent.width - Commons.Style.space(8), herdrPaneHelp.implicitWidth + Commons.Style.space(10))
+        width: Math.max(
+          0,
+          Math.min(
+            parent.width - (moreBelowHint.visible ? moreBelowHint.width + Commons.Style.space(8) : Commons.Style.space(4)),
+            herdrPaneHelp.implicitWidth + Commons.Style.space(10)
+          )
+        )
         height: herdrPaneHelp.implicitHeight + Commons.Style.space(6)
         radius: Commons.Style.cornerRadius
         color: Commons.Color.background
@@ -2039,6 +2065,7 @@ Item {
       }
 
       PagingHint {
+        id: moreBelowHint
         objectName: "moreBelow"
         above: false
         visible: {

@@ -271,6 +271,7 @@ REQUIRED_PLUGIN_FILES: tuple[str, ...] = (
     "helper/shortcuts.py",
     "helper/agent_lookup.py",
     "helper/shortcut_extractor.py",
+    "helper/lock_watcher.py",
     "scripts/cheatsheet-setup.py",
     "scripts/cheatsheet-herdr",
     "scripts/check-shortcuts.py",
@@ -728,7 +729,7 @@ def render_keyboard_loader_block(keyboard_file: Path) -> str:
         [
             BLOCK_START,
             CHEATSHEET_KEYBOARD_HEADER,
-            f'dofile("{escaped}")',
+            f'pcall(dofile, "{escaped}")',
             BLOCK_END,
         ]
     )
@@ -736,7 +737,10 @@ def render_keyboard_loader_block(keyboard_file: Path) -> str:
 
 def _extract_loader_target(lines: list[str], span: tuple[int, int]) -> Path | None:
     for line in lines[span[0] : span[1] + 1]:
-        match = re.search(r"""dofile\(\s*(['"])([^'"]+)\1\s*\)""", line)
+        match = re.search(
+            r"""(?:pcall\(\s*dofile\s*,\s*|dofile\(\s*)(['"])([^'"]+)\1\s*\)""",
+            line,
+        )
         if match:
             return Path(match.group(2)).expanduser()
     return None
@@ -953,7 +957,9 @@ def _apply_bindings(
 def cmd_bindings(args: argparse.Namespace) -> int:
     paths = default_paths()
     bindings_file = (
-        Path(args.bindings_file) if args.bindings_file else paths.bindings_file
+        (Path(args.bindings_file) if args.bindings_file else paths.bindings_file)
+        .expanduser()
+        .resolve()
     )
     default_dir = (
         Path(args.default_bindings_dir)
@@ -1027,26 +1033,37 @@ def render_rebinds_hook(overlay_file: Path) -> str:
         [
             REBINDS_BLOCK_START,
             REBINDS_OVERLAY_HEADER,
-            f'dofile("{escaped}")',
+            f'pcall(dofile, "{escaped}")',
             REBINDS_BLOCK_END,
         ]
     )
 
 
 def _is_managed_rebinds_overlay(overlay_file: Path) -> bool:
+    if overlay_file.is_symlink():
+        return False
     try:
         text = overlay_file.read_text(encoding="utf-8", errors="ignore")
     except OSError:
         return False
-    lines = text.splitlines()
-    if lines and lines[0].strip() == REBINDS_OVERLAY_HEADER:
-        return True
     stripped, removed = remove_block(
         text, REBINDS_OVERLAY_BLOCK_START, REBINDS_OVERLAY_BLOCK_END
     )
-    if not removed:
+    if removed:
+        stripped_no_bindings, _ = remove_block(stripped, BLOCK_START, BLOCK_END)
+        return _keyboard_file_has_only_header(stripped_no_bindings)
+    # Legacy unmanaged-block format: only treat as fully managed if every
+    # non-comment, non-blank line is a generated hl.unbind / o.bind / o.rebind line.
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != REBINDS_OVERLAY_HEADER:
         return False
-    stripped_no_bindings, _ = remove_block(stripped, BLOCK_START, BLOCK_END)
+    for raw_line in lines[1:]:
+        s = raw_line.strip()
+        if not s or s.startswith("--"):
+            continue
+        if not s.startswith(("hl.unbind(", "o.bind(", "o.rebind(")):
+            return False
+    return True
     return _keyboard_file_has_only_header(stripped_no_bindings)
 
 
@@ -1235,7 +1252,9 @@ def _bindings_loads_overlay(bindings_text: str, overlay_file: Path, hook: str) -
     span = find_block_span(lines, REBINDS_BLOCK_START, REBINDS_BLOCK_END)
     if span is not None:
         expected_lines = [
-            line for line in hook.splitlines() if line.startswith("dofile(")
+            line
+            for line in hook.splitlines()
+            if line.startswith(("dofile(", "pcall(dofile,"))
         ]
         if expected_lines and expected_lines[0] in lines[span[0] : span[1] + 1]:
             return True
@@ -1244,7 +1263,9 @@ def _bindings_loads_overlay(bindings_text: str, overlay_file: Path, hook: str) -
     rel_home = resolved[len(home) :] if resolved.startswith(home) else ""
     for line in lines:
         stripped = line.strip()
-        if stripped.startswith("--") or "dofile(" not in stripped:
+        if stripped.startswith("--") or (
+            "dofile(" not in stripped and "pcall(dofile," not in stripped
+        ):
             continue
         if resolved in stripped:
             return True
@@ -1601,7 +1622,7 @@ def render_herdr_bindings_block(terminal_wrapper: Path) -> str:
     return "\n".join(
         [
             HERDR_BLOCK_START,
-            'o.unbind("SUPER + CTRL + RETURN")',
+            'hl.unbind("SUPER + CTRL + RETURN")',
             f'o.bind("SUPER + CTRL + RETURN", "Herdr", "{escaped}")',
             HERDR_BLOCK_END,
         ]
@@ -2391,9 +2412,14 @@ def cmd_desktop_app(args: argparse.Namespace) -> int:
         print(f"Missing: {target} is not installed.")
         return 1
     if args.remove:
-        if not target.exists():
+        if not target.exists() and not target.is_symlink():
             print(f"Already removed: {target}")
             return 0
+        if target.is_symlink():
+            print(
+                f"Refusing to remove symlinked desktop file: {target}", file=sys.stderr
+            )
+            return 1
         text = target.read_text(encoding="utf-8", errors="ignore")
         if DESKTOP_APP_MARKER not in text:
             print(
@@ -2407,8 +2433,21 @@ def cmd_desktop_app(args: argparse.Namespace) -> int:
     if args.dry_run:
         print(f"Would write {target}:\n{content}")
         return 0
+    if target.is_symlink():
+        print(
+            f"Refusing to overwrite symlinked desktop file: {target}", file=sys.stderr
+        )
+        return 1
+    if target.exists():
+        existing_text = target.read_text(encoding="utf-8", errors="ignore")
+        if DESKTOP_APP_MARKER not in existing_text:
+            print(
+                f"Refusing to overwrite unmanaged desktop file: {target}",
+                file=sys.stderr,
+            )
+            return 1
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(content, encoding="utf-8")
+    atomic_write_text(target, content)
     print(f"Installed {target}")
     return 0
 
@@ -2524,7 +2563,7 @@ def _run_menu_action(action_id: str) -> int:
 
 
 PATCHED_HERDR_REPO_URL = "https://github.com/ntwest/ntw-omarchy-herdr-patches.git"
-PATCHED_HERDR_COMMIT = "3363b242f7d01b2e97928c0475f455cde9aa3618"
+PATCHED_HERDR_COMMIT = "ae0da7e0cceabe878ffefa38d058848dee288fad"
 
 
 def _patched_herdr_repo_dir(override: str = "") -> Path:
@@ -2537,7 +2576,7 @@ def _patched_herdr_repo_dir(override: str = "") -> Path:
 
 def _check_clean_working_tree(repo_dir: Path) -> tuple[bool, str]:
     status = subprocess.run(
-        ["git", "-C", str(repo_dir), "status", "--porcelain"],
+        ["git", "-C", str(repo_dir), "status", "--porcelain", "--ignored"],
         capture_output=True,
         text=True,
         check=False,

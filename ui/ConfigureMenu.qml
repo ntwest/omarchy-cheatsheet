@@ -84,7 +84,8 @@ PanelWindow {
       kind: "Terminal",
       label: "Build & Install Patched Herdr (v0.9.5)",
       detail: "Builds patched Herdr v0.9.5 into ~/.local/bin/herdr with helpers, config & override. Do not report bugs upstream.",
-      cmd: "patched-herdr --install"
+      cmd: "patched-herdr --install",
+      confirmPrompt: "Clone pinned ntw-omarchy-herdr-patches, build Herdr v0.9.5, and install ~/.local/bin/herdr? [y/N] "
     },
     {
       id: "patched-herdr-remove",
@@ -251,7 +252,12 @@ PanelWindow {
       return;
     var quoted = "'" + root.setupScript.replace(/'/g, "'\\''") + "'";
     var reopenHook = "canceled=0; trap 'if [ \"$canceled\" -eq 0 ]; then nohup omarchy-shell shell call ntw.cheatsheet configure \"{\\\"open\\\":true}\" >/dev/null 2>&1 & fi' EXIT; trap 'canceled=1; exit 130' INT HUP TERM; ";
-    var shellCmd = reopenHook + "python3 " + quoted + " " + String(item.cmd).replace(/\{script\}/g, quoted);
+    var confirmPrefix = "";
+    if (item.confirmPrompt) {
+      var qPrompt = "'" + String(item.confirmPrompt).replace(/'/g, "'\\''") + "'";
+      confirmPrefix = "printf '%s' " + qPrompt + "; read -r ans; case \"$ans\" in [yY]|[yY][eE][sS]) ;; *) exit 0 ;; esac; ";
+    }
+    var shellCmd = reopenHook + confirmPrefix + "python3 " + quoted + " " + String(item.cmd).replace(/\{script\}/g, quoted);
     root.closeRequested();
     Quickshell.execDetached([
       "omarchy-launch-floating-terminal-with-presentation",

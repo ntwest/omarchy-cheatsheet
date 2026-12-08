@@ -238,8 +238,13 @@ def load_config() -> dict[str, Any]:
 @contextmanager
 def file_lock(name: str, blocking: bool = True) -> Generator[bool]:
     """Yields True when the lock was taken; with blocking=False, False if another process holds it."""
-    LOCKS_DIR.mkdir(parents=True, exist_ok=True)
-    with (LOCKS_DIR / f"{name}.lock").open("w", encoding="utf-8") as f:
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", name) or name in {".", ".."}:
+        raise ValueError(f"Invalid lock name: {name!r}")
+    LOCKS_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+    lock_path = LOCKS_DIR / f"{name}.lock"
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(lock_path, flags, 0o600)
+    with os.fdopen(fd, "r+", encoding="utf-8") as f:
         try:
             fcntl.flock(f, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
         except BlockingIOError:
@@ -373,7 +378,10 @@ def exec_argv(exec_line: str) -> list[str]:
 
 
 def host_of(url: str) -> str:
-    host = (urlparse(url).hostname or "").lower()
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except ValueError:
+        return ""
     return host[4:] if host.startswith("www.") else host
 
 
@@ -727,11 +735,44 @@ def proc_executable(pid: int) -> str:
         return ""
 
 
+def _trusted_herdr_executables() -> list[Path]:
+    candidates: list[Path] = []
+    which_herdr = shutil.which("herdr")
+    for raw in (
+        which_herdr,
+        "/usr/bin/herdr",
+        str(HOME / ".local" / "bin" / "herdr"),
+    ):
+        if not raw:
+            continue
+        try:
+            resolved = Path(raw).resolve(strict=True)
+        except OSError:
+            continue
+        if resolved.is_file() and resolved not in candidates:
+            candidates.append(resolved)
+    return candidates
+
+
 def herdr_client_identity(pid: int) -> HerdrClient | None:
     """Local Herdr client identity and the config root it uses."""
     argv = proc_argv(pid)
     if not argv:
         return None
+    trusted_bins = _trusted_herdr_executables()
+    if not trusted_bins:
+        return None
+    raw_exe = proc_executable(pid)
+    if raw_exe:
+        try:
+            exe_resolved = Path(raw_exe).resolve(strict=True)
+        except OSError:
+            return None
+        if exe_resolved not in trusted_bins:
+            return None
+        trusted_executable = str(exe_resolved)
+    else:
+        trusted_executable = str(trusted_bins[0])
     session, session_flag = "", False
     if len(argv) >= 4 and argv[1:3] == ["session", "attach"]:
         session, session_flag = argv[3], True
@@ -742,7 +783,7 @@ def herdr_client_identity(pid: int) -> HerdrClient | None:
             session, session_flag = argv[index + 1], True
         elif arg.startswith("--session="):
             session, session_flag = arg.split("=", 1)[1], True
-    config_home = home = runtime_dir = client_socket = ""
+    runtime_dir = client_socket = ""
     for entry in proc_read(pid, "environ").split("\0"):
         key, separator, value = entry.partition("=")
         if not separator:
@@ -753,20 +794,18 @@ def herdr_client_identity(pid: int) -> HerdrClient | None:
             client_socket = value
         elif key == "HERDR_SESSION" and value and not session_flag:
             session = value
-        elif key == "XDG_CONFIG_HOME" and value:
-            config_home = value
         elif key == "XDG_RUNTIME_DIR" and value:
             runtime_dir = value
-        elif key == "HOME" and value:
-            home = value
     if session_flag and not session:
         return None
     session = session or "default"
-    if re.fullmatch(r"[A-Za-z0-9_-]+", session) is None or not (config_home or home):
+    if re.fullmatch(r"[A-Za-z0-9_-]+", session) is None:
         return None
-    observer_dir = Path(runtime_dir) / "omarchy-cheatsheet" / "herdr-observer"
+    host_runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or runtime_dir
+    observer_dir = Path(host_runtime_dir) / "omarchy-cheatsheet" / "herdr-observer"
     observer = bool(
         client_socket
+        and host_runtime_dir
         and Path(client_socket).parent == observer_dir
         and Path(client_socket).name.startswith("proxy-")
     )
@@ -775,13 +814,14 @@ def herdr_client_identity(pid: int) -> HerdrClient | None:
     start = proc_start_ticks(pid)
     if start is None:
         return None
+    host_config_home = os.environ.get("XDG_CONFIG_HOME") or str(HOME / ".config")
     return {
         "pid": pid,
         "session": session,
         "start": start,
-        "config_home": config_home or str(Path(home) / ".config"),
+        "config_home": host_config_home,
         "observer": observer,
-        "executable": proc_executable(pid) or "herdr",
+        "executable": trusted_executable,
     }
 
 
@@ -1332,15 +1372,23 @@ def nvim_keymaps() -> dict[str, Any]:
     nvim = shutil.which("nvim")
     if not nvim:
         raise RuntimeError("nvim not found")
-    DATA.mkdir(parents=True, exist_ok=True)
+    DATA.mkdir(parents=True, exist_ok=True, mode=0o700)
     script = DATA / "nvim-keymaps.lua"
-    script.write_text(NVIM_SCRIPT)
+    fd, tmp_name = tempfile.mkstemp(prefix=".nvim-keymaps-", suffix=".lua", dir=DATA)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(NVIM_SCRIPT)
+        Path(tmp_name).replace(script)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            Path(tmp_name).unlink()
+        raise
     proc = subprocess.run(
-        [nvim, "--headless", "-c", f"luafile {script}", "-c", "qa!"],
+        [nvim, "--headless", "-S", str(script), "+qa!"],
         cwd=HOME,
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=12,
         stdin=subprocess.DEVNULL,
     )
     match = re.search(r"@@KEYMAPS@@(.*)@@END@@", proc.stdout, re.S)
@@ -1595,14 +1643,34 @@ MAX_KEYS_PER_ACTION = 4
 
 def config_candidates(command: str) -> list[Path]:
     """Config files for a terminal program that are safe to open and look at."""
+    if (
+        not command
+        or not re.fullmatch(r"[A-Za-z0-9._-]+", command)
+        or command in {".", ".."}
+    ):
+        return []
     config_home = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+    try:
+        config_root = config_home.resolve()
+        home_root = HOME.resolve()
+    except OSError:
+        return []
     candidates: list[Path] = []
     directory = config_home / command
     if command == "herdr":
         # Herdr stores release notes and session state beside its keybinding config.
         candidates.append(directory / "config.toml")
     elif directory.is_dir():
-        candidates += sorted(p for p in directory.rglob("*") if p.is_file())
+        try:
+            dir_resolved = directory.resolve()
+            if dir_resolved.is_relative_to(config_root):
+                for walked, p in enumerate(directory.rglob("*"), 1):
+                    if walked > 256:
+                        break
+                    if p.is_file():
+                        candidates.append(p)
+        except OSError:
+            pass
     candidates += [
         config_home / f"{command}.toml",
         config_home / f"{command}.conf",
@@ -1614,10 +1682,15 @@ def config_candidates(command: str) -> list[Path]:
         if len(found) >= MAX_BINDING_FILES:
             break
         try:
+            resolved = path.resolve()
+            if not (
+                resolved.is_relative_to(config_root)
+                or resolved.is_relative_to(home_root)
+            ):
+                continue
             if (
-                not path.is_file()
-                or (path.is_symlink() and not path.resolve().is_file())
-                or path.stat().st_size > 64_000
+                not resolved.is_file()
+                or resolved.stat().st_size > 64_000
                 or path.suffix.lower() not in CONFIG_EXTENSIONS
                 or CONFIG_SKIP.search(path.name)
             ):
@@ -1913,13 +1986,41 @@ def local_evidence(app: dict[str, Any]) -> dict[str, Any]:
         "homepage": homepage,
     }
     # Scripts get no --help: many ignore it and just run.
+    # Only probe --help on packaged or system-installed ELF binaries.
     try:
-        with Path(binary).open("rb") as f:
+        resolved_bin = Path(binary).resolve()
+        with resolved_bin.open("rb") as f:
             is_elf = f.read(4) == b"\x7fELF"
+        is_trusted_system_bin = bool(package) or any(
+            resolved_bin.is_relative_to(root)
+            for root in (
+                Path("/usr/bin"),
+                Path("/usr/sbin"),
+                Path("/bin"),
+                Path("/sbin"),
+            )
+        )
     except OSError:
         is_elf = False
-    if is_elf and kind != "gui":
-        evidence["help"] = run_quietly([binary, "--help"]).strip()[:6000]
+        is_trusted_system_bin = False
+    if is_elf and is_trusted_system_bin and kind != "gui":
+        headless_env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in {"DISPLAY", "WAYLAND_DISPLAY", "DBUS_SESSION_BUS_ADDRESS"}
+        }
+        try:
+            proc = subprocess.run(
+                [binary, "--help"],
+                capture_output=True,
+                text=True,
+                timeout=3,
+                stdin=subprocess.DEVNULL,
+                env=headless_env,
+            )
+            evidence["help"] = (proc.stdout or proc.stderr or "").strip()[:6000]
+        except (OSError, subprocess.SubprocessError):
+            pass
     manual = run_quietly(["man", command], timeout=10).strip()
     if manual and "No manual entry" not in manual:
         evidence["manual"] = manual[:15000]
@@ -2308,7 +2409,7 @@ def payload_for(app: dict[str, Any]) -> dict[str, Any]:
         },
         "status": status,
         "sections": entry.get("sections", []) if status == "ready" else [],
-        "docsUrl": str(entry.get("docsUrl") or ""),
+        "docsUrl": agent_lookup._valid_docs_url(entry.get("docsUrl")),
         "source": entry.get("source", ""),
         "updatedAt": entry.get("updatedAt", ""),
         "error": entry.get("error", "") if status == "failed" else "",

@@ -49,6 +49,7 @@ Item {
   readonly property string prefsDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy"
   readonly property string prefsPath: prefsDir + "/cheatsheet-prefs.json"
   property bool keepSelectedTab: true
+  property bool highlightPressedKeys: true
   property bool hideXf86Keys: false
   property bool transparent: false
   property bool keyHoverTooltips: false
@@ -467,7 +468,7 @@ Item {
   }
 
   function toggleKeyHighlights() {
-    sheet.toggleKeyHighlights();
+    root.highlightPressedKeys = !root.highlightPressedKeys;
   }
 
   function togglePagingHints() {
@@ -547,7 +548,7 @@ Item {
       tab: sheet.tab,
       tabName: sheet.currentTabName,
       rowCount: sheet.rows.length,
-      highlightPressedKeys: sheet.highlightPressedKeys,
+      highlightPressedKeys: root.highlightPressedKeys,
       helpVisible: sheet.helpVisible,
       keyReferenceVisible: sheet.keyReferenceVisible,
       keepSelectedTab: root.keepSelectedTab,
@@ -684,7 +685,9 @@ Item {
       : root.activeEdge === "bottom" ? bottomDock.contentHost : rightDock.contentHost
     anchors.fill: parent
     active: root.opened
-    highlightPressedKeys: true
+    sessionLocked: Boolean(root.shell && root.shell.sessionLocked)
+    ownHeldKeys: true
+    highlightPressedKeys: root.highlightPressedKeys
     horizontal: root.horizontal
     dockEdge: root.activeEdge
     cycleMonitorEnabled: root.cycleMonitorEnabled
@@ -749,7 +752,11 @@ Item {
           CheatSheet {
             anchors.fill: parent
             active: mirrorPanel.visible
-            highlightPressedKeys: true
+            sessionLocked: Boolean(root.shell && root.shell.sessionLocked)
+            ownHeldKeys: false
+            externalPressedKeys: sheet.effectivePressedKeys
+            externalLayoutFamily: sheet.effectiveLayoutFamily
+            highlightPressedKeys: root.highlightPressedKeys
             horizontal: mirrorPanel.wide
             dockEdge: mirrorPanel.mirrorEdge
             cycleMonitorEnabled: false

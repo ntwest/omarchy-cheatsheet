@@ -564,7 +564,7 @@ class CheatsheetSetupTests(unittest.TestCase):
         )
         self.assertEqual(dry.returncode, 0, dry.stderr)
         self.assertIn("omarchy-launch-or-focus org.omarchy.herdr", dry.stdout)
-        self.assertIn('o.unbind("SUPER + CTRL + RETURN")', dry.stdout)
+        self.assertIn('hl.unbind("SUPER + CTRL + RETURN")', dry.stdout)
         self.assertFalse(bin_dir.exists())
 
         # Pre-apply check fails.
@@ -1267,7 +1267,7 @@ class CheatsheetSetupTests(unittest.TestCase):
         )
         self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
         self.assertEqual(
-            self.bindings_file.read_text(encoding="utf-8").count("dofile("), 1
+            self.bindings_file.read_text(encoding="utf-8").count("pcall(dofile,"), 1
         )
         self.assertIn("-- >>> ntw.cheatsheet", kb_file.read_text(encoding="utf-8"))
         self.assertIn(
@@ -1290,7 +1290,7 @@ class CheatsheetSetupTests(unittest.TestCase):
             kb_file.read_text(encoding="utf-8"),
         )
         self.assertEqual(
-            self.bindings_file.read_text(encoding="utf-8").count("dofile("), 1
+            self.bindings_file.read_text(encoding="utf-8").count("pcall(dofile,"), 1
         )
 
         # Removing rebinds unlinks empty cheatsheet-keyboard.lua and strips the leftover loader.
@@ -1302,7 +1302,7 @@ class CheatsheetSetupTests(unittest.TestCase):
         )
         self.assertEqual(p4.returncode, 0, p4.stdout + p4.stderr)
         self.assertFalse(kb_file.exists())
-        self.assertNotIn("dofile(", self.bindings_file.read_text(encoding="utf-8"))
+        self.assertNotIn("dofile", self.bindings_file.read_text(encoding="utf-8"))
         self.assertEqual(self.bindings_file.read_text(encoding="utf-8"), original)
 
     def test_rebinds_then_bindings_dedups_loader_and_rebinds_remove_keeps_bindings(
@@ -1338,7 +1338,7 @@ class CheatsheetSetupTests(unittest.TestCase):
         )
         self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
         b_text = self.bindings_file.read_text(encoding="utf-8")
-        self.assertEqual(b_text.count("dofile("), 1)
+        self.assertEqual(b_text.count("pcall(dofile,"), 1)
         self.assertIn("-- >>> ntw.cheatsheet\n", b_text)
         self.assertNotIn("-- >>> ntw.cheatsheet.rebinds", b_text)
 
@@ -1421,7 +1421,7 @@ class CheatsheetSetupTests(unittest.TestCase):
         self.assertIn("-- >>> ntw.cheatsheet.rebinds.overlay", kb_text)
         self.assertIn('"SUPER + code:34"', kb_text)
         self.assertEqual(
-            self.bindings_file.read_text(encoding="utf-8").count("dofile("), 1
+            self.bindings_file.read_text(encoding="utf-8").count("pcall(dofile,"), 1
         )
 
         chk_b = self.run_cli(
