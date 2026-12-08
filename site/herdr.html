@@ -74,7 +74,7 @@
         </p>
         <ol>
           <li>Run <strong>Apply Layered Chord Rebinds</strong> (see <a href="keyboard.html">Even Better Omarchy Keyboard</a>) so Hyprland frees <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> for Herdr.</li>
-          <li>Run <strong>Build &amp; Install Patched Herdr (v0.9.5)</strong>. It checks out Herdr <code>v0.9.5</code>, applies the five patches, builds <code>~/.local/bin/herdr</code> (no root needed; stock <code>/usr/bin/herdr</code> stays untouched), installs the two command helpers, merges the keybindings non-destructively into <code>~/.config/herdr/config.toml</code> (preserving your <code>[theme]</code>, <code>[font]</code>, <code>[agents]</code>, and unrelated keys), and installs the matching <code>tui_herdr.json</code> cheat-sheet override.</li>
+          <li>Run <strong>Build &amp; Install Patched Herdr (v0.9.5)</strong>. It checks out Herdr <code>v0.9.5</code>, applies the five patches, builds <code>~/.local/bin/herdr</code> (no root needed; stock <code>/usr/bin/herdr</code> stays untouched), installs the two command helpers, merges the keybindings non-destructively into <code>~/.config/herdr/config.toml</code> (preserving your <code>[theme]</code>, <code>[font]</code>, <code>[agents]</code>, and unrelated keys), and installs the matching <code>tui_herdr.json</code> cheat-sheet override. If Rust (<code>cargo</code>) is not installed yet, the builder offers to install it automatically via Omarchy (<code>omarchy-install-dev-env rust</code>) and waits for it to finish before compiling.</li>
           <li>Close open Herdr windows and restart the Herdr server (<code>herdr server stop</code>, then reopen Herdr) so both client and server run the new build.</li>
         </ol>
 
