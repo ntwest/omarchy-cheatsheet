@@ -1,0 +1,98 @@
+[growth]
+mode = "observe"
+base = "master"
+dup_min_lines = 8
+source = [
+  "lib/*.js",
+  "ui/*.lua",
+  "ui/*.qml",
+  "*.qml",
+  "*.sh",
+  "helper/shortcuts.py",
+  "helper/agent_lookup.py",
+  "helper/shortcut_extractor.py",
+  "scripts/check-shortcuts.py",
+  "scripts/cheatsheet-setup.py",
+  "service/**",
+  "scripts/clean-build-scratch",
+]
+tests = [
+  "tests/**",
+  "**/tests/**",
+  "**/test_*.py",
+  "**/*_test.py",
+  "**/*.test.*",
+  "**/*.spec.*",
+]
+generated = []
+vendor = []
+
+[hygiene]
+require_files = ["AGENTS.md"]
+max_unpushed_commits = 30
+
+[[module]]
+name = "tests"
+paths = [
+  "tests/**",
+  "**/tests/**",
+  "**/test_*.py",
+  "**/*_test.py",
+  "**/*.test.*",
+  "**/*.spec.*",
+]
+budget_lines = 2718
+reason = "Set by sprawl init 2026-11-29: current size plus 15%. Owner to review."
+
+[[module]]
+name = "panel-ui"
+paths = ["*.qml", "ui/*.qml", "ui/*.lua"]
+budget_lines = 2643
+owns = "QML rendering, docking/window chrome, IPC surface, and held-key highlighting."
+reason = "Current source size plus 15 percent after splitting panel into UI and logic."
+
+[[module]]
+name = "panel-logic"
+paths = ["lib/*.js"]
+budget_lines = 1371
+owns = "Pure JS shortcut transforms, search, display labels, column paging, and sizing math."
+reason = "Current source size plus 15 percent after splitting panel into UI and logic."
+
+[[module]]
+name = "service"
+paths = ["service/**"]
+budget_lines = 394
+owns = "Requests to the shortcut helper and shared shortcut data."
+reason = "Current source size plus 15 percent at first adoption."
+
+[[module]]
+name = "tooling"
+paths = [
+  "install.sh",
+  "verify.sh",
+  "scripts/clean-build-scratch",
+  "scripts/cheatsheet-setup.py",
+]
+budget_lines = 1650
+owns = "Local installation, setup/customization CLI, verification and scratch cleanup."
+reason = "Current source size plus 15 percent after adding scripts/cheatsheet-setup.py."
+
+[[module]]
+name = "helper"
+paths = ["helper/shortcuts.py", "helper/agent_lookup.py"]
+budget_lines = 2360
+owns = "Focused-window/layer resolution, cache/library reads, and Omarchy default-agent lookup orchestration."
+reason = "Current source size plus 15 percent after splitting helper and extractor."
+
+[[module]]
+name = "extractor"
+paths = ["helper/shortcut_extractor.py", "scripts/check-shortcuts.py"]
+budget_lines = 2149
+owns = "Deterministic local shortcut extraction and shortcut library validation."
+reason = "Current source size plus 15 percent after splitting helper and extractor."
+
+[[module]]
+name = "unassigned"
+paths = []
+budget_lines = 1
+reason = "Set by sprawl init 2026-11-29: current size plus 15%. Owner to review."

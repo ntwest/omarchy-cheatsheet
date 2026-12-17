@@ -1,0 +1,168 @@
+{
+  "key": "tui:tmux",
+  "name": "tmux",
+  "docsUrl": "https://man7.org/linux/man-pages/man1/tmux.1.html#DEFAULT_KEY_BINDINGS",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Prefix & Sessions",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Space / Ctrl + B",
+          "action": "Prefix key (Omarchy uses Ctrl+Space; press twice to send)"
+        },
+        {
+          "keys": "Ctrl + Space then ?",
+          "action": "Show Tmux keybindings"
+        },
+        {
+          "keys": "Ctrl + Space then q",
+          "action": "Reload configuration"
+        },
+        {
+          "keys": "Ctrl + Space then :",
+          "action": "Enter tmux command prompt"
+        },
+        {
+          "keys": "Ctrl + Space then d",
+          "action": "Detach current client"
+        },
+        {
+          "keys": "Ctrl + Space then Shift + C",
+          "action": "Create new session"
+        },
+        {
+          "keys": "Ctrl + Space then Shift + R",
+          "action": "Rename current session"
+        },
+        {
+          "keys": "Ctrl + Space then Shift + K",
+          "action": "Kill current session"
+        },
+        {
+          "keys": "Alt + Up / Ctrl + Space then Shift + P",
+          "action": "Switch to previous session"
+        },
+        {
+          "keys": "Alt + Down / Ctrl + Space then Shift + N",
+          "action": "Switch to next session"
+        },
+        {
+          "keys": "Ctrl + Space then s",
+          "action": "Choose session interactively"
+        }
+      ]
+    },
+    {
+      "title": "Windows",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Space then c",
+          "action": "Create new window"
+        },
+        {
+          "keys": "Ctrl + Space then r",
+          "action": "Rename current window"
+        },
+        {
+          "keys": "Ctrl + Space then k",
+          "action": "Kill current window"
+        },
+        {
+          "keys": "Alt + 1–9 / Ctrl + Space then 1–9",
+          "action": "Switch to window 1 to 9"
+        },
+        {
+          "keys": "Alt + Left / Ctrl + Space then p",
+          "action": "Switch to previous window"
+        },
+        {
+          "keys": "Alt + Right / Ctrl + Space then n",
+          "action": "Switch to next window"
+        },
+        {
+          "keys": "Alt + Shift + Left / Alt + Shift + Right",
+          "action": "Move window left or right"
+        },
+        {
+          "keys": "Ctrl + Space then w",
+          "action": "Choose window interactively"
+        },
+        {
+          "keys": "Ctrl + Space then l",
+          "action": "Switch to last window"
+        }
+      ]
+    },
+    {
+      "title": "Panes & Resize",
+      "shortcuts": [
+        {
+          "keys": "Alt + Enter / Ctrl + Space then h",
+          "action": "Split pane vertically (top and bottom)"
+        },
+        {
+          "keys": "Alt + Shift + Enter / Ctrl + Space then v",
+          "action": "Split pane horizontally (left and right)"
+        },
+        {
+          "keys": "Alt + Esc / Ctrl + Space then x",
+          "action": "Kill current pane"
+        },
+        {
+          "keys": "Ctrl + Space then z",
+          "action": "Toggle zoom on current pane"
+        },
+        {
+          "keys": "Ctrl + Alt + Left/Right/Up/Down",
+          "action": "Focus pane in arrow direction"
+        },
+        {
+          "keys": "Ctrl + Alt + Shift + Left/Right/Up/Down",
+          "action": "Resize pane in steps of 5 cells"
+        },
+        {
+          "keys": "Ctrl + Space then ;",
+          "action": "Switch to previously active pane"
+        },
+        {
+          "keys": "Ctrl + Space then { / Ctrl + Space then }",
+          "action": "Swap pane with previous or next"
+        },
+        {
+          "keys": "Ctrl + Space then !",
+          "action": "Break current pane into a window"
+        },
+        {
+          "keys": "Ctrl + Space then Space",
+          "action": "Cycle preset pane layouts"
+        }
+      ]
+    },
+    {
+      "title": "Copy Mode & Buffers",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Space then [",
+          "action": "Enter vi copy mode"
+        },
+        {
+          "keys": "v",
+          "action": "Begin selection (in copy mode)"
+        },
+        {
+          "keys": "y",
+          "action": "Copy selection and exit (in copy mode)"
+        },
+        {
+          "keys": "Ctrl + Space then ]",
+          "action": "Paste most recent buffer"
+        },
+        {
+          "keys": "Ctrl + Space then =",
+          "action": "Choose buffer to paste interactively"
+        }
+      ]
+    }
+  ]
+}

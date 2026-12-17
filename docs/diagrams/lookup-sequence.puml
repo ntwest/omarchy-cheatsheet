@@ -1,0 +1,68 @@
+@startuml
+' Source-checked against:
+' - service/ShortcutService.qml (refresh, receiveCurrent, pollTimer)
+' - shortcuts.py (cmd_current, app_chain, resolve, read_entry, lookup, start_background_lookup)
+' - shortcut_extractor.py (extract_app_evidence)
+' - agent_lookup.py (resolve_agent, build_agent_command, run_agent)
+
+title Focused-Window Resolution & 2-Pass Grounded Lookup
+
+actor "Focused Window\nChange" as focus
+participant "ShortcutService\n(service/ShortcutService.qml)" as svc
+participant "shortcuts.py\n(helper)" as helper
+participant "Hyprland / /proc /\nHerdr / Omarchy" as sys
+database "Storage\n(user -> legacy ->\nlibrary/ -> cache)" as store
+participant "shortcut_extractor.py\n(extractor)" as ext
+participant "agent_lookup.py\n+ system agent" as agent
+
+focus -> svc : activeToplevelChanged or\nHerdr focus event (250ms debounce)
+svc -> helper : exec: shortcuts.py current (15s timeout)
+
+helper -> sys : hyprctl activewindow -j
+helper -> sys : Walk /proc foreground process &\nHerdr/tmux pane chain (app_chain)
+helper -> sys : omarchy menu keybindings --print
+
+loop For each layer in app_chain (innermost first)
+  helper -> store : read_entry(key)\n[1. user, 2. legacy user, 3. library/, 4. cache]
+  alt Entry ready and fresh
+    store --> helper : ready sections
+  else Missing or stale (and not bundled/user)
+    helper -> helper : start_background_lookup(key)\n(detached subprocess + flock)
+    helper -> helper : mark layer status = "pending"
+  end
+end
+
+helper --> svc : JSON { layers[], hyprland[], paneId, window }
+svc --> svc : Publish snapshot; start 2s pollTimer if any layer is pending
+
+== Detached background lookup: shortcuts.py lookup <key> ==
+
+helper -> store : Acquire non-blocking flock(lookup-<key>)
+helper -> ext : collect_evidence(app) -> extract_app_evidence(app)
+ext --> helper : bindings, docs, man, --help, package/homepage
+
+group Pass 1 — Local evidence only (tools disabled)
+  alt Local evidence found
+    helper -> agent : resolve_agent() via config / omarchy-default-agent
+    helper -> agent : run_agent(app, evidence, web=False)\n[NO tools; untrusted local text isolated]
+    agent --> helper : JSON { name, sections[] }
+  else No local evidence
+    helper -> helper : sections = []
+  end
+end
+
+group Pass 2 — Web-only fallback (no local text, no yolo flags)
+  alt sections is empty AND kind != "shell"
+    helper -> agent : run_agent(app, evidence=None, web=True)\n[Identity only; web-fetch/read-only tools only]
+    agent --> helper : JSON { name, sections[] }
+  end
+end
+
+helper -> store : Atomic write ~/.local/share/omarchy-cheatsheet/shortcuts/<key>.json\nRelease flock
+
+svc -> helper : pollTimer (2s): shortcuts.py current
+helper -> store : read_entry(key) -> ready
+helper --> svc : JSON { status: "ready", sections[] }
+svc -> svc : Stop pollTimer; publish updated snapshot to Panel UI
+
+@enduml

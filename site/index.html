@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omarchy Cheatsheet Manual</title>
+  <meta name="description" content="Companion manual for Keyboard Cheatsheet on Omarchy: docked shortcut panel, Cheatsheet Configuration app, layered chord rebinding, and custom Herdr keyboard-control patches.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn icon-btn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 27 27" width="36" height="36" shape-rendering="crispEdges"><g fill="var(--accent)"><rect x="13" y="0" width="1" height="1"/><rect x="12" y="1" width="3" height="1"/><rect x="11" y="2" width="5" height="1"/><rect x="10" y="3" width="7" height="1"/><rect x="11" y="4" width="5" height="1"/><rect x="12" y="5" width="3" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="12" y="21" width="3" height="1"/><rect x="11" y="22" width="5" height="1"/><rect x="10" y="23" width="7" height="1"/><rect x="11" y="24" width="5" height="1"/><rect x="12" y="25" width="3" height="1"/><rect x="13" y="26" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="2" y="11" width="3" height="1"/><rect x="1" y="12" width="5" height="1"/><rect x="0" y="13" width="7" height="1"/><rect x="1" y="14" width="5" height="1"/><rect x="2" y="15" width="3" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="22" y="11" width="3" height="1"/><rect x="21" y="12" width="5" height="1"/><rect x="20" y="13" width="7" height="1"/><rect x="21" y="14" width="5" height="1"/><rect x="22" y="15" width="3" height="1"/><rect x="23" y="16" width="1" height="1"/></g><g fill="var(--fg-strong)"><rect x="9" y="9" width="2" height="9"/><rect x="15" y="9" width="3" height="1"/><rect x="14" y="10" width="3" height="1"/><rect x="13" y="11" width="3" height="1"/><rect x="11" y="12" width="3" height="1"/><rect x="11" y="13" width="2" height="1"/><rect x="11" y="14" width="3" height="1"/><rect x="13" y="15" width="3" height="1"/><rect x="14" y="16" width="3" height="1"/><rect x="15" y="17" width="3" height="1"/></g></svg></span>
+          <span class="brand-name">Omarchy Cheatsheet</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-tag">Manual</span>
+        </a>
+      </div>
+      <div class="topbar-center">
+        <button class="kbd-trigger" type="button" data-open-kbd-modal aria-label="Navigate this page with the keyboard!" aria-keyshortcuts="Shift+/" title="Navigate this page with the keyboard! (Shift+/)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5"/><path d="M4 7h1.5M7.25 7h1.5M10.5 7h1.5M5 9.75h6"/></svg>
+          <span class="kbd-trigger-label">Navigate this page with the keyboard!</span>
+          <span class="chord" aria-hidden="true"><kbd>Shift</kbd><kbd>/</kbd></span>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button id="search-trigger" class="search-trigger" type="button" aria-label="Search manual" aria-keyshortcuts="Control+K">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8"/><path d="M10.5 10.5L14 14"/></svg>
+          <span class="search-label">Search manual</span>
+          <span class="chord" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+        <a class="icon-btn" href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener" aria-label="omarchy-cheatsheet on GitHub" title="omarchy-cheatsheet on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav id="sidebar" class="sidebar" aria-label="Manual navigation">
+      <p class="nav-group-title">Manual</p>
+      <ul class="nav-list">
+        <li><a href="index.html" class="active">Getting Started</a></li>
+        <li><a href="install.html">Install</a></li>
+        <li><a href="configure.html">Configure</a></li>
+        <li><a href="use.html">Using the Panel</a></li>
+        <li><a href="tabs.html">Global Tabs</a></li>
+        <li><a href="apps.html">App Shortcuts &amp; Updates</a></li>
+        <li><a href="keyboard.html">Even Better Omarchy Keyboard</a></li>
+        <li><a href="herdr.html">Custom Herdr &amp; Patches</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <section class="hero">
+        <div class="hero-logo" aria-hidden="true"><svg viewBox="0 0 27 27" width="162" height="162" shape-rendering="crispEdges"><g fill="var(--accent)"><rect x="13" y="0" width="1" height="1"/><rect x="12" y="1" width="3" height="1"/><rect x="11" y="2" width="5" height="1"/><rect x="10" y="3" width="7" height="1"/><rect x="11" y="4" width="5" height="1"/><rect x="12" y="5" width="3" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="12" y="21" width="3" height="1"/><rect x="11" y="22" width="5" height="1"/><rect x="10" y="23" width="7" height="1"/><rect x="11" y="24" width="5" height="1"/><rect x="12" y="25" width="3" height="1"/><rect x="13" y="26" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="2" y="11" width="3" height="1"/><rect x="1" y="12" width="5" height="1"/><rect x="0" y="13" width="7" height="1"/><rect x="1" y="14" width="5" height="1"/><rect x="2" y="15" width="3" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="22" y="11" width="3" height="1"/><rect x="21" y="12" width="5" height="1"/><rect x="20" y="13" width="7" height="1"/><rect x="21" y="14" width="5" height="1"/><rect x="22" y="15" width="3" height="1"/><rect x="23" y="16" width="1" height="1"/></g><g fill="var(--fg-strong)"><rect x="9" y="9" width="2" height="9"/><rect x="15" y="9" width="3" height="1"/><rect x="14" y="10" width="3" height="1"/><rect x="13" y="11" width="3" height="1"/><rect x="11" y="12" width="3" height="1"/><rect x="11" y="13" width="2" height="1"/><rect x="11" y="14" width="3" height="1"/><rect x="13" y="15" width="3" height="1"/><rect x="14" y="16" width="3" height="1"/><rect x="15" y="17" width="3" height="1"/></g></svg></div>
+        <span class="hero-eyebrow">Keyboard Cheatsheet · Omarchy Shell Plugin</span>
+        <h1>Getting Started</h1>
+        <p class="hero-lead">
+          This docked shortcut panel tracks your focused window, nested terminal programs, web apps, and Herdr panes. Manage every option through the built-in Omarchy configuration app.
+        </p>
+      </section>
+
+      <figure class="shot">
+        <img src="assets/panel-closeup.png" alt="Close-up of the docked Omarchy Cheatsheet panel showing Omawrite tabs, Key Reference legend, and four grouped shortcut columns" loading="eager">
+        <figcaption>The docked panel shows the active app tab, the Key Reference legend, and compact grouped shortcut columns.</figcaption>
+      </figure>
+
+      <section id="getting-started" class="manual-section">
+        <h2>What the Panel Includes</h2>
+
+        <div class="card-grid">
+          <div class="card">
+            <h4 class="card-title">Live Desktop Bindings</h4>
+            <p>Reads your live Hyprland config across <a href="tabs.html">Desktop, Window, Apps &amp; System tabs</a>.</p>
+          </div>
+          <div class="card">
+            <h4 class="card-title">85 Bundled Apps &amp; Layers</h4>
+            <p>Covers GUI apps, TUIs, web apps, and nested terminal, tmux, and Herdr panes.</p>
+          </div>
+          <div class="card">
+            <h4 class="card-title">Keypress Highlighting</h4>
+            <p>Lights up held keys and ready chords in real time.</p>
+          </div>
+          <div class="card">
+            <h4 class="card-title">Instant Shortcut Search</h4>
+            <p>Filters by action, keycap, or alias across every visible tab.</p>
+          </div>
+          <div class="card">
+            <h4 class="card-title">Agent-Powered Customization</h4>
+            <p>Refreshes app keys or customizes overrides with your AI agent.</p>
+          </div>
+          <div class="card">
+            <h4 class="card-title">Optional Layered Keybinds</h4>
+            <p>Adds collision-free <a href="keyboard.html">desktop</a> and <a href="herdr.html">Herdr</a> rebinds when you opt in.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="keypress-highlighting" class="manual-section">
+        <h2>Keypress Highlighting</h2>
+        <p>
+          The panel highlights matching keycaps live as you press keys, and <strong>this manual page works the same way</strong>. Hold <kbd>⌥</kbd>, <kbd>⌃</kbd>, or <kbd>⌃</kbd>+<kbd>⇧</kbd> now to watch the chords below and the Key Reference under the left menu respond:
+        </p>
+        <div class="callout tip">
+          <span class="callout-title">Try it live right here</span>
+          <p>
+            Hold <kbd>⌃</kbd> alone for a white partial match. Then add <kbd>⇧</kbd> or <kbd>⌥</kbd> to highlight the matching chord in the accent color once every required modifier is down:
+          </p>
+          <p style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px;">
+            <span class="chord"><kbd>⌥</kbd><kbd>⇥</kbd></span>
+            <span class="chord"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>C</kbd></span>
+            <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>
+            <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>
+          </p>
+        </div>
+        <p>
+          In the real panel, a Hyprland Lua hook tracks keys system-wide, including <kbd>❖</kbd> Super combos that browsers cannot capture. Partial modifier holds light up in foreground white. Once <strong>every modifier for a chord is held</strong>, those keycaps switch to the active theme accent color (green in the Solitude screenshot below) so ready shortcuts stand out before you tap the final key.
+        </p>
+        <figure class="shot">
+          <img src="assets/held-key-states.png" alt="Close-up comparing four held-key states: key not down, partial modifiers held, all chord modifiers held ready for the final key, and full chord pressed" loading="lazy">
+          <figcaption><strong>Four panel states:</strong> resting key, white highlight for partial modifiers, active theme accent color (green in Solitude) when all chord modifiers are held ready for the final key, and full chord pressed.</figcaption>
+        </figure>
+      </section>
+
+      <section id="shortcut-search" class="manual-section">
+        <h2>Instant Shortcut Search</h2>
+        <p>
+          Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>/</kbd></span> anytime to search the active app, all four global tabs, and the Cheatsheet Guide at once without leaving your workflow. The four global tabs are <a href="tabs.html">Desktop, Window, Apps, and System</a>. Search matches action names, keycaps, and common synonyms, and returns focus as soon as you press <kbd>⎋</kbd>:
+        </p>
+
+        <figure class="shot">
+          <img src="assets/panel-search.png" alt="Omarchy Cheatsheet live search filtered to fullscreen, showing both Omawrite and Related Window matches" loading="lazy">
+          <figcaption><strong>Live cross-tab search:</strong> typing <code>fullscreen</code> finds Omawrite's <kbd>F11</kbd> beside the related Hyprland window bindings <span class="chord"><kbd>❖</kbd><kbd>F</kbd></span> and <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>F</kbd></span>.</figcaption>
+        </figure>
+      </section>
+
+      <section id="live-focus-switching" class="manual-section">
+        <h2>Live Focus Switching &amp; Bundled Apps</h2>
+        <p>
+          The plugin ships <strong>85 bundled app libraries</strong> covering Omarchy GUI apps, terminal TUIs, and web apps with verified upstream docs links. It sees through terminals, tmux, and Herdr panes to show tabs for both the multiplexer and the foreground program or coding agent. The panel updates automatically as you move focus and never steals it:
+        </p>
+
+        <figure class="shot">
+          <img src="assets/panel-bottom.png" alt="Omarchy Manual focused on the left next to Omawrite, with the docked bottom cheat sheet showing Omarchy Manual web app shortcuts" loading="lazy">
+          <figcaption><strong>1. Omarchy Manual focused on the left:</strong> the bottom panel detects <code>omarchy.org</code> as a web app and shows its Search Palette, Theme Picker, and Page &amp; Webview shortcuts.</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/panel-bottom-switch.png" alt="Omawrite focused on the right next to Omarchy Manual, with the docked bottom cheat sheet switched automatically to Omawrite shortcuts" loading="lazy">
+          <figcaption><strong>2. Switch focus to Omawrite on the right:</strong> the active window border moves right, and the cheat sheet immediately switches to Omawrite's File, Edit &amp; Format, Find &amp; Replace, and View &amp; Help shortcuts.</figcaption>
+        </figure>
+
+        <h3>Nested Pass-Through Inside Herdr</h3>
+        <p>
+          Focus switching does not stop at the window boundary. Inside a terminal multiplexer like <a href="herdr.html">Herdr</a> or tmux, the cheat sheet reads the active pane directly. It shows tabs for <strong>both</strong> the foreground program and Herdr itself, and switches automatically as you move between panes in the same window:
+        </p>
+
+        <figure class="shot">
+          <img src="assets/panel-herdr-nvim.png" alt="Herdr terminal workspace manager with Neovim focused in the left pane and Lazygit in the right pane, while the docked bottom cheat sheet shows Neovim and Herdr tabs" loading="lazy">
+          <figcaption><strong>3. Neovim focused in the left Herdr pane:</strong> the panel detects the foreground TUI through Herdr and opens <strong>Neovim</strong> beside the <strong>Herdr</strong> multiplexer tab.</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/panel-herdr-lazygit.png" alt="Same Herdr window with focus moved to the Lazygit pane on the right, while the docked bottom cheat sheet automatically switches from Neovim to Lazygit alongside the Herdr tab" loading="lazy">
+          <figcaption><strong>4. Focus moved to Lazygit in the right pane of the same window:</strong> the active pane border shifts right, and the cheat sheet switches from <strong>Neovim</strong> to <strong>Lazygit</strong> while keeping the <strong>Herdr</strong> tab one chord away.</figcaption>
+        </figure>
+      </section>
+
+      <section id="cheatsheet-guide" class="manual-section">
+        <h2>Cheatsheet Guide</h2>
+        <p>
+          You can trigger every cheat sheet control from the keyboard or with a click. The panel starts compact with the guide hidden. Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>I</kbd></span> or click <strong>Show Cheatsheet Guide</strong> anytime to reveal every control across the top:
+        </p>
+
+        <figure class="shot">
+          <img src="assets/panel-guide-open.png" alt="Omarchy Cheatsheet panel with the full Cheatsheet Guide expanded above Omawrite shortcuts" loading="lazy">
+          <figcaption><strong>Cheatsheet Guide open:</strong> every panel command, toggle, manual link, and Configure Cheatsheet action has a hotkey and responds to clicks.</figcaption>
+        </figure>
+      </section>
+
+      <footer class="manual-footer">
+        <span>Keyboard Cheatsheet · Built for Omarchy</span>
+        <span>
+          <a href="install.html">Install →</a> ·
+          <a href="https://omarchy.org/manual/" target="_blank" rel="noopener">Omarchy Manual</a> ·
+          <a href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener">Repository</a>
+        </span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search manual">
+    <div class="modal">
+      <div class="modal-head">
+        <input id="search-input" class="search-input" type="search" placeholder="Search sections…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="search-results" class="search-results"></div>
+      <div class="modal-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> jump</span>
+        <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

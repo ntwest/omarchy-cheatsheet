@@ -1,0 +1,38 @@
+' Registry for C4 diagrams in docs/diagrams/.
+' Format: alias, label, technology, kind[, API|UI]
+
+' user, Omarchy desktop user, Human, Person
+!$userLabel = "Omarchy desktop user"
+
+' cheatsheet, Omarchy Cheat Sheet, Quickshell plugin (ntw.cheatsheet), System
+!$cheatsheetLabel = "Omarchy Cheat Sheet"
+
+' panel_ui, Panel UI and Logic, Qt Quick / QML + JS + Lua, Container, UI
+!$panelUiLabel = "Panel UI & Logic"
+
+' service, Shortcut Service, Quickshell Singleton QML, Container, API
+!$serviceLabel = "Shortcut Service"
+
+' helper, Shortcut Helper, Python 3 CLI (shortcuts.py, agent_lookup.py), Container, API
+!$helperLabel = "Shortcut Helper"
+
+' extractor, Shortcut Extractor, Python 3 (shortcut_extractor.py), Container, API
+!$extractorLabel = "Shortcut Extractor"
+
+' storage, Shortcut & Prefs Storage, Local JSON files, ContainerDb
+!$storageLabel = "Shortcut & Prefs Storage"
+
+' omarchy_shell, Omarchy Shell, Quickshell host & IPC, System_Ext
+!$omarchyShellLabel = "Omarchy Shell"
+
+' hyprland, Hyprland, Wayland compositor (hyprctl, Lua), System_Ext
+!$hyprlandLabel = "Hyprland"
+
+' herdr, Herdr, Terminal multiplexer (optional), System_Ext
+!$herdrLabel = "Herdr"
+
+' system_agent, Omarchy Default Agent, Headless coding agent CLI, System_Ext
+!$systemAgentLabel = "Omarchy Default Agent"
+
+' local_apps, Local Apps & System, Desktop entries, packages, configs, /proc, System_Ext
+!$localAppsLabel = "Local Apps & System"
