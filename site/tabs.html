@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global Tabs · Omarchy Cheatsheet Manual</title>
+  <meta name="description" content="Desktop, Window, Apps, and System tabs in Keyboard Cheatsheet: live Hyprland bindings comparing stock Omarchy defaults against optional layered rebinds.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn icon-btn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 27 27" width="36" height="36" shape-rendering="crispEdges"><g fill="var(--accent)"><rect x="13" y="0" width="1" height="1"/><rect x="12" y="1" width="3" height="1"/><rect x="11" y="2" width="5" height="1"/><rect x="10" y="3" width="7" height="1"/><rect x="11" y="4" width="5" height="1"/><rect x="12" y="5" width="3" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="12" y="21" width="3" height="1"/><rect x="11" y="22" width="5" height="1"/><rect x="10" y="23" width="7" height="1"/><rect x="11" y="24" width="5" height="1"/><rect x="12" y="25" width="3" height="1"/><rect x="13" y="26" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="2" y="11" width="3" height="1"/><rect x="1" y="12" width="5" height="1"/><rect x="0" y="13" width="7" height="1"/><rect x="1" y="14" width="5" height="1"/><rect x="2" y="15" width="3" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="22" y="11" width="3" height="1"/><rect x="21" y="12" width="5" height="1"/><rect x="20" y="13" width="7" height="1"/><rect x="21" y="14" width="5" height="1"/><rect x="22" y="15" width="3" height="1"/><rect x="23" y="16" width="1" height="1"/></g><g fill="var(--fg-strong)"><rect x="9" y="9" width="2" height="9"/><rect x="15" y="9" width="3" height="1"/><rect x="14" y="10" width="3" height="1"/><rect x="13" y="11" width="3" height="1"/><rect x="11" y="12" width="3" height="1"/><rect x="11" y="13" width="2" height="1"/><rect x="11" y="14" width="3" height="1"/><rect x="13" y="15" width="3" height="1"/><rect x="14" y="16" width="3" height="1"/><rect x="15" y="17" width="3" height="1"/></g></svg></span>
+          <span class="brand-name">Omarchy Cheatsheet</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-tag">Manual</span>
+        </a>
+      </div>
+      <div class="topbar-center">
+        <button class="kbd-trigger" type="button" data-open-kbd-modal aria-label="Navigate this page with the keyboard!" aria-keyshortcuts="Shift+/" title="Navigate this page with the keyboard! (Shift+/)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5"/><path d="M4 7h1.5M7.25 7h1.5M10.5 7h1.5M5 9.75h6"/></svg>
+          <span class="kbd-trigger-label">Navigate this page with the keyboard!</span>
+          <span class="chord" aria-hidden="true"><kbd>Shift</kbd><kbd>/</kbd></span>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button id="search-trigger" class="search-trigger" type="button" aria-label="Search manual" aria-keyshortcuts="Control+K">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8"/><path d="M10.5 10.5L14 14"/></svg>
+          <span class="search-label">Search manual</span>
+          <span class="chord" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+        <a class="icon-btn" href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener" aria-label="omarchy-cheatsheet on GitHub" title="omarchy-cheatsheet on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav id="sidebar" class="sidebar" aria-label="Manual navigation">
+      <p class="nav-group-title">Manual</p>
+      <ul class="nav-list">
+        <li><a href="index.html">Getting Started</a></li>
+        <li><a href="install.html">Install</a></li>
+        <li><a href="configure.html">Configure</a></li>
+        <li><a href="use.html">Using the Panel</a></li>
+        <li><a href="tabs.html" class="active">Global Tabs</a></li>
+        <li><a href="apps.html">App Shortcuts &amp; Updates</a></li>
+        <li><a href="keyboard.html">Even Better Omarchy Keyboard</a></li>
+        <li><a href="herdr.html">Custom Herdr &amp; Patches</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <section class="hero">
+        <span class="hero-eyebrow">Live Hyprland Tabs</span>
+        <h1>Desktop, Window, Apps &amp; System Tabs</h1>
+        <p class="hero-lead">
+          The four global tabs read live bindings from <code>omarchy menu keybindings --print</code> with zero hardcoded overrides. Every change you make in <code>bindings.lua</code> appears automatically.
+        </p>
+      </section>
+
+      <section id="desktop-tab" class="manual-section">
+        <h2>Desktop Tab: Stock vs. Layered Rebinds</h2>
+        <p>
+          The Desktop tab lists workspace switching, scratchpads, menus, theme and background toggles, and notifications. When you enable the <a href="keyboard.html">layered rebinds</a>, workspace switching moves automatically from <span class="chord"><kbd>❖</kbd><kbd>⇥</kbd></span> to <span class="chord"><kbd>❖</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd>.
+        </p>
+
+        <figure class="shot">
+          <img src="assets/tab-stock-desktop.png" alt="Desktop tab showing stock Omarchy bindings including Super+Tab for workspaces" loading="eager">
+          <figcaption><strong>Stock Omarchy Desktop tab:</strong> workspaces use <span class="chord"><kbd>❖</kbd><kbd>⇧</kbd><kbd>⇥</kbd></span> / <kbd>⇥</kbd>.</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/tab-custom-desktop.png" alt="Desktop tab showing layered rebinds with Super+PgUp and Super+PgDn for workspaces" loading="lazy">
+          <figcaption><strong>With layered rebinds enabled:</strong> workspaces update automatically to <span class="chord"><kbd>❖</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd>.</figcaption>
+        </figure>
+      </section>
+
+      <section id="window-tab" class="manual-section">
+        <h2>Window Tab: Stock vs. Layered Rebinds</h2>
+        <p>
+          The Window tab covers window focus, movement, resizing, floating, fullscreen, and tab groups. Compare the stock Omarchy defaults with the optional layered rebinds below.
+        </p>
+
+        <figure class="shot">
+          <img src="assets/tab-stock-window.png" alt="Window tab showing stock Omarchy bindings including Alt+Tab window focus and Ctrl+Alt+Del close all" loading="lazy">
+          <figcaption><strong>Stock Omarchy Window tab:</strong> window cycling uses <span class="chord"><kbd>⌥</kbd><kbd>⇥</kbd></span> and close-all uses <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>.</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/tab-custom-window.png" alt="Window tab page 1 showing layered rebinds with Super+Tab window focus and Super+Alt+Del close all, with more below for Window Size and Groups on page 2" loading="lazy">
+          <figcaption><strong>Layered rebinds, page 1:</strong> window cycling moves to <span class="chord"><kbd>❖</kbd><kbd>⇥</kbd></span> and close-all moves to <span class="chord"><kbd>❖</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>. Page 2 opens via <em>more below</em> and adds <strong>WINDOW SIZE</strong> for 20&nbsp;px arrow nudges and <strong>GROUPS</strong> for <span class="chord"><kbd>❖</kbd><kbd>[</kbd></span>/<kbd>]</kbd> reordering.</figcaption>
+        </figure>
+      </section>
+
+      <section id="apps-tab" class="manual-section">
+        <h2>Apps Tab</h2>
+        <p>
+          The Apps tab groups your Omarchy app launchers, screenshot and OCR capture tools, universal clipboard shortcuts, push-to-talk dictation, and help bindings.
+        </p>
+
+        <figure class="shot">
+          <img src="assets/tab-custom-apps.png" alt="Apps tab page 1 showing Omarchy app launchers, capture tools, and universal clipboard keys, with more below for dictation and help on page 2" loading="lazy">
+          <figcaption><strong>Apps tab, page 1:</strong> lists launchers, capture and OCR tools, and universal clipboard keys. Page 2 opens via <em>more below</em> for push-to-talk dictation on <span class="hold-tag">hold</span> <kbd>R⌥</kbd> and help.</figcaption>
+        </figure>
+      </section>
+
+      <section id="system-tab" class="manual-section">
+        <h2>System Tab</h2>
+        <p>
+          The System tab lists audio, power, network, Bluetooth, input language, and monitor controls. You can hide optional hardware <code>XF86</code> media and brightness rows in <a href="configure.html#hide-xf86">Cheatsheet Configuration</a>.
+        </p>
+
+        <figure class="shot">
+          <img src="assets/tab-custom-system.png" alt="System tab showing system menus and monitor controls" loading="lazy">
+          <figcaption><strong>System tab:</strong> lists audio, power, network, Bluetooth, input language, and monitor controls. With layered rebinds enabled, monitor cycling uses <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>Pg↑</kbd></span>/<kbd>Pg↓</kbd>.</figcaption>
+        </figure>
+      </section>
+
+      <footer class="manual-footer">
+        <span>Keyboard Cheatsheet · Global Tabs</span>
+        <span>
+          <a href="use.html">← Using the Panel</a> ·
+          <a href="apps.html">App Shortcuts &amp; Updates →</a>
+        </span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search manual">
+    <div class="modal">
+      <div class="modal-head">
+        <input id="search-input" class="search-input" type="search" placeholder="Search sections…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="search-results" class="search-results"></div>
+      <div class="modal-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> jump</span>
+        <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

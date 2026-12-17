@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configure — Omarchy Cheatsheet Manual</title>
+  <meta name="description" content="Complete walkthrough of every item in Cheatsheet Configuration, with per-item screenshots and terminal CLI commands.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn icon-btn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 27 27" width="36" height="36" shape-rendering="crispEdges"><g fill="var(--accent)"><rect x="13" y="0" width="1" height="1"/><rect x="12" y="1" width="3" height="1"/><rect x="11" y="2" width="5" height="1"/><rect x="10" y="3" width="7" height="1"/><rect x="11" y="4" width="5" height="1"/><rect x="12" y="5" width="3" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="12" y="21" width="3" height="1"/><rect x="11" y="22" width="5" height="1"/><rect x="10" y="23" width="7" height="1"/><rect x="11" y="24" width="5" height="1"/><rect x="12" y="25" width="3" height="1"/><rect x="13" y="26" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="2" y="11" width="3" height="1"/><rect x="1" y="12" width="5" height="1"/><rect x="0" y="13" width="7" height="1"/><rect x="1" y="14" width="5" height="1"/><rect x="2" y="15" width="3" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="22" y="11" width="3" height="1"/><rect x="21" y="12" width="5" height="1"/><rect x="20" y="13" width="7" height="1"/><rect x="21" y="14" width="5" height="1"/><rect x="22" y="15" width="3" height="1"/><rect x="23" y="16" width="1" height="1"/></g><g fill="var(--fg-strong)"><rect x="9" y="9" width="2" height="9"/><rect x="15" y="9" width="3" height="1"/><rect x="14" y="10" width="3" height="1"/><rect x="13" y="11" width="3" height="1"/><rect x="11" y="12" width="3" height="1"/><rect x="11" y="13" width="2" height="1"/><rect x="11" y="14" width="3" height="1"/><rect x="13" y="15" width="3" height="1"/><rect x="14" y="16" width="3" height="1"/><rect x="15" y="17" width="3" height="1"/></g></svg></span>
+          <span class="brand-name">Omarchy Cheatsheet</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-tag">Configure</span>
+        </a>
+      </div>
+      <div class="topbar-center">
+        <button class="kbd-trigger" type="button" data-open-kbd-modal aria-label="Navigate this page with the keyboard!" aria-keyshortcuts="Shift+/" title="Navigate this page with the keyboard! (Shift+/)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5"/><path d="M4 7h1.5M7.25 7h1.5M10.5 7h1.5M5 9.75h6"/></svg>
+          <span class="kbd-trigger-label">Navigate this page with the keyboard!</span>
+          <span class="chord" aria-hidden="true"><kbd>Shift</kbd><kbd>/</kbd></span>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button id="search-trigger" class="search-trigger" type="button" aria-label="Search page" aria-keyshortcuts="Control+K">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8"/><path d="M10.5 10.5L14 14"/></svg>
+          <span class="search-label">Search page</span>
+          <span class="chord" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+        <a class="icon-btn" href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener" aria-label="omarchy-cheatsheet on GitHub" title="omarchy-cheatsheet on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav id="sidebar" class="sidebar" aria-label="Manual navigation">
+      <p class="nav-group-title">Manual</p>
+      <ul class="nav-list">
+        <li><a href="index.html">Getting Started</a></li>
+        <li><a href="install.html">Install</a></li>
+        <li><a href="configure.html" class="active">Configure</a></li>
+        <li><a href="use.html">Using the Panel</a></li>
+        <li><a href="tabs.html">Global Tabs</a></li>
+        <li><a href="apps.html">App Shortcuts &amp; Updates</a></li>
+        <li><a href="keyboard.html">Even Better Omarchy Keyboard</a></li>
+        <li><a href="herdr.html">Custom Herdr &amp; Patches</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <section class="hero">
+        <span class="hero-eyebrow">Setup · Configure</span>
+        <h1>Cheatsheet Configuration</h1>
+        <p class="hero-lead">
+          Run every setup task, diagnostic check, optional overlay, and panel toggle from the centered <strong>Cheatsheet Configuration</strong> menu. Each section below also includes the matching terminal command if you prefer the CLI.
+        </p>
+      </section>
+
+      <section id="overview" class="manual-section">
+        <h2>Menu Controls &amp; Item Types</h2>
+        <p>
+          Open <strong>Cheatsheet Configuration</strong> anytime by pressing <span class="chord"><kbd>❖</kbd><kbd>Space</kbd></span> and typing <code>Cheatsheet</code>, pressing <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span>, or clicking <strong>Configure Cheatsheet</strong> in the panel guide.
+        </p>
+
+        <figure class="shot shot-narrow">
+          <img src="assets/configure-menu.png" alt="Centered Cheatsheet Configuration menu in the Solitude theme showing the search bar and all 15 items" loading="lazy">
+          <figcaption>Start typing to filter all 15 items live. Use <kbd>↑</kbd>/<kbd>↓</kbd> to move, <span class="chord"><kbd>⇧</kbd><kbd>↑</kbd></span>/<kbd>↓</kbd> or <kbd>Pg↑</kbd>/<kbd>Pg↓</kbd> to jump 5 rows, <kbd>Home</kbd>/<kbd>End</kbd> for first or last when search is empty, <kbd>⏎</kbd> to run, and <kbd>⎋</kbd> to clear search or close.</figcaption>
+        </figure>
+
+        <ul>
+          <li><strong>Terminal</strong> items run in a floating Omarchy presentation terminal so you see full output and confirmation. Closing that terminal returns you to <strong>Cheatsheet Configuration</strong>.</li>
+          <li><strong>Toggle</strong> items update and save preferences immediately without leaving the menu.</li>
+          <li><strong>Action</strong> items run an immediate panel action without leaving the menu, such as moving the panel to the next monitor.</li>
+          <li><strong>Manual</strong> opens this manual in an Omarchy webapp window.</li>
+        </ul>
+      </section>
+
+      <section id="default-bindings" class="manual-section">
+        <h2>1. Install Default Hyprland Bindings</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-01-bindings.png" alt="Install Default Hyprland Bindings row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          Writes all 22 <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd></span> cheat sheet hotkeys (including <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>L</kbd></span> for next monitor) into <code>~/.config/hypr/cheatsheet-keyboard.lua</code>, adds a single managed <code>dofile(...)</code> loader line to <code>~/.config/hypr/bindings.lua</code>, and reloads Hyprland. Non-conflicting defaults already register in memory on Hyprland Lua sessions while the plugin is enabled; use this action when you want persistent dotfile bindings, a custom prefix, or migration of older unmanaged cheatsheet lines. It checks for hotkey collisions and adapts punctuation for ISO layouts.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --apply &amp;&amp; hyprctl reload</code></pre>
+        </div>
+      </section>
+
+      <section id="dock-bindings" class="manual-section">
+        <h2>2. Install Default + Dock Bindings</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-02-dock-bindings.png" alt="Install Default + Dock Bindings row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          Installs everything from <strong>Install Default Hyprland Bindings</strong> plus two Omarchy Dock hotkeys (24 total). <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd></span> toggles Omarchy Dock visibility, and <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd></span> cycles the dock edge while skipping the edge holding <code>omarchy bar</code>. See <a href="use.html#dock-and-notifications">Dock &amp; Notifications</a>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --include-dock --apply &amp;&amp; hyprctl reload</code></pre>
+        </div>
+      </section>
+
+      <section id="doctor" class="manual-section">
+        <h2>3. Check Bindings &amp; Run Doctor</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-03-doctor.png" alt="Check Bindings &amp; Run Doctor row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          Runs a read-only health check. It verifies plugin files, the installed directory, <code>shell.json</code> registration, <code>library/</code>, <code>omarchy-default-agent</code>, Hyprland bindings and conflict count, the Herdr binary, preferences JSON, config JSON, and personal overrides in <code>${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-cheatsheet/shortcuts/</code>. It warns when a legacy <code>funcoder-app-shortcuts</code> override takes precedence over a bundled shortcut sheet.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py bindings --check ; python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py doctor</code></pre>
+        </div>
+      </section>
+
+      <section id="layered-rebinds" class="manual-section">
+        <h2>4 &amp; 5. Apply Layered Chord Rebinds (Two Choices)</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-04b-rebinds-super-k.png" alt="Apply Layered Chord Rebinds + Take Over Super+K row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-04-rebinds.png" alt="Apply Layered Chord Rebinds (Don't Take Over Super+K) row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <div class="callout warn">
+          <span class="callout-title">Warning: This changes some Omarchy defaults</span>
+          Applying layered chord rebinds unbinds stock Hyprland <code>Alt+Tab</code>, <code>Alt+Shift+Tab</code>, <code>Ctrl+Alt+Tab</code>, <code>Ctrl+Alt+Shift+Tab</code>, and <code>Ctrl+Alt+Delete</code>. It remaps window cycling, workspace and monitor <code>PgUp</code>/<code>PgDn</code>, group reorder, and window resize onto <code>SUPER</code>. This profile is optional, so enable it only if you want the layered layout in <a href="keyboard.html">Even Better Omarchy Keyboard</a>.
+        </div>
+        <p>
+          Two options appear in Cheatsheet Configuration so you can choose whether to replace Omarchy's built-in <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> keybindings menu or keep it:
+        </p>
+        <ul>
+          <li><strong>Apply Layered Chord Rebinds + Take Over Super+K</strong> — applies the layered chord profile, binds <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> directly to Keyboard Cheatsheet, and moves Omarchy's built-in Keybindings menu to <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>.</li>
+          <li><strong>Apply Layered Chord Rebinds (Don't Take Over Super+K)</strong> — applies the layered chord profile while keeping stock <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> as Omarchy's Keybindings menu and keeping Keyboard Cheatsheet on <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>.</li>
+        </ul>
+        <p>
+          Both write into the managed rebinds section inside <code>~/.config/hypr/cheatsheet-keyboard.lua</code>, so switching between them is safe and reversible.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalents</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code># Keep stock Super + K
+python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --apply &amp;&amp; hyprctl reload
+
+# Take over Super + K (moves stock Keybindings to Super + Ctrl + Alt + K)
+python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py rebinds --take-over-super-k --apply &amp;&amp; hyprctl reload</code></pre>
+        </div>
+      </section>
+
+      <section id="herdr-tracking" class="manual-section">
+        <h2>6. Enable Multi-Window Herdr Tracking</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-05-herdr-apply.png" alt="Enable Multi-Window Herdr Tracking row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          Installs the bundled <code>cheatsheet-herdr</code> wrapper without touching <code>/usr/share/omarchy/</code> so two or more stock Herdr windows sharing one server still track the exact focused pane. Skip this if you run the <a href="herdr.html">patched Herdr build</a> or only one Herdr window.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --apply &amp;&amp; hyprctl reload</code></pre>
+        </div>
+      </section>
+
+      <section id="herdr-restore" class="manual-section">
+        <h2>7. Restore Stock Omarchy Herdr</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-06-herdr-restore.png" alt="Restore Stock Omarchy Herdr row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          Cleanly removes the managed <code>Herdr.desktop</code>, <code>cheatsheet-herdr-terminal</code>, and <code>cheatsheet-herdr</code> files along with the <code>ntw.cheatsheet.herdr</code> binding block from <code>~/.config/hypr/bindings.lua</code>, then reloads Hyprland to return Omarchy to its stock Herdr launcher.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py herdr --restore &amp;&amp; hyprctl reload</code></pre>
+        </div>
+      </section>
+
+      <section id="patched-herdr-build" class="manual-section">
+        <h2>8. Build &amp; Install Patched Herdr (v0.9.5)</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-07-patched-herdr-build.png" alt="Build and Install Patched Herdr (v0.9.5) row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <div class="callout danger">
+          <span class="callout-title">Do Not Report Patched-Build Issues Upstream</span>
+          Always reproduce any issue on unpatched stock <code>/usr/bin/herdr</code> before contacting the Herdr developers. Report patched-build bugs on <a href="https://github.com/ntwest/ntw-omarchy-herdr-patches/issues" target="_blank" rel="noopener">ntwest/ntw-omarchy-herdr-patches</a>.
+        </div>
+        <p>
+          Clones or updates <code>ntwest/ntw-omarchy-herdr-patches</code>, checks out upstream Herdr <code>v0.9.5</code>, applies the five patches, and builds <code>~/.local/bin/herdr</code> without root so <code>/usr/bin/herdr</code> stays untouched. It also installs the <code>herdr-last-tab</code> helper, merges the key profile non-destructively into <code>~/.config/herdr/config.toml</code>, and installs the personal <code>tui_herdr.json</code> cheat-sheet override. See <a href="herdr.html">Custom Herdr &amp; Patches</a> for full details.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py patched-herdr --install</code></pre>
+        </div>
+      </section>
+
+      <section id="patched-herdr-remove" class="manual-section">
+        <h2>9. Remove Patched Herdr &amp; Config</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-08-patched-herdr-remove.png" alt="Remove Patched Herdr and Config row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          Removes the patched <code>~/.local/bin/herdr</code> binary, the <code>herdr-last-tab</code> helper, the <code>tui_herdr.json</code> override, and the local build cache. It also strips the managed <code># &gt;&gt;&gt; ntw-omarchy-herdr-patches</code> blocks from <code>~/.config/herdr/config.toml</code>, restores shadowed keys, and returns immediately to stock <code>/usr/bin/herdr</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>python3 ~/.config/omarchy/plugins/ntw.cheatsheet/scripts/cheatsheet-setup.py patched-herdr --remove</code></pre>
+        </div>
+      </section>
+
+      <section id="keep-tab" class="manual-section">
+        <h2>10. Keep Tab on Switch</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-07-keep-tab.png" alt="Keep Tab on Switch toggle row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          <strong>Default: On.</strong> Keeps Desktop, Window, Apps, System, or a shared nested tab such as Herdr or tmux selected when you move between windows or panes. Switching between different main apps still follows focus automatically. Saved in <code>~/.local/state/omarchy/cheatsheet-prefs.json</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent (toggle)</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>omarchy-shell shell call ntw.cheatsheet toggleKeepTab '{}'</code></pre>
+        </div>
+      </section>
+
+      <section id="hide-xf86" class="manual-section">
+        <h2>11. Hide XF86 Media Keys</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-08-hide-xf86.png" alt="Hide XF86 Media Keys toggle row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          <strong>Default: Off.</strong> Hides dedicated hardware <code>XF86</code> volume, mute, brightness, and media rows on the Desktop and System tabs for cleaner lists on keyboards without dedicated media keys.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent (toggle)</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>omarchy-shell shell call ntw.cheatsheet toggleHideXf86 '{}'</code></pre>
+        </div>
+      </section>
+
+      <section id="key-hover-tooltips" class="manual-section">
+        <h2>12. Key Symbol Hover Tooltips</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-09-key-hover.png" alt="Key Symbol Hover Tooltips toggle row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          <strong>Default: Off.</strong> When turned <strong>On</strong>, hovering over any keycap symbol in the live cheat sheet panel shows a tooltip with the key's full name, such as <code>❖</code> → <code>Super</code>, <code>⌥</code> → <code>Alt</code>, or <code>⏎</code> → <code>Return / Enter</code>. See <a href="use.html#key-symbols">Key Symbols</a>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent (toggle)</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>omarchy-shell shell call ntw.cheatsheet toggleKeyHoverTooltips '{}'</code></pre>
+        </div>
+      </section>
+
+      <section id="follow-monitor" class="manual-section">
+        <h2>13. Follow Focused Monitor</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-13-follow-monitor.png" alt="Follow Focused Monitor toggle row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          <strong>Default: Off.</strong> When <strong>Off</strong>, the panel stays pinned to one monitor and you move it with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>L</kbd></span> (falling back to the focused monitor if the pinned display is unplugged). When turned <strong>On</strong>, the panel follows whichever monitor has focus and disables the Next Monitor hotkey.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent (toggle)</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>omarchy-shell shell call ntw.cheatsheet toggleFollowFocusedMonitor '{}'</code></pre>
+        </div>
+      </section>
+
+      <section id="all-monitors" class="manual-section">
+        <h2>14. Display on All Monitors</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-14-all-monitors.png" alt="Display on All Monitors toggle row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          <strong>Default: Off.</strong> When turned <strong>On</strong>, displays a docked cheat sheet panel on every connected monitor and disables the Next Monitor hotkey. Pressing <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span> moves only the panel on the currently focused monitor, remembering each screen's edge independently.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent (toggle)</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>omarchy-shell shell call ntw.cheatsheet toggleShowOnAllMonitors '{}'</code></pre>
+        </div>
+      </section>
+
+      <section id="open-manual" class="manual-section">
+        <h2>15. Open Cheatsheet Manual</h2>
+        <figure class="shot shot-narrow">
+          <img src="assets/cfg-10-manual.png" alt="Open Cheatsheet Manual row in Cheatsheet Configuration" loading="lazy">
+        </figure>
+        <p>
+          Closes the configuration menu and opens this companion manual in an Omarchy webapp window, reusing the existing manual window if it is already open.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>bash — CLI equivalent</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>omarchy-shell shell call ntw.cheatsheet openManual '{}'</code></pre>
+        </div>
+
+        <div class="callout tip">
+          <span class="callout-title">Next: <a href="use.html">Using the Panel →</a></span>
+          Explore live search, held-key highlighting, manual deep-links, and dock layout.
+        </div>
+      </section>
+
+      <footer class="manual-footer">
+        <span>Keyboard Cheatsheet · Configure</span>
+        <span>
+          <a href="install.html">← Install</a> ·
+          <a href="use.html">Using the Panel →</a>
+        </span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search page">
+    <div class="modal">
+      <div class="modal-head">
+        <input id="search-input" class="search-input" type="search" placeholder="Search configuration items…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="search-results" class="search-results"></div>
+      <div class="modal-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> jump</span>
+        <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

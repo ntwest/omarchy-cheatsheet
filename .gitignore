@@ -1,0 +1,16 @@
+.git-local/
+.docgraph/
+.agents/
+.aws/
+.codex/
+extraction.bundle
+/.agent-practice-docs/
+/.env.just
+/SearchWords.local.json
+__pycache__/
+*.pyc
+/mutants/
+/docs/_archive/handoff/
+/docs/handoff/
+/docs/plans/
+/provenance/

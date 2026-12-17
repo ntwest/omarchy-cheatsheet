@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Using the Panel — Omarchy Cheatsheet Manual</title>
+  <meta name="description" content="Using the Omarchy Cheatsheet panel: compact symbol commands, live search, held-key highlighting states, manual deep-links, and dock interactions.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn icon-btn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 27 27" width="36" height="36" shape-rendering="crispEdges"><g fill="var(--accent)"><rect x="13" y="0" width="1" height="1"/><rect x="12" y="1" width="3" height="1"/><rect x="11" y="2" width="5" height="1"/><rect x="10" y="3" width="7" height="1"/><rect x="11" y="4" width="5" height="1"/><rect x="12" y="5" width="3" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="12" y="21" width="3" height="1"/><rect x="11" y="22" width="5" height="1"/><rect x="10" y="23" width="7" height="1"/><rect x="11" y="24" width="5" height="1"/><rect x="12" y="25" width="3" height="1"/><rect x="13" y="26" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="2" y="11" width="3" height="1"/><rect x="1" y="12" width="5" height="1"/><rect x="0" y="13" width="7" height="1"/><rect x="1" y="14" width="5" height="1"/><rect x="2" y="15" width="3" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="22" y="11" width="3" height="1"/><rect x="21" y="12" width="5" height="1"/><rect x="20" y="13" width="7" height="1"/><rect x="21" y="14" width="5" height="1"/><rect x="22" y="15" width="3" height="1"/><rect x="23" y="16" width="1" height="1"/></g><g fill="var(--fg-strong)"><rect x="9" y="9" width="2" height="9"/><rect x="15" y="9" width="3" height="1"/><rect x="14" y="10" width="3" height="1"/><rect x="13" y="11" width="3" height="1"/><rect x="11" y="12" width="3" height="1"/><rect x="11" y="13" width="2" height="1"/><rect x="11" y="14" width="3" height="1"/><rect x="13" y="15" width="3" height="1"/><rect x="14" y="16" width="3" height="1"/><rect x="15" y="17" width="3" height="1"/></g></svg></span>
+          <span class="brand-name">Omarchy Cheatsheet</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-tag">Use</span>
+        </a>
+      </div>
+      <div class="topbar-center">
+        <button class="kbd-trigger" type="button" data-open-kbd-modal aria-label="Navigate this page with the keyboard!" aria-keyshortcuts="Shift+/" title="Navigate this page with the keyboard! (Shift+/)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5"/><path d="M4 7h1.5M7.25 7h1.5M10.5 7h1.5M5 9.75h6"/></svg>
+          <span class="kbd-trigger-label">Navigate this page with the keyboard!</span>
+          <span class="chord" aria-hidden="true"><kbd>Shift</kbd><kbd>/</kbd></span>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button id="search-trigger" class="search-trigger" type="button" aria-label="Search page" aria-keyshortcuts="Control+K">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8"/><path d="M10.5 10.5L14 14"/></svg>
+          <span class="search-label">Search page</span>
+          <span class="chord" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+        <a class="icon-btn" href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener" aria-label="omarchy-cheatsheet on GitHub" title="omarchy-cheatsheet on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav id="sidebar" class="sidebar" aria-label="Manual navigation">
+      <p class="nav-group-title">Manual</p>
+      <ul class="nav-list">
+        <li><a href="index.html">Getting Started</a></li>
+        <li><a href="install.html">Install</a></li>
+        <li><a href="configure.html">Configure</a></li>
+        <li><a href="use.html" class="active">Using the Panel</a></li>
+        <li><a href="tabs.html">Global Tabs</a></li>
+        <li><a href="apps.html">App Shortcuts &amp; Updates</a></li>
+        <li><a href="keyboard.html">Even Better Omarchy Keyboard</a></li>
+        <li><a href="herdr.html">Custom Herdr &amp; Patches</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <section class="hero">
+        <span class="hero-eyebrow">Panel Controls &amp; Reference</span>
+        <h1>Using the Panel</h1>
+        <p class="hero-lead">
+          Every panel control lives under <span class="chord"><kbd class="key-tip" data-key-name="Super">❖</kbd><kbd class="key-tip" data-key-name="Ctrl">⌃</kbd><kbd class="key-tip" data-key-name="Alt">⌥</kbd></span> so it never collides with desktop, multiplexer, or terminal bindings.
+        </p>
+      </section>
+
+      <section id="cheatsheet-commands" class="manual-section">
+        <h2>Cheatsheet Guide</h2>
+
+        <div class="callout" id="whats-a-chord">
+          <span class="callout-title">Chords, Prefix Sequences, Hold Tags, and AltGr on ISO Keyboards</span>
+          <ul style="margin:6px 0 0;padding-left:18px;">
+            <li><strong>Chord:</strong> Press keys together at the same time. Hold the modifiers, tap the final key, and release, as in <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>.</li>
+            <li><strong>Prefix sequence:</strong> Tap a prefix chord, release it, and tap a second key, such as <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> then <kbd>v</kbd> in Herdr.</li>
+            <li><strong>Hold chord:</strong> Keep holding the keys while the action stays active, as in push-to-talk dictation. These rows carry a muted <span class="hold-tag">Hold</span> tag.</li>
+            <li><strong>AltGr &amp; ISO keyboards:</strong> On UK, German, French, Nordic, and other ISO layouts, the right Alt key acts as <strong>AltGr</strong>, labeled <kbd>⇨</kbd> for ISO Level 3 Shift, to type third-level characters like <code>@</code>, <code>[</code>, <code>]</code>, or <code>{</code>. The cheat sheet distinguishes <kbd>⌥</kbd> for Left Alt, <kbd>R⌥</kbd> for Right Alt when bound separately on ANSI layouts, and <kbd>⇨</kbd> for AltGr on ISO layouts. It binds bracket shortcuts to the two physical keys right of <code>P</code>, where <code>[</code> and <code>]</code> sit on a US keyboard, so you never have to hold AltGr. Held-key labels also adapt for QWERTY, QWERTZ, AZERTY, and ISO/AltGr layouts.</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Shortcut</th>
+                <th>Action</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span></td>
+                <td>Toggle cheat sheet</td>
+                <td>Opens or closes the docked panel without moving focus.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>/</kbd></span></td>
+                <td>Search shortcuts</td>
+                <td>Opens live search across all visible tabs; <kbd>↑</kbd>/<kbd>↓</kbd> navigate, <kbd>⎋</kbd> closes.</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="chord-stack">
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇥</kbd></span>
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⇥</kbd></span>
+                  </div>
+                </td>
+                <td>
+                  <div class="action-stack">
+                    <span>Next tab</span>
+                    <span>Previous tab</span>
+                  </div>
+                </td>
+                <td>Cycles app tabs and Desktop, Window, Apps, System. Global tabs stay pinned when switching windows.</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="chord-stack">
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Pg↑</kbd></span>
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Pg↓</kbd></span>
+                  </div>
+                </td>
+                <td>
+                  <div class="action-stack">
+                    <span>Page up</span>
+                    <span>Page down</span>
+                  </div>
+                </td>
+                <td>Scrolls rails or switches multi-column pages on top/bottom edges.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span></td>
+                <td>Cycle edge</td>
+                <td>Rotates panel through right → top → left → bottom.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>L</kbd></span></td>
+                <td>Next monitor</td>
+                <td>Moves the panel to the next connected monitor and pins it there.</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="chord-stack">
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>=</kbd></span>
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>-</kbd></span>
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>0</kbd></span>
+                  </div>
+                </td>
+                <td>
+                  <div class="action-stack">
+                    <span>Wider / Taller</span>
+                    <span>Narrower / Shorter</span>
+                    <span>Reset size</span>
+                  </div>
+                </td>
+                <td>Resizes width on left or right rails across <code>210–640 px</code> (capped at 45% of screen width), and height on top or bottom edges across <code>180–640 px</code> (capped at 50% of screen height). Saved per orientation.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌫</kbd></span></td>
+                <td>Toggle transparency</td>
+                <td>Switches the card background between solid and translucent at <code>0.78</code> alpha. Saved in preferences.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>O</kbd></span></td>
+                <td>All chords / common chord</td>
+                <td>Toggles alternate bindings on actions that have multiple chords.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>G</kbd></span></td>
+                <td>Group / ungroup options</td>
+                <td>Collapses related keys such as <kbd>←</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> or <code>1–9</code> into compact rows.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>H</kbd></span></td>
+                <td>Highlight held keys</td>
+                <td>Toggles real-time keycap highlighting via Hyprland's Lua hook.</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="chord-stack">
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>I</kbd></span>
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>I</kbd></span>
+                  </div>
+                </td>
+                <td>
+                  <div class="action-stack">
+                    <span>Toggle Cheatsheet Guide</span>
+                    <span>Toggle Key Reference</span>
+                  </div>
+                </td>
+                <td>Independently hides or restores the Cheatsheet Guide and the Key Reference legend.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></span></td>
+                <td>Toggle paging hints</td>
+                <td>Shows or hides the <code>more above</code> / <code>more below</code> indicators.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>A</kbd></span></td>
+                <td>Keep Tab on Switch</td>
+                <td>Locks the selected shared/global tab across focus changes.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>U</kbd></span></td>
+                <td>Customize with Agent</td>
+                <td>Launches <code>omarchy-agent-prompt</code> with shortcuts extracted from the focused app if its sheet is empty or missing. Otherwise, opens the customization skill to edit sheets and preferences.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>/</kbd></span></td>
+                <td>Open cheatsheet manual</td>
+                <td>Opens this companion manual in an Omarchy webapp window.</td>
+              </tr>
+              <tr>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span></td>
+                <td>Cheatsheet Configuration</td>
+                <td>Opens the centered <a href="configure.html">Cheatsheet Configuration</a> menu.</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="chord-stack">
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd></span>
+                    <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd></span>
+                  </div>
+                </td>
+                <td>
+                  <div class="action-stack">
+                    <span>Toggle Dock visibility</span>
+                    <span>Cycle Dock position</span>
+                  </div>
+                </td>
+                <td>Optional bindings installed by <a href="configure.html#dock-bindings">Install Default + Dock Bindings</a>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="shot">
+          <img src="assets/panel-search.png" alt="Cropped close-up of the Omarchy Cheatsheet live search bar and shortcut columns" loading="lazy">
+          <figcaption>Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>/</kbd></span> to filter shortcuts, keys, and actions across every visible tab.</figcaption>
+        </figure>
+
+        <figure class="shot shot-rail">
+          <img src="assets/panel-right.png" alt="Right-docked vertical Omarchy Cheatsheet rail with Key Reference and Cheatsheet Guide expanded" loading="lazy">
+          <figcaption>Right-edge vertical rail cycled with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span> and the full Cheatsheet Guide expanded with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>I</kbd></span>.</figcaption>
+        </figure>
+      </section>
+
+      <section id="key-symbols" class="manual-section">
+        <h2>Key Symbols &amp; Hover Tooltips</h2>
+        <p>
+          Find every compact keycap symbol in the <strong>Key Reference</strong> under the left menu on this site or in the panel's <strong>KEY REFERENCE</strong> bar. Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>I</kbd></span> to toggle that bar. For mouse-hover key names inside the live panel, enable <a href="configure.html#key-hover-tooltips">Cheatsheet Configuration → Key Symbol Hover Tooltips</a>, which defaults to <strong>Off</strong>.
+        </p>
+      </section>
+
+      <section id="grouped-options" class="manual-section">
+        <h2>Grouped Options &amp; All Chords</h2>
+        <p>
+          The panel groups related shortcuts by default into one compact row separated by a vertical divider <kbd>|</kbd> so more actions fit without scrolling. Examples include <em>Previous / next tab</em>, <em>Zoom out / in</em>, and <em>Cycle layout / back</em>.
+        </p>
+        <ul>
+          <li>Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>G</kbd></span> for <strong>Group / Ungroup Options</strong> to expand every grouped row into individual lines.</li>
+          <li>Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>O</kbd></span> for <strong>Show All Chords / Common Chord</strong> to view every alternate binding on actions with multiple chords.</li>
+        </ul>
+      </section>
+
+      <section id="held-keys" class="manual-section">
+        <h2>Held-Key Highlighting</h2>
+        <p>
+          While the panel is open, <code>ui/HeldKeys.lua</code> listens to Hyprland 0.56+ key events and lights up matching keycaps as you press keys. Those keycaps switch to the accent highlight as soon as <strong>all modifier keys of a chord are held</strong>, before you tap the final key:
+        </p>
+
+        <figure class="shot">
+          <img src="assets/held-key-states.png" alt="Close-up comparing four held-key states: key not down, partial modifiers held, all chord modifiers held ready for the final key, and full chord pressed" loading="lazy">
+          <figcaption><strong>Keycap highlight states:</strong> 1. resting when not pressed; 2. foreground highlight while holding only some modifiers; 3. <strong>accent highlight as soon as all chord modifiers are held</strong> so you can scan which final key to tap; 4. full chord matched.</figcaption>
+        </figure>
+
+        <p>
+          The hook reconciles real hardware key state via <code>hl.is_key_down()</code> on layer open and close so launcher overlays like Walker or Emojis never leave stale highlights. It also ref-counts non-modifier repeats cleanly under <code>fcitx5</code> and adapts letters and punctuation for QWERTY, QWERTZ, AZERTY, and ISO/AltGr layouts.
+        </p>
+        <p>
+          Push-to-talk and hold-to-activate bindings render with a dedicated muted <span class="hold-tag">Hold</span> prefix so they stand apart from tap chords.
+        </p>
+      </section>
+
+      <section id="manual-and-app-docs" class="manual-section">
+        <h2>Manual &amp; App Docs Links</h2>
+        <ul>
+          <li><strong>Omarchy Manual deep-links:</strong> Hover any row or section on the Desktop, Window, Apps, or System tabs to see a doc indicator. Click it to open the exact <code>omarchy.org/manual/&lt;page&gt;/#&lt;anchor&gt;</code> section in a single reused Omarchy webapp window.</li>
+          <li><strong>App documentation links:</strong> Bundled apps with a verified <code>docsUrl</code> show a <strong>Docs</strong> link in the tab header and clickable section headers that jump straight to upstream keybinding docs.</li>
+        </ul>
+      </section>
+
+      <section id="dock-and-notifications" class="manual-section">
+        <h2>Dock &amp; Notifications</h2>
+        <p>
+          Hyprland retiles windows cleanly around the cheatsheet panel because the panel reserves an exclusive tiled strip with <code>ExclusionMode.Auto</code>. Place the cheat sheet and Omarchy Dock on different edges, such as the dock on the bottom and the cheat sheet on the right rail, so both stay visible without crowding each other:
+        </p>
+
+        <figure class="shot">
+          <img src="assets/panel-dock-interaction.png" alt="Omarchy desktop showing Omarchy Dock visible along the bottom edge while the Cheat Sheet panel is docked cleanly along the right rail" loading="lazy">
+          <figcaption>Omarchy Dock sits along the bottom edge while the Cheat Sheet docks on the right rail. Press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span> to cycle the cheat sheet edge or <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd></span> to cycle the dock edge.</figcaption>
+        </figure>
+
+        <ul>
+          <li><strong>Omarchy dock on the same edge:</strong> <code>omarchy-dock</code> floats without an exclusive zone, so Hyprland pushes it inward if both share an edge. Cycle the cheat sheet with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>L</kbd></span>, or cycle the dock with <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd></span>, which automatically skips the edge holding <code>omarchy bar</code>.</li>
+          <li><strong>Notifications:</strong> <code>omarchy-notifications</code> anchors to the top-right corner, so docking on the bottom, left, or top avoids overlap during heavy alert bursts.</li>
+        </ul>
+
+        <div class="callout tip">
+          <span class="callout-title">Next: <a href="apps.html">App Shortcuts &amp; Updates →</a></span>
+          Learn how nested terminal and web app detection works, how personal overrides stay safe, and how <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>U</kbd></span> refreshes shortcuts interactively.
+        </div>
+      </section>
+
+      <footer class="manual-footer">
+        <span>Keyboard Cheatsheet · Using the Panel</span>
+        <span>
+          <a href="configure.html">← Configure</a> ·
+          <a href="tabs.html">Global Tabs →</a>
+        </span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search page">
+    <div class="modal">
+      <div class="modal-head">
+        <input id="search-input" class="search-input" type="search" placeholder="Search commands or features…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="search-results" class="search-results"></div>
+      <div class="modal-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> jump</span>
+        <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

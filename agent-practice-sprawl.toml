@@ -1,0 +1,148 @@
+[growth]
+mode = "observe"
+base = "master"
+dup_min_lines = 8
+source = [
+  "lib/*.js",
+  "ui/*.lua",
+  "ui/*.qml",
+  "*.qml",
+  "*.sh",
+  "helper/shortcuts.py",
+  "helper/agent_lookup.py",
+  "helper/shortcut_extractor.py",
+  "scripts/check-shortcuts.py",
+  "scripts/cheatsheet-setup.py",
+  "scripts/setup_bindings.py",
+  "scripts/setup_herdr.py",
+  "scripts/runtime_bindings.py",
+  "service/**",
+  "scripts/clean-build-scratch",
+]
+tests = [
+  "tests/**",
+  "**/tests/**",
+  "**/test_*.py",
+  "**/*_test.py",
+  "**/*.test.*",
+  "**/*.spec.*",
+]
+generated = []
+vendor = []
+
+[hygiene]
+require_files = ["AGENTS.md"]
+max_unpushed_commits = 30
+
+[[module]]
+name = "tests"
+paths = [
+  "tests/**",
+  "**/tests/**",
+  "**/test_*.py",
+  "**/*_test.py",
+  "**/*.test.*",
+  "**/*.spec.*",
+]
+budget_lines = 11727
+reason = "Expert-approved sprawl remediation (b-20261215-0229-fed7): 10197 lines plus 15%."
+
+[[module]]
+name = "key-display"
+paths = [
+  "ui/HeldKeys.qml",
+  "ui/HeldKeys.lua",
+  "ui/KeyCombo.qml",
+  "ui/KeyLegend.qml",
+]
+budget_lines = 1385
+owns = "Held-key tracking in Hyprland and QML, and keycap rendering with pressed-key highlighting."
+reason = "Expert-approved sprawl remediation (b-20261215-0229-fed7): 1204 lines plus 15%."
+
+[[module]]
+name = "panel-ui"
+paths = ["Panel.qml", "ui/ConfigureMenu.qml"]
+budget_lines = 1604
+owns = "Docking/window chrome, the configure menu, and the IPC surface."
+reason = "Expert-approved structural split from panel-ui (b-20261215-0229-fed7): split sheet-ui out to stay under the 2500-line ceiling."
+
+[[module]]
+name = "sheet-ui"
+paths = ["ui/CheatSheet.qml", "ui/ShortcutRow.qml"]
+budget_lines = 2500
+owns = "QML cheat sheet rendering, category layout, and shortcut row presentation."
+reason = "Expert-approved structural split from panel-ui (b-20261215-0229-fed7) to keep both modules under the 2500-line ceiling."
+
+[[module]]
+name = "panel-logic"
+paths = ["lib/*.js"]
+budget_lines = 2441
+owns = "Pure JS shortcut transforms, search, display labels, column paging, and sizing math."
+reason = "Expert-approved sprawl remediation (b-20261215-0229-fed7): 2123 lines plus 15%."
+
+[[module]]
+name = "service"
+paths = ["service/**"]
+budget_lines = 394
+owns = "Requests to the shortcut helper and shared shortcut data."
+reason = "Current source size plus 15 percent at first adoption."
+
+[[module]]
+name = "tooling"
+paths = [
+  "install.sh",
+  "verify.sh",
+  "scripts/clean-build-scratch",
+  "scripts/cheatsheet-setup.py",
+]
+budget_lines = 1650
+owns = "Local installation, setup/customization CLI, verification and scratch cleanup."
+reason = "Restored to the pre-raise 1650 cap after extracting setup-herdr (b-20261215-1142-d45e)."
+
+[[module]]
+name = "runtime-bindings"
+paths = ["ui/RuntimeBindings.qml", "scripts/runtime_bindings.py"]
+budget_lines = 250
+owns = "Collision checks and lifecycle for temporary Hyprland bindings."
+reason = "Budget for the runtime registration prototype and its panel integration."
+
+[[module]]
+name = "setup-bindings"
+paths = ["scripts/setup_bindings.py"]
+budget_lines = 1357
+owns = "Lua bindings generation, conflict detection, and recommended rebinds overlay helpers for cheatsheet-setup."
+reason = "Expert-approved structural split from tooling (b-20261215-0229-fed7) to keep both modules under the 2500-line ceiling."
+
+[[module]]
+name = "setup-herdr"
+paths = ["scripts/setup_herdr.py"]
+budget_lines = 537
+owns = "Herdr launcher install, check, and restore, plus the pinned patched-Herdr checkout helpers for cheatsheet-setup."
+reason = "Split from tooling (b-20261215-1142-d45e): 467 lines plus 15 percent, covered by the tooling budget cut."
+
+[[module]]
+name = "helper"
+paths = ["helper/shortcuts.py"]
+budget_lines = 2500
+owns = "Focused-window/layer resolution and cache/library reads."
+reason = "Expert-approved structural split (b-20261215-0229-fed7): split agent-lookup out to stay under the 2500-line ceiling."
+
+[[module]]
+name = "agent-lookup"
+paths = ["helper/agent_lookup.py"]
+budget_lines = 1134
+owns = "Omarchy default-agent lookup orchestration and prompt construction."
+reason = "Expert-approved structural split from helper (b-20261215-0229-fed7) to keep both modules under the 2500-line ceiling."
+
+[[module]]
+name = "extractor"
+paths = ["helper/shortcut_extractor.py", "scripts/check-shortcuts.py"]
+budget_lines = 2450
+owns = "Deterministic local shortcut extraction and shortcut library validation."
+reason = "Current source size plus 15 percent after splitting helper and extractor: 2130 lines measured at b24cf50, the commit that set it (was 2149, only 0.9 percent over)."
+
+[[module]]
+name = "unassigned"
+paths = []
+budget_lines = 1
+reason = "Set by sprawl init 2026-11-29: current size plus 15%. Owner to review."

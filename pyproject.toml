@@ -1,0 +1,80 @@
+[project]
+name = "omarchy-cheatsheet"
+version = "1.2.0"
+description = "Omarchy keyboard shortcut panel and bundled shortcut helper"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = ["library"]
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "W",
+  "F",
+  "I",
+  "B",
+  "UP",
+  "SIM",
+  "C4",
+  "PERF",
+  "RET",
+  "PT",
+  "RUF",
+  "FA",
+  "PTH",
+  "TC",
+  "PIE",
+  "PLE",
+]
+ignore = ["E501", "COM812"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["PT009", "PT011", "PT027"]
+"**/__init__.py" = ["F401"]
+
+[tool.basedpyright]
+typeCheckingMode = "strict"
+reportUnannotatedClassAttribute = true
+reportUnnecessaryTypeIgnoreComment = true
+reportImplicitOverride = true
+failOnWarnings = true
+include = [
+  "helper/shortcuts.py",
+  "helper/agent_lookup.py",
+  "helper/shortcut_extractor.py",
+  "scripts/check-shortcuts.py",
+  "scripts/cheatsheet-setup.py",
+  "scripts/setup_bindings.py",
+  "scripts/setup_herdr.py",
+  "scripts/runtime_bindings.py",
+]
+exclude = ["tests", "**/__pycache__"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = [".*", "build", "dist", "mutants", "node_modules", "venv"]
+
+[tool.mutmut]
+source_paths = [
+  "helper/agent_lookup.py",
+  "helper/shortcut_extractor.py",
+  "helper/shortcuts.py",
+  "scripts/check-shortcuts.py",
+  "scripts/cheatsheet-setup.py",
+  "scripts/setup_bindings.py",
+  "scripts/setup_herdr.py",
+]
+also_copy = [
+  "helper",
+  "library",
+  "tests",
+  "manifest.json",
+  "Panel.qml",
+  "ui",
+  "lib",
+  "service",
+  "install.sh",
+]

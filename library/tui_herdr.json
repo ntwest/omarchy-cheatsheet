@@ -1,0 +1,193 @@
+{
+  "key": "tui:herdr",
+  "name": "Herdr",
+  "docsUrl": "https://herdr.dev/tui/docs/keyboard/",
+  "source": "bundled",
+  "sections": [
+    {
+      "title": "Prefix & Global",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Space",
+          "action": "Enter prefix mode (Omarchy default)"
+        },
+        {
+          "keys": "Ctrl + Space then ?",
+          "action": "Open keybindings help"
+        },
+        {
+          "keys": "Ctrl + Space then q",
+          "action": "Reload configuration"
+        },
+        {
+          "keys": "Ctrl + Space then d",
+          "action": "Detach from session"
+        },
+        {
+          "keys": "Ctrl + Space then s",
+          "action": "Open settings"
+        },
+        {
+          "keys": "Ctrl + Space then b",
+          "action": "Toggle sidebar"
+        },
+        {
+          "keys": "Ctrl + Space then o",
+          "action": "Open notification target"
+        }
+      ]
+    },
+    {
+      "title": "Panes & Splits",
+      "shortcuts": [
+        {
+          "keys": "Alt + Enter / Ctrl + Space then h",
+          "action": "Split pane horizontally (stacked)"
+        },
+        {
+          "keys": "Alt + Shift + Enter / Ctrl + Space then v",
+          "action": "Split pane vertically (side by side)"
+        },
+        {
+          "keys": "Alt + Esc / Ctrl + Space then x",
+          "action": "Close focused pane"
+        },
+        {
+          "keys": "Ctrl + Space then z",
+          "action": "Toggle zoom on focused pane"
+        },
+        {
+          "keys": "Ctrl + Space then ;",
+          "action": "Focus previous pane"
+        },
+        {
+          "keys": "Ctrl + Space then Shift + O",
+          "action": "Rename focused pane"
+        },
+        {
+          "keys": "Ctrl + Alt + Left/Right/Up/Down",
+          "action": "Focus pane in direction"
+        },
+        {
+          "keys": "Ctrl + Alt + Shift + Left/Right/Up/Down",
+          "action": "Resize pane in direction"
+        },
+        {
+          "keys": "Ctrl + Space then Ctrl + Left/Right/Up/Down",
+          "action": "Enter pane resize mode"
+        },
+        {
+          "keys": "Ctrl + Space then Shift + H/J/K/L",
+          "action": "Swap pane left, down, up, right"
+        },
+        {
+          "keys": "Ctrl + Space then Tab / Ctrl + Space then Shift + Tab",
+          "action": "Cycle next or previous pane"
+        }
+      ]
+    },
+    {
+      "title": "Tabs",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Space then c",
+          "action": "Create new tab"
+        },
+        {
+          "keys": "Ctrl + Space then r",
+          "action": "Rename tab"
+        },
+        {
+          "keys": "Ctrl + Space then k",
+          "action": "Close tab"
+        },
+        {
+          "keys": "Alt + 1–9 / Ctrl + Space then 1–9",
+          "action": "Switch to tab 1 to 9"
+        },
+        {
+          "keys": "Alt + Left / Ctrl + Space then p",
+          "action": "Switch to previous tab"
+        },
+        {
+          "keys": "Alt + Right / Ctrl + Space then n",
+          "action": "Switch to next tab"
+        },
+        {
+          "keys": "Alt + Shift + Left / Alt + Shift + Right",
+          "action": "Move tab left or right"
+        }
+      ]
+    },
+    {
+      "title": "Workspaces & Pickers",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Space then Shift + C",
+          "action": "Create new workspace"
+        },
+        {
+          "keys": "Ctrl + Space then Shift + R",
+          "action": "Rename workspace"
+        },
+        {
+          "keys": "Ctrl + Space then Shift + K",
+          "action": "Close workspace"
+        },
+        {
+          "keys": "Alt + Up / Ctrl + Space then Shift + P",
+          "action": "Switch to previous workspace"
+        },
+        {
+          "keys": "Alt + Down / Ctrl + Space then Shift + N",
+          "action": "Switch to next workspace"
+        },
+        {
+          "keys": "Ctrl + Space then w",
+          "action": "Open workspace navigation picker"
+        },
+        {
+          "keys": "Ctrl + Space then g",
+          "action": "Open session navigator"
+        },
+        {
+          "keys": "Ctrl + Space then Shift + G",
+          "action": "Create new git worktree"
+        }
+      ]
+    },
+    {
+      "title": "Scrollback & Navigation",
+      "shortcuts": [
+        {
+          "keys": "Ctrl + Space then [",
+          "action": "Enter copy mode"
+        },
+        {
+          "keys": "Ctrl + Space then e",
+          "action": "Edit scrollback in external editor"
+        },
+        {
+          "keys": "Up / Down",
+          "action": "Move in workspace list (navigation mode)"
+        },
+        {
+          "keys": "h/j/k/l",
+          "action": "Move pane focus (navigation mode)"
+        },
+        {
+          "keys": "1–9",
+          "action": "Switch workspace (navigation mode)"
+        },
+        {
+          "keys": "Enter",
+          "action": "Open selected workspace (navigation mode)"
+        },
+        {
+          "keys": "Escape",
+          "action": "Go back or close overlay"
+        }
+      ]
+    }
+  ]
+}

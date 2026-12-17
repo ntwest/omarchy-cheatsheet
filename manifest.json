@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "ntw.cheatsheet",
+  "name": "Cheat sheet",
+  "version": "1.2.0",
+  "author": "ntw",
+  "license": "MIT",
+  "description": "Docked shortcut panel for the focused window (default bottom strip, cycling all four edges), with bundled Omarchy app coverage and on-demand agent updates and customization.",
+  "keywords": ["shortcuts", "keybindings", "cheatsheet"],
+  "kinds": [
+    "panel"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "panel": "Panel.qml"
+  }
+}

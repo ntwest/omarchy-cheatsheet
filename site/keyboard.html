@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Even Better Omarchy Keyboard — Omarchy Cheatsheet Manual</title>
+  <meta name="description" content="Advanced guide to eliminating Hyprland, Herdr, editor, and coding-agent hotkey collisions on Omarchy using layered modifier namespaces.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn icon-btn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 27 27" width="36" height="36" shape-rendering="crispEdges"><g fill="var(--accent)"><rect x="13" y="0" width="1" height="1"/><rect x="12" y="1" width="3" height="1"/><rect x="11" y="2" width="5" height="1"/><rect x="10" y="3" width="7" height="1"/><rect x="11" y="4" width="5" height="1"/><rect x="12" y="5" width="3" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="12" y="21" width="3" height="1"/><rect x="11" y="22" width="5" height="1"/><rect x="10" y="23" width="7" height="1"/><rect x="11" y="24" width="5" height="1"/><rect x="12" y="25" width="3" height="1"/><rect x="13" y="26" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="2" y="11" width="3" height="1"/><rect x="1" y="12" width="5" height="1"/><rect x="0" y="13" width="7" height="1"/><rect x="1" y="14" width="5" height="1"/><rect x="2" y="15" width="3" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="22" y="11" width="3" height="1"/><rect x="21" y="12" width="5" height="1"/><rect x="20" y="13" width="7" height="1"/><rect x="21" y="14" width="5" height="1"/><rect x="22" y="15" width="3" height="1"/><rect x="23" y="16" width="1" height="1"/></g><g fill="var(--fg-strong)"><rect x="9" y="9" width="2" height="9"/><rect x="15" y="9" width="3" height="1"/><rect x="14" y="10" width="3" height="1"/><rect x="13" y="11" width="3" height="1"/><rect x="11" y="12" width="3" height="1"/><rect x="11" y="13" width="2" height="1"/><rect x="11" y="14" width="3" height="1"/><rect x="13" y="15" width="3" height="1"/><rect x="14" y="16" width="3" height="1"/><rect x="15" y="17" width="3" height="1"/></g></svg></span>
+          <span class="brand-name">Omarchy Cheatsheet</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-tag">Keyboard</span>
+        </a>
+      </div>
+      <div class="topbar-center">
+        <button class="kbd-trigger" type="button" data-open-kbd-modal aria-label="Navigate this page with the keyboard!" aria-keyshortcuts="Shift+/" title="Navigate this page with the keyboard! (Shift+/)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5"/><path d="M4 7h1.5M7.25 7h1.5M10.5 7h1.5M5 9.75h6"/></svg>
+          <span class="kbd-trigger-label">Navigate this page with the keyboard!</span>
+          <span class="chord" aria-hidden="true"><kbd>Shift</kbd><kbd>/</kbd></span>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button id="search-trigger" class="search-trigger" type="button" aria-label="Search page" aria-keyshortcuts="Control+K">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8"/><path d="M10.5 10.5L14 14"/></svg>
+          <span class="search-label">Search page</span>
+          <span class="chord" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+        <a class="icon-btn" href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener" aria-label="omarchy-cheatsheet on GitHub" title="omarchy-cheatsheet on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav id="sidebar" class="sidebar" aria-label="Manual navigation">
+      <p class="nav-group-title">Manual</p>
+      <ul class="nav-list">
+        <li><a href="index.html">Getting Started</a></li>
+        <li><a href="install.html">Install</a></li>
+        <li><a href="configure.html">Configure</a></li>
+        <li><a href="use.html">Using the Panel</a></li>
+        <li><a href="tabs.html">Global Tabs</a></li>
+        <li><a href="apps.html">App Shortcuts &amp; Updates</a></li>
+        <li><a href="keyboard.html" class="active">Even Better Omarchy Keyboard</a></li>
+        <li><a href="herdr.html">Custom Herdr &amp; Patches</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <section class="hero">
+        <span class="hero-eyebrow">Advanced Guide · Layered Modifier Architecture</span>
+        <h1>Even Better Omarchy Keyboard</h1>
+        <p class="hero-lead">
+          The keyboard setup of Omarchy is already great. But I think it can be even better.
+        </p>
+      </section>
+
+      <section id="cheatsheet-keyboard-lua" class="manual-section">
+        <h2>Enabling Layered Rebinds</h2>
+        <p>
+          Layered rebinds are opt-in and replace four stock Omarchy defaults while leaving every other binding intact. All changes live in <code>~/.config/hypr/cheatsheet-keyboard.lua</code>, and you can remove them cleanly anytime.
+        </p>
+        <div class="callout warn">
+          <span class="callout-title">How to enable</span>
+          Open <a href="configure.html#layered-rebinds">Cheatsheet Configuration</a> with <span class="chord"><kbd>❖</kbd><kbd>Space</kbd></span> → <strong>Cheatsheet Configuration</strong> or <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>K</kbd></span>, then choose either <strong>Apply Layered Chord Rebinds (Keep Stock Super+K)</strong> or <strong>Apply Layered Chord Rebinds + Take Over Super+K</strong>. Because Keyboard Cheatsheet reads live Hyprland bindings, the <strong>Desktop</strong> and <strong>Window</strong> tabs update automatically with zero manual JSON edits.
+        </div>
+        <h3 id="super-k-takeover">Optional Super + K Takeover</h3>
+        <p>
+          <strong>Apply Layered Chord Rebinds + Take Over Super+K</strong> swaps the cheatsheet toggle onto <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> and moves Omarchy's built-in Keybindings menu to <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>. Choose <strong>Apply Layered Chord Rebinds (Keep Stock Super+K)</strong> instead if you want to leave stock <span class="chord"><kbd>❖</kbd><kbd>K</kbd></span> untouched and keep Keyboard Cheatsheet on <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd></span>.
+        </p>
+        <p>
+          After enabling, run <strong>Check Bindings &amp; Run Doctor</strong> inside <a href="configure.html#doctor">Cheatsheet Configuration</a> to confirm zero hotkey conflicts and a clean 10-point health check.
+        </p>
+      </section>
+
+      <section id="why-rebind" class="manual-section">
+        <h2>Why Rebind Stock Omarchy Hotkeys?</h2>
+        <p>
+          Most stock Omarchy desktop actions already live on <kbd>❖</kbd>, which makes the default setup clean out of the box. See the official <a href="https://omarchy.org/manual/#hotkeys" target="_blank" rel="noopener">Omarchy Manual — Hotkeys</a> for the full default list.
+        </p>
+        <p>
+          A few legacy shortcuts still sit on <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span>, including <span class="chord"><kbd>⌥</kbd><kbd>⇥</kbd></span> for cycling windows, <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇥</kbd></span>, and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>. They feel familiar from Windows or traditional Linux desktops, but they break the rule that <kbd>❖</kbd> owns the desktop. They also carve holes out of the <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> layer that multiplexers like Herdr and the apps underneath can otherwise claim cleanly.
+        </p>
+        <p>
+          <strong>We can fix everything.</strong> Those old keys are legacy habits, and muscle memory adapts in a day or two. Moving the last few desktop holdouts onto <kbd>❖</kbd> gives every layer of your system a clean, predictable modifier rule that never fights another layer.
+        </p>
+
+        <h3 id="replaced-binds">Replaced Stock Bindings</h3>
+        <p>
+          Four stock Omarchy bindings move onto <kbd>❖</kbd> to free <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> for Herdr, browsers, and terminal apps.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Stock Omarchy</th>
+                <th>New Binding</th>
+                <th>Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cycle windows in workspace</td>
+                <td><span class="chord"><kbd>⌥</kbd><kbd>⇥</kbd></span> / <span class="chord"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⇥</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⇥</kbd></span> / <span class="chord"><kbd>❖</kbd><kbd>⇧</kbd><kbd>⇥</kbd></span></td>
+                <td>Retires legacy <code>Alt+Tab</code> so desktop window switching stays on <code>Super</code> and apps keep bare <code>Alt</code>.</td>
+              </tr>
+              <tr>
+                <td>Previous / next workspace</td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⇥</kbd></span> / <span class="chord"><kbd>❖</kbd><kbd>⇧</kbd><kbd>⇥</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd></td>
+                <td>Frees <span class="chord"><kbd>❖</kbd><kbd>⇥</kbd></span> for window cycling and gives workspaces a natural page-up/down flow.</td>
+              </tr>
+              <tr>
+                <td>Previous / next monitor</td>
+                <td><span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇥</kbd></span> / <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⇥</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>Pg↑</kbd></span> / <kbd>Pg↓</kbd></td>
+                <td>Frees <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇥</kbd></span> for Herdr and browser tab cycling, and extends the <span class="chord"><kbd>❖</kbd><kbd>Pg↑</kbd></span>/<kbd>Pg↓</kbd> pattern with <kbd>⌃</kbd> for monitors.</td>
+              </tr>
+              <tr>
+                <td>Close all windows</td>
+                <td><span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Del</kbd></span></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌥</kbd><kbd>Del</kbd></span></td>
+                <td>Keeps destructive desktop actions on <kbd>❖</kbd> and frees <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Del</kbd></span>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="new-binds">New Additive Bindings</h3>
+        <p>
+          These new bindings leave every stock Omarchy default untouched. Stock <span class="chord"><kbd>❖</kbd><kbd>-</kbd></span> / <kbd>=</kbd> tap-step resizing keeps working as usual.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>New Binding</th>
+                <th>Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Move window within group</td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>[</kbd></span> / <kbd>]</kbd></td>
+                <td>Reorders grouped windows cleanly. On ISO layouts, it uses the two physical keys to the right of <code>P</code> so you never need AltGr.</td>
+              </tr>
+              <tr>
+                <td>Direct 20&nbsp;px window resize</td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⇧</kbd><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span></td>
+                <td>Adds hold-to-repeat arrow resizing on <kbd>❖</kbd> alongside stock <span class="chord"><kbd>❖</kbd><kbd>-</kbd></span>/<kbd>=</kbd>, while pane resizing stays inside Herdr.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="modifier-namespaces" class="manual-section">
+        <h2>Suggested Layering: Tying Omarchy's Layers to Custom Herdr</h2>
+        <p>
+          Omarchy already separates your keyboard into clean natural layers: Hyprland owns <kbd>❖</kbd> for desktop and window management, while your shell, editors, and coding agents own <kbd>⌃</kbd>, <kbd>⌥</kbd>, and bare keys. The four rebinds above finish that separation by moving the last <kbd>⌥</kbd> and <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> holdouts onto <kbd>❖</kbd>.
+        </p>
+        <p>
+          Those four rebinds free the entire <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> middle layer for a terminal multiplexer or container app. <a href="herdr.html">Custom Herdr</a> builds directly on this layout: Herdr claims <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> and a tmux-style <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> prefix for workspaces, tabs, and panes. Hyprland stays on <kbd>❖</kbd>, the cheat sheet stays on <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd></span>, and everything inside your terminal stays unblocked.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Modifier Namespace</th>
+                <th>Responsibilities</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Desktop (Omarchy / Hyprland)</strong></td>
+                <td><span class="chord"><kbd>❖</kbd></span> (+ <kbd>⇧</kbd> / <kbd>⌃</kbd> / <kbd>⌥</kbd>)</td>
+                <td>Window cycling, workspace &amp; monitor switching, group ordering, tiling layout, window resize, close all</td>
+              </tr>
+              <tr>
+                <td><strong>Keyboard Cheatsheet</strong></td>
+                <td><span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd></span></td>
+                <td>Toggle, search, tabs, paging, edge cycling, next monitor, resize, transparency, guide toggles, configure, manual</td>
+              </tr>
+              <tr>
+                <td><strong>Multiplexer / Container (<a href="herdr.html">Custom Herdr</a>)</strong></td>
+                <td><span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> (direct) &amp; <span class="chord"><kbd>⌃</kbd><kbd>Space</kbd></span> (prefix)</td>
+                <td>Herdr workspaces, tabs, pane focus/swap/split/zoom/close, browser container tabs</td>
+              </tr>
+              <tr>
+                <td><strong>Terminal, editor &amp; agent</strong></td>
+                <td><kbd>⌃</kbd>, <kbd>⌥</kbd>, bare keys</td>
+                <td>Shell readline, Neovim, and Codex/Claude/Grok/Pi, unblocked by Hyprland or Herdr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <span class="callout-title">Continue to Custom Herdr</span>
+          With <span class="chord"><kbd>⌃</kbd><kbd>⌥</kbd></span> freed from Hyprland, head to <a href="herdr.html">Custom Herdr &amp; Patches</a> to set up Herdr's keyboard-first <code>config.toml</code> and optional patches.
+        </div>
+      </section>
+
+      <footer class="manual-footer">
+        <span><a href="apps.html">← App Shortcuts &amp; Updates</a></span>
+        <span>
+          <a href="herdr.html">Custom Herdr &amp; Patches →</a>
+        </span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search advanced keyboard guide">
+    <div class="modal">
+      <div class="modal-head">
+        <input id="search-input" class="search-input" type="search" placeholder="Search namespaces, rebinds, or checks…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="search-results" class="search-results"></div>
+      <div class="modal-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> jump</span>
+        <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

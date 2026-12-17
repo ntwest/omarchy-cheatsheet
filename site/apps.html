@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App Shortcuts &amp; Updates — Omarchy Cheatsheet Manual</title>
+  <meta name="description" content="How Omarchy Cheatsheet detects nested apps, reads bundled shortcuts, keeps personal overrides safe, and updates app keys interactively.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn icon-btn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 27 27" width="36" height="36" shape-rendering="crispEdges"><g fill="var(--accent)"><rect x="13" y="0" width="1" height="1"/><rect x="12" y="1" width="3" height="1"/><rect x="11" y="2" width="5" height="1"/><rect x="10" y="3" width="7" height="1"/><rect x="11" y="4" width="5" height="1"/><rect x="12" y="5" width="3" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="12" y="21" width="3" height="1"/><rect x="11" y="22" width="5" height="1"/><rect x="10" y="23" width="7" height="1"/><rect x="11" y="24" width="5" height="1"/><rect x="12" y="25" width="3" height="1"/><rect x="13" y="26" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="2" y="11" width="3" height="1"/><rect x="1" y="12" width="5" height="1"/><rect x="0" y="13" width="7" height="1"/><rect x="1" y="14" width="5" height="1"/><rect x="2" y="15" width="3" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="22" y="11" width="3" height="1"/><rect x="21" y="12" width="5" height="1"/><rect x="20" y="13" width="7" height="1"/><rect x="21" y="14" width="5" height="1"/><rect x="22" y="15" width="3" height="1"/><rect x="23" y="16" width="1" height="1"/></g><g fill="var(--fg-strong)"><rect x="9" y="9" width="2" height="9"/><rect x="15" y="9" width="3" height="1"/><rect x="14" y="10" width="3" height="1"/><rect x="13" y="11" width="3" height="1"/><rect x="11" y="12" width="3" height="1"/><rect x="11" y="13" width="2" height="1"/><rect x="11" y="14" width="3" height="1"/><rect x="13" y="15" width="3" height="1"/><rect x="14" y="16" width="3" height="1"/><rect x="15" y="17" width="3" height="1"/></g></svg></span>
+          <span class="brand-name">Omarchy Cheatsheet</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-tag">Apps</span>
+        </a>
+      </div>
+      <div class="topbar-center">
+        <button class="kbd-trigger" type="button" data-open-kbd-modal aria-label="Navigate this page with the keyboard!" aria-keyshortcuts="Shift+/" title="Navigate this page with the keyboard! (Shift+/)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5"/><path d="M4 7h1.5M7.25 7h1.5M10.5 7h1.5M5 9.75h6"/></svg>
+          <span class="kbd-trigger-label">Navigate this page with the keyboard!</span>
+          <span class="chord" aria-hidden="true"><kbd>Shift</kbd><kbd>/</kbd></span>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button id="search-trigger" class="search-trigger" type="button" aria-label="Search page" aria-keyshortcuts="Control+K">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8"/><path d="M10.5 10.5L14 14"/></svg>
+          <span class="search-label">Search page</span>
+          <span class="chord" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+        <a class="icon-btn" href="https://github.com/ntwest/omarchy-cheatsheet" target="_blank" rel="noopener" aria-label="omarchy-cheatsheet on GitHub" title="omarchy-cheatsheet on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav id="sidebar" class="sidebar" aria-label="Manual navigation">
+      <p class="nav-group-title">Manual</p>
+      <ul class="nav-list">
+        <li><a href="index.html">Getting Started</a></li>
+        <li><a href="install.html">Install</a></li>
+        <li><a href="configure.html">Configure</a></li>
+        <li><a href="use.html">Using the Panel</a></li>
+        <li><a href="tabs.html">Global Tabs</a></li>
+        <li><a href="apps.html" class="active">App Shortcuts &amp; Updates</a></li>
+        <li><a href="keyboard.html">Even Better Omarchy Keyboard</a></li>
+        <li><a href="herdr.html">Custom Herdr &amp; Patches</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <section class="hero">
+        <span class="hero-eyebrow">Apps &amp; Maintenance</span>
+        <h1>App Shortcuts &amp; Updates</h1>
+        <p class="hero-lead">
+          The panel detects nested apps and web apps automatically, protects your personal overrides across updates, and refreshes app shortcuts on demand.
+        </p>
+      </section>
+
+      <section id="layer-detection" class="manual-section">
+        <h2>Nested Layer Detection</h2>
+        <p>
+          The panel inspects the focused Wayland window and builds an ordered list of tabs. It puts the innermost program first, then any multiplexer or terminal host, and finally the global <strong>Desktop</strong>, <strong>Window</strong>, <strong>Apps</strong>, and <strong>System</strong> tabs.
+        </p>
+        <ul>
+          <li><strong>Desktop apps:</strong> Matches the window class against 85 bundled shortcut files in <code>library/</code>.</li>
+          <li><strong>Web apps:</strong> Detects Omarchy web apps such as <code>omarchy.org</code>, ChatGPT, Discord, and YouTube by hostname and loads site-specific shortcuts.</li>
+          <li><strong>Terminals &amp; multiplexers:</strong> Walks into Foot, Ghostty, Alacritty, Kitty, Herdr, and tmux to show tabs for both the foreground TUI, such as Neovim, Lazygit, Yazi, or a coding agent, and the multiplexer around it.</li>
+        </ul>
+      </section>
+
+      <section id="update-app-keys" class="manual-section">
+        <h2>Updating App Keys</h2>
+        <p>
+          On an app tab with a missing or empty shortcut sheet, press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>U</kbd></span>, click <strong>Customize with Agent</strong> in the Cheatsheet Guide, or right-click the app tab.
+        </p>
+        <p>
+          The panel launches <code>omarchy-agent-prompt</code> with your configured Omarchy default agent and the target JSON path. It pre-loads local shortcut data from the installed app, including Qt/QML files, GTK <code>.ui</code> files, config files, man pages, and <code>--help</code> output, so you can review and save verified shortcuts interactively.
+        </p>
+        <p>
+          Updates run only when you ask for them. The panel never starts background agent lookups when you switch windows.
+        </p>
+      </section>
+
+      <section id="personal-overrides" class="manual-section">
+        <h2>Personal Overrides</h2>
+        <p>
+          Your customized shortcut files live in <code>~/.local/share/omarchy-cheatsheet/shortcuts/&lt;key&gt;.json</code> with <code>"source": "user"</code>. Because they sit outside the plugin's bundled <code>library/</code> directory, plugin updates never overwrite your personal bindings.
+        </p>
+        <p>
+          Run <strong>Check Bindings &amp; Run Doctor</strong> in <a href="configure.html#doctor">Cheatsheet Configuration</a> anytime to validate your personal override files against the shortcut schema.
+        </p>
+      </section>
+
+      <section id="customize-with-agent" class="manual-section">
+        <h2>Customize with Your AI Agent</h2>
+        <p>
+          On a global tab or an app tab with shortcuts, press <span class="chord"><kbd>❖</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>U</kbd></span> or click <strong>Customize with Agent</strong> in the Cheatsheet Guide. You can also right-click an app tab. The panel opens <code>omarchy-agent-prompt</code> with the bundled <code>skills/customizing-cheatsheet/SKILL.md</code> skill and your active tab context. Your agent asks what to change, such as reordering sections, hiding unused shortcuts, adding custom bindings, or tuning preferences and hotkeys, without touching <code>library/</code>.
+        </p>
+        <p>
+          To use an existing Claude, Codex, Grok, or other agent session instead, copy the prompt below and fill in what you want changed.
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>prompt — paste into your AI agent</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>Read ~/.config/omarchy/plugins/ntw.cheatsheet/skills/customizing-cheatsheet/SKILL.md and help me customize my Omarchy cheat sheet.
+
+Here is what I want to change:
+- [e.g. In Brave, move Tabs to the top and hide Developer Tools]
+- [e.g. In Neovim, add my custom leader shortcuts from ~/.config/nvim]
+- [e.g. Hide XF86 media keys and use SUPER + ALT as my cheat sheet prefix]
+
+Save all app changes as user overrides (never edit library/) and validate with check-shortcuts.py and doctor when done.</code></pre>
+        </div>
+      </section>
+
+      <footer class="manual-footer">
+        <span>Keyboard Cheatsheet · App Shortcuts &amp; Updates</span>
+        <span>
+          <a href="tabs.html">← Global Tabs</a> ·
+          <a href="keyboard.html">Even Better Omarchy Keyboard →</a>
+        </span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search page">
+    <div class="modal">
+      <div class="modal-head">
+        <input id="search-input" class="search-input" type="search" placeholder="Search this page…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="search-results" class="search-results"></div>
+      <div class="modal-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> jump</span>
+        <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
